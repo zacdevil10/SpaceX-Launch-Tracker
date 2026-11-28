@@ -15,7 +15,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
-    // The dev build's staging alerts switch
+    // What Android allows the alert switches to show
     implementation(project(":core:notifications"))
     implementation(libs.androidx.compose.activity)
 }

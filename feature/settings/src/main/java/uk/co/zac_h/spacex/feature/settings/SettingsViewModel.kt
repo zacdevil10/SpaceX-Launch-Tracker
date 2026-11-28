@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.data.SettingsRepository
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
+import uk.co.zac_h.spacex.core.model.QuietHours
 import uk.co.zac_h.spacex.core.notifications.NotificationAccess
 import uk.co.zac_h.spacex.core.notifications.NotificationAccessState
 import javax.inject.Inject
@@ -30,12 +31,14 @@ class SettingsViewModel @Inject constructor(
         repository.darkThemeConfigFlow,
         repository.useDynamicColorFlow,
         repository.alertPreferencesFlow,
+        repository.quietHoursFlow,
         access
-    ) { darkThemeConfig, useDynamicColor, alerts, access ->
+    ) { darkThemeConfig, useDynamicColor, alerts, quietHours, access ->
         SettingsUiState(
             useDynamicColor = useDynamicColor,
             darkThemeConfig = darkThemeConfig,
             alerts = alerts,
+            quietHours = quietHours,
             notificationAccess = access
         )
     }.stateIn(
@@ -63,6 +66,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun updateQuietHours(change: (QuietHours) -> QuietHours) {
+        viewModelScope.launch {
+            repository.setQuietHours(change(repository.quietHoursFlow.first()))
+        }
+    }
+
     fun updateDarkThemeConfig(darkThemeConfig: DarkThemeConfig) {
         viewModelScope.launch {
             repository.setDarkThemeConfig(darkThemeConfig)
@@ -80,6 +89,7 @@ data class SettingsUiState(
     val useDynamicColor: Boolean = true,
     val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
     val alerts: AlertPreferences = AlertPreferences(),
+    val quietHours: QuietHours = QuietHours(),
     val notificationAccess: NotificationAccessState = NotificationAccessState()
 ) {
     /** Shown as on only when the setting is on and Android will actually show it. */
