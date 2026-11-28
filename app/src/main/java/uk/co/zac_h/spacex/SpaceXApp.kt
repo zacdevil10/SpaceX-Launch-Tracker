@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -460,15 +461,32 @@ fun SpaceXNavHost(
     // panels in place of this one. They take the place of the NavDisplay rather than being a
     // scene inside it, because each panel is a composition of its own.
     val spatialPanes = if (spatialUi) SpatialListDetail.panes(entries) else null
-    if (spatialPanes != null) {
+
+    // The panels and the NavDisplay can show the same entry, and an entry must have left one
+    // before it's set up in the other, or its saved state key is in use twice and the app
+    // crashes. Removing one and adding the other in a single pass doesn't guarantee that order,
+    // so a switch between them leaves one frame with neither.
+    val wantPanels = spatialPanes != null
+    var showingPanels by remember { mutableStateOf<Boolean?>(wantPanels) }
+    LaunchedEffect(wantPanels) {
+        if (showingPanels != wantPanels) {
+            showingPanels = null
+            withFrameNanos { }
+            showingPanels = wantPanels
+        }
+    }
+
+    // Beside this panel whenever the list panel isn't there to carry it.
+    if (spatialUi && spatialPanes == null) spatialRail()
+
+    if (showingPanels == true && spatialPanes != null) {
         SpatialListDetailPanels(panes = spatialPanes, chrome = spatialRail)
         // NavDisplay handles back when it's showing. Here back closes the detail, or returns
         // from another destination's list to the start destination.
         BackHandler(enabled = spatialPanes.detail != null || currentRoute != startRoute) {
             topLevelBackStack.removeLast()
         }
-    } else {
-        if (spatialUi) spatialRail()
+    } else if (showingPanels == false && spatialPanes == null) {
         NavDisplay(
             entries = entries,
             modifier = modifier,
