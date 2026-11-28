@@ -1,0 +1,186 @@
+# SpaceX Launch Tracker: guide for AI agents
+
+An unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). One codebase ships a phone
+and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
+Kotlin and Jetpack Compose, with Hilt for injection.
+
+Keep this file current: when a change makes something here wrong, fix it in the same pull request.
+
+## Modules
+
+The module list is `settings.gradle.kts`. Shared build setup lives in the convention plugins under
+`build-logic/` and versions in `gradle/libs.versions.toml`.
+
+| Module | Kind | What it holds |
+| --- | --- | --- |
+| `:app` | Android app | Phone, tablet and TV entry points, the Navigation 3 host, deep links, Wear publishing, the debug tools menu |
+| `:wear` | Wear OS app | Launch list and detail, the next-launch tile, the countdown complication |
+| `:feature:launch` | Android library | Launch list and launch details |
+| `:feature:news` | Android library | News articles |
+| `:feature:assets` | Android library | Vehicles and astronauts |
+| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:tv` | Android library | The TV screen, built with Compose for TV |
+| `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
+| `:core:common` | Android library | Shared screen helpers: filters, `NetworkContent`, date and string utilities |
+| `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
+| `:core:database` | Android library | Room database, entities and DAOs |
+| `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
+| `:core:model` | Kotlin JVM | App-owned models. No Android, no Compose |
+| `:core:wearsync` | Kotlin JVM | Paths and payload format the phone sends the watch |
+| `:core:xr` | Android library | Spatial UI for Android XR headsets. The only module that uses the XR libraries |
+| `:network` | Android library | Retrofit services, generated Launch Library DTOs, the stores that keep Room up to date |
+
+### Dependency rules
+
+- Feature modules never depend on each other, and never on `:network`. They get data from
+  repositories in `:core:data` as `:core:model` types.
+- Only `:core:data` and `:app` see `:network`. Generated DTOs (`...Dto`) stop at the mappers in
+  `:core:data`.
+- `:core:model` and `:core:wearsync` stay pure Kotlin so every form factor can use them and their
+  tests run on the JVM.
+- Only `:core:xr` depends on the `androidx.xr` libraries. Feature modules stay the same on every
+  form factor; `:app` asks `:core:xr` whether spatial UI is available and picks the layout at
+  runtime. A screen that exists only in XR gets its own module that depends on `:core:xr`.
+- `:feature:tv` uses the TV Material theme (`TvTheme`), never `SpaceXTheme` from `:core:ui`.
+- `:wear` depends only on `:core:wearsync` (and `:core:model` through it). The watch makes no
+  network calls: the phone sends it launches over the Wear Data Layer.
+- Declare module dependencies as `project(":core:data")`, not `projects.core.data`. The CI script
+  reads those strings to build the dependency graph and fails on type-safe accessors.
+
+## Data flow
+
+Launch Library 2.3.0 (`ll.thespacedevs.com`) is the main API, and Spaceflight News supplies
+articles. Launch Library's free tier allows 15 calls an hour per IP, and most of the data layer
+exists to stay inside that.
+
+- Room is the source of truth. Screens observe the database through a repository, and the stores in
+  `network/.../store` (`LaunchStore`, `AssetStore`, `ListStore`) refresh it only when it is stale.
+- `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs.
+  A 429 surfaces as `TooManyRequestsException` inside an `ApiResult`. Don't add calls, polling or
+  eager refreshes without accounting for the limit.
+- Launch Library DTOs are generated at build time from `network/openapi/launch-library-2.3.0.json`
+  into `network/build/`. They are not in git, so a fresh checkout has no `...Dto` classes until
+  `:network:generateLaunchLibraryModels` (part of any build) has run. The build first relaxes the
+  schema so every property except `id` is nullable, because the API returns nulls the schema
+  forbids. The Retrofit service is hand-written.
+- Settings live in a Preferences DataStore behind `SettingsRepository`.
+
+## Navigation and layout
+
+The phone app uses Navigation 3. The pieces are all in `:app`:
+
+- `NavKeys.kt`: one `@Serializable` `NavKey` per destination.
+- `Navigation.kt`: the `TopLevelNavigation` enum. Each destination's `Placement` decides where it is
+  listed and how it opens (`PRIMARY` and `SECONDARY` have their own back stack, `MORE` opens a
+  sheet, `OVERLAY` opens full screen on top, as Settings does).
+- `TopLevelBackStack.kt`: one back stack per top-level destination, so switching tabs keeps history.
+- `SpaceXApp.kt`: the `NavDisplay` and its `entryProvider`. Launches and Assets use
+  `ListDetailSceneStrategy`, so the list and its detail sit side by side when there is room.
+- `DeepLinks.kt`: Navigation 3 leaves deep links to the app. `https://spacex.zac-h.co.uk/launch/{id}`
+  and `/launches` are parsed into a destination and a back stack. Launch alerts open the first.
+
+Layout follows the window width class: a bottom bar when compact, a navigation rail when medium, a
+rail with two panes when expanded. Only the navigation host reads `NavigationType` and
+`ContentType`. Screens receive what they need as plain parameters, and feature modules never see
+navigation keys: they take lambdas such as `onItemClick`.
+
+To add a destination: add a key, add an `entry` in `SpaceXApp.kt`, and add a `TopLevelNavigation`
+value if it is top-level. `TopLevelNavigationTest` and `TopLevelBackStackTest` cover the rules.
+
+Other form factors:
+
+- **TV**: `TvActivity` in `:app` (launched by `LEANBACK_LAUNCHER`) shows `TvLaunchScreen` from
+  `:feature:tv`. It ships in the phone bundle, so the manifest requires neither touch nor leanback.
+- **Wear OS**: `:wear` is its own APK with the same application id, so Play shows one listing.
+  `WearLaunchPublisher` and `WearRefreshWorker` in `:app` keep the watch supplied.
+- **Android XR**: a headset runs the phone app, in the same APK. In Home Space it is a large
+  window with the expanded layout, plus a button on the rail that enters Full Space. In Full Space
+  (`isSpatialUiEnabled()` from `:core:xr`) the rail floats beside the panel in an orbiter. The app
+  can move between the two while running, so spatial UI is always a runtime check, never a build
+  variant. Scripted input (adb, keyboard) can't reach orbiters or spatial panels on the emulator,
+  so spatial UI needs a manual click test.
+
+## Launch alerts
+
+Alerts come from a separate Cloudflare Worker,
+[spacex-launch-alerts](https://github.com/zacdevil10/spacex-launch-alerts), which polls Launch
+Library and sends to FCM topics. The app subscribes to topics and holds no account or token on a
+server. `:core:notifications` parses the payload, drops stale and repeated alerts, applies quiet
+hours and posts the notification. The payload format is `PAYLOAD.md` in the Worker repository, and
+a change to it needs a matching change in both repositories.
+
+## Flavours and Firebase config
+
+`:app` has one flavour dimension, `firebaseEnv`:
+
+- `dev` subscribes to the Worker's `staging-` topics (`BuildConfig.STAGING_ALERTS`), so it never
+  receives real alerts.
+- `prod` subscribes to the real topics.
+
+The tracked `app/google-services.json` is a placeholder that lets every variant compile. Real
+config goes in `app/src/dev/google-services.json` and `app/src/prod/google-services.json`, which
+are ignored by git. A build without them compiles but Firebase fails at runtime.
+
+Never commit real Firebase config, API keys, keystores or service account keys, and never print
+them. Release signing reads `SPACEX_UPLOAD_*` from the environment or `~/.gradle/gradle.properties`
+and falls back to the debug key when they are missing.
+
+Debug builds add a debug tools menu, reached from Settings (`app/src/debug`), which can switch to
+the Launch Library development server. `app/src/release` holds an empty stand-in with the same API,
+so keep the two `DebugTools` objects in step.
+
+## Build, lint and test
+
+JDK 17. The configuration cache is on.
+
+```sh
+./gradlew :app:assembleDevDebug            # phone and TV, dev flavour
+./gradlew :app:assembleProdDebug
+./gradlew :wear:assembleDebug
+./gradlew :app:lintDevDebug :wear:lintDebug
+./gradlew :app:testDevDebugUnitTest        # the app has flavours
+./gradlew :core:data:testDebugUnitTest     # Android libraries
+./gradlew :core:model:test                 # Kotlin JVM modules
+```
+
+Lint runs on the two app modules only. To get the exact tasks CI would run for a set of files:
+
+```sh
+.github/scripts/affected_tasks.py app/src/main/java/uk/co/zac_h/spacex/DeepLinks.kt
+.github/scripts/affected_tasks.py --all
+```
+
+Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
+network. There are no instrumented tests. Put logic worth testing in plain Kotlin (mappers, rules,
+formatting, back stack handling) rather than in composables, and add tests beside it.
+
+## CI and branching
+
+- Branch from `dev` and open pull requests against `dev`. Pull requests are squash merged, and the
+  title becomes the commit, so write it as a plain sentence about what changes for the user or the
+  developer ("Add quiet hours for launch alerts").
+- `master` is the release branch. A `dev` to `master` merge that bumps `appVersion` in
+  `gradle/libs.versions.toml` builds, uploads to Play internal testing and tags `vX.Y.Z`. See
+  [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
+  app's minSdk, so never set `versionCode` by hand.
+- CI (`.github/workflows/ci.yml`) assembles, lints and unit tests. On a pull request it only runs
+  the modules the change reaches, worked out by `.github/scripts/affected_tasks.py` from
+  `settings.gradle.kts` and each module's `build.gradle.kts`. A change outside every module (the
+  version catalog, `build-logic/`, root build files, the workflow) runs everything, except the
+  documentation and metadata paths in the script's `IGNORED` list.
+- A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
+  (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
+  `kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
+- Dependabot opens dependency pull requests against `dev` daily.
+
+## Conventions
+
+- New modules apply the convention plugins (`spacex.android.library`, `spacex.android.compose`,
+  `spacex.hilt`) instead of configuring Android, Compose or Hilt by hand. SDK levels and every
+  dependency version belong in the version catalog.
+- Hilt uses KSP, and ViewModels are `@HiltViewModel`.
+- UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
+  `:core:ui`, wrapped in `SpaceXTheme`.
+- Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
+- Comments explain why, in full sentences, and public classes get a short KDoc. Match the style of
+  the file being edited.
