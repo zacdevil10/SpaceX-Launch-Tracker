@@ -10,8 +10,8 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
-import uk.co.zac_h.spacex.network.ApiResult
-import uk.co.zac_h.spacex.network.TooManyRequestsException
+import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import kotlin.time.Duration.Companion.minutes
 
 class RefresherTest {
