@@ -1,4 +1,4 @@
-package uk.co.zac_h.spacex.feature.settings
+package uk.co.zac_h.spacex.core.data.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -14,7 +14,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object SettingsModule {
+object DataStoreModule {
 
     @Singleton
     @Provides
