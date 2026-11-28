@@ -47,6 +47,8 @@ import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
+import uk.co.zac_h.spacex.core.xr.isSpatialUiEnabled
+import uk.co.zac_h.spacex.core.xr.isXrDevice
 import uk.co.zac_h.spacex.debug.DebugTools
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.AssetDetailScreen

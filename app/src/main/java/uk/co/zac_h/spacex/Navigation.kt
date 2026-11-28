@@ -38,12 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
-import androidx.xr.compose.material3.SpaceToggleButton
 import uk.co.zac_h.spacex.core.common.R
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerHeader
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem
+import uk.co.zac_h.spacex.core.xr.SpaceToggle
 
 @Composable
 fun SpaceXPermanentNavigationDrawerContent(
@@ -218,7 +218,7 @@ fun SpaceXNavigationRail(
                 }
             )
             // On a headset, moves the app into Full Space, where the rail floats beside it.
-            if (showSpaceToggle) SpaceToggleButton()
+            if (showSpaceToggle) SpaceToggle()
         }
         Column(
             modifier = Modifier

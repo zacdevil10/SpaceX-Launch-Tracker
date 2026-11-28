@@ -65,6 +65,8 @@ dependencies {
     implementation(project(":network"))
     implementation(project(":core:wearsync"))
     implementation(project(":core:notifications"))
+    // Spatial UI on Android XR headsets
+    implementation(project(":core:xr"))
 
     // Sends upcoming launches to the watch app over the Wear Data Layer
     implementation(libs.play.services.wearable)
@@ -85,10 +87,6 @@ dependencies {
     implementation(libs.androidx.navigationevent.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
-
-    // Android XR: spatial navigation and the Home Space / Full Space switch
-    implementation(libs.androidx.xr.compose)
-    implementation(libs.androidx.xr.compose.material3)
 
     testImplementation(libs.junit)
 
