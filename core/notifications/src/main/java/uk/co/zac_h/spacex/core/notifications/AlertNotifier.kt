@@ -19,7 +19,10 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Posts launch alerts on two channels, so people can mute reminders or changes on their own. */
+/**
+ * Posts launch alerts on two channels, so people can mute reminders or changes on their own, and
+ * on a third silent channel during quiet hours.
+ */
 @Singleton
 class AlertNotifier @Inject constructor(
     @ApplicationContext private val context: Context
@@ -39,14 +42,23 @@ class AlertNotifier @Inject constructor(
                     .setName("Launch changes")
                     .setDescription("When a launch is scrubbed or moves to a new date")
                     .build(),
+                // Low importance: shows in the shade with no sound, vibration or heads-up.
+                NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)
+                    .setName("Quiet hours")
+                    .setDescription("Alerts that arrive during your quiet hours, shown silently")
+                    .build(),
             )
         )
     }
 
-    /** Shows [alert]. Does nothing when the app may not post notifications. */
-    fun show(alert: LaunchAlert, now: Instant) {
+    /**
+     * Shows [alert], silently when [quiet]. Does nothing when the app may not post notifications.
+     */
+    fun show(alert: LaunchAlert, now: Instant, quiet: Boolean = false) {
         if (!canPost()) return
         createChannels()
+        // The quiet channel must not bring back a kind of alert the user muted in system settings.
+        if (quiet && isChannelOff(channelFor(alert.type))) return
 
         val text = alertText(
             alert = alert,
@@ -56,7 +68,7 @@ class AlertNotifier @Inject constructor(
             now = now,
         )
 
-        val notification = NotificationCompat.Builder(context, channelFor(alert.type))
+        val notification = NotificationCompat.Builder(context, if (quiet) CHANNEL_QUIET else channelFor(alert.type))
             .setSmallIcon(R.drawable.ic_notification_rocket)
             .setContentTitle(text.title)
             .setContentText(text.body)
@@ -65,7 +77,8 @@ class AlertNotifier @Inject constructor(
                 if (alert.type == AlertType.REMINDER) NotificationCompat.CATEGORY_REMINDER
                 else NotificationCompat.CATEGORY_EVENT
             )
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
+            .setSilent(quiet)
             .setWhen(alert.sentAt.toEpochMilli())
             .setShowWhen(true)
             .setAutoCancel(true)
@@ -85,6 +98,9 @@ class AlertNotifier @Inject constructor(
             // Permission revoked between the check and the post.
         }
     }
+
+    private fun isChannelOff(id: String): Boolean =
+        manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE
 
     private fun canPost(): Boolean {
         if (!manager.areNotificationsEnabled()) return false
@@ -118,6 +134,7 @@ class AlertNotifier @Inject constructor(
     companion object {
         const val CHANNEL_REMINDERS = "launch_reminders"
         const val CHANNEL_CHANGES = "launch_changes"
+        const val CHANNEL_QUIET = "launch_quiet"
 
         /** The app's deep link for a launch. The app's DeepLinks parses it. */
         fun launchLink(launchId: String): String = "https://spacex.zac-h.co.uk/launch/$launchId"
