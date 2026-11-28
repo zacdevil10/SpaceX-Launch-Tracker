@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex.feature.starlink.xr
 
+import android.annotation.SuppressLint
 import androidx.annotation.MainThread
 import androidx.xr.runtime.Session
 import androidx.xr.runtime.math.Quaternion
@@ -70,7 +71,9 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
         earthMaterial = KhronosUnlitMaterial.create(session, AlphaMode.OPAQUE).apply {
             texture?.let { setBaseColorTexture(it) }
         }
-        markerMaterial = KhronosUnlitMaterial.create(session, AlphaMode.OPAQUE)
+        markerMaterial = KhronosUnlitMaterial.create(session, AlphaMode.OPAQUE).apply {
+            setBaseColorFactor(Vector4(1f, 1f, 1f, 1f))
+        }
         orbitMaterial = KhronosUnlitMaterial.create(session, AlphaMode.OPAQUE).apply {
             setBaseColorFactor(Vector4(1f, 1f, 1f, 1f))
         }
@@ -197,8 +200,15 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
     }
 
     private class Shown(val entity: MeshEntity, val mesh: CustomMesh, val buffer: MeshBuffer) {
+        // The entity borrows the mesh until it is disposed, and closing a borrowed mesh aborts
+        // the process. Detaching alone does not release it, and the markers are rebuilt on every
+        // position update, so they cannot wait for the entity to be reclaimed. dispose() is
+        // deprecated and restricted to androidx.xr, but it is the only way to release the mesh
+        // before closing it.
+        @SuppressLint("RestrictedApi")
+        @Suppress("DEPRECATION")
         fun close() {
-            entity.parent = null
+            entity.dispose()
             mesh.close()
             buffer.close()
         }
