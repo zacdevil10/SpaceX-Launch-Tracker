@@ -6,7 +6,6 @@
     <string name="menu_vehicles">Vehicles</string>
 
     <!-- Vehicle List Item -->
-    <string name="vehicle_list_item_specs_button_label">Specs</string>
 
     <!-- Rocket Details -->
     <string name="rocket_details_success_rate_label">Launch Success Rate</string>
