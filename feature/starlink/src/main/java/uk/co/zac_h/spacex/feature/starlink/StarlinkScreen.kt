@@ -66,19 +66,38 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-/** An interactive globe with every Starlink satellite where it is right now. */
+/** How [StarlinkScreen] lays itself out. */
+enum class StarlinkLayout {
+    /** The globe or the list, with a toggle between them. */
+    Standard,
+
+    /**
+     * Just the list, with the header, speed controls and selected satellite above it, for when the
+     * globe is drawn somewhere else, such as in 3D beside this panel on Android XR.
+     */
+    ListOnly
+}
+
+/**
+ * An interactive globe with every Starlink satellite where it is right now.
+ *
+ * @param action shown beside the mode toggle or header, such as a button to switch to 3D.
+ */
 @Composable
 fun StarlinkScreen(
     modifier: Modifier = Modifier,
-    viewModel: StarlinkViewModel = hiltViewModel()
+    viewModel: StarlinkViewModel = hiltViewModel(),
+    layout: StarlinkLayout = StarlinkLayout.Standard,
+    action: (@Composable () -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val mode by viewModel.mode.collectAsStateWithLifecycle()
 
     Box(modifier = modifier.fillMaxSize()) {
-        when (mode) {
-            StarlinkMode.Globe -> GlobeMode(viewModel = viewModel, uiState = uiState)
-            StarlinkMode.List -> if (uiState.satelliteCount > 0) ListMode(viewModel = viewModel)
+        when {
+            layout == StarlinkLayout.ListOnly -> ListOnlyMode(viewModel = viewModel, uiState = uiState, action = action)
+            mode == StarlinkMode.Globe -> GlobeMode(viewModel = viewModel, uiState = uiState, action = action)
+            uiState.satelliteCount > 0 -> ListMode(viewModel = viewModel, action = action)
         }
 
         if (uiState.satelliteCount == 0) {
@@ -92,7 +111,7 @@ fun StarlinkScreen(
 }
 
 @Composable
-private fun GlobeMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState) {
+private fun GlobeMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState, action: (@Composable () -> Unit)?) {
     val tapRadius = with(LocalDensity.current) { 24.dp.toPx() }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -109,7 +128,10 @@ private fun GlobeMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState) {
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ModeToggle(mode = StarlinkMode.Globe, onMode = viewModel::setMode)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeToggle(mode = StarlinkMode.Globe, onMode = viewModel::setMode)
+                action?.invoke()
+            }
             StarlinkHeader(
                 modifier = Modifier,
                 uiState = uiState,
@@ -137,32 +159,69 @@ private fun GlobeMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState) {
 }
 
 @Composable
-private fun ListMode(viewModel: StarlinkViewModel) {
+private fun ListMode(viewModel: StarlinkViewModel, action: (@Composable () -> Unit)?) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ModeToggle(mode = StarlinkMode.List, onMode = viewModel::setMode)
+            action?.invoke()
+        }
+        SatelliteList(viewModel = viewModel, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ListOnlyMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState, action: (@Composable () -> Unit)?) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StarlinkHeader(
+                    modifier = Modifier.weight(1f),
+                    uiState = uiState,
+                    frames = viewModel.frames,
+                    onRetry = { viewModel.refresh(force = true) }
+                )
+                action?.invoke()
+            }
+            SpeedControls(
+                speed = uiState.speed,
+                isLive = uiState.isLive,
+                onSpeed = viewModel::setSpeed,
+                onLive = viewModel::goLive
+            )
+            SelectedSatellite(frames = viewModel.frames, onClose = viewModel::clearSelection)
+        }
+        if (uiState.satelliteCount > 0) SatelliteList(viewModel = viewModel, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun SatelliteList(viewModel: StarlinkViewModel, modifier: Modifier) {
     val listState by viewModel.listState.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val expandedId by viewModel.expandedId.collectAsStateWithLifecycle()
     val details by viewModel.expandedDetails.collectAsStateWithLifecycle()
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        ModeToggle(
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
-            mode = StarlinkMode.List,
-            onMode = viewModel::setMode
-        )
-        SatelliteListScreen(
-            state = listState,
-            filter = filter,
-            expandedId = expandedId,
-            details = details,
-            onQuery = viewModel::setQuery,
-            onToggleShell = viewModel::toggleShell,
-            onCountry = viewModel::setCountry,
-            onClearFilters = viewModel::clearFilters,
-            onToggleExpanded = viewModel::toggleExpanded,
-            onShowOnGlobe = viewModel::showOnGlobe,
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp)
-        )
-    }
+    SatelliteListScreen(
+        modifier = modifier,
+        state = listState,
+        filter = filter,
+        expandedId = expandedId,
+        details = details,
+        onQuery = viewModel::setQuery,
+        onToggleShell = viewModel::toggleShell,
+        onCountry = viewModel::setCountry,
+        onClearFilters = viewModel::clearFilters,
+        onToggleExpanded = viewModel::toggleExpanded,
+        onShowOnGlobe = viewModel::showOnGlobe,
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp)
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

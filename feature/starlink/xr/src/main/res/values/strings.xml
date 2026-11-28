@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starlink_xr_view_in_3d">View in 3D</string>
+    <string name="starlink_xr_exit_3d">Exit 3D</string>
+</resources>

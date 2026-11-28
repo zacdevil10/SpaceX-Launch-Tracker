@@ -8,7 +8,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -72,6 +74,20 @@ class StarlinkViewModel @Inject constructor(
         .map { entities -> Constellation(entities.map { it.toSatellite() }) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Each satellite's shell, in the same order as [SatelliteFrame.positions]. */
+    val shells: StateFlow<List<Shell>?> = constellation
+        .map { it?.satellites?.map { satellite -> satellite.shell() } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _globeFocus = MutableSharedFlow<Double>(extraBufferCapacity = 1)
+
+    /**
+     * Longitudes for a globe drawn elsewhere, such as the 3D one on Android XR, to turn towards when
+     * a satellite is picked from the list. The phone globe turns its [camera] instead.
+     */
+    val globeFocus: SharedFlow<Double> = _globeFocus
 
     /**
      * Satellite positions at the simulated time, recomputed every
@@ -219,6 +235,11 @@ class StarlinkViewModel @Inject constructor(
         selectedId.value = constellation.value?.satellites?.getOrNull(index)?.noradId
     }
 
+    /** Selects the satellite at [index] in [SatelliteFrame.positions], or clears it for -1. */
+    fun selectIndex(index: Int) {
+        selectedId.value = constellation.value?.satellites?.getOrNull(index)?.noradId
+    }
+
     fun clearSelection() {
         selectedId.value = null
     }
@@ -256,6 +277,7 @@ class StarlinkViewModel @Inject constructor(
         if (constellation != null && index >= 0) {
             constellation.fix(index, simulation.value.timeAt(clock.now()))?.let {
                 camera.lookAt(it.position.latitude, it.position.longitude)
+                _globeFocus.tryEmit(it.position.longitude)
             }
         }
         _mode.value = StarlinkMode.Globe

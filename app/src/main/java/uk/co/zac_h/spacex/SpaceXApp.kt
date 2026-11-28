@@ -56,7 +56,7 @@ import uk.co.zac_h.spacex.feature.launch.LaunchDetailScreen
 import uk.co.zac_h.spacex.feature.launch.LaunchesScreen
 import uk.co.zac_h.spacex.feature.settings.SettingsScreen
 import uk.co.zac_h.spacex.feature.settings.company.CompanyScreen
-import uk.co.zac_h.spacex.feature.starlink.StarlinkScreen
+import uk.co.zac_h.spacex.feature.starlink.xr.AdaptiveStarlinkScreen
 
 @Composable
 fun SpaceXApp(
@@ -394,7 +394,7 @@ fun SpaceXNavHost(
         }
         entry<StarlinkKey> {
             Pane(isTablet = isTablet()) {
-                StarlinkScreen()
+                AdaptiveStarlinkScreen()
             }
         }
         entry<CompanyKey> {
