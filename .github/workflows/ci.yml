@@ -37,7 +37,7 @@ jobs:
 
       - name: Unit tests
         # :network has no product flavours, so its tests run under testDebugUnitTest.
-        run: ./gradlew testDevDebugUnitTest :network:testDebugUnitTest :core:model:test :core:data:testDebugUnitTest :core:billing:testDebugUnitTest :core:wearsync:test :wear:testDebugUnitTest :feature:launch:testDebugUnitTest
+        run: ./gradlew testDevDebugUnitTest :network:testDebugUnitTest :core:model:test :core:data:testDebugUnitTest :core:billing:testDebugUnitTest :core:wearsync:test :core:notifications:testDebugUnitTest :wear:testDebugUnitTest :feature:launch:testDebugUnitTest
 
       - name: Upload lint and test reports
         if: always()

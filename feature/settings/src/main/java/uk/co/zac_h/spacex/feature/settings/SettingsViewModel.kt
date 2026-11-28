@@ -17,21 +17,25 @@ import uk.co.zac_h.spacex.core.billing.TipJar
 import uk.co.zac_h.spacex.core.billing.TipJarState
 import uk.co.zac_h.spacex.core.data.SettingsRepository
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
+import uk.co.zac_h.spacex.core.notifications.StagingAlerts
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     val repository: SettingsRepository,
-    private val tipJar: TipJar
+    private val tipJar: TipJar,
+    private val stagingAlerts: StagingAlerts
 ) : ViewModel() {
 
     val settingsUiState: StateFlow<SettingsUiState> = combine(
         repository.darkThemeConfigFlow,
-        repository.useDynamicColorFlow
-    ) { darkThemeConfig, useDynamicColor ->
+        repository.useDynamicColorFlow,
+        stagingAlerts.isSubscribed
+    ) { darkThemeConfig, useDynamicColor, stagingSubscribed ->
         SettingsUiState(
             useDynamicColor = useDynamicColor,
-            darkThemeConfig = darkThemeConfig
+            darkThemeConfig = darkThemeConfig,
+            stagingAlerts = if (stagingAlerts.isAvailable) stagingSubscribed else null
         )
     }.stateIn(
         scope = viewModelScope,
@@ -59,6 +63,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun updateStagingAlerts(subscribed: Boolean) {
+        viewModelScope.launch {
+            stagingAlerts.setSubscribed(subscribed)
+        }
+    }
+
     fun updateDynamicColorPreferences(useDynamicColor: Boolean) {
         viewModelScope.launch {
             repository.setDynamicColorPreferences(useDynamicColor)
@@ -73,5 +83,7 @@ class SettingsViewModel @Inject constructor(
 
 data class SettingsUiState(
     val useDynamicColor: Boolean = true,
-    val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM
+    val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
+    /** Whether the dev build is on the staging alert topics; null where there's no switch. */
+    val stagingAlerts: Boolean? = null
 )
