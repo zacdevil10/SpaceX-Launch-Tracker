@@ -40,6 +40,18 @@
 
             <tools:validation testUrl="https://spacex.zac-h.co.uk" />
         </activity>
+
+        <!-- WorkManager is set up in App, with Hilt's worker factory. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>
