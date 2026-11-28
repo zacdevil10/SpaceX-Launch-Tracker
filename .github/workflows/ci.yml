@@ -30,10 +30,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug builds
-        run: ./gradlew assembleDevDebug assembleProdDebug
+        run: ./gradlew assembleDevDebug assembleProdDebug :wear:assembleDebug
 
       - name: Lint
-        run: ./gradlew lintDevDebug
+        run: ./gradlew lintDevDebug :wear:lintDebug
 
       - name: Unit tests
         # :network, :core:data and :feature:starlink have no product flavours, so their tests run under testDebugUnitTest.
