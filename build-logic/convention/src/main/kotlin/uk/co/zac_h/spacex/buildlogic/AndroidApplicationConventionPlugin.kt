@@ -5,7 +5,10 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** An Android app module. The module itself still sets its id, version, build types and flavors. */
+/**
+ * An Android app module, with its versionName and versionCode from the catalog's appVersion. The
+ * module itself still sets its id, build types and flavors.
+ */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.application")
@@ -13,6 +16,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         extensions.configure<ApplicationExtension> {
             configureKotlinAndroid(this)
             defaultConfig.targetSdk = libs.intVersion("targetSdk")
+            defaultConfig.versionName = appVersion
+            defaultConfig.versionCode = versionCode(libs.intVersion("minSdk"), appVersion)
         }
     }
 }
