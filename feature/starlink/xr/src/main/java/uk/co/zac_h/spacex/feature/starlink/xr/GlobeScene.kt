@@ -124,8 +124,9 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
         markerMaterial?.close()
         orbitMaterial?.close()
         texture?.close()
-        pivot.dispose()
-        root.dispose()
+        // Entities are reclaimed once detached; dispose() is restricted to androidx.xr.
+        pivot.parent = null
+        root.parent = null
     }
 
     /** Builds a mesh entity for [data] under the pivot, then removes the one it replaces. */
@@ -197,7 +198,7 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
 
     private class Shown(val entity: MeshEntity, val mesh: CustomMesh, val buffer: MeshBuffer) {
         fun close() {
-            entity.dispose()
+            entity.parent = null
             mesh.close()
             buffer.close()
         }
