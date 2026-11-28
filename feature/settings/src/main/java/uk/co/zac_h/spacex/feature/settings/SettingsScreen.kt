@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -57,6 +58,7 @@ import uk.co.zac_h.spacex.core.ui.supportsDynamicTheming
 fun SettingsScreen(
     navigateUp: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenDebugTools: (() -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
@@ -101,7 +103,8 @@ fun SettingsScreen(
         },
         onOpenNotificationSettings = {
             context.startActivity(viewModel.notificationSettingsIntent)
-        }
+        },
+        onOpenDebugTools = onOpenDebugTools
     )
 }
 
@@ -127,6 +130,8 @@ fun SettingsScreen(
     showAllowNotifications: Boolean = false,
     onChangeAlert: (alert: AlertKind, on: Boolean) -> Unit = { _, _ -> },
     onOpenNotificationSettings: () -> Unit = {},
+    /** Opens the debug tools. Null, and the row hidden, in release builds. */
+    onOpenDebugTools: (() -> Unit)? = null,
     supportDynamicColor: Boolean = supportsDynamicTheming()
 ) {
     Scaffold(
@@ -197,6 +202,10 @@ fun SettingsScreen(
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.DARK) }
                 )
             }
+            onOpenDebugTools?.let {
+                SettingsSectionTitle(text = "Developer")
+                DebugToolsRow(onClick = it)
+            }
         }
     }
 }
@@ -249,6 +258,24 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
         TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) {
             Text("Allow in system settings")
         }
+    }
+}
+
+/** Opens the debug tools screen. Debug builds only. */
+@Composable
+private fun DebugToolsRow(onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text("Debug tools")
+        Text(
+            text = "Switch the Launch Library server. Debug builds only.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
