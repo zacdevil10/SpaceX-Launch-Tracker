@@ -48,6 +48,7 @@ import uk.co.zac_h.feature.news.NewsScreen
 import uk.co.zac_h.spacex.core.notifications.AlertRules
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
+import uk.co.zac_h.spacex.debug.DebugTools
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.AssetDetailScreen
 import uk.co.zac_h.spacex.feature.launch.LaunchDetailScreen
@@ -393,7 +394,19 @@ fun SpaceXNavHost(
         }
         entry<SettingsKey> {
             Pane(isTablet = isTablet()) {
-                SettingsScreen(navigateUp = { topLevelBackStack.removeLast() })
+                SettingsScreen(
+                    navigateUp = { topLevelBackStack.removeLast() },
+                    onOpenDebugTools = if (DebugTools.IS_AVAILABLE) {
+                        { topLevelBackStack.add(DebugToolsKey) }
+                    } else null
+                )
+            }
+        }
+        if (DebugTools.IS_AVAILABLE) {
+            entry<DebugToolsKey> {
+                Pane(isTablet = isTablet()) {
+                    DebugTools.Screen(navigateUp = { topLevelBackStack.removeLast() })
+                }
             }
         }
     }

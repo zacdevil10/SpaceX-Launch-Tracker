@@ -7,6 +7,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,6 +58,7 @@ import uk.co.zac_h.spacex.core.ui.supportsDynamicTheming
 fun SettingsScreen(
     navigateUp: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenDebugTools: (() -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
@@ -73,7 +75,8 @@ fun SettingsScreen(
         tipJar = tipJar,
         tipEvent = tipEvent,
         onTip = { tip -> context.findActivity()?.let { viewModel.tip(it, tip) } },
-        onChangeStagingAlerts = viewModel::updateStagingAlerts
+        onChangeStagingAlerts = viewModel::updateStagingAlerts,
+        onOpenDebugTools = onOpenDebugTools
     )
 }
 
@@ -86,6 +89,8 @@ fun SettingsScreen(
     onChangeDarkThemeConfig: (darkThemeConfig: DarkThemeConfig) -> Unit,
     modifier: Modifier = Modifier,
     onChangeStagingAlerts: (subscribed: Boolean) -> Unit = {},
+    /** Opens the debug tools. Null, and the row hidden, in release builds. */
+    onOpenDebugTools: (() -> Unit)? = null,
     supportDynamicColor: Boolean = supportsDynamicTheming(),
     tipJar: TipJarState = TipJarState.Loading,
     tipEvent: TipEvent? = null,
@@ -144,10 +149,13 @@ fun SettingsScreen(
             }
             SettingsSectionTitle(text = "Support the App")
             SupportSection(tipJar = tipJar, tipEvent = tipEvent, onTip = onTip)
-            settings.stagingAlerts?.let { subscribed ->
+            if (settings.stagingAlerts != null || onOpenDebugTools != null) {
                 SettingsSectionTitle(text = "Developer")
+            }
+            settings.stagingAlerts?.let { subscribed ->
                 StagingAlertsRow(subscribed = subscribed, onChange = onChangeStagingAlerts)
             }
+            onOpenDebugTools?.let { DebugToolsRow(onClick = it) }
         }
     }
 }
@@ -270,6 +278,24 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+/** Opens the debug tools screen. Debug builds only. */
+@Composable
+private fun DebugToolsRow(onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text("Debug tools")
+        Text(
+            text = "Switch the Launch Library server. Debug builds only.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 /** A section heading, such as Theme. */
