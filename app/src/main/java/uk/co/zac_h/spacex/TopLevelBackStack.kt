@@ -15,11 +15,14 @@ import androidx.compose.runtime.MutableState
  * @param startRoute the destination the app opens on.
  * @param stacks the back stack for each top-level destination. Each must hold at least its root.
  * @param currentRoute holds the selected top-level destination.
+ * @param isOverlay true for an entry that opens over whichever destination is showing, such as
+ *   Settings. Choosing a destination closes it, and anything it opened, wherever it was open.
  */
 class TopLevelBackStack<R : Any, T : Any>(
     val startRoute: R,
     private val stacks: Map<R, MutableList<T>>,
     private val currentRoute: MutableState<R>,
+    private val isOverlay: (T) -> Boolean = { false },
 ) {
 
     init {
@@ -49,10 +52,24 @@ class TopLevelBackStack<R : Any, T : Any>(
     private val currentStack: MutableList<T>
         get() = stacks[currentRoute.value] ?: stacks.getValue(startRoute)
 
-    /** Switches to [route], keeping the history of the destination being left. */
+    /**
+     * Switches to [route], keeping the history of the destination being left. An overlay closes,
+     * so choosing a destination from under Settings shows that destination, including the one
+     * Settings was opened over.
+     */
     fun selectTopLevel(route: R) {
         require(route in stacks) { "No back stack for $route" }
+        closeOverlays()
         currentRoute.value = route
+    }
+
+    /** Removes each overlay, and everything above it, from every destination's stack. */
+    private fun closeOverlays() {
+        stacks.values.forEach { stack ->
+            // A stack's root is never an overlay, so the search starts above it.
+            val overlay = (1..stack.lastIndex).firstOrNull { isOverlay(stack[it]) } ?: return@forEach
+            while (stack.size > overlay) stack.removeAt(stack.lastIndex)
+        }
     }
 
     /** Adds [entry] on top of the current destination's stack, unless it's already on top. */
