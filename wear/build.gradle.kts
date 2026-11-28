@@ -32,6 +32,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.compose.activity)
 
+    // Next-launch tile and countdown complication
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.protolayout)
+    implementation(libs.androidx.wear.protolayout.material)
+    implementation(libs.androidx.wear.complications.data.source.ktx)
+    implementation(libs.androidx.concurrent.futures.ktx)
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.wear.compose.material3)
     implementation(libs.androidx.wear.compose.foundation)
