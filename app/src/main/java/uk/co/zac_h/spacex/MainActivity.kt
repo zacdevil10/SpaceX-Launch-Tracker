@@ -27,8 +27,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.feature.settings.DarkThemeConfig
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
 @AndroidEntryPoint

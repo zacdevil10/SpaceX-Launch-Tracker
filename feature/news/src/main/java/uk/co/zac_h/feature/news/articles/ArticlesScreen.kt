@@ -13,7 +13,6 @@ import androidx.paging.compose.itemKey
 import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.common.pagingFooter
 import uk.co.zac_h.spacex.core.common.utils.convertDate
-import uk.co.zac_h.spacex.core.common.utils.toMillis
 import uk.co.zac_h.spacex.core.ui.Article
 
 private val ArticleMinWidth = 360.dp
@@ -47,7 +46,7 @@ fun ArticlesScreen(
                         url = article.url,
                         image = article.image,
                         site = article.site,
-                        published = article.published.toMillis()?.convertDate()
+                        published = article.published?.convertDate()
                     )
                 }
             }

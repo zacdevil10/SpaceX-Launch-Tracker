@@ -11,7 +11,7 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
-    implementation(project(":network"))
+    implementation(project(":core:data"))
 
     implementation(libs.androidx.viewmodel)
 

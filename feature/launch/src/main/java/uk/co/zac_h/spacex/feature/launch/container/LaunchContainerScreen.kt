@@ -32,14 +32,14 @@ import uk.co.zac_h.spacex.feature.launch.container.cores.LaunchCoresScreen
 import uk.co.zac_h.spacex.feature.launch.container.crew.LaunchCrewScreen
 import uk.co.zac_h.spacex.feature.launch.container.details.LaunchDetailsScreen
 import uk.co.zac_h.spacex.feature.launch.container.news.LaunchNewsScreen
-import uk.co.zac_h.spacex.network.dto.news.ArticleResponse
+import uk.co.zac_h.spacex.core.model.Article
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun LaunchContainerScreen(
     modifier: Modifier = Modifier,
     launch: LaunchItem,
-    articles: LazyPagingItems<ArticleResponse>,
+    articles: LazyPagingItems<Article>,
     isFullscreen: Boolean = true,
     navigateUp: () -> Unit = {}
 ) {

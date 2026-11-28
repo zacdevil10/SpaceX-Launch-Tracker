@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import uk.co.zac_h.spacex.feature.settings.SettingsRepository
+import uk.co.zac_h.spacex.core.data.SettingsRepository
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 import javax.inject.Inject
 

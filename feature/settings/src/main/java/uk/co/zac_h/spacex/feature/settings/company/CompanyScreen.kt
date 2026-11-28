@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.model.Company
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LabelValue
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -91,7 +92,7 @@ fun CompanyDetails(
         )
         Spacer(modifier = Modifier.height(48.dp))
         company.description?.let { Text(text = it) }
-        company.website?.let {
+        company.websiteUrl?.let {
             Button(
                 modifier = Modifier
                     .padding(top = 16.dp)
@@ -106,7 +107,7 @@ fun CompanyDetails(
                 Text(text = "Website")
             }
         }
-        company.wiki?.let {
+        company.wikiUrl?.let {
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -126,7 +127,7 @@ fun CompanyDetails(
                 modifier = Modifier
                     .padding(top = 16.dp),
                 label = stringResource(id = R.string.founded_label),
-                value = it
+                value = it.toString()
             )
         }
         company.administrator?.let {
@@ -153,10 +154,10 @@ fun CompanyContentPreview() {
                     name = "SpaceX",
                     description = "Description",
                     administrator = "Admin",
-                    foundingYear = "2002",
+                    foundingYear = 2002,
                     totalLaunchCount = 800,
-                    website = "url",
-                    wiki = "wiki_url"
+                    websiteUrl = "url",
+                    wikiUrl = "wiki_url"
                 )
             ),
             retry = {}
