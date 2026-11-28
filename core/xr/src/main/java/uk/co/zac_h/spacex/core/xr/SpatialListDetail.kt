@@ -175,7 +175,9 @@ private class SpatialListDetailScene<T : Any>(
     }
 }
 
+// Together the panels take the footprint of the app's own panel (1024 x 640dp), so the pair and
+// the rail beside it stay in view where that panel was.
 private val PanelGap = 24.dp
-private val ListPanelWidth = 560.dp
-private val DetailPanelWidth = 760.dp
-private val PanelHeight = 720.dp
+private val ListPanelWidth = 400.dp
+private val DetailPanelWidth = 600.dp
+private val PanelHeight = 640.dp
