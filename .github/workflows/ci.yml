@@ -36,8 +36,8 @@ jobs:
         run: ./gradlew lintDevDebug :wear:lintDebug
 
       - name: Unit tests
-        # :network, :core:data and :feature:starlink have no product flavours, so their tests run under testDebugUnitTest.
-        run: ./gradlew testDevDebugUnitTest :network:testDebugUnitTest :core:model:test :core:data:testDebugUnitTest :core:orbit:test :feature:starlink:testDebugUnitTest
+        # :network, :core:data, :feature:starlink and :wear have no product flavours, so their tests run under testDebugUnitTest.
+        run: ./gradlew testDevDebugUnitTest :network:testDebugUnitTest :core:model:test :core:data:testDebugUnitTest :core:orbit:test :core:wearsync:test :feature:starlink:testDebugUnitTest :wear:testDebugUnitTest
 
       - name: Upload lint and test reports
         if: always()
