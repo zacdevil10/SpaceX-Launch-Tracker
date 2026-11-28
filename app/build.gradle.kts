@@ -12,8 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "uk.co.zac_h.spacex"
-        versionCode = 260020000
-        versionName = "2.0.0"
+        // versionCode and versionName come from appVersion in the version catalog.
     }
     buildTypes {
         release {
