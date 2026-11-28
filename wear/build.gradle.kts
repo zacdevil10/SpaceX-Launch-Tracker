@@ -41,5 +41,4 @@ dependencies {
     debugImplementation(libs.androidx.wear.compose.ui.tooling)
 
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
 }

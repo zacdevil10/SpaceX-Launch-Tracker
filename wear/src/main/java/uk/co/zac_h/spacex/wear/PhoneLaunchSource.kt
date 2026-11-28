@@ -34,7 +34,6 @@ class PhoneLaunchSource(context: Context) {
      * any), then each new one the phone sends.
      */
     val upcomingLaunches: Flow<UpcomingLaunchesPayload?> = callbackFlow {
-        Log.d(TAG, "Listening for launches from the phone")
         val listener = DataClient.OnDataChangedListener { events ->
             events.filter { it.type == DataEvent.TYPE_CHANGED }
                 .mapNotNull { it.dataItem.toPayload() }
@@ -47,7 +46,6 @@ class PhoneLaunchSource(context: Context) {
             // On a watch that has never been paired this call can hang without failing, so give
             // up after a few seconds and show the "open the phone app" prompt. The listener
             // still delivers the phone's launches whenever they arrive.
-            Log.d(TAG, "Reading stored launches")
             val buffer = withTimeoutOrNull(STORED_ITEM_TIMEOUT) {
                 dataClient.getDataItems(itemUri, DataClient.FILTER_LITERAL).await()
             }
@@ -59,11 +57,7 @@ class PhoneLaunchSource(context: Context) {
                     it.release()
                 }
             }
-            if (buffer == null) {
-                Log.w(TAG, "Timed out reading stored launches")
-            } else {
-                Log.d(TAG, "Read stored launches: ${stored?.launches?.size ?: "none"}")
-            }
+            if (buffer == null) Log.w(TAG, "Timed out reading stored launches")
             send(stored)
         } catch (e: CancellationException) {
             throw e
