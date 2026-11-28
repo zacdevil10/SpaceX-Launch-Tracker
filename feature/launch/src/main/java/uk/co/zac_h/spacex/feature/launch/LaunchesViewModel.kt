@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.common.ListPosition
 import uk.co.zac_h.spacex.core.data.LaunchRepository
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import javax.inject.Inject
 
 @HiltViewModel

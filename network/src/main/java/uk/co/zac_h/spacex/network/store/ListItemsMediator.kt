@@ -5,7 +5,7 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import uk.co.zac_h.spacex.core.database.ListItemEntity
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import kotlin.coroutines.cancellation.CancellationException
 
 /**

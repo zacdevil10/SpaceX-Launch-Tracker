@@ -23,25 +23,6 @@ const val API_THROTTLE = "api-throttle/"
 const val LAUNCH_LIBRARY_PAGE_SIZE = 50
 const val PREVIOUS_LAUNCHES_PAGE_SIZE = 20
 
-//CREW
-const val SPACEX_CREW_STATUS_IN_TRAINING = "In-Training"
-const val SPACEX_CREW_STATUS_ACTIVE = "Active"
-const val SPACEX_CREW_STATUS_INACTIVE = "Inactive"
-const val SPACEX_CREW_STATUS_RETIRED = "Retired"
-const val SPACEX_CREW_STATUS_DECEASED = "Deceased"
-const val SPACEX_CREW_LOST_IN_TRAINING = "Lost In Training"
-
-//Status
-const val SPACEX_IN_TRAINING = "In-Training"
-const val SPACEX_ACTIVE = "Active"
-const val SPACEX_INACTIVE = "Inactive"
-const val SPACEX_UNKNOWN = "Unknown"
-const val SPACEX_LOST = "Lost"
-const val SPACEX_RETIRED = "Retired"
-const val SPACEX_DECEASED = "Deceased"
-const val SPACEX_LOST_IN_TRAINING = "Lost In Training"
-const val SPACEX_UNDER_CONSTRUCTION = "Under construction"
-
 //endregion
 
 //region Spaceflight News

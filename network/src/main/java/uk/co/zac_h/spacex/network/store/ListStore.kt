@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
 import uk.co.zac_h.spacex.core.database.ListItemDao
 import uk.co.zac_h.spacex.core.database.ListItemEntity
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
 import uk.co.zac_h.spacex.network.retrofit.networkJson
 import kotlin.time.Duration
