@@ -31,10 +31,17 @@ android {
     productFlavors {
         create("prod") {
             dimension = "firebaseEnv"
+            buildConfigField("boolean", "STAGING_ALERTS", "false")
         }
         create("dev") {
             dimension = "firebaseEnv"
+            // Offers a switch in Settings for the staging Worker's test alerts.
+            buildConfigField("boolean", "STAGING_ALERTS", "true")
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 }
 
@@ -55,6 +62,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":network"))
     implementation(project(":core:wearsync"))
+    implementation(project(":core:notifications"))
 
     // Sends upcoming launches to the watch app over the Wear Data Layer
     implementation(libs.play.services.wearable)

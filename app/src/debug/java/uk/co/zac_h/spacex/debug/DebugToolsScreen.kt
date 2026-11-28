@@ -3,39 +3,43 @@ package uk.co.zac_h.spacex.debug
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import uk.co.zac_h.spacex.core.ui.ComponentPreviews
+import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.feature.settings.SettingsDialogThemeChooserRow
+import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
+import uk.co.zac_h.spacex.feature.settings.SettingsChoiceRow
 import uk.co.zac_h.spacex.network.LaunchLibraryEnvironment
 import kotlin.system.exitProcess
 
 @Composable
-fun DebugToolsDialog(
-    onDismiss: () -> Unit,
+fun DebugToolsScreen(
+    navigateUp: () -> Unit,
     viewModel: DebugToolsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    DebugToolsDialog(
+    DebugToolsScreen(
         state = state,
-        onDismiss = onDismiss,
+        navigateUp = navigateUp,
         onChangeLaunchLibraryEnvironment = { environment ->
             viewModel.setLaunchLibraryEnvironment(environment) { restartApp(context) }
         }
@@ -47,29 +51,36 @@ fun DebugToolsDialog(
  * [DebugToolsUiState], and a section below.
  */
 @Composable
-fun DebugToolsDialog(
+fun DebugToolsScreen(
     state: DebugToolsUiState?,
-    onDismiss: () -> Unit,
+    navigateUp: () -> Unit,
     onChangeLaunchLibraryEnvironment: (LaunchLibraryEnvironment) -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Debug tools") },
-        text = {
-            HorizontalDivider()
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                if (state != null) {
-                    LaunchLibraryEnvironmentSection(
-                        selected = state.launchLibraryEnvironment,
-                        onChange = onChangeLaunchLibraryEnvironment
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("OK") }
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            SpaceXAppBar(
+                label = "Debug tools",
+                navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                navigationIconAction = navigateUp
+            )
         }
-    )
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 16.dp)
+        ) {
+            if (state != null) {
+                LaunchLibraryEnvironmentSection(
+                    selected = state.launchLibraryEnvironment,
+                    onChange = onChangeLaunchLibraryEnvironment
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -77,15 +88,23 @@ private fun LaunchLibraryEnvironmentSection(
     selected: LaunchLibraryEnvironment,
     onChange: (LaunchLibraryEnvironment) -> Unit
 ) {
-    DebugToolsSectionTitle("Launch Library server")
+    Text(
+        text = "Launch Library server",
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)
+            .semantics { heading() }
+    )
     Text(
         text = "Switching clears the database and restarts the app.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
     )
     Column(Modifier.selectableGroup()) {
         LaunchLibraryEnvironment.entries.forEach { environment ->
-            SettingsDialogThemeChooserRow(
+            SettingsChoiceRow(
                 text = environment.label,
                 selected = environment == selected,
                 onClick = { onChange(environment) }
@@ -94,31 +113,20 @@ private fun LaunchLibraryEnvironmentSection(
     }
 }
 
-@Composable
-private fun DebugToolsSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-    )
-}
-
 /** Relaunches the app in a fresh process, so nothing from before the switch stays in memory. */
 private fun restartApp(context: Context) {
     val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
-    context.startActivity(
-        Intent.makeRestartActivityTask(intent.component)
-    )
+    context.startActivity(Intent.makeRestartActivityTask(intent.component))
     exitProcess(0)
 }
 
-@ComponentPreviews
+@DevicePreviews
 @Composable
-private fun DebugToolsDialogPreview() {
+private fun DebugToolsScreenPreview() {
     SpaceXTheme {
-        DebugToolsDialog(
+        DebugToolsScreen(
             state = DebugToolsUiState(launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT),
-            onDismiss = {},
+            navigateUp = {},
             onChangeLaunchLibraryEnvironment = {}
         )
     }

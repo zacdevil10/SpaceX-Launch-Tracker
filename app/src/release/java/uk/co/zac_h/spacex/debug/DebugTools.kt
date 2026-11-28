@@ -8,5 +8,5 @@ object DebugTools {
 
     @Suppress("UNUSED_PARAMETER")
     @Composable
-    fun Dialog(onDismiss: () -> Unit) = Unit
+    fun Screen(navigateUp: () -> Unit) = Unit
 }
