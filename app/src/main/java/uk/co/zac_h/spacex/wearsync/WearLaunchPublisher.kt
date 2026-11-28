@@ -2,6 +2,7 @@ package uk.co.zac_h.spacex.wearsync
 
 import android.content.Context
 import android.util.Log
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -77,8 +78,10 @@ class WearLaunchPublisher @Inject constructor(
             lastSent = payload
         } catch (e: CancellationException) {
             throw e
+        } catch (e: ApiException) {
+            // Expected on phones without the Wearable API: there is no watch, so no stack trace.
+            Log.i(TAG, "No watch to send upcoming launches to: ${e.message}")
         } catch (e: Exception) {
-            // No Play services, or the Wearable API is unavailable: there is no watch to update.
             Log.w(TAG, "Couldn't send upcoming launches to the watch", e)
         }
     }
