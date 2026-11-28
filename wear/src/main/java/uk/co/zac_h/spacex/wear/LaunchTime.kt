@@ -1,0 +1,33 @@
+package uk.co.zac_h.spacex.wear
+
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+/**
+ * A short countdown to [netEpochMillis] for a watch face sized label: "T-2d 4h", "T-3h 12m",
+ * "T-45m", or "Due" once the time has passed (Launch Library keeps a slipping launch upcoming).
+ */
+fun countdown(netEpochMillis: Long, nowEpochMillis: Long): String {
+    val left: Duration = (netEpochMillis - nowEpochMillis).milliseconds
+    if (left <= Duration.ZERO) return "Due"
+    return left.toComponents { days, hours, minutes, _, _ ->
+        when {
+            days > 0 -> "T-${days}d ${hours}h"
+            hours > 0 -> "T-${hours}h ${minutes}m"
+            // Round the last partial minute up, so "T-1m" shows until the time arrives.
+            else -> "T-${maxOf(1, minutes + if (left.inWholeSeconds % 60 > 0) 1 else 0)}m"
+        }
+    }
+}
+
+/** The launch time in [zone], such as "Sun 29 Nov, 04:39". */
+fun formatNet(
+    netEpochMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault()
+): String = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", locale)
+    .format(Instant.ofEpochMilli(netEpochMillis).atZone(zone))

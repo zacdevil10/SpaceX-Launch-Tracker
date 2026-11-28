@@ -25,6 +25,7 @@ dependencies {
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.compose.lifecycle.runtime)
+    implementation(libs.androidx.compose.lifecycle.viewmodel)
 
     // Receives upcoming launches from the phone over the Wear Data Layer
     implementation(libs.play.services.wearable)
@@ -34,6 +35,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.wear.compose.material3)
     implementation(libs.androidx.wear.compose.foundation)
+    implementation(libs.androidx.wear.compose.navigation)
     implementation(libs.androidx.compose.ui.toolingpreview)
     implementation(libs.androidx.wear.tooling.preview)
     debugImplementation(libs.androidx.wear.compose.ui.tooling)
