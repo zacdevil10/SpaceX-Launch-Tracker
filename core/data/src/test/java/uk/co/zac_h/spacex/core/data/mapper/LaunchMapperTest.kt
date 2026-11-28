@@ -2,12 +2,15 @@ package uk.co.zac_h.spacex.core.data.mapper
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uk.co.zac_h.spacex.core.model.CoreType
 import uk.co.zac_h.spacex.core.model.CrewStatus
+import uk.co.zac_h.spacex.core.model.NetPrecision
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
+import uk.co.zac_h.spacex.network.launchlibrary.model.NetPrecisionDto
 import java.time.Duration
 import java.time.Instant
 
@@ -84,6 +87,39 @@ class LaunchMapperTest {
     }
 
     @Test
+    fun `maps net precision, window and weather`() {
+        val launch = fixture().toLaunch()
+
+        assertEquals(NetPrecision.MINUTE, launch.netPrecision)
+        assertTrue(launch.hasExactNet)
+        assertEquals(Instant.parse("2026-11-29T04:39:00Z"), launch.windowStart)
+        assertEquals(Instant.parse("2026-11-29T08:39:00Z"), launch.windowEnd)
+        assertEquals(70, launch.weatherProbability)
+        assertEquals("Cumulus Clouds, Flight Through Precipitation", launch.weatherConcerns)
+    }
+
+    @Test
+    fun `a net precision coarser than an hour is not exact`() {
+        val launch = LaunchDetailedDto(
+            id = "x",
+            netPrecision = NetPrecisionDto(id = NetPrecision.MONTH.id)
+        ).toLaunch()
+
+        assertEquals(NetPrecision.MONTH, launch.netPrecision)
+        assertFalse(launch.hasExactNet)
+    }
+
+    @Test
+    fun `maps the timeline in order and drops events without a time`() {
+        val timeline = fixture().toLaunch().timeline
+
+        assertEquals(listOf("GO for Prop Load", "MECO"), timeline.map { it.name })
+        assertEquals(Duration.ofMinutes(-38), timeline.first().relativeTime)
+        assertEquals(Duration.parse("PT2M28S"), timeline.last().relativeTime)
+        assertEquals("Main engine cutoff", timeline.last().description)
+    }
+
+    @Test
     fun `a launch with no mission uses its own name and has no net when it is malformed`() {
         val launch = LaunchDetailedDto(id = "x", name = "Falcon 9 | Test", net = "soon").toLaunch()
 
@@ -92,5 +128,8 @@ class LaunchMapperTest {
         assertTrue(launch.webcasts.isEmpty())
         assertTrue(launch.firstStages.isEmpty())
         assertTrue(launch.crew.isEmpty())
+        assertNull(launch.netPrecision)
+        assertTrue(launch.hasExactNet)
+        assertTrue(launch.timeline.isEmpty())
     }
 }
