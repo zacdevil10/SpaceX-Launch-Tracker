@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -34,6 +35,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.tv.material3.Button
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -61,16 +63,19 @@ internal fun TvLaunchContent(
     onRefresh: () -> Unit,
     now: Instant = rememberSecondTicker()
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        when (state) {
-            is TvLaunchUiState.Loaded -> LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
-            TvLaunchUiState.Loading -> Message("Loading the next launch…")
-            TvLaunchUiState.NoLaunches -> Message("No upcoming launches", onRefresh)
-            TvLaunchUiState.Error -> Message("Couldn't load the next launch", onRefresh)
+    // Text without its own colour reads LocalContentColor, which is black unless set here.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            when (state) {
+                is TvLaunchUiState.Loaded -> LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
+                TvLaunchUiState.Loading -> Message("Loading the next launch…")
+                TvLaunchUiState.NoLaunches -> Message("No upcoming launches", onRefresh)
+                TvLaunchUiState.Error -> Message("Couldn't load the next launch", onRefresh)
+            }
         }
     }
 }
