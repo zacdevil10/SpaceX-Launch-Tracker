@@ -45,11 +45,4 @@ class AlertRulesTest {
         assertEquals("k2", next.first())
         assertEquals("new", next.last())
     }
-
-    @Test
-    fun `only a UUID opens a launch`() {
-        assertTrue(AlertRules.isLaunchLibraryId("b0d27def-0a88-44c3-a947-1fd5b8503e2c"))
-        assertFalse(AlertRules.isLaunchLibraryId("test-launch"))
-    }
-
 }

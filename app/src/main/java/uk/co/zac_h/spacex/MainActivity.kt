@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
-import uk.co.zac_h.spacex.core.notifications.AlertNotifier
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.settings.AlertsPromptScreen
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
@@ -43,16 +42,16 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
 
-    /** The launch a tapped alert asked to open, until the navigation has opened it. */
-    private var alertLaunchId: String? by mutableStateOf(null)
+    /** A deep link the activity was opened with, until the navigation has opened it. */
+    private var deepLink: DeepLink? by mutableStateOf(null)
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        // Only a fresh start: after a rotation the launch is already on the back stack.
-        if (savedInstanceState == null) alertLaunchId = intent.alertLaunchId()
+        // Only a fresh start: after a rotation the linked page is already on the back stack.
+        if (savedInstanceState == null) deepLink = intent.deepLink()
 
         var settings: SettingsUiState by mutableStateOf(SettingsUiState())
 
@@ -103,8 +102,8 @@ class MainActivity : ComponentActivity() {
                     true -> AlertsPromptScreen(onAnswer = viewModel::answerAlertsPrompt)
                     false -> SpaceXApp(
                         widthSize = windowSize.widthSizeClass,
-                        alertLaunchId = alertLaunchId,
-                        onAlertLaunchOpened = { alertLaunchId = null }
+                        deepLink = deepLink,
+                        onDeepLinkOpened = { deepLink = null }
                     )
                     // A moment while the answer is read, so the app doesn't flash up first.
                     null -> Surface(Modifier.fillMaxSize()) {}
@@ -116,11 +115,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.alertLaunchId()?.let { alertLaunchId = it }
+        intent.deepLink()?.let { deepLink = it }
     }
 }
 
-private fun Intent.alertLaunchId(): String? = getStringExtra(AlertNotifier.EXTRA_LAUNCH_ID)
+private fun Intent.deepLink(): DeepLink? =
+    if (action == Intent.ACTION_VIEW) DeepLinks.parse(dataString) else null
 
 @Composable
 fun shouldUseDarkTheme(theme: DarkThemeConfig): Boolean = when (theme) {

@@ -45,7 +45,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
-import uk.co.zac_h.spacex.core.notifications.AlertRules
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
@@ -58,8 +57,8 @@ import uk.co.zac_h.spacex.feature.settings.company.CompanyScreen
 @Composable
 fun SpaceXApp(
     widthSize: WindowWidthSizeClass,
-    alertLaunchId: String? = null,
-    onAlertLaunchOpened: () -> Unit = {}
+    deepLink: DeepLink? = null,
+    onDeepLinkOpened: () -> Unit = {}
 ) {
     val contentType: ContentType
     val navigationType: NavigationType
@@ -89,8 +88,8 @@ fun SpaceXApp(
     SpaceXNavigationWrapper(
         navigationType = navigationType,
         contentType = contentType,
-        alertLaunchId = alertLaunchId,
-        onAlertLaunchOpened = onAlertLaunchOpened
+        deepLink = deepLink,
+        onDeepLinkOpened = onDeepLinkOpened
     )
 }
 
@@ -98,8 +97,8 @@ fun SpaceXApp(
 fun SpaceXNavigationWrapper(
     navigationType: NavigationType,
     contentType: ContentType,
-    alertLaunchId: String? = null,
-    onAlertLaunchOpened: () -> Unit = {}
+    deepLink: DeepLink? = null,
+    onDeepLinkOpened: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -114,17 +113,12 @@ fun SpaceXNavigationWrapper(
 
     var showMoreSheet by rememberSaveable { mutableStateOf(false) }
 
-    // A tapped launch alert opens that launch on the Launches tab. The Worker's test alerts have
-    // no real launch id, so they open the list.
-    LaunchedEffect(alertLaunchId) {
-        val launchId = alertLaunchId ?: return@LaunchedEffect
-        topLevelBackStack.selectTopLevel(TopLevelNavigation.Launches)
-        if (AlertRules.isLaunchLibraryId(launchId)) {
-            topLevelBackStack.addOrReplaceTop(LaunchDetailKey(launchId)) {
-                it is LaunchDetailKey || it == SettingsKey
-            }
-        }
-        onAlertLaunchOpened()
+    // A deep link, such as a tapped launch alert, opens its page on the right destination.
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        showMoreSheet = false
+        topLevelBackStack.navigateTo(link.destination, link.backStack)
+        onDeepLinkOpened()
     }
 
     val navigateToTopLevelDestination: (TopLevelNavigation) -> Unit = { destination ->

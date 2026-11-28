@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.text.format.DateFormat
 import androidx.core.app.NotificationChannelCompat
@@ -68,7 +69,7 @@ class AlertNotifier @Inject constructor(
             .setWhen(alert.sentAt.toEpochMilli())
             .setShowWhen(true)
             .setAutoCancel(true)
-            .apply { openLaunch(alert)?.let(::setContentIntent) }
+            .setContentIntent(openLaunch(alert))
             // A reminder disappears once the launch time has passed.
             .apply {
                 if (alert.type == AlertType.REMINDER) {
@@ -93,12 +94,19 @@ class AlertNotifier @Inject constructor(
             PackageManager.PERMISSION_GRANTED
     }
 
-    /** Opens the app's launcher activity with the launch id, which it turns into the detail page. */
-    private fun openLaunch(alert: LaunchAlert): PendingIntent? {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?: return null
-        intent.putExtra(EXTRA_LAUNCH_ID, alert.launchId)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    /**
+     * Opens the launch through its deep link, which the app turns into the launch page. A VIEW
+     * intent rather than the launcher intent: when the app is already open Android only brings a
+     * launcher intent's task forward and never delivers it, so the tap would do nothing.
+     */
+    private fun openLaunch(alert: LaunchAlert): PendingIntent {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(launchLink(alert.launchId)))
+            .setPackage(context.packageName)
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            )
         return PendingIntent.getActivity(
             context,
             alert.key.hashCode(),
@@ -111,8 +119,8 @@ class AlertNotifier @Inject constructor(
         const val CHANNEL_REMINDERS = "launch_reminders"
         const val CHANNEL_CHANGES = "launch_changes"
 
-        /** The launch to open, on the intent a tapped alert sends to the launcher activity. */
-        const val EXTRA_LAUNCH_ID = "uk.co.zac_h.spacex.extra.LAUNCH_ID"
+        /** The app's deep link for a launch. The app's DeepLinks parses it. */
+        fun launchLink(launchId: String): String = "https://spacex.zac-h.co.uk/launch/$launchId"
 
         fun channelFor(type: AlertType): String =
             if (type == AlertType.REMINDER) CHANNEL_REMINDERS else CHANNEL_CHANGES
