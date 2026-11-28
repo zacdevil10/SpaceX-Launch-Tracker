@@ -5,6 +5,7 @@ import androidx.concurrent.futures.SuspendToFutureAdapter
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.argb
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
+import androidx.wear.protolayout.DimensionBuilders.expand
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
@@ -118,7 +119,11 @@ internal fun tileLayout(
         }
     }
 
+    // PrimaryLayout expands to fill its parent, so the Box must expand too.
+    // A wrap-sized Box can't be measured and the renderer drops the tile.
     return LayoutElementBuilders.Box.Builder()
+        .setWidth(expand())
+        .setHeight(expand())
         .setModifiers(
             ModifiersBuilders.Modifiers.Builder()
                 .setClickable(
