@@ -28,6 +28,10 @@ gradlePlugin {
             id = libs.plugins.spacex.android.application.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidApplicationConventionPlugin"
         }
+        register("androidWearApplication") {
+            id = libs.plugins.spacex.android.wear.application.get().pluginId
+            implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidWearApplicationConventionPlugin"
+        }
         register("androidLibrary") {
             id = libs.plugins.spacex.android.library.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidLibraryConventionPlugin"

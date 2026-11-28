@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SpaceX</string>
+    <string name="next_launch_label">Next launch</string>
+    <string name="waiting_for_phone">Open SpaceX on your phone to sync launches</string>
+</resources>
