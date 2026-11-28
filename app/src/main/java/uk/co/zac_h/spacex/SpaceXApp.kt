@@ -41,7 +41,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
@@ -51,7 +50,7 @@ import uk.co.zac_h.spacex.feature.assets.AssetsScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.AssetDetailScreen
 import uk.co.zac_h.spacex.feature.launch.LaunchDetailScreen
 import uk.co.zac_h.spacex.feature.launch.LaunchesScreen
-import uk.co.zac_h.spacex.feature.settings.SettingsDialog
+import uk.co.zac_h.spacex.feature.settings.SettingsScreen
 import uk.co.zac_h.spacex.feature.settings.company.CompanyScreen
 
 @Composable
@@ -99,7 +98,7 @@ fun SpaceXNavigationWrapper(
 
     val topLevelBackStack = rememberTopLevelBackStack()
 
-    // The destination showing, or the Settings dialog when it's open over one.
+    // The destination showing, or Settings when it's open over one.
     val selectedDestination = TopLevelNavigation.selected(
         route = topLevelBackStack.topLevelRoute,
         backStackTop = topLevelBackStack.backStack.lastOrNull()
@@ -114,7 +113,7 @@ fun SpaceXNavigationWrapper(
 
             TopLevelNavigation.Placement.MORE -> showMoreSheet = true
 
-            TopLevelNavigation.Placement.DIALOG ->
+            TopLevelNavigation.Placement.OVERLAY ->
                 destination.key?.let { topLevelBackStack.add(it) }
         }
     }
@@ -237,7 +236,7 @@ fun SpaceXAppContent(
 
 /**
  * Remembers one Navigation 3 back stack for each destination that has one: Launches, News, Assets
- * and Company. More only opens a sheet, and Settings opens as a dialog over whichever destination
+ * and Company. More only opens a sheet, and Settings opens full screen over whichever destination
  * is showing. The back stacks and the selected destination are saved, so they survive
  * configuration changes and process death.
  */
@@ -371,10 +370,10 @@ fun SpaceXNavHost(
                 CompanyScreen()
             }
         }
-        entry<SettingsKey>(metadata = DialogSceneStrategy.dialog()) {
-            SettingsDialog(
-                onDismiss = { topLevelBackStack.removeLast() }
-            )
+        entry<SettingsKey> {
+            Pane(isTablet = isTablet()) {
+                SettingsScreen(navigateUp = { topLevelBackStack.removeLast() })
+            }
         }
     }
 
@@ -401,7 +400,7 @@ fun SpaceXNavHost(
     NavDisplay(
         entries = entries,
         modifier = modifier,
-        sceneStrategies = listOf(remember { DialogSceneStrategy<NavKey>() }, listDetailStrategy),
+        sceneStrategies = listOf(listDetailStrategy),
         onBack = { topLevelBackStack.removeLast() }
     )
 }

@@ -56,7 +56,7 @@ class TopLevelNavigationTest {
     }
 
     @Test
-    fun `the Settings dialog is selected over any destination`() {
+    fun `Settings is selected over any destination it opens on`() {
         val selected = TopLevelNavigation.selected(
             route = TopLevelNavigation.Launches,
             backStackTop = SettingsKey
