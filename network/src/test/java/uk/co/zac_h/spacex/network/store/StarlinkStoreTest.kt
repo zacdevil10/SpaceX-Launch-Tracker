@@ -3,15 +3,15 @@ package uk.co.zac_h.spacex.network.store
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
 import retrofit2.Response
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.CelestrakRateLimitedException
 import uk.co.zac_h.spacex.network.celestrakRetryAt
 import uk.co.zac_h.spacex.network.dto.celestrak.GpElementDto

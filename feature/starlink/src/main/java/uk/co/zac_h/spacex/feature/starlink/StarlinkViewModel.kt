@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.database.StarlinkSatelliteEntity
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.feature.starlink.countries.CountryRepository
 import uk.co.zac_h.spacex.feature.starlink.globe.GlobeCamera
 import uk.co.zac_h.spacex.feature.starlink.globe.SatelliteFrame
@@ -40,7 +41,6 @@ import uk.co.zac_h.spacex.feature.starlink.orbit.SatelliteFix
 import uk.co.zac_h.spacex.feature.starlink.orbit.TrackPoint
 import uk.co.zac_h.spacex.feature.starlink.orbit.shape
 import uk.co.zac_h.spacex.feature.starlink.orbit.sunDirectionScene
-import uk.co.zac_h.spacex.network.ApiResult
 import uk.co.zac_h.spacex.network.store.Clock
 import uk.co.zac_h.spacex.network.store.StarlinkStore
 import javax.inject.Inject

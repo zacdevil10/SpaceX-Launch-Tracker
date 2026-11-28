@@ -6,7 +6,7 @@ import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
 import uk.co.zac_h.spacex.core.database.StarlinkDao
 import uk.co.zac_h.spacex.core.database.StarlinkSatelliteEntity
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.CELESTRAK_GROUP_STARLINK
 import uk.co.zac_h.spacex.network.CelestrakRateLimitedException
 import uk.co.zac_h.spacex.network.celestrakRetryAt
