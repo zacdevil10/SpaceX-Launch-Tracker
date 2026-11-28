@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.Manifest
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -31,6 +33,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,10 +57,14 @@ import uk.co.zac_h.spacex.core.billing.TipEvent
 import uk.co.zac_h.spacex.core.billing.TipJarState
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
+import uk.co.zac_h.spacex.core.model.QuietHours
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
 import uk.co.zac_h.spacex.core.ui.supportsDynamicTheming
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * The Settings screen. It opens full screen over whichever destination is showing, and has room
@@ -117,6 +125,7 @@ fun SettingsScreen(
         onOpenNotificationSettings = {
             context.startActivity(viewModel.notificationSettingsIntent)
         },
+        onChangeQuietHours = { quietHours -> viewModel.updateQuietHours { quietHours } },
         onOpenDebugTools = onOpenDebugTools
     )
 }
@@ -143,6 +152,8 @@ fun SettingsScreen(
     showAllowNotifications: Boolean = false,
     onChangeAlert: (alert: AlertKind, on: Boolean) -> Unit = { _, _ -> },
     onOpenNotificationSettings: () -> Unit = {},
+    onChangeQuietHours: (QuietHours) -> Unit = {},
+    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
     /** Opens the debug tools. Null, and the row hidden, in release builds. */
     onOpenDebugTools: (() -> Unit)? = null,
     supportDynamicColor: Boolean = supportsDynamicTheming(),
@@ -150,6 +161,21 @@ fun SettingsScreen(
     tipEvent: TipEvent? = null,
     onTip: (Tip) -> Unit = {}
 ) {
+    // Which end of quiet hours the time picker is open for, if any.
+    var editingEdge by rememberSaveable { mutableStateOf<QuietHoursEdge?>(null) }
+    editingEdge?.let { edge ->
+        QuietHoursTimeDialog(
+            edge = edge,
+            initial = edge.time(settings.quietHours),
+            is24Hour = is24Hour,
+            onConfirm = { hour, minute ->
+                onChangeQuietHours(edge.set(settings.quietHours, QuietHours.minutesOf(hour, minute)))
+                editingEdge = null
+            },
+            onDismiss = { editingEdge = null }
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -182,6 +208,21 @@ fun SettingsScreen(
             )
             if (settings.alertsBlocked || showAllowNotifications) {
                 AllowNotificationsRow(onClick = onOpenNotificationSettings)
+            }
+            SettingsSwitchRow(
+                text = "Quiet hours",
+                description = "Alerts still arrive, without sound or vibration",
+                checked = settings.quietHours.enabled,
+                onCheckedChange = { onChangeQuietHours(settings.quietHours.copy(enabled = it)) }
+            )
+            if (settings.quietHours.enabled) {
+                QuietHoursEdge.entries.forEach { edge ->
+                    SettingsValueRow(
+                        text = edge.label,
+                        value = formatTime(edge.time(settings.quietHours), is24Hour),
+                        onClick = { editingEdge = edge }
+                    )
+                }
             }
 
             SettingsSectionTitle(text = "Theme")
@@ -258,6 +299,79 @@ private fun SettingsSwitchRow(
         Spacer(Modifier.width(16.dp))
         Switch(checked = checked, onCheckedChange = null)
     }
+}
+
+/** The two ends of quiet hours, each set with the time picker. */
+enum class QuietHoursEdge(val label: String) {
+    START("From"),
+    END("Until");
+
+    fun time(quietHours: QuietHours): LocalTime = when (this) {
+        START -> quietHours.start
+        END -> quietHours.end
+    }
+
+    fun set(quietHours: QuietHours, minutes: Int): QuietHours = when (this) {
+        START -> quietHours.copy(startMinutes = minutes)
+        END -> quietHours.copy(endMinutes = minutes)
+    }
+}
+
+/** A time as the phone shows it elsewhere: 23:00, or 11:00 pm on a 12-hour clock. */
+private fun formatTime(time: LocalTime, is24Hour: Boolean, locale: Locale = Locale.getDefault()): String =
+    time.format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
+
+/** A setting that shows its value and opens something to change it. */
+@Composable
+private fun SettingsValueRow(
+    text: String,
+    value: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, Modifier.weight(1f))
+        Spacer(Modifier.width(16.dp))
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+/** The Material time picker for one end of quiet hours. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuietHoursTimeDialog(
+    edge: QuietHoursEdge,
+    initial: LocalTime,
+    is24Hour: Boolean,
+    onConfirm: (hour: Int, minute: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val state = rememberTimePickerState(
+        initialHour = initial.hour,
+        initialMinute = initial.minute,
+        is24Hour = is24Hour
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(if (edge == QuietHoursEdge.START) "Quiet hours start" else "Quiet hours end")
+        },
+        text = { TimePicker(state = state) },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text("OK") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }
 
 /** Shown when Android is blocking alerts the user wants: opens the app's notification settings. */
@@ -427,7 +541,7 @@ fun SettingsChoiceRow(
 private fun SettingsScreenPreview() {
     SpaceXTheme {
         SettingsScreen(
-            settings = SettingsUiState(),
+            settings = SettingsUiState(quietHours = QuietHours(enabled = true)),
             navigateUp = {},
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
