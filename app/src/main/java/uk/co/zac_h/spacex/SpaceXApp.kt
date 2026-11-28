@@ -27,6 +27,7 @@ import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneSt
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -43,23 +44,25 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
+import uk.co.zac_h.spacex.debug.DebugTools
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.AssetDetailScreen
 import uk.co.zac_h.spacex.feature.launch.LaunchDetailScreen
 import uk.co.zac_h.spacex.feature.launch.LaunchesScreen
-import uk.co.zac_h.spacex.feature.settings.SettingsDialog
+import uk.co.zac_h.spacex.feature.settings.SettingsScreen
 import uk.co.zac_h.spacex.feature.settings.company.CompanyScreen
 import uk.co.zac_h.spacex.feature.starlink.StarlinkScreen
 
 @Composable
 fun SpaceXApp(
-    widthSize: WindowWidthSizeClass
+    widthSize: WindowWidthSizeClass,
+    deepLink: DeepLink? = null,
+    onDeepLinkOpened: () -> Unit = {}
 ) {
     val contentType: ContentType
     val navigationType: NavigationType
@@ -88,27 +91,39 @@ fun SpaceXApp(
 
     SpaceXNavigationWrapper(
         navigationType = navigationType,
-        contentType = contentType
+        contentType = contentType,
+        deepLink = deepLink,
+        onDeepLinkOpened = onDeepLinkOpened
     )
 }
 
 @Composable
 fun SpaceXNavigationWrapper(
     navigationType: NavigationType,
-    contentType: ContentType
+    contentType: ContentType,
+    deepLink: DeepLink? = null,
+    onDeepLinkOpened: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
     val topLevelBackStack = rememberTopLevelBackStack()
 
-    // The destination showing, or the Settings dialog when it's open over one.
+    // The destination showing, or Settings when it's open over one.
     val selectedDestination = TopLevelNavigation.selected(
         route = topLevelBackStack.topLevelRoute,
-        backStackTop = topLevelBackStack.backStack.lastOrNull()
+        backStack = topLevelBackStack.backStack
     )
 
     var showMoreSheet by rememberSaveable { mutableStateOf(false) }
+
+    // A deep link, such as a tapped launch alert, opens its page on the right destination.
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        showMoreSheet = false
+        topLevelBackStack.navigateTo(link.destination, link.backStack)
+        onDeepLinkOpened()
+    }
 
     val navigateToTopLevelDestination: (TopLevelNavigation) -> Unit = { destination ->
         when (destination.placement) {
@@ -117,7 +132,7 @@ fun SpaceXNavigationWrapper(
 
             TopLevelNavigation.Placement.MORE -> showMoreSheet = true
 
-            TopLevelNavigation.Placement.DIALOG ->
+            TopLevelNavigation.Placement.OVERLAY ->
                 destination.key?.let { topLevelBackStack.add(it) }
         }
     }
@@ -199,8 +214,8 @@ fun SpaceXAppContent(
         AnimatedVisibility(visible = showNavigationRail) {
             Row {
                 SpaceXNavigationRail(
-                    // The bar and rail highlight the tab showing, even under a dialog.
-                    selectedDestination = topLevelBackStack.topLevelRoute,
+                    // The rail lists every destination, so it highlights the one showing.
+                    selectedDestination = selectedDestination,
                     navigateToTopLevelDestination = navigateToTopLevelDestination,
                     onDrawerClicked = onDrawerClicked,
                     contentType = contentType
@@ -246,7 +261,7 @@ fun SpaceXAppContent(
 
 /**
  * Remembers one Navigation 3 back stack for each destination that has one: Launches, News, Assets
- * and Company. More only opens a sheet, and Settings opens as a dialog over whichever destination
+ * and Company. More only opens a sheet, and Settings opens full screen over whichever destination
  * is showing. The back stacks and the selected destination are saved, so they survive
  * configuration changes and process death.
  */
@@ -387,10 +402,22 @@ fun SpaceXNavHost(
                 CompanyScreen()
             }
         }
-        entry<SettingsKey>(metadata = DialogSceneStrategy.dialog()) {
-            SettingsDialog(
-                onDismiss = { topLevelBackStack.removeLast() }
-            )
+        entry<SettingsKey> {
+            Pane(isTablet = isTablet()) {
+                SettingsScreen(
+                    navigateUp = { topLevelBackStack.removeLast() },
+                    onOpenDebugTools = if (DebugTools.IS_AVAILABLE) {
+                        { topLevelBackStack.add(DebugToolsKey) }
+                    } else null
+                )
+            }
+        }
+        if (DebugTools.IS_AVAILABLE) {
+            entry<DebugToolsKey> {
+                Pane(isTablet = isTablet()) {
+                    DebugTools.Screen(navigateUp = { topLevelBackStack.removeLast() })
+                }
+            }
         }
     }
 
@@ -417,7 +444,7 @@ fun SpaceXNavHost(
     NavDisplay(
         entries = entries,
         modifier = modifier,
-        sceneStrategies = listOf(remember { DialogSceneStrategy<NavKey>() }, listDetailStrategy),
+        sceneStrategies = listOf(listDetailStrategy),
         onBack = { topLevelBackStack.removeLast() }
     )
 }

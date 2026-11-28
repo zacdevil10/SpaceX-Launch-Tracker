@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -173,7 +174,8 @@ fun SpaceXBottomNavigationBar(
                     Text(text = it.label)
                 },
                 icon = {
-                    Icon(painter = painterResource(id = it.icon), contentDescription = "")
+                    // The label names the item, so the icon is decorative.
+                    Icon(painter = painterResource(id = it.icon), contentDescription = null)
                 }
             )
         }
@@ -209,7 +211,7 @@ fun SpaceXNavigationRail(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Menu,
-                        contentDescription = ""
+                        contentDescription = "Open navigation menu"
                     )
                 }
             )
@@ -220,20 +222,35 @@ fun SpaceXNavigationRail(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            TopLevelNavigation.barDestinations.forEach { destination ->
-                NavigationRailItem(
-                    selected = selectedDestination.barDestination == destination,
-                    onClick = { navigateToTopLevelDestination(destination) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(destination.icon),
-                            contentDescription = ""
-                        )
-                    }
-                )
+            // The rail has room for every destination, so it lists Company and Settings
+            // themselves, under a divider, where the bottom bar has a More item that opens a sheet.
+            TopLevelNavigation.primaryDestinations.forEach { destination ->
+                SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
+            }
+            // A fixed width: a divider fills the width it's given, and the rail has no bound.
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp).width(48.dp))
+            TopLevelNavigation.moreDestinations.forEach { destination ->
+                SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
             }
         }
     }
+}
+
+@Composable
+private fun SpaceXNavigationRailItem(
+    destination: TopLevelNavigation,
+    selectedDestination: TopLevelNavigation,
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+) {
+    NavigationRailItem(
+        selected = selectedDestination == destination,
+        onClick = { navigateToTopLevelDestination(destination) },
+        label = { Text(text = destination.label) },
+        icon = {
+            // The label names the item, so the icon is decorative.
+            Icon(painter = painterResource(destination.icon), contentDescription = null)
+        }
+    )
 }
 
 @ComponentPreviews
@@ -332,7 +349,7 @@ enum class TopLevelNavigation(
         key = SettingsKey,
         icon = R.drawable.ic_baseline_settings_24,
         label = "Settings",
-        placement = Placement.DIALOG
+        placement = Placement.OVERLAY
     );
 
     /** Where a destination is listed and how it opens. */
@@ -346,8 +363,8 @@ enum class TopLevelNavigation(
         /** Listed under More, with its own back stack. More is highlighted while it's showing. */
         SECONDARY,
 
-        /** Listed under More, and opened as a dialog over whichever destination is showing. */
-        DIALOG
+        /** Listed under More, and opened full screen on top of whichever destination is showing. */
+        OVERLAY
     }
 
     /** True for the destinations that have their own back stack. */
@@ -369,18 +386,21 @@ enum class TopLevelNavigation(
 
         /** The destinations listed in the More sheet, and in the drawer's More group. */
         val moreDestinations: List<TopLevelNavigation> =
-            entries.filter { it.placement == Placement.SECONDARY || it.placement == Placement.DIALOG }
+            entries.filter { it.placement == Placement.SECONDARY || it.placement == Placement.OVERLAY }
 
         /** The destinations with their own back stack. */
         val backStackDestinations: List<TopLevelNavigation> = entries.filter { it.hasBackStack }
 
         /**
-         * The destination that's showing, for highlighting in the drawer and More sheet: a dialog
-         * when one is open on top of [backStackTop], otherwise [route].
+         * The destination that's showing, for highlighting in the rail, drawer and More sheet: an
+         * overlay such as Settings when it's open anywhere in [backStack], otherwise [route]. The
+         * whole back stack is checked, so Settings stays selected under a page it opened, such as
+         * the debug tools.
          */
-        fun selected(route: TopLevelNavigation, backStackTop: NavKey?): TopLevelNavigation =
-            entries.firstOrNull { it.placement == Placement.DIALOG && it.key == backStackTop }
-                ?: route
+        fun selected(route: TopLevelNavigation, backStack: List<NavKey>): TopLevelNavigation =
+            backStack.asReversed().firstNotNullOfOrNull { key ->
+                entries.firstOrNull { it.placement == Placement.OVERLAY && it.key == key }
+            } ?: route
     }
 }
 

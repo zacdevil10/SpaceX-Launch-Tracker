@@ -31,10 +31,17 @@ android {
     productFlavors {
         create("prod") {
             dimension = "firebaseEnv"
+            buildConfigField("boolean", "STAGING_ALERTS", "false")
         }
         create("dev") {
             dimension = "firebaseEnv"
+            // Subscribes to the staging Worker's topics instead of the real ones.
+            buildConfigField("boolean", "STAGING_ALERTS", "true")
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 }
 
@@ -44,18 +51,21 @@ dependencies {
 
     implementation(libs.androidx.compose.activity)
     implementation(libs.androidx.compose.materialWindow)
+    implementation(libs.androidx.compose.lifecycle.runtime)
 
     implementation(project(":feature:launch"))
     implementation(project(":feature:news"))
     implementation(project(":feature:assets"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:starlink"))
+    implementation(project(":feature:tv"))
 
     implementation(project(":core:common"))
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
     implementation(project(":network"))
     implementation(project(":core:wearsync"))
+    implementation(project(":core:notifications"))
 
     // Sends upcoming launches to the watch app over the Wear Data Layer
     implementation(libs.play.services.wearable)
@@ -78,4 +88,8 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
 
     testImplementation(libs.junit)
+
+    //Debug tools menu (debug builds only)
+    debugImplementation(libs.androidx.compose.hilt.viewmodel)
+    debugImplementation(libs.androidx.compose.lifecycle.runtime)
 }

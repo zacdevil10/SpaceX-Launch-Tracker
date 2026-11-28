@@ -33,3 +33,7 @@ data object SettingsKey : NavKey
 
 @Serializable
 data object StarlinkKey : NavKey
+
+/** The debug tools menu. Only debug builds have an entry for it; see DebugTools. */
+@Serializable
+data object DebugToolsKey : NavKey

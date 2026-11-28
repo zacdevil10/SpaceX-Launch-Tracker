@@ -51,17 +51,27 @@ class TopLevelNavigationTest {
     fun `the destination showing is selected`() {
         val selected = TopLevelNavigation.selected(
             route = TopLevelNavigation.Company,
-            backStackTop = CompanyKey
+            backStack = listOf(CompanyKey)
         )
 
         assertEquals(TopLevelNavigation.Company, selected)
     }
 
     @Test
-    fun `the Settings dialog is selected over any destination`() {
+    fun `Settings is selected over any destination it opens on`() {
         val selected = TopLevelNavigation.selected(
             route = TopLevelNavigation.Launches,
-            backStackTop = SettingsKey
+            backStack = listOf(LaunchesKey, SettingsKey)
+        )
+
+        assertEquals(TopLevelNavigation.Settings, selected)
+    }
+
+    @Test
+    fun `Settings stays selected under a page it opened`() {
+        val selected = TopLevelNavigation.selected(
+            route = TopLevelNavigation.Company,
+            backStack = listOf(CompanyKey, SettingsKey, DebugToolsKey)
         )
 
         assertEquals(TopLevelNavigation.Settings, selected)

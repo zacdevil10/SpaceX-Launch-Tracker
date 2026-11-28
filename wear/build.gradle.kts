@@ -37,6 +37,9 @@ dependencies {
     implementation(libs.androidx.wear.protolayout.material)
     implementation(libs.androidx.wear.complications.data.source.ktx)
     implementation(libs.androidx.concurrent.futures.ktx)
+    // Renders the tile in Android Studio previews
+    implementation(libs.androidx.wear.tiles.tooling.preview)
+    debugImplementation(libs.androidx.wear.tiles.tooling)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.wear.compose.material3)
