@@ -7,7 +7,6 @@ import uk.co.zac_h.spacex.feature.launch.CrewItem
 import uk.co.zac_h.spacex.feature.launch.FirstStageItem
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.TimelineItem
-import uk.co.zac_h.spacex.feature.launch.UpdateItem
 
 class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
     override val values: Sequence<LaunchItem>
@@ -505,10 +504,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                 windowEnd = 1_795_941_540_000,
                 weatherProbability = 70,
                 weatherConcerns = "Cumulus Clouds, Flight Through Precipitation",
-                updates = listOf(
-                    UpdateItem("2", "Now targeting Nov 29 at 04:39 UTC", "Cosmic_Penguin", null, null),
-                    UpdateItem("1", "Added launch.", "Cosmic_Penguin", "https://www.spacex.com", null)
-                ),
                 timeline = listOf(
                     TimelineItem("GO for Prop Load", null, "T-38:00"),
                     TimelineItem("Liftoff", null, "T+0:00"),

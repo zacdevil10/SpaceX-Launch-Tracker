@@ -50,11 +50,6 @@
     <string name="launch_weather_label">Weather:</string>
     <string name="launch_weather_probability">%1$d%% favourable</string>
     <string name="launch_weather_concerns_label">Concerns:</string>
-    <string name="launch_updates_label">Updates</string>
-    <string name="launch_update_source">Source</string>
-    <string name="launch_updates_show_all">Show all %1$d</string>
-    <string name="launch_updates_show_fewer">Show fewer</string>
-    <string name="launch_timeline_label">Timeline</string>
     <string name="mission_label">Mission</string>
     <string name="customer_label">Customer</string>
     <string name="orbit_label">Orbit</string>

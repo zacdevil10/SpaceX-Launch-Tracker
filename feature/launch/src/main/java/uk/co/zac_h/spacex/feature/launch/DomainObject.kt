@@ -10,7 +10,6 @@ import uk.co.zac_h.spacex.core.model.CrewMember
 import uk.co.zac_h.spacex.core.model.CrewStatus
 import uk.co.zac_h.spacex.core.model.FirstStage
 import uk.co.zac_h.spacex.core.model.Launch
-import uk.co.zac_h.spacex.core.model.LaunchUpdate
 import uk.co.zac_h.spacex.core.model.TimelineEvent
 import uk.co.zac_h.spacex.core.model.Webcast
 import java.util.Locale
@@ -43,8 +42,6 @@ data class LaunchItem(
     /** Percent chance of favourable weather. */
     val weatherProbability: Int? = null,
     val weatherConcerns: String? = null,
-    /** Newest first. */
-    val updates: List<UpdateItem> = emptyList(),
     val timeline: List<TimelineItem> = emptyList()
 ) : RecyclerViewItem {
 
@@ -79,7 +76,6 @@ data class LaunchItem(
         windowEnd = launch.windowEnd?.toEpochMilli()?.takeIf { launch.hasExactNet },
         weatherProbability = launch.weatherProbability,
         weatherConcerns = launch.weatherConcerns,
-        updates = launch.updates.map { UpdateItem(it) },
         timeline = launch.timeline.map { TimelineItem(it) }
     )
 
@@ -192,23 +188,6 @@ data class VideoItem(
             ?.replaceFirstChar { it.titlecase(Locale.getDefault()) }
     )
 }
-data class UpdateItem(
-    val id: String,
-    val comment: String,
-    val author: String?,
-    val infoUrl: String?,
-    val createdOnMillis: Long?
-) {
-
-    constructor(update: LaunchUpdate) : this(
-        id = update.id.toString(),
-        comment = update.comment,
-        author = update.author,
-        infoUrl = update.infoUrl,
-        createdOnMillis = update.createdOn?.toEpochMilli()
-    )
-}
-
 data class TimelineItem(
     val name: String,
     val description: String?,

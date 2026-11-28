@@ -193,24 +193,6 @@ fun LaunchDetailsScreen(
             }
         }
 
-        if (launch.updates.isNotEmpty()) {
-            LaunchDetailsUpdates(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp),
-                updates = launch.updates
-            )
-        }
-
-        if (launch.timeline.isNotEmpty()) {
-            LaunchDetailsTimeline(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp),
-                timeline = launch.timeline
-            )
-        }
-
         launch.launchLocation?.let {
             OutlinedCard(
                 modifier = Modifier
