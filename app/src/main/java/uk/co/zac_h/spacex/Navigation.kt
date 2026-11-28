@@ -173,7 +173,8 @@ fun SpaceXBottomNavigationBar(
                     Text(text = it.label)
                 },
                 icon = {
-                    Icon(painter = painterResource(id = it.icon), contentDescription = "")
+                    // The label names the item, so the icon is decorative.
+                    Icon(painter = painterResource(id = it.icon), contentDescription = null)
                 }
             )
         }
@@ -209,7 +210,7 @@ fun SpaceXNavigationRail(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Menu,
-                        contentDescription = ""
+                        contentDescription = "Open navigation menu"
                     )
                 }
             )
@@ -220,20 +221,34 @@ fun SpaceXNavigationRail(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            TopLevelNavigation.barDestinations.forEach { destination ->
-                NavigationRailItem(
-                    selected = selectedDestination.barDestination == destination,
-                    onClick = { navigateToTopLevelDestination(destination) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(destination.icon),
-                            contentDescription = ""
-                        )
-                    }
-                )
+            // The rail has room for every destination, so it lists Company and Settings
+            // themselves, under a divider, where the bottom bar has a More item that opens a sheet.
+            TopLevelNavigation.primaryDestinations.forEach { destination ->
+                SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
+            }
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            TopLevelNavigation.moreDestinations.forEach { destination ->
+                SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
             }
         }
     }
+}
+
+@Composable
+private fun SpaceXNavigationRailItem(
+    destination: TopLevelNavigation,
+    selectedDestination: TopLevelNavigation,
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+) {
+    NavigationRailItem(
+        selected = selectedDestination == destination,
+        onClick = { navigateToTopLevelDestination(destination) },
+        label = { Text(text = destination.label) },
+        icon = {
+            // The label names the item, so the icon is decorative.
+            Icon(painter = painterResource(destination.icon), contentDescription = null)
+        }
+    )
 }
 
 @ComponentPreviews
@@ -369,12 +384,15 @@ enum class TopLevelNavigation(
         val backStackDestinations: List<TopLevelNavigation> = entries.filter { it.hasBackStack }
 
         /**
-         * The destination that's showing, for highlighting in the drawer and More sheet: an overlay
-         * such as Settings when it's open on top of [backStackTop], otherwise [route].
+         * The destination that's showing, for highlighting in the rail, drawer and More sheet: an
+         * overlay such as Settings when it's open anywhere in [backStack], otherwise [route]. The
+         * whole back stack is checked, so Settings stays selected under a page it opened, such as
+         * the debug tools.
          */
-        fun selected(route: TopLevelNavigation, backStackTop: NavKey?): TopLevelNavigation =
-            entries.firstOrNull { it.placement == Placement.OVERLAY && it.key == backStackTop }
-                ?: route
+        fun selected(route: TopLevelNavigation, backStack: List<NavKey>): TopLevelNavigation =
+            backStack.asReversed().firstNotNullOfOrNull { key ->
+                entries.firstOrNull { it.placement == Placement.OVERLAY && it.key == key }
+            } ?: route
     }
 }
 

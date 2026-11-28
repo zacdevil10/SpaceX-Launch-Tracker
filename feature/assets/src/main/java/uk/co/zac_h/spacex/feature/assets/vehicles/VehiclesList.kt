@@ -1,6 +1,7 @@
 package uk.co.zac_h.spacex.feature.assets.vehicles
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -36,7 +37,9 @@ fun VehiclesList(
     ) { list ->
         LazyColumn(
             modifier = modifier,
-            state = state
+            state = state,
+            // Room to scroll the last card clear of the filter button.
+            contentPadding = PaddingValues(bottom = 88.dp)
         ) {
             items(
                 items = list,

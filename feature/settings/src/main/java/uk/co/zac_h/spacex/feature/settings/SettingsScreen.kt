@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -117,6 +119,8 @@ fun SettingsScreen(
     )
 }
 
+private val SETTINGS_MAX_WIDTH = 720.dp
+
 /** The free alert settings, each a switch. */
 enum class AlertKind {
     REMINDERS,
@@ -175,6 +179,10 @@ fun SettingsScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                // On a wide window the rows stay a readable width, centred, so a switch isn't a
+                // screen's width away from its label.
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = SETTINGS_MAX_WIDTH)
                 .padding(bottom = 16.dp)
         ) {
             SettingsSectionTitle(text = "Launch alerts")
