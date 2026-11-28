@@ -10,6 +10,7 @@ import javax.inject.Inject
 /**
  * Receives the Worker's data-only messages. FCM calls [onMessageReceived] on a background thread
  * and keeps the process alive until it returns, so blocking here is what keeps the work alive.
+ * There's no onNewToken: alerts go to topics, which follow a new token by themselves.
  */
 @AndroidEntryPoint
 class LaunchAlertService : FirebaseMessagingService() {
@@ -19,9 +20,5 @@ class LaunchAlertService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         runBlocking { handler.handle(message.data, Instant.now()) }
-    }
-
-    override fun onNewToken(token: String) {
-        // Alerts go to topics, which follow the new token by themselves; no server keeps tokens.
     }
 }
