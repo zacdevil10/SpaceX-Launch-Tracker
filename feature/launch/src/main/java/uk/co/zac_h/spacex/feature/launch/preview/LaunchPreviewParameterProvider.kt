@@ -6,6 +6,8 @@ import uk.co.zac_h.spacex.core.model.CrewStatus
 import uk.co.zac_h.spacex.feature.launch.CrewItem
 import uk.co.zac_h.spacex.feature.launch.FirstStageItem
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
+import uk.co.zac_h.spacex.feature.launch.TimelineItem
+import uk.co.zac_h.spacex.feature.launch.UpdateItem
 
 class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
     override val values: Sequence<LaunchItem>
@@ -26,7 +28,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Confirmed",
                     description = "Awaiting official confirmation - current date is known with some certainty."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "This is a Crew Dragon flight for a private company Axiom Space. The mission will carry a professionally trained commander alongside three private astronauts to and from the International Space Station. This crew will stay aboard space station for  at least eight days.",
                 type = "Tourism",
@@ -108,7 +109,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "Go for Launch",
                     description = "Current T-0 confirmed by official or reliable sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "This is the 20th flight of the Orbital ATK's uncrewed resupply spacecraft Cygnus and its 19th flight to the International Space Station under the Commercial Resupply Services contract with NASA.",
                 type = "Resupply",
@@ -149,7 +149,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "A batch of satellites for the Starlink mega-constellation - SpaceX's project for space-based Internet communication system.",
                 type = "Communications",
@@ -191,7 +190,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "A batch of satellites for the Starlink mega-constellation - SpaceX's project for space-based Internet communication system.",
                 type = "Communications",
@@ -233,7 +231,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "A batch of satellites for the Starlink mega-constellation - SpaceX's project for space-based Internet communication system.",
                 type = "Communications",
@@ -275,7 +272,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "A batch of satellites for the Starlink mega-constellation - SpaceX's project for space-based Internet communication system.",
                 type = "Communications",
@@ -317,7 +313,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "PACE (Plankton, Aerosol, Cloud, ocean Ecosystem) is a NASA Earth observation satellite mission. It will make global ocean color measurements to provide extended data records on ocean ecology and global biogeochemistry (e.g., carbon cycle) along with polarimetry measurements to provide extended data records on clouds and aerosols.",
                 type = "Earth Science",
@@ -359,7 +354,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "This is the first flight of Nova-C lander which was developed by Intuitive Machines. This mission is a part of CLPS program and carries various NASA payloads in support of Artemis lunar program, as well as multiple commercial payloads.",
                 type = "Lunar Exploration",
@@ -401,7 +395,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "SpaceX Crew-6 is the eighth crewed operational flight of a Crew Dragon spacecraft to the International Space Station as part of NASA's Commercial Crew Program.",
                 type = "Human Exploration",
@@ -484,7 +477,6 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                     name = "To Be Determined",
                     description = "Current date is a placeholder or rough estimation based on unreliable or interpreted sources."
                 ),
-                holdReason = "",
                 failReason = "",
                 description = "30th commercial resupply services mission to the International Space Station operated by SpaceX. The flight will be conducted under the second Commercial Resupply Services contract with NASA. Cargo Dragon 2 brings supplies and payloads, including critical materials to directly support science and research investigations that occur onboard the orbiting laboratory.",
                 type = "Resupply",
@@ -508,7 +500,20 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
                         turnAroundTimeDays = null
                     )
                 ),
-                crew = listOf()
+                crew = listOf(),
+                windowStart = 1_795_927_140_000,
+                windowEnd = 1_795_941_540_000,
+                weatherProbability = 70,
+                weatherConcerns = "Cumulus Clouds, Flight Through Precipitation",
+                updates = listOf(
+                    UpdateItem("2", "Now targeting Nov 29 at 04:39 UTC", "Cosmic_Penguin", null, null),
+                    UpdateItem("1", "Added launch.", "Cosmic_Penguin", "https://www.spacex.com", null)
+                ),
+                timeline = listOf(
+                    TimelineItem("GO for Prop Load", null, "T-38:00"),
+                    TimelineItem("Liftoff", null, "T+0:00"),
+                    TimelineItem("MECO", null, "T+2:28")
+                )
             )
         )
 }

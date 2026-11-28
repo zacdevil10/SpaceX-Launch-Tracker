@@ -9,17 +9,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.compose.ui.unit.dp
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
+import uk.co.zac_h.spacex.core.ui.LabelValue
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.R
+import uk.co.zac_h.spacex.feature.launch.TimelineItem
 
+/** The countdown and flight events in order, such as "T-38:00  GO for Prop Load". */
 @Composable
-fun LaunchDetailsHold(
+fun LaunchDetailsTimeline(
     modifier: Modifier = Modifier,
-    description: String
+    timeline: List<TimelineItem>
 ) {
     OutlinedCard(
         modifier = modifier
@@ -30,22 +31,30 @@ fun LaunchDetailsHold(
         ) {
             Text(
                 modifier = Modifier.padding(bottom = 8.dp),
-                text = stringResource(id = R.string.hold_label),
+                text = stringResource(id = R.string.launch_timeline_label),
                 fontWeight = FontWeight.Bold
             )
-            Text(text = description)
+            timeline.forEachIndexed { index, event ->
+                LabelValue(
+                    modifier = Modifier.padding(top = if (index > 0) 4.dp else 0.dp),
+                    label = event.time,
+                    value = event.name
+                )
+            }
         }
     }
 }
 
 @ComponentPreviews
 @Composable
-fun LaunchDetailsHoldPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun LaunchDetailsTimelinePreview() {
     SpaceXTheme {
-        LaunchDetailsHold(
-            description = text.split("\n\n").first()
+        LaunchDetailsTimeline(
+            timeline = listOf(
+                TimelineItem("GO for Prop Load", null, "T-38:00"),
+                TimelineItem("Liftoff", null, "T+0:00"),
+                TimelineItem("MECO", null, "T+2:28")
+            )
         )
     }
 }

@@ -14,6 +14,11 @@ class UpcomingLaunchesPayloadTest {
         id = id,
         name = "Crew-12",
         net = net,
+        netPrecision = null,
+        windowStart = null,
+        windowEnd = null,
+        weatherProbability = null,
+        weatherConcerns = null,
         status = LaunchStatus(id = 1, name = "Go for Launch", abbreviation = "Go", description = null),
         rocket = "Falcon 9",
         missionPatchUrl = null,
@@ -25,6 +30,8 @@ class UpcomingLaunchesPayloadTest {
         webcastLive = true,
         firstStages = emptyList(),
         crew = emptyList(),
+        updates = emptyList(),
+        timeline = emptyList(),
         lastUpdated = null
     )
 

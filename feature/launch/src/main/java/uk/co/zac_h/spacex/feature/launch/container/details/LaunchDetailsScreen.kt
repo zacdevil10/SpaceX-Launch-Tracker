@@ -61,7 +61,7 @@ fun LaunchDetailsScreen(
             .padding(bottom = 16.dp)
     ) {
         if (isFullscreen && (launch.webcastLive
-                    || (launch.launchDateUnix?.minus(System.currentTimeMillis()) ?: 0) > 0)
+                    || (launch.exactNet && (launch.launchDateUnix?.minus(System.currentTimeMillis()) ?: 0) > 0))
         ) {
             Countdown(
                 modifier = Modifier
@@ -82,12 +82,18 @@ fun LaunchDetailsScreen(
                 if (launch.rocket != "Falcon 9" && it == "N/A") null else it
             }
         )
-        if (!launch.holdReason.isNullOrEmpty()) {
-            LaunchDetailsHold(
+        if (launch.upcoming && (launch.windowStart != null
+                    || launch.weatherProbability != null
+                    || launch.weatherConcerns != null)
+        ) {
+            LaunchDetailsWindow(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(top = 16.dp),
-                description = launch.holdReason
+                windowStart = launch.windowStart,
+                windowEnd = launch.windowEnd,
+                weatherProbability = launch.weatherProbability,
+                weatherConcerns = launch.weatherConcerns
             )
         }
         if (!launch.description.isNullOrEmpty()
@@ -137,7 +143,8 @@ fun LaunchDetailsScreen(
             }
         }
 
-        if (launch.upcoming && !launch.webcastLive) {
+        // A calendar event needs a real time, not a placeholder for a month or quarter.
+        if (launch.upcoming && launch.exactNet && !launch.webcastLive) {
             OutlinedButton(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -184,6 +191,24 @@ fun LaunchDetailsScreen(
                     }
                 }
             }
+        }
+
+        if (launch.updates.isNotEmpty()) {
+            LaunchDetailsUpdates(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 16.dp),
+                updates = launch.updates
+            )
+        }
+
+        if (launch.timeline.isNotEmpty()) {
+            LaunchDetailsTimeline(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 16.dp),
+                timeline = launch.timeline
+            )
         }
 
         launch.launchLocation?.let {

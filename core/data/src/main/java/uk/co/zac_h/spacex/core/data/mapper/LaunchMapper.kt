@@ -7,13 +7,18 @@ import uk.co.zac_h.spacex.core.model.CrewStatus
 import uk.co.zac_h.spacex.core.model.FirstStage
 import uk.co.zac_h.spacex.core.model.Landing
 import uk.co.zac_h.spacex.core.model.Launch
+import uk.co.zac_h.spacex.core.model.LaunchUpdate
 import uk.co.zac_h.spacex.core.model.LaunchStatus
 import uk.co.zac_h.spacex.core.model.Mission
+import uk.co.zac_h.spacex.core.model.NetPrecision
 import uk.co.zac_h.spacex.core.model.Pad
+import uk.co.zac_h.spacex.core.model.TimelineEvent
 import uk.co.zac_h.spacex.core.model.Webcast
 import uk.co.zac_h.spacex.network.launchlibrary.model.AstronautFlightDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.FirstStageNormalDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
+import uk.co.zac_h.spacex.network.launchlibrary.model.TimelineEventDto
+import uk.co.zac_h.spacex.network.launchlibrary.model.UpdateDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.VidURLDto
 import java.time.Duration
 
@@ -21,6 +26,11 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     id = id,
     name = mission?.name ?: name.orEmpty(),
     net = net.toInstantOrNull(),
+    netPrecision = NetPrecision.fromId(netPrecision?.id),
+    windowStart = windowStart.toInstantOrNull(),
+    windowEnd = windowEnd.toInstantOrNull(),
+    weatherProbability = probability?.takeIf { it in 0..100 },
+    weatherConcerns = weatherConcerns?.takeIf { it.isNotBlank() },
     status = LaunchStatus(
         id = status?.id,
         name = status?.name,
@@ -39,8 +49,31 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     webcastLive = webcastLive ?: false,
     firstStages = rocket?.launcherStage.orEmpty().map { it.toFirstStage() },
     crew = rocket?.spacecraftStage.orEmpty().flatMap { it.launchCrew.orEmpty() }.map { it.toCrewMember() },
+    updates = updates.orEmpty()
+        .mapNotNull { it.toLaunchUpdate() }
+        .sortedByDescending { it.createdOn },
+    timeline = timeline.orEmpty()
+        .mapNotNull { it.toTimelineEvent() }
+        .sortedBy { it.relativeTime },
     lastUpdated = lastUpdated.toInstantOrNull()
 )
+
+private fun UpdateDto.toLaunchUpdate(): LaunchUpdate? = comment?.takeIf { it.isNotBlank() }?.let {
+    LaunchUpdate(
+        id = id,
+        comment = it.trim(),
+        author = createdBy,
+        infoUrl = infoUrl?.takeIf { url -> url.isNotBlank() },
+        createdOn = createdOn.toInstantOrNull()
+    )
+}
+
+// Launch Library sends relative time as a signed ISO 8601 duration, such as "-PT38M".
+private fun TimelineEventDto.toTimelineEvent(): TimelineEvent? {
+    val name = type?.abbrev?.takeIf { it.isNotBlank() } ?: return null
+    val time = relativeTime?.let { runCatching { Duration.parse(it) }.getOrNull() } ?: return null
+    return TimelineEvent(name = name, description = type?.description, relativeTime = time)
+}
 
 private fun VidURLDto.toWebcast(): Webcast? = url?.let {
     Webcast(

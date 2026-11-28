@@ -2,6 +2,16 @@
   "id": "b0d27def-0000-4000-8000-000000000001",
   "name": "Falcon 9 Block 5 | Crew-12",
   "net": "2026-11-29T04:39:00Z",
+  "net_precision": {
+    "id": 1,
+    "name": "Minute",
+    "abbrev": "MIN",
+    "description": "The T-0 is accurate to the minute."
+  },
+  "window_start": "2026-11-29T04:39:00Z",
+  "window_end": "2026-11-29T08:39:00Z",
+  "probability": 70,
+  "weather_concerns": "Cumulus Clouds, Flight Through Precipitation",
   "last_updated": "2026-11-21T20:29:25Z",
   "status": {
     "id": 1,
@@ -131,5 +141,57 @@
         ]
       }
     ]
-  }
+  },
+  "updates": [
+    {
+      "id": 16795,
+      "profile_image": null,
+      "comment": "Added launch.",
+      "info_url": "https://www.spacex.com/launches/crew12",
+      "created_by": "Cosmic_Penguin",
+      "created_on": "2026-11-18T18:55:00Z"
+    },
+    {
+      "id": 16830,
+      "profile_image": null,
+      "comment": "Now targeting Nov 29 at 04:39 UTC",
+      "info_url": null,
+      "created_by": "Cosmic_Penguin",
+      "created_on": "2026-11-20T18:31:00Z"
+    },
+    {
+      "id": 16831,
+      "profile_image": null,
+      "comment": "  ",
+      "info_url": null,
+      "created_by": "Someone",
+      "created_on": "2026-11-21T18:31:00Z"
+    }
+  ],
+  "timeline": [
+    {
+      "type": {
+        "id": 20,
+        "abbrev": "MECO",
+        "description": "Main engine cutoff"
+      },
+      "relative_time": "PT2M28S"
+    },
+    {
+      "type": {
+        "id": 1,
+        "abbrev": "GO for Prop Load",
+        "description": "Launch director verifies go for propellant load"
+      },
+      "relative_time": "-PT38M"
+    },
+    {
+      "type": {
+        "id": 99,
+        "abbrev": "Broken",
+        "description": null
+      },
+      "relative_time": "soon"
+    }
+  ]
 }

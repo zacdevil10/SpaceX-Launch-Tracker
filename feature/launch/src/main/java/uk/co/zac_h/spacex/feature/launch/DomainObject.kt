@@ -4,13 +4,14 @@ import androidx.core.net.toUri
 import uk.co.zac_h.spacex.core.common.Header
 import uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem
 import uk.co.zac_h.spacex.core.common.utils.formatCrewDate
-import uk.co.zac_h.spacex.core.common.utils.formatDate
 import uk.co.zac_h.spacex.core.common.utils.orUnknown
 import uk.co.zac_h.spacex.core.model.CoreType
 import uk.co.zac_h.spacex.core.model.CrewMember
 import uk.co.zac_h.spacex.core.model.CrewStatus
 import uk.co.zac_h.spacex.core.model.FirstStage
 import uk.co.zac_h.spacex.core.model.Launch
+import uk.co.zac_h.spacex.core.model.LaunchUpdate
+import uk.co.zac_h.spacex.core.model.TimelineEvent
 import uk.co.zac_h.spacex.core.model.Webcast
 import java.util.Locale
 
@@ -26,7 +27,6 @@ data class LaunchItem(
     val launchLocationMap: String?,
     val launchLocationMapUrl: String?,
     val status: Status,
-    val holdReason: String?,
     val failReason: String?,
     val description: String?,
     val type: String?,
@@ -34,7 +34,18 @@ data class LaunchItem(
     val webcast: List<VideoItem>?,
     val webcastLive: Boolean,
     val firstStage: List<FirstStageItem>?,
-    val crew: List<CrewItem>?
+    val crew: List<CrewItem>?,
+    /** False when [launchDate] is a placeholder, such as a month, so there is no time to count down to. */
+    val exactNet: Boolean = true,
+    /** Launch window in epoch millis, only when [exactNet]. */
+    val windowStart: Long? = null,
+    val windowEnd: Long? = null,
+    /** Percent chance of favourable weather. */
+    val weatherProbability: Int? = null,
+    val weatherConcerns: String? = null,
+    /** Newest first. */
+    val updates: List<UpdateItem> = emptyList(),
+    val timeline: List<TimelineItem> = emptyList()
 ) : RecyclerViewItem {
 
     constructor(
@@ -45,14 +56,12 @@ data class LaunchItem(
         missionPatch = launch.missionPatchUrl,
         missionName = launch.name,
         rocket = launch.rocket,
-        launchDate = launch.net?.toString()?.formatDate(),
+        launchDate = launch.net?.let { formatNet(it, launch.netPrecision) },
         launchDateUnix = launch.net?.toEpochMilli(),
         launchLocation = launch.pad?.name,
         launchLocationMap = launch.pad?.mapImageUrl,
         launchLocationMapUrl = launch.pad?.mapUrl,
         status = Status(launch.status.id, launch.status.name, launch.status.description),
-        // 2.3.0 no longer has a hold reason field.
-        holdReason = null,
         failReason = launch.failReason,
         description = launch.mission?.description,
         type = launch.mission?.type,
@@ -64,7 +73,14 @@ data class LaunchItem(
             .ifEmpty { null },
         webcastLive = launch.webcastLive,
         firstStage = launch.firstStages.map { FirstStageItem(it) }.ifEmpty { null },
-        crew = launch.crew.map { CrewItem(it) }.ifEmpty { null }
+        crew = launch.crew.map { CrewItem(it) }.ifEmpty { null },
+        exactNet = launch.hasExactNet,
+        windowStart = launch.windowStart?.toEpochMilli()?.takeIf { launch.hasExactNet },
+        windowEnd = launch.windowEnd?.toEpochMilli()?.takeIf { launch.hasExactNet },
+        weatherProbability = launch.weatherProbability,
+        weatherConcerns = launch.weatherConcerns,
+        updates = launch.updates.map { UpdateItem(it) },
+        timeline = launch.timeline.map { TimelineItem(it) }
     )
 
     data class Status(
@@ -174,5 +190,35 @@ data class VideoItem(
             ?.replace("www.", "")
             ?.replace(".com", "")
             ?.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+    )
+}
+data class UpdateItem(
+    val id: String,
+    val comment: String,
+    val author: String?,
+    val infoUrl: String?,
+    val createdOnMillis: Long?
+) {
+
+    constructor(update: LaunchUpdate) : this(
+        id = update.id.toString(),
+        comment = update.comment,
+        author = update.author,
+        infoUrl = update.infoUrl,
+        createdOnMillis = update.createdOn?.toEpochMilli()
+    )
+}
+
+data class TimelineItem(
+    val name: String,
+    val description: String?,
+    /** Such as "T-38:00" or "T+2:28". */
+    val time: String
+) {
+
+    constructor(event: TimelineEvent) : this(
+        name = event.name,
+        description = event.description,
+        time = formatRelativeTime(event.relativeTime)
     )
 }

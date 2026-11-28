@@ -55,6 +55,8 @@ fun UpcomingLaunchesScreen(
                     launchSite = launch.launchLocation,
                     description = launch.description,
                     dateUnix = launch.launchDateUnix,
+                    showCountdown = launch.exactNet,
+                    latestUpdate = launch.updates.firstOrNull()?.comment,
                     state = when {
                         position != 0 -> LaunchState.COMPACT
                         detailPaneVisible -> LaunchState.EXPANDED
