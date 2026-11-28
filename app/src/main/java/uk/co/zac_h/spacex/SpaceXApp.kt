@@ -109,7 +109,7 @@ fun SpaceXNavigationWrapper(
     // The destination showing, or Settings when it's open over one.
     val selectedDestination = TopLevelNavigation.selected(
         route = topLevelBackStack.topLevelRoute,
-        backStackTop = topLevelBackStack.backStack.lastOrNull()
+        backStack = topLevelBackStack.backStack
     )
 
     var showMoreSheet by rememberSaveable { mutableStateOf(false) }
@@ -208,8 +208,8 @@ fun SpaceXAppContent(
         AnimatedVisibility(visible = showNavigationRail) {
             Row {
                 SpaceXNavigationRail(
-                    // The bar and rail highlight the tab showing, even under a dialog.
-                    selectedDestination = topLevelBackStack.topLevelRoute,
+                    // The rail lists every destination, so it highlights the one showing.
+                    selectedDestination = selectedDestination,
                     navigateToTopLevelDestination = navigateToTopLevelDestination,
                     onDrawerClicked = onDrawerClicked,
                     contentType = contentType
