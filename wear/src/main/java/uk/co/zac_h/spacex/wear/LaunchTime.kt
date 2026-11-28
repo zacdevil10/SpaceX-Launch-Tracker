@@ -33,6 +33,31 @@ fun formatNet(
 ): String = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", locale)
     .format(Instant.ofEpochMilli(netEpochMillis).atZone(zone))
 
+/** The launch day in [zone], such as "Sun 29 Nov". */
+fun formatLaunchDay(
+    netEpochMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault()
+): String = DateTimeFormatter.ofPattern("EEE d MMM", locale)
+    .format(Instant.ofEpochMilli(netEpochMillis).atZone(zone))
+
+/** The launch time of day in [zone], such as "04:39". */
+fun formatLaunchClock(
+    netEpochMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault()
+): String = DateTimeFormatter.ofPattern("HH:mm", locale)
+    .format(Instant.ofEpochMilli(netEpochMillis).atZone(zone))
+
+/**
+ * How long the tile stays valid when it shows [launch]: until a minute after its time, when the
+ * tile should move on to the next launch. 0 means no timed refresh, only when the phone sends data.
+ */
+fun tileFreshnessMillis(launch: WearLaunch?, nowEpochMillis: Long): Long {
+    val net = launch?.netEpochMillis ?: return 0
+    return if (net > nowEpochMillis) net - nowEpochMillis + 60_000 else 0
+}
+
 /**
  * The launch to show on the tile and complication: the first one whose time hasn't passed, or has
  * no time yet. Launch Library keeps a slipping launch upcoming after its time, so skip those

@@ -68,4 +68,21 @@ class LaunchTimeTest {
         assertEquals(slipped, nextLaunch(listOf(slipped), now))
         assertNull(nextLaunch(emptyList(), now))
     }
+
+    @Test
+    fun `formats the launch day and clock time for the tile`() {
+        val net = Instant.parse("2026-11-29T04:39:00Z").toEpochMilli()
+        assertEquals("Sun 29 Nov", formatLaunchDay(net, ZoneId.of("Europe/London"), Locale.UK))
+        assertEquals("04:39", formatLaunchClock(net, ZoneId.of("Europe/London"), Locale.UK))
+        assertEquals("23:39", formatLaunchClock(net, ZoneId.of("America/New_York"), Locale.UK))
+    }
+
+    @Test
+    fun `tile stays fresh until a minute after the launch time`() {
+        val inAnHour = WearLaunch(id = "a", netEpochMillis = inFuture(3600))
+        assertEquals(3_600_000L + 60_000L, tileFreshnessMillis(inAnHour, now))
+        assertEquals(0L, tileFreshnessMillis(WearLaunch(id = "a", netEpochMillis = now - 1), now))
+        assertEquals(0L, tileFreshnessMillis(WearLaunch(id = "a", netEpochMillis = null), now))
+        assertEquals(0L, tileFreshnessMillis(null, now))
+    }
 }

@@ -22,13 +22,15 @@ import uk.co.zac_h.spacex.core.wearsync.WearLaunch
 import uk.co.zac_h.spacex.wear.MainActivity
 import uk.co.zac_h.spacex.wear.PhoneLaunchSource
 import uk.co.zac_h.spacex.wear.R
-import uk.co.zac_h.spacex.wear.countdown
-import uk.co.zac_h.spacex.wear.formatNet
+import uk.co.zac_h.spacex.wear.formatLaunchClock
+import uk.co.zac_h.spacex.wear.formatLaunchDay
 import uk.co.zac_h.spacex.wear.nextLaunch
+import uk.co.zac_h.spacex.wear.tileFreshnessMillis
 
 /**
- * The next launch at a glance: its name, a countdown and the local time. Tapping it opens the app.
- * It reads what the phone last sent, refreshes every minute for the countdown, and
+ * The next launch at a glance: its name, local time and day. Tapping it opens the app.
+ * It shows the time rather than a countdown so it doesn't need refreshing every minute: it refreshes
+ * once the launch time passes, to move on to the next launch, and
  * [uk.co.zac_h.spacex.wear.LaunchDataListenerService] asks for an update when new data arrives.
  */
 class NextLaunchTileService : TileService() {
@@ -39,11 +41,11 @@ class NextLaunchTileService : TileService() {
         val context = this@NextLaunchTileService
         val now = System.currentTimeMillis()
         val launch = PhoneLaunchSource(context).latest()?.let { nextLaunch(it.launches, now) }
-        val layout = tileLayout(context, requestParams.deviceConfiguration, launch, now)
+        val layout = tileLayout(context, requestParams.deviceConfiguration, launch)
 
         TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES_VERSION)
-            .setFreshnessIntervalMillis(FRESHNESS_MILLIS)
+            .setFreshnessIntervalMillis(tileFreshnessMillis(launch, now))
             .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(layout))
             .build()
     }
@@ -56,17 +58,13 @@ class NextLaunchTileService : TileService() {
 
     private companion object {
         const val RESOURCES_VERSION = "1"
-
-        // The countdown shows whole minutes.
-        const val FRESHNESS_MILLIS = 60_000L
     }
 }
 
 internal fun tileLayout(
     context: Context,
     deviceParameters: DeviceParameters,
-    launch: WearLaunch?,
-    nowEpochMillis: Long
+    launch: WearLaunch?
 ): LayoutElementBuilders.LayoutElement {
     val colors = Colors.DEFAULT
     val label = Text.Builder(context, context.getString(R.string.next_launch_label))
@@ -100,7 +98,7 @@ internal fun tileLayout(
                 .addContent(
                     Text.Builder(
                         context,
-                        net?.let { countdown(it, nowEpochMillis) }
+                        net?.let { formatLaunchClock(it) }
                             ?: context.getString(R.string.time_tbd)
                     )
                         .setTypography(Typography.TYPOGRAPHY_DISPLAY3)
@@ -111,7 +109,7 @@ internal fun tileLayout(
         )
         net?.let {
             layout.setSecondaryLabelTextContent(
-                Text.Builder(context, formatNet(it))
+                Text.Builder(context, formatLaunchDay(it))
                     .setTypography(Typography.TYPOGRAPHY_CAPTION1)
                     .setColor(argb(colors.onSurface))
                     .build()
