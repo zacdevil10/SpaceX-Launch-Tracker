@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex.wear
 
+import uk.co.zac_h.spacex.core.wearsync.WearLaunch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -31,3 +32,15 @@ fun formatNet(
     locale: Locale = Locale.getDefault()
 ): String = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", locale)
     .format(Instant.ofEpochMilli(netEpochMillis).atZone(zone))
+
+/**
+ * The launch to show on the tile and complication: the first one whose time hasn't passed, or has
+ * no time yet. Launch Library keeps a slipping launch upcoming after its time, so skip those
+ * unless nothing else is left.
+ */
+fun nextLaunch(
+    launches: List<WearLaunch>,
+    nowEpochMillis: Long
+): WearLaunch? =
+    launches.firstOrNull { (it.netEpochMillis ?: Long.MAX_VALUE) > nowEpochMillis }
+        ?: launches.firstOrNull()
