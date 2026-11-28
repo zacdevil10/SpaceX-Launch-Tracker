@@ -87,6 +87,7 @@ class AlertNotifier @Inject constructor(
 
     private fun canPost(): Boolean {
         if (!manager.areNotificationsEnabled()) return false
+        // Checked here rather than through NotificationAccess so lint sees the permission check.
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED

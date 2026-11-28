@@ -52,9 +52,4 @@ class AlertRulesTest {
         assertFalse(AlertRules.isLaunchLibraryId("test-launch"))
     }
 
-    @Test
-    fun `staging topics carry the prefix`() {
-        assertEquals(listOf("staging-all-t1h", "staging-all-changes"), AlertTopics.staging)
-        assertTrue(AlertTopics.staging.none { it == AlertTopics.REMINDERS || it == AlertTopics.CHANGES })
-    }
 }

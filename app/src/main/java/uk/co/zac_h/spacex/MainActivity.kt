@@ -9,14 +9,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.util.Consumer
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,6 +35,7 @@ import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.notifications.AlertNotifier
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
+import uk.co.zac_h.spacex.feature.settings.AlertsPromptScreen
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
 @AndroidEntryPoint
@@ -92,12 +97,18 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = settings.useDynamicColor
             ) {
                 val windowSize = calculateWindowSizeClass(this)
+                val showAlertsPrompt by viewModel.showAlertsPrompt.collectAsStateWithLifecycle()
 
-                SpaceXApp(
-                    widthSize = windowSize.widthSizeClass,
-                    alertLaunchId = alertLaunchId,
-                    onAlertLaunchOpened = { alertLaunchId = null }
-                )
+                when (showAlertsPrompt) {
+                    true -> AlertsPromptScreen(onAnswer = viewModel::answerAlertsPrompt)
+                    false -> SpaceXApp(
+                        widthSize = windowSize.widthSizeClass,
+                        alertLaunchId = alertLaunchId,
+                        onAlertLaunchOpened = { alertLaunchId = null }
+                    )
+                    // A moment while the answer is read, so the app doesn't flash up first.
+                    null -> Surface(Modifier.fillMaxSize()) {}
+                }
             }
         }
     }

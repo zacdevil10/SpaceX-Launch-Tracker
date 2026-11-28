@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -16,10 +16,10 @@ import javax.inject.Singleton
 
 /**
  * What the alerts code keeps between deliveries, in its own DataStore file so it never touches
- * the user's settings: the keys of recent alerts, and whether the dev build is on staging.
+ * the user's settings: the keys of recent alerts, and the topics this install subscribed to.
  */
 @Singleton
-class AlertStore internal constructor(private val dataStore: DataStore<Preferences>) {
+class AlertStore(private val dataStore: DataStore<Preferences>) {
 
     @Inject
     constructor(@ApplicationContext context: Context) : this(
@@ -44,15 +44,16 @@ class AlertStore internal constructor(private val dataStore: DataStore<Preferenc
         return isNew
     }
 
-    val stagingSubscribed: Flow<Boolean> = dataStore.data.map { it[STAGING] ?: false }
+    /** The topics this install last subscribed to, or null before the first reconcile. */
+    val subscribedTopics: Flow<Set<String>?> = dataStore.data.map { it[SUBSCRIBED] }
 
-    suspend fun setStagingSubscribed(subscribed: Boolean) {
-        dataStore.edit { it[STAGING] = subscribed }
+    suspend fun setSubscribedTopics(topics: Set<String>) {
+        dataStore.edit { it[SUBSCRIBED] = topics }
     }
 
     private companion object {
         val SEEN = stringPreferencesKey("seen_alerts")
-        val STAGING = booleanPreferencesKey("staging_subscribed")
+        val SUBSCRIBED = stringSetPreferencesKey("subscribed_topics")
         const val SEPARATOR = "\n"
     }
 }
