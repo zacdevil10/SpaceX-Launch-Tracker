@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
@@ -51,7 +50,6 @@ fun LaunchContainer(
     description: String? = null,
     dateUnix: Long? = null,
     showCountdown: Boolean = true,
-    latestUpdate: String? = null,
     state: LaunchState = LaunchState.COMPACT,
     isSelected: Boolean = false,
     onClick: (() -> Unit)? = null
@@ -96,7 +94,6 @@ fun LaunchContainer(
             description = description,
             dateUnix = dateUnix,
             showCountdown = showCountdown,
-            latestUpdate = latestUpdate,
             state = state,
             backgroundColor = animatedCardBackgroundColor,
             onClick = onClick
@@ -209,7 +206,6 @@ internal fun ExpandedLaunch(
     description: String? = null,
     dateUnix: Long?,
     showCountdown: Boolean = true,
-    latestUpdate: String? = null,
     state: LaunchState,
     backgroundColor: State<Color>,
     onClick: (() -> Unit)?
@@ -251,19 +247,6 @@ internal fun ExpandedLaunch(
                     modifier = Modifier
                         .padding(top = 8.dp),
                     text = description
-                )
-            }
-            if (state == LaunchState.FULL) latestUpdate?.let {
-                Text(
-                    modifier = Modifier
-                        .padding(top = 8.dp),
-                    text = stringResource(id = R.string.launch_latest_update_label),
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = it,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

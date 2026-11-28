@@ -11,12 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LaunchContainer
 import uk.co.zac_h.spacex.core.ui.LaunchState
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchesPreviewParameterProvider
-import uk.co.zac_h.spacex.core.model.ApiResult
 
 @Composable
 fun UpcomingLaunchesScreen(
@@ -56,7 +56,6 @@ fun UpcomingLaunchesScreen(
                     description = launch.description,
                     dateUnix = launch.launchDateUnix,
                     showCountdown = launch.exactNet,
-                    latestUpdate = launch.updates.firstOrNull()?.comment,
                     state = when {
                         position != 0 -> LaunchState.COMPACT
                         detailPaneVisible -> LaunchState.EXPANDED
