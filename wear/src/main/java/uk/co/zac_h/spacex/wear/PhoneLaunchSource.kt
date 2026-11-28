@@ -40,22 +40,24 @@ class PhoneLaunchSource(context: Context) {
         }
         dataClient.addListener(listener, itemUri, DataClient.FILTER_LITERAL)
 
-        try {
-            val buffer = dataClient.getDataItems(itemUri, DataClient.FILTER_LITERAL).await()
-            val stored = try {
-                buffer.mapNotNull { it.toPayload() }.maxByOrNull { it.sentAtEpochMillis }
-            } finally {
-                buffer.release()
-            }
-            send(stored)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Couldn't read stored launches", e)
-            send(null)
-        }
+        send(latest())
 
         awaitClose { dataClient.removeListener(listener) }
+    }
+
+    /** The payload the phone last sent, or null if it hasn't sent one or it can't be read. */
+    suspend fun latest(): UpcomingLaunchesPayload? = try {
+        val buffer = dataClient.getDataItems(itemUri, DataClient.FILTER_LITERAL).await()
+        try {
+            buffer.mapNotNull { it.toPayload() }.maxByOrNull { it.sentAtEpochMillis }
+        } finally {
+            buffer.release()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Couldn't read stored launches", e)
+        null
     }
 
     private fun DataItem.toPayload(): UpcomingLaunchesPayload? =
