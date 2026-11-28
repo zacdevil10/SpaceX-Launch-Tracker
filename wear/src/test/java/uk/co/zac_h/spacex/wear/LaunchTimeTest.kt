@@ -1,0 +1,45 @@
+package uk.co.zac_h.spacex.wear
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
+
+class LaunchTimeTest {
+
+    private val now = Instant.parse("2026-11-28T12:00:00Z").toEpochMilli()
+
+    private fun inFuture(seconds: Long) = now + seconds * 1000
+
+    @Test
+    fun `shows days and hours when more than a day away`() {
+        assertEquals("T-2d 4h", countdown(inFuture((2 * 24 + 4) * 3600L + 59 * 60), now))
+    }
+
+    @Test
+    fun `shows hours and minutes within a day`() {
+        assertEquals("T-3h 12m", countdown(inFuture(3 * 3600L + 12 * 60 + 30), now))
+    }
+
+    @Test
+    fun `shows minutes in the last hour, rounding up`() {
+        assertEquals("T-45m", countdown(inFuture(45 * 60L), now))
+        assertEquals("T-46m", countdown(inFuture(45 * 60L + 1), now))
+        assertEquals("T-1m", countdown(inFuture(5), now))
+    }
+
+    @Test
+    fun `is due once the time has passed`() {
+        assertEquals("Due", countdown(now, now))
+        assertEquals("Due", countdown(now - 60_000, now))
+    }
+
+    @Test
+    fun `formats the time in the given zone`() {
+        val net = Instant.parse("2026-11-29T04:39:00Z").toEpochMilli()
+
+        assertEquals("Sun 29 Nov, 04:39", formatNet(net, ZoneId.of("Europe/London"), Locale.UK))
+        assertEquals("Sat 28 Nov, 23:39", formatNet(net, ZoneId.of("America/New_York"), Locale.UK))
+    }
+}

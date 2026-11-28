@@ -2,5 +2,14 @@
 <resources>
     <string name="app_name">SpaceX</string>
     <string name="next_launch_label">Next launch</string>
+    <string name="upcoming_label">Upcoming</string>
     <string name="waiting_for_phone">Open SpaceX on your phone to sync launches</string>
+    <string name="no_upcoming_launches">No upcoming launches</string>
+    <string name="launch_not_found">This launch is no longer upcoming</string>
+    <string name="time_tbd">Time to be confirmed</string>
+    <string name="time_label">Time</string>
+    <string name="status_label">Status</string>
+    <string name="rocket_label">Rocket</string>
+    <string name="pad_label">Pad</string>
+    <string name="webcast_live">Webcast live on your phone</string>
 </resources>
