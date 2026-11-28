@@ -30,6 +30,8 @@ IGNORED = (
     ".github/workflows/release.yml",
     ".gitignore",
     ".idea/",
+    "AGENTS.md",
+    "CLAUDE.md",
     "LICENSE",
     "README.md",
     "docs/",
