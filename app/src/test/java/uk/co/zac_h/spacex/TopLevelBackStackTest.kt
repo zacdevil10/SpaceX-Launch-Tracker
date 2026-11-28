@@ -139,4 +139,26 @@ class TopLevelBackStackTest {
         TopLevelBackStack(Tab.HOME, mapOf(Tab.HOME to mutableListOf("home")), current)
             .selectTopLevel(Tab.NEWS)
     }
+
+    @Test
+    fun `a deep link switches destination and replaces what was above its root`() {
+        backStack.selectTopLevel(Tab.NEWS)
+        backStack.add("article")
+        backStack.selectTopLevel(Tab.MORE)
+
+        backStack.navigateTo(Tab.NEWS, listOf("linked"))
+
+        assertEquals(Tab.NEWS, backStack.topLevelRoute)
+        assertEquals(listOf("home", "news", "linked"), backStack.backStack)
+
+        backStack.removeLast()
+        assertEquals(listOf("home", "news"), backStack.backStack)
+    }
+
+    @Test
+    fun `a deep link to a destination's root clears its history`() {
+        backStack.add("detail")
+        backStack.navigateTo(Tab.HOME, emptyList())
+        assertEquals(listOf("home"), backStack.backStack)
+    }
 }

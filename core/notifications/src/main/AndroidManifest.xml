@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Android 13 and later. Nothing asks for it yet outside the dev build's staging switch. -->
+    <!-- Android 13 and later: asked for from the first-launch prompt or an alert switch in Settings. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>

@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import uk.co.zac_h.spacex.core.notifications.AlertNotifier
+import uk.co.zac_h.spacex.core.notifications.TopicSubscriptionManager
 import uk.co.zac_h.spacex.wearsync.WearLaunchPublisher
 import uk.co.zac_h.spacex.wearsync.WearRefreshWorker
 import javax.inject.Inject
@@ -20,6 +21,9 @@ class App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var alertNotifier: AlertNotifier
+
+    @Inject
+    lateinit var topicSubscriptionManager: TopicSubscriptionManager
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -35,5 +39,6 @@ class App : Application(), Configuration.Provider {
         wearLaunchPublisher.start(appScope)
         WearRefreshWorker.schedule(this)
         alertNotifier.createChannels()
+        topicSubscriptionManager.start(appScope)
     }
 }

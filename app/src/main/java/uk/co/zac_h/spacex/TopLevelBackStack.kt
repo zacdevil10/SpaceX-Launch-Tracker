@@ -76,6 +76,17 @@ class TopLevelBackStack<R : Any, T : Any>(
         }
     }
 
+    /**
+     * Opens a deep link: switches to [route] and replaces everything above its root with
+     * [entries], oldest first. Back then leads to the root, as if the user had tapped their way in.
+     */
+    fun navigateTo(route: R, entries: List<T>) {
+        selectTopLevel(route)
+        val stack = currentStack
+        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+        stack.addAll(entries)
+    }
+
     /** Goes back one entry. */
     fun removeLast() {
         val stack = currentStack
