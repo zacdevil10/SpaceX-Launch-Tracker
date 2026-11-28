@@ -27,6 +27,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
 | `:core:model` | Kotlin JVM | App-owned models. No Android, no Compose |
 | `:core:wearsync` | Kotlin JVM | Paths and payload format the phone sends the watch |
+| `:core:xr` | Android library | Spatial UI for Android XR headsets. The only module that uses the XR libraries |
 | `:network` | Android library | Retrofit services, generated Launch Library DTOs, the stores that keep Room up to date |
 
 ### Dependency rules
@@ -37,6 +38,9 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
   `:core:data`.
 - `:core:model` and `:core:wearsync` stay pure Kotlin so every form factor can use them and their
   tests run on the JVM.
+- Only `:core:xr` depends on the `androidx.xr` libraries. Feature modules stay the same on every
+  form factor; `:app` asks `:core:xr` whether spatial UI is available and picks the layout at
+  runtime. A screen that exists only in XR gets its own module that depends on `:core:xr`.
 - `:feature:tv` uses the TV Material theme (`TvTheme`), never `SpaceXTheme` from `:core:ui`.
 - `:wear` depends only on `:core:wearsync` (and `:core:model` through it). The watch makes no
   network calls: the phone sends it launches over the Wear Data Layer.
@@ -89,8 +93,12 @@ Other form factors:
   `:feature:tv`. It ships in the phone bundle, so the manifest requires neither touch nor leanback.
 - **Wear OS**: `:wear` is its own APK with the same application id, so Play shows one listing.
   `WearLaunchPublisher` and `WearRefreshWorker` in `:app` keep the watch supplied.
-- **Android XR**: there is no XR module on `dev` yet. A headset runs the phone app as a large
-  window, so it gets the expanded layout.
+- **Android XR**: a headset runs the phone app, in the same APK. In Home Space it is a large
+  window with the expanded layout, plus a button on the rail that enters Full Space. In Full Space
+  (`isSpatialUiEnabled()` from `:core:xr`) the rail floats beside the panel in an orbiter. The app
+  can move between the two while running, so spatial UI is always a runtime check, never a build
+  variant. Scripted input (adb, keyboard) can't reach orbiters or spatial panels on the emulator,
+  so spatial UI needs a manual click test.
 
 ## Launch alerts
 
