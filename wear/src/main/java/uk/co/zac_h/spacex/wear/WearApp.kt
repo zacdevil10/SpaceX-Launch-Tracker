@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
@@ -19,7 +20,9 @@ private const val DETAIL = "launch/{id}"
 /** The watch app: the upcoming launches the phone sent, and one launch's details. */
 @Composable
 fun WearApp(uiState: WearLaunchesUiState) {
-    val now = rememberMinuteTicker()
+    // The nav host builds its destinations once, so they read these through State to see updates.
+    val currentUiState by rememberUpdatedState(uiState)
+    val now by rememberUpdatedState(rememberMinuteTicker())
     val navController = rememberSwipeDismissableNavController()
 
     MaterialTheme {
@@ -27,14 +30,14 @@ fun WearApp(uiState: WearLaunchesUiState) {
             SwipeDismissableNavHost(navController = navController, startDestination = LIST) {
                 composable(LIST) {
                     LaunchListScreen(
-                        uiState = uiState,
+                        uiState = currentUiState,
                         nowEpochMillis = now,
                         onLaunchClick = { navController.navigate("launch/${it.id}") }
                     )
                 }
                 composable(DETAIL) { entry ->
                     val id = entry.arguments?.getString("id")
-                    val launch = (uiState as? WearLaunchesUiState.Loaded)
+                    val launch = (currentUiState as? WearLaunchesUiState.Loaded)
                         ?.launches
                         ?.firstOrNull { it.id == id }
                     LaunchDetailScreen(launch = launch, nowEpochMillis = now)
