@@ -18,11 +18,4 @@ object AlertRules {
      */
     fun remember(seen: List<String>, key: String): List<String>? =
         if (key in seen) null else (seen + key).takeLast(SEEN_LIMIT)
-
-    /**
-     * Launch Library ids are UUIDs. The Worker's `POST /test` samples use `test-launch`, which
-     * matches no launch, so a tap on one opens the launch list instead of an empty detail page.
-     */
-    fun isLaunchLibraryId(launchId: String): Boolean =
-        runCatching { java.util.UUID.fromString(launchId) }.isSuccess
 }

@@ -35,7 +35,7 @@ android {
         }
         create("dev") {
             dimension = "firebaseEnv"
-            // Offers a switch in Settings for the staging Worker's test alerts.
+            // Subscribes to the staging Worker's topics instead of the real ones.
             buildConfigField("boolean", "STAGING_ALERTS", "true")
         }
     }
@@ -51,6 +51,7 @@ dependencies {
 
     implementation(libs.androidx.compose.activity)
     implementation(libs.androidx.compose.materialWindow)
+    implementation(libs.androidx.compose.lifecycle.runtime)
 
     implementation(project(":feature:launch"))
     implementation(project(":feature:news"))
