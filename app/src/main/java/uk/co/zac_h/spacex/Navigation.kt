@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import androidx.xr.compose.material3.SpaceToggleButton
 import uk.co.zac_h.spacex.core.common.R
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -187,7 +188,8 @@ fun SpaceXNavigationRail(
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {},
-    contentType: ContentType
+    contentType: ContentType,
+    showSpaceToggle: Boolean = false
 ) {
     NavigationRail(
         modifier = Modifier
@@ -215,6 +217,8 @@ fun SpaceXNavigationRail(
                     )
                 }
             )
+            // On a headset, moves the app into Full Space, where the rail floats beside it.
+            if (showSpaceToggle) SpaceToggleButton()
         }
         Column(
             modifier = Modifier
@@ -237,7 +241,7 @@ fun SpaceXNavigationRail(
 }
 
 @Composable
-private fun SpaceXNavigationRailItem(
+internal fun SpaceXNavigationRailItem(
     destination: TopLevelNavigation,
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
