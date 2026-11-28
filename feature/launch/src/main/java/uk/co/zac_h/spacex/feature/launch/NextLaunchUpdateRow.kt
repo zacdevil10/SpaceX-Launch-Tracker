@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.network.TooManyRequestsException
+import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import java.util.concurrent.TimeUnit
 
 /** "Updated 3 min ago" with a refresh button, shown above the next launch card. */

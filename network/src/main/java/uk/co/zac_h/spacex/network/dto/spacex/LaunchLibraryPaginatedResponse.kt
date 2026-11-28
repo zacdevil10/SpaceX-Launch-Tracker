@@ -1,7 +1,7 @@
 package uk.co.zac_h.spacex.network.dto.spacex
 
 import kotlinx.serialization.Serializable
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 
 /**
  * Launch Library's paginated list envelope. Hand-written rather than generated so it can be

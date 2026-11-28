@@ -7,8 +7,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import uk.co.zac_h.spacex.network.ApiResult
-import uk.co.zac_h.spacex.network.TooManyRequestsException
+import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import uk.co.zac_h.spacex.network.launchlibrary.model.AgencyEndpointDetailedDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.LauncherDetailedDto
 import kotlin.time.Duration.Companion.hours

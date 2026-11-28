@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.data.CompanyRepository
 import uk.co.zac_h.spacex.core.model.Company
-import uk.co.zac_h.spacex.network.ApiResult
-import uk.co.zac_h.spacex.network.withRefresh
+import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.data.withRefresh
 import javax.inject.Inject
 
 @HiltViewModel

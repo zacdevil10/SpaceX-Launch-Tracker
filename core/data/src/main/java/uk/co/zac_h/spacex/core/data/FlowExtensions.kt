@@ -1,16 +1,8 @@
-package uk.co.zac_h.spacex.network
+package uk.co.zac_h.spacex.core.data
 
-import androidx.paging.PagingData
-import androidx.paging.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-
-fun <R : Any, T : Any> Flow<PagingData<T>>.toType(
-    transform: (value: T) -> R
-): Flow<PagingData<R>> = map { result ->
-    result.map(transform)
-}
+import uk.co.zac_h.spacex.core.model.ApiResult
 
 /**
  * Stored data as a screen state: the data whenever there is some, even while [refresh] is running

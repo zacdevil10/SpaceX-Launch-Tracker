@@ -20,8 +20,8 @@ import uk.co.zac_h.spacex.core.model.RocketType
 import uk.co.zac_h.spacex.core.common.utils.filterAll
 import uk.co.zac_h.spacex.core.common.utils.sortedBy
 import uk.co.zac_h.spacex.core.data.VehicleRepository
-import uk.co.zac_h.spacex.network.ApiResult
-import uk.co.zac_h.spacex.network.withRefresh
+import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.data.withRefresh
 import javax.inject.Inject
 
 @HiltViewModel

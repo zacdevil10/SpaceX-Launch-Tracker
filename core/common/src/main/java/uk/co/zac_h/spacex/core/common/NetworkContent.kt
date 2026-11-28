@@ -21,8 +21,8 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.network.ApiResult
-import uk.co.zac_h.spacex.network.TooManyRequestsException
+import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 
 @Composable
 fun <T> NetworkContent(
