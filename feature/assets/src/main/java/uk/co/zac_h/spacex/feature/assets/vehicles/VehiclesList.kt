@@ -16,7 +16,7 @@ import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
 import uk.co.zac_h.spacex.core.ui.Vehicle
 import uk.co.zac_h.spacex.feature.assets.R
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.database.DocumentDao
 import uk.co.zac_h.spacex.core.database.DocumentEntity
 import uk.co.zac_h.spacex.core.database.ListItemDao
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.LAUNCH_LIBRARY_PAGE_SIZE
 import uk.co.zac_h.spacex.network.launchlibrary.model.AgencyEndpointDetailedDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.AstronautEndpointNormalDto

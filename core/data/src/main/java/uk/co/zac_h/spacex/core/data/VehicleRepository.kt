@@ -12,7 +12,7 @@ import uk.co.zac_h.spacex.core.model.Launcher
 import uk.co.zac_h.spacex.core.model.Rocket
 import uk.co.zac_h.spacex.core.model.Spacecraft
 import uk.co.zac_h.spacex.core.model.SpacecraftConfiguration
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.store.AssetStore
 import javax.inject.Inject
 

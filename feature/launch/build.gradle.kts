@@ -18,8 +18,6 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
-    // Only for ApiResult and TooManyRequestsException until they move to :core in a later Phase 0 PR.
-    implementation(project(":network"))
 
     implementation(libs.androidx.viewmodel)
     implementation(libs.androidx.compose.lifecycle.viewmodel)

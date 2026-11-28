@@ -10,7 +10,7 @@ import org.junit.Test
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
 import uk.co.zac_h.spacex.network.retrofit.networkJson
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import kotlin.time.Duration.Companion.minutes
 
 class LaunchStoreTest {
