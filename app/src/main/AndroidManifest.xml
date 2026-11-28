@@ -5,8 +5,17 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- One bundle for phones and TVs: neither a touchscreen nor leanback is required. -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+
     <application
         android:name=".App"
+        android:banner="@drawable/tv_banner"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -39,6 +48,17 @@
                 android:resource="@xml/shortcuts" />
 
             <tools:validation testUrl="https://spacex.zac-h.co.uk" />
+        </activity>
+
+        <activity
+            android:name=".tv.TvActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SpaceX">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
         </activity>
 
         <!-- WorkManager is set up in App, with Hilt's worker factory. -->
