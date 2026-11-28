@@ -83,6 +83,14 @@ class AlertNotifier @Inject constructor(
             .setShowWhen(true)
             .setAutoCancel(true)
             .setContentIntent(openLaunch(alert))
+            // Android bridges the notification to a paired watch by itself. The dismissal id keeps
+            // the two copies in step, and the bridge tag lets the watch app tell the kinds apart
+            // should it ever filter them.
+            .extend(
+                NotificationCompat.WearableExtender()
+                    .setDismissalId(alert.dismissalId)
+                    .setBridgeTag(alert.type.wire)
+            )
             // A reminder disappears once the launch time has passed.
             .apply {
                 if (alert.type == AlertType.REMINDER) {
