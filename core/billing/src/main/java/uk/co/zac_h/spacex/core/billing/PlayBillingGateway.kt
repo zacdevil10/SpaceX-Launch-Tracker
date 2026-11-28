@@ -101,13 +101,13 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
 
     override fun launch(activity: Activity, productId: String): Boolean {
         val product = details[productId] ?: return false
-        val offer = product.oneTimePurchaseOfferDetails ?: return false
+        val offerToken = product.oneTimePurchaseOfferDetails?.offerToken ?: return false
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
                         .setProductDetails(product)
-                        .setOfferToken(offer.offerToken)
+                        .setOfferToken(offerToken)
                         .build()
                 )
             )
