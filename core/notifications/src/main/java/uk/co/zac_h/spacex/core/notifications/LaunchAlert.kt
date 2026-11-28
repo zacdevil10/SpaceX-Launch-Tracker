@@ -35,6 +35,13 @@ data class LaunchAlert(
     /** Identifies this alert, so a repeat delivery is shown once. */
     val key: String get() = "$launchId|${type.wire}|$net"
 
+    /**
+     * Shared by the phone's notification and its copy on a paired watch, so dismissing one
+     * dismisses the other. One per launch and type, like the notification itself, so a second
+     * scrub takes over from the first.
+     */
+    val dismissalId: String get() = "$launchId|${type.wire}"
+
     /** The mission, the part of [name] after the `|`, or the whole name when there isn't one. */
     val mission: String get() = name.substringAfter(" | ", name).trim()
 

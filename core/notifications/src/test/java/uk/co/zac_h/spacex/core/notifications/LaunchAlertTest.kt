@@ -70,4 +70,19 @@ class LaunchAlertTest {
         val second = LaunchAlert.parse(sample("reminder") + ("net" to "2026-11-30T04:15:00Z"))!!
         assertEquals(false, first.key == second.key)
     }
+
+    @Test
+    fun `the dismissal id is the same for a launch and type, whatever the time`() {
+        val first = LaunchAlert.parse(sample("reminder"))!!
+        val second = LaunchAlert.parse(sample("reminder") + ("net" to "2026-11-30T04:15:00Z"))!!
+        assertEquals(first.dismissalId, second.dismissalId)
+        assertEquals("${first.launchId}|reminder", first.dismissalId)
+    }
+
+    @Test
+    fun `a scrub and a reminder for one launch have different dismissal ids`() {
+        val reminder = LaunchAlert.parse(sample("reminder"))!!
+        val scrub = LaunchAlert.parse(sample("scrub") + ("launch_id" to reminder.launchId))!!
+        assertEquals(false, reminder.dismissalId == scrub.dismissalId)
+    }
 }
