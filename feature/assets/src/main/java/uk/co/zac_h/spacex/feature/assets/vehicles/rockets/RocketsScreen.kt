@@ -103,7 +103,7 @@ fun RocketsContent(
                     content = {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_sort_black_24dp),
-                            contentDescription = ""
+                            contentDescription = "Filter and sort"
                         )
                     },
                     onClick = {
