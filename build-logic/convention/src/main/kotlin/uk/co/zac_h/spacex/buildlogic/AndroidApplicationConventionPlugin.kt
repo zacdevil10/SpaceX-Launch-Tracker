@@ -6,8 +6,9 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
 /**
- * An Android app module, with its versionName and versionCode from the catalog's appVersion. The
- * module itself still sets its id, build types and flavors.
+ * An Android app module, with its versionName and versionCode from the catalog's appVersion and
+ * its release build signed by the upload key when one is configured (see [configureReleaseSigning]).
+ * The module itself still sets its id, build types and flavors.
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -18,6 +19,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             defaultConfig.targetSdk = libs.intVersion("targetSdk")
             defaultConfig.versionName = appVersion
             defaultConfig.versionCode = versionCode(libs.intVersion("minSdk"), appVersion)
+            configureReleaseSigning(this)
         }
     }
 }
