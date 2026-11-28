@@ -326,7 +326,7 @@ enum class TopLevelNavigation(
         key = SettingsKey,
         icon = R.drawable.ic_baseline_settings_24,
         label = "Settings",
-        placement = Placement.DIALOG
+        placement = Placement.OVERLAY
     );
 
     /** Where a destination is listed and how it opens. */
@@ -340,8 +340,8 @@ enum class TopLevelNavigation(
         /** Listed under More, with its own back stack. More is highlighted while it's showing. */
         SECONDARY,
 
-        /** Listed under More, and opened as a dialog over whichever destination is showing. */
-        DIALOG
+        /** Listed under More, and opened full screen on top of whichever destination is showing. */
+        OVERLAY
     }
 
     /** True for the destinations that have their own back stack. */
@@ -363,17 +363,17 @@ enum class TopLevelNavigation(
 
         /** The destinations listed in the More sheet, and in the drawer's More group. */
         val moreDestinations: List<TopLevelNavigation> =
-            entries.filter { it.placement == Placement.SECONDARY || it.placement == Placement.DIALOG }
+            entries.filter { it.placement == Placement.SECONDARY || it.placement == Placement.OVERLAY }
 
         /** The destinations with their own back stack. */
         val backStackDestinations: List<TopLevelNavigation> = entries.filter { it.hasBackStack }
 
         /**
-         * The destination that's showing, for highlighting in the drawer and More sheet: a dialog
-         * when one is open on top of [backStackTop], otherwise [route].
+         * The destination that's showing, for highlighting in the drawer and More sheet: an overlay
+         * such as Settings when it's open on top of [backStackTop], otherwise [route].
          */
         fun selected(route: TopLevelNavigation, backStackTop: NavKey?): TopLevelNavigation =
-            entries.firstOrNull { it.placement == Placement.DIALOG && it.key == backStackTop }
+            entries.firstOrNull { it.placement == Placement.OVERLAY && it.key == backStackTop }
                 ?: route
     }
 }
