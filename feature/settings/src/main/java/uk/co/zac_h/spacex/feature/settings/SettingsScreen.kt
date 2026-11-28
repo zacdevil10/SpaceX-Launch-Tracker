@@ -1,5 +1,9 @@
 package uk.co.zac_h.spacex.feature.settings
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +57,8 @@ fun SettingsScreen(
         navigateUp = navigateUp,
         modifier = modifier,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
-        onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig
+        onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
+        onChangeStagingAlerts = viewModel::updateStagingAlerts
     )
 }
 
@@ -63,6 +70,7 @@ fun SettingsScreen(
     onChangeDynamicColorPreference: (useDynamicColor: Boolean) -> Unit,
     onChangeDarkThemeConfig: (darkThemeConfig: DarkThemeConfig) -> Unit,
     modifier: Modifier = Modifier,
+    onChangeStagingAlerts: (subscribed: Boolean) -> Unit = {},
     supportDynamicColor: Boolean = supportsDynamicTheming()
 ) {
     Scaffold(
@@ -116,7 +124,56 @@ fun SettingsScreen(
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.DARK) }
                 )
             }
+            settings.stagingAlerts?.let { subscribed ->
+                SettingsSectionTitle(text = "Developer")
+                StagingAlertsRow(subscribed = subscribed, onChange = onChangeStagingAlerts)
+            }
         }
+    }
+}
+
+/**
+ * The dev build's switch for the staging Worker's alerts, sent with its `POST /test`. Turning it
+ * on asks for the notification permission on Android 13 and later.
+ */
+@Composable
+private fun StagingAlertsRow(
+    subscribed: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    val permission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { onChange(true) }
+
+    val turnOn = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onChange(true)
+        }
+    }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = subscribed,
+                role = Role.Switch,
+                onValueChange = { if (it) turnOn() else onChange(false) },
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Staging alerts")
+            Text(
+                text = "Test alerts from the staging Worker. Dev builds only.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        Switch(checked = subscribed, onCheckedChange = null)
     }
 }
 
