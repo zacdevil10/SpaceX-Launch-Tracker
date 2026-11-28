@@ -44,7 +44,12 @@
     <string name="date_picker_label">Select date range</string>
 
     <!--Launch Details-->
-    <string name="hold_label">Hold</string>
+    <string name="launch_window_label">Launch window</string>
+    <string name="launch_window_time_label">Window:</string>
+    <string name="launch_window_instantaneous">Instantaneous</string>
+    <string name="launch_weather_label">Weather:</string>
+    <string name="launch_weather_probability">%1$d%% favourable</string>
+    <string name="launch_weather_concerns_label">Concerns:</string>
     <string name="mission_label">Mission</string>
     <string name="customer_label">Customer</string>
     <string name="orbit_label">Orbit</string>

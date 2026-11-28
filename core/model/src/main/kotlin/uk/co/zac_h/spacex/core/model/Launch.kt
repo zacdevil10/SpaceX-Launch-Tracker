@@ -13,6 +13,15 @@ data class Launch(
     val name: String,
     /** No earlier than: the launch time, or null if Launch Library has none. */
     val net: Instant?,
+    /** How exact [net] is. Null when Launch Library doesn't say, which is treated as exact. */
+    val netPrecision: NetPrecision?,
+    /** The launch window, when [net] is exact. Start and end are equal for an instantaneous window. */
+    val windowStart: Instant?,
+    val windowEnd: Instant?,
+    /** Percent chance of weather that allows launch, or null if no forecast has been published. */
+    val weatherProbability: Int?,
+    /** The forecast's concerns, such as "Cumulus Clouds, Flight Through Precipitation". */
+    val weatherConcerns: String?,
     val status: LaunchStatus,
     /** The rocket's configuration name, such as "Falcon 9". */
     val rocket: String?,
@@ -25,10 +34,15 @@ data class Launch(
     val webcastLive: Boolean,
     val firstStages: List<FirstStage>,
     val crew: List<CrewMember>,
+    /** Planned events relative to T-0, in order, such as prop load or MECO. */
+    val timeline: List<TimelineEvent>,
     /** When Launch Library last changed this launch. */
     val lastUpdated: Instant?,
 ) {
     val isUpcoming: Boolean get() = status.isUpcoming
+
+    /** True when [net] is a real launch time rather than a placeholder for a day, month or more. */
+    val hasExactNet: Boolean get() = netPrecision?.isExact ?: true
 }
 
 data class LaunchStatus(
@@ -100,4 +114,13 @@ data class CrewMember(
     val id: Int,
     val role: String?,
     val astronaut: Astronaut,
+)
+
+/** One step of a launch's countdown or flight, such as "MECO" at T+2:28. */
+data class TimelineEvent(
+    /** Short name, such as "MECO". */
+    val name: String,
+    val description: String?,
+    /** Time from T-0: negative before liftoff. */
+    val relativeTime: Duration,
 )

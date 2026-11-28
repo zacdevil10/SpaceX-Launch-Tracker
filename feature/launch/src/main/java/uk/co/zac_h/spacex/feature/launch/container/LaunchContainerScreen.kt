@@ -32,6 +32,7 @@ import uk.co.zac_h.spacex.feature.launch.container.cores.LaunchCoresScreen
 import uk.co.zac_h.spacex.feature.launch.container.crew.LaunchCrewScreen
 import uk.co.zac_h.spacex.feature.launch.container.details.LaunchDetailsScreen
 import uk.co.zac_h.spacex.feature.launch.container.news.LaunchNewsScreen
+import uk.co.zac_h.spacex.feature.launch.container.timeline.LaunchTimelineScreen
 import uk.co.zac_h.spacex.core.model.Article
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -61,6 +62,11 @@ fun LaunchContainerScreen(
                     expandedPosition = expanded,
                     setExpandedPosition = { expanded = it }
                 )
+            }
+        } else null,
+        if (launch.timeline.isNotEmpty()) {
+            PagerItem("Timeline") {
+                LaunchTimelineScreen(timeline = launch.timeline)
             }
         } else null,
         PagerItem("News") {
