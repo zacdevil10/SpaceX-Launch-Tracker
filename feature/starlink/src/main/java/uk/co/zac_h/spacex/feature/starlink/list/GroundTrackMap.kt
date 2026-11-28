@@ -18,9 +18,9 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
+import uk.co.zac_h.spacex.core.orbit.TrackPoint
 import uk.co.zac_h.spacex.feature.starlink.R
-import uk.co.zac_h.spacex.feature.starlink.orbit.TrackPoint
+import kotlin.math.abs
 
 /**
  * A flat (equirectangular) world map with the satellite's ground track: the part it has flown

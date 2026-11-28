@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(project(":network"))
+    implementation(project(":core:orbit"))
 
     implementation(libs.androidx.viewmodel)
     implementation(libs.kotlinx.serialization.json)

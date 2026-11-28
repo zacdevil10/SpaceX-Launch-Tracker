@@ -1,4 +1,4 @@
-package uk.co.zac_h.spacex.feature.starlink.orbit
+package uk.co.zac_h.spacex.core.orbit
 
 import kotlin.math.atan2
 import kotlin.math.cos

@@ -1,7 +1,7 @@
 package uk.co.zac_h.spacex.feature.starlink.list
 
-import uk.co.zac_h.spacex.feature.starlink.orbit.Satellite
-import uk.co.zac_h.spacex.feature.starlink.orbit.SatelliteFix
+import uk.co.zac_h.spacex.core.orbit.Satellite
+import uk.co.zac_h.spacex.core.orbit.SatelliteFix
 
 /**
  * Starlink's orbital shells, told apart by inclination. Each shell is a set of orbital planes at

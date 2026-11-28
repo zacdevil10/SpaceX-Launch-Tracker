@@ -1,6 +1,6 @@
 package uk.co.zac_h.spacex.feature.starlink.globe
 
-import uk.co.zac_h.spacex.feature.starlink.orbit.SatelliteFix
+import uk.co.zac_h.spacex.core.orbit.SatelliteFix
 
 /**
  * Everything the globe draws at one simulated moment.

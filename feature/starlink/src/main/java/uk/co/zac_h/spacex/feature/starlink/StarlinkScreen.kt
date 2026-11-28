@@ -56,11 +56,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.orbit.SatelliteFix
 import uk.co.zac_h.spacex.feature.starlink.globe.GlobeCamera
 import uk.co.zac_h.spacex.feature.starlink.globe.GlobeRenderer
 import uk.co.zac_h.spacex.feature.starlink.globe.SatelliteFrame
 import uk.co.zac_h.spacex.feature.starlink.list.SatelliteListScreen
-import uk.co.zac_h.spacex.feature.starlink.orbit.SatelliteFix
 import uk.co.zac_h.spacex.network.CelestrakRateLimitedException
 import java.time.Instant
 import java.time.ZoneOffset
