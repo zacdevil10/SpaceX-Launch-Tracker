@@ -25,6 +25,7 @@ import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneSt
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
+import uk.co.zac_h.spacex.core.notifications.AlertRules
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
@@ -55,7 +57,9 @@ import uk.co.zac_h.spacex.feature.settings.company.CompanyScreen
 
 @Composable
 fun SpaceXApp(
-    widthSize: WindowWidthSizeClass
+    widthSize: WindowWidthSizeClass,
+    alertLaunchId: String? = null,
+    onAlertLaunchOpened: () -> Unit = {}
 ) {
     val contentType: ContentType
     val navigationType: NavigationType
@@ -84,14 +88,18 @@ fun SpaceXApp(
 
     SpaceXNavigationWrapper(
         navigationType = navigationType,
-        contentType = contentType
+        contentType = contentType,
+        alertLaunchId = alertLaunchId,
+        onAlertLaunchOpened = onAlertLaunchOpened
     )
 }
 
 @Composable
 fun SpaceXNavigationWrapper(
     navigationType: NavigationType,
-    contentType: ContentType
+    contentType: ContentType,
+    alertLaunchId: String? = null,
+    onAlertLaunchOpened: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -105,6 +113,19 @@ fun SpaceXNavigationWrapper(
     )
 
     var showMoreSheet by rememberSaveable { mutableStateOf(false) }
+
+    // A tapped launch alert opens that launch on the Launches tab. The Worker's test alerts have
+    // no real launch id, so they open the list.
+    LaunchedEffect(alertLaunchId) {
+        val launchId = alertLaunchId ?: return@LaunchedEffect
+        topLevelBackStack.selectTopLevel(TopLevelNavigation.Launches)
+        if (AlertRules.isLaunchLibraryId(launchId)) {
+            topLevelBackStack.addOrReplaceTop(LaunchDetailKey(launchId)) {
+                it is LaunchDetailKey || it == SettingsKey
+            }
+        }
+        onAlertLaunchOpened()
+    }
 
     val navigateToTopLevelDestination: (TopLevelNavigation) -> Unit = { destination ->
         when (destination.placement) {

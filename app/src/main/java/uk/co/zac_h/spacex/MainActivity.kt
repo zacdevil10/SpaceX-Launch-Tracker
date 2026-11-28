@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
+import uk.co.zac_h.spacex.core.notifications.AlertNotifier
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
@@ -36,10 +38,16 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
 
+    /** The launch a tapped alert asked to open, until the navigation has opened it. */
+    private var alertLaunchId: String? by mutableStateOf(null)
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        // Only a fresh start: after a rotation the launch is already on the back stack.
+        if (savedInstanceState == null) alertLaunchId = intent.alertLaunchId()
 
         var settings: SettingsUiState by mutableStateOf(SettingsUiState())
 
@@ -86,12 +94,22 @@ class MainActivity : ComponentActivity() {
                 val windowSize = calculateWindowSizeClass(this)
 
                 SpaceXApp(
-                    widthSize = windowSize.widthSizeClass
+                    widthSize = windowSize.widthSizeClass,
+                    alertLaunchId = alertLaunchId,
+                    onAlertLaunchOpened = { alertLaunchId = null }
                 )
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.alertLaunchId()?.let { alertLaunchId = it }
+    }
 }
+
+private fun Intent.alertLaunchId(): String? = getStringExtra(AlertNotifier.EXTRA_LAUNCH_ID)
 
 @Composable
 fun shouldUseDarkTheme(theme: DarkThemeConfig): Boolean = when (theme) {
