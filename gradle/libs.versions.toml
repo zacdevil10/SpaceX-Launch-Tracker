@@ -3,6 +3,8 @@ androidx-activity-compose = "1.13.0"
 androidx-navigation3 = "1.2.2"
 androidx-navigationevent = "1.1.1"
 androidx-hilt-lifecycle-viewmodel-compose = "1.4.0"
+androidx-hilt-work = "1.4.0"
+androidx-work = "2.12.0"
 compose = "2026.11.01"
 coil = "3.6.3"
 core = "1.19.1"
@@ -77,6 +79,9 @@ coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version
 
 # Hilt
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "androidx-hilt-work" }
+androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidx-hilt-work" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 
 # Firebase

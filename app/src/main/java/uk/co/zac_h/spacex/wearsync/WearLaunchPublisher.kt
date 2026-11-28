@@ -7,11 +7,13 @@ import com.google.android.gms.wearable.Wearable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import uk.co.zac_h.spacex.core.data.LaunchRepository
+import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesItem
 import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesPayload
 import javax.inject.Inject
@@ -29,27 +31,50 @@ class WearLaunchPublisher @Inject constructor(
 ) {
 
     private val dataClient by lazy { Wearable.getDataClient(context) }
+    private val nodeClient by lazy { Wearable.getNodeClient(context) }
+
+    private val lock = Mutex()
+
+    /** What was last sent, without its timestamp, so an unchanged list isn't sent again. */
+    private var lastSent: UpcomingLaunchesPayload? = null
 
     /** Starts publishing for as long as [scope] lives. */
     fun start(scope: CoroutineScope) {
         scope.launch {
-            launchRepository.upcomingLaunches
-                // Only the fields the watch sees: a change elsewhere sends nothing.
-                .map { launches -> UpcomingLaunchesPayload.from(launches, sentAtEpochMillis = 0) }
-                .distinctUntilChanged()
-                .collect { payload ->
-                    publish(payload.copy(sentAtEpochMillis = System.currentTimeMillis()))
-                }
+            launchRepository.upcomingLaunches.collect { launches -> publish(launches) }
         }
     }
 
-    private suspend fun publish(payload: UpcomingLaunchesPayload) {
+    /** Sends the stored upcoming launches now, unless the watch already has them. */
+    suspend fun publishStored() {
+        publish(launchRepository.upcomingLaunches.first())
+    }
+
+    /** Whether a watch is connected right now, so background work can skip itself when not. */
+    suspend fun isWatchConnected(): Boolean = try {
+        nodeClient.connectedNodes.await().isNotEmpty()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // No Play services, or the Wearable API is unavailable: there is no watch.
+        false
+    }
+
+    private suspend fun publish(launches: List<Launch>) = lock.withLock {
+        // Only the fields the watch sees: a change elsewhere sends nothing.
+        val payload = UpcomingLaunchesPayload.from(launches, sentAtEpochMillis = 0)
+        if (payload == lastSent) return@withLock
+
         val request = PutDataMapRequest.create(UpcomingLaunchesItem.PATH).apply {
-            dataMap.putByteArray(UpcomingLaunchesItem.KEY_PAYLOAD, payload.encode())
+            dataMap.putByteArray(
+                UpcomingLaunchesItem.KEY_PAYLOAD,
+                payload.copy(sentAtEpochMillis = System.currentTimeMillis()).encode()
+            )
         }.asPutDataRequest().setUrgent()
 
         try {
             dataClient.putDataItem(request).await()
+            lastSent = payload
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
