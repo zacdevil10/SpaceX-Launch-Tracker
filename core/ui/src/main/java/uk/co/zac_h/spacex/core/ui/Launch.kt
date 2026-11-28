@@ -49,6 +49,7 @@ fun LaunchContainer(
     launchSite: String? = null,
     description: String? = null,
     dateUnix: Long? = null,
+    showCountdown: Boolean = true,
     state: LaunchState = LaunchState.COMPACT,
     isSelected: Boolean = false,
     onClick: (() -> Unit)? = null
@@ -92,6 +93,7 @@ fun LaunchContainer(
             launchSite = launchSite,
             description = description,
             dateUnix = dateUnix,
+            showCountdown = showCountdown,
             state = state,
             backgroundColor = animatedCardBackgroundColor,
             onClick = onClick
@@ -203,6 +205,7 @@ internal fun ExpandedLaunch(
     launchSite: String? = null,
     description: String? = null,
     dateUnix: Long?,
+    showCountdown: Boolean = true,
     state: LaunchState,
     backgroundColor: State<Color>,
     onClick: (() -> Unit)?
@@ -218,13 +221,12 @@ internal fun ExpandedLaunch(
             modifier = Modifier
                 .padding(16.dp)
         ) {
-            Countdown(
+            if (showCountdown) Countdown(
+                modifier = Modifier.padding(bottom = 8.dp),
                 future = dateUnix,
                 onFinishLabel = "Watch Live"
             )
             Launch(
-                modifier = Modifier
-                    .padding(top = 8.dp),
                 missionName = missionName,
                 patch = patch,
                 date = date,
