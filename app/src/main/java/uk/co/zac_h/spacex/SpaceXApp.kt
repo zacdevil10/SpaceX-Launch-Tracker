@@ -47,8 +47,10 @@ import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
+import uk.co.zac_h.spacex.core.xr.SpatialListDetail
 import uk.co.zac_h.spacex.core.xr.isSpatialUiEnabled
 import uk.co.zac_h.spacex.core.xr.isXrDevice
+import uk.co.zac_h.spacex.core.xr.rememberSpatialListDetailSceneStrategy
 import uk.co.zac_h.spacex.debug.DebugTools
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.AssetDetailScreen
@@ -210,12 +212,17 @@ fun SpaceXAppContent(
     val showNavigationRail = navigationType == NavigationType.NAVIGATION_RAIL && !spatialUi
     val showBottomBar = navigationType == NavigationType.BOTTOM_NAVIGATION && !spatialUi
 
-    if (spatialUi) {
+    // A list and its detail get panels of their own in Full Space, and the app's panel steps
+    // aside for them. The rail then floats beside the list panel instead.
+    var spatialPanelsShowing by remember { mutableStateOf(false) }
+    val spatialRail: @Composable () -> Unit = {
         SpaceXSpatialNavigationRail(
             selectedDestination = selectedDestination,
             navigateToTopLevelDestination = navigateToTopLevelDestination
         )
     }
+
+    if (spatialUi && !spatialPanelsShowing) spatialRail()
 
     Row(modifier = modifier.fillMaxSize()) {
         AnimatedVisibility(visible = showNavigationRail) {
@@ -258,7 +265,10 @@ fun SpaceXAppContent(
                     .padding(it)
                     .consumeWindowInsets(it),
                 topLevelBackStack = topLevelBackStack,
-                contentType = contentType
+                contentType = contentType,
+                spatialUi = spatialUi,
+                spatialChrome = spatialRail,
+                onSpatialPanelsShowingChange = { spatialPanelsShowing = it }
             )
         }
     }
@@ -297,12 +307,22 @@ fun rememberTopLevelBackStack(): TopLevelBackStack<TopLevelNavigation, NavKey> {
 fun SpaceXNavHost(
     modifier: Modifier = Modifier,
     topLevelBackStack: TopLevelBackStack<TopLevelNavigation, NavKey>,
-    contentType: ContentType
+    contentType: ContentType,
+    spatialUi: Boolean = false,
+    spatialChrome: @Composable () -> Unit = {},
+    onSpatialPanelsShowingChange: (Boolean) -> Unit = {}
 ) {
     // Entries are created once per back stack change, so they read the window's content type
-    // through state rather than capturing it.
+    // through state rather than capturing it. In Full Space on a headset a list and its detail
+    // always show together, in panels of their own, whatever the window's width.
     val currentContentType by rememberUpdatedState(contentType)
-    fun isTablet() = currentContentType == ContentType.DUAL_PANE
+    val currentSpatialUi by rememberUpdatedState(spatialUi)
+    fun isTablet() = currentContentType == ContentType.DUAL_PANE || currentSpatialUi
+
+    val spatialListDetailStrategy = rememberSpatialListDetailSceneStrategy<NavKey>(
+        chrome = spatialChrome,
+        onShowingChange = onSpatialPanelsShowingChange
+    )
 
     // Panes are drawn as cards with their own margins, so the scaffold adds no gap between them.
     // Launches and Assets each have their own scene key, so a list from another destination lower
@@ -326,7 +346,9 @@ fun SpaceXNavHost(
                 detailPlaceholder = {
                     Pane(isTablet = true) { PanePlaceholder(label = "Select a launch") }
                 }
-            )
+            ) + SpatialListDetail.listPane(sceneKey = LaunchesKey) {
+                Pane(isTablet = true) { PanePlaceholder(label = "Select a launch") }
+            }
         ) {
             Pane(isTablet = isTablet()) {
                 LaunchesScreen(
@@ -342,7 +364,8 @@ fun SpaceXNavHost(
             }
         }
         entry<LaunchDetailKey>(
-            metadata = ListDetailSceneStrategy.detailPane(sceneKey = LaunchesKey)
+            metadata = ListDetailSceneStrategy.detailPane(sceneKey = LaunchesKey) +
+                SpatialListDetail.detailPane(sceneKey = LaunchesKey)
         ) { key ->
             Pane(isTablet = isTablet()) {
                 LaunchDetailScreen(
@@ -363,7 +386,9 @@ fun SpaceXNavHost(
                 detailPlaceholder = {
                     Pane(isTablet = true) { PanePlaceholder(label = "Select an asset") }
                 }
-            )
+            ) + SpatialListDetail.listPane(sceneKey = AssetsKey) {
+                Pane(isTablet = true) { PanePlaceholder(label = "Select an asset") }
+            }
         ) {
             val selected = topLevelBackStack.backStack.lastOrNull() as? VehicleDetailKey
             Pane(isTablet = isTablet()) {
@@ -384,7 +409,8 @@ fun SpaceXNavHost(
             }
         }
         entry<VehicleDetailKey>(
-            metadata = ListDetailSceneStrategy.detailPane(sceneKey = AssetsKey)
+            metadata = ListDetailSceneStrategy.detailPane(sceneKey = AssetsKey) +
+                SpatialListDetail.detailPane(sceneKey = AssetsKey)
         ) { key ->
             Pane(isTablet = isTablet()) {
                 AssetDetailScreen(
@@ -442,7 +468,8 @@ fun SpaceXNavHost(
     NavDisplay(
         entries = entries,
         modifier = modifier,
-        sceneStrategies = listOf(listDetailStrategy),
+        // In Full Space the spatial strategy takes lists and details; elsewhere it passes.
+        sceneStrategies = listOf(spatialListDetailStrategy, listDetailStrategy),
         onBack = { topLevelBackStack.removeLast() }
     )
 }
