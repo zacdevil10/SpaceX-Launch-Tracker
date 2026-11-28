@@ -7,7 +7,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 import uk.co.zac_h.spacex.core.ui.Banner
-import uk.co.zac_h.spacex.network.TooManyRequestsException
+import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 
 @Composable
 fun ApiLimitBanner(

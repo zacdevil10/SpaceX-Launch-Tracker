@@ -14,7 +14,5 @@ dependencies {
 
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
-    implementation(project(":network"))
-
-    implementation(libs.androidx.datastore.preferences)
+    implementation(project(":core:data"))
 }

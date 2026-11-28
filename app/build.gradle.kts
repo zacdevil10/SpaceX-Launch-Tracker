@@ -12,8 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "uk.co.zac_h.spacex"
-        versionCode = 260020000
-        versionName = "2.0.0"
+        // versionCode and versionName come from appVersion in the version catalog.
     }
     buildTypes {
         release {
@@ -53,8 +52,14 @@ dependencies {
     implementation(project(":feature:settings"))
 
     implementation(project(":core:common"))
+    implementation(project(":core:data"))
     implementation(project(":core:ui"))
     implementation(project(":network"))
+    implementation(project(":core:wearsync"))
+
+    // Sends upcoming launches to the watch app over the Wear Data Layer
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

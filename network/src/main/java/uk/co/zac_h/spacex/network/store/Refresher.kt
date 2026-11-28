@@ -7,7 +7,7 @@ import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject

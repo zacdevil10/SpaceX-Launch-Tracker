@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":network"))
 
     api(libs.androidx.paging)
+    implementation(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.serialization.json)
