@@ -9,8 +9,8 @@ object AlertTopics {
     const val CHANGES = "all-changes"
 
     /**
-     * The staging Worker's prefix. Both flavours share one Firebase project, so this prefix is
-     * all that keeps test alerts away from real users.
+     * The staging Worker's prefix. Staging sends with the dev Firebase project's key, which only
+     * reaches dev builds; the prefix is a second guard should it ever use the prod key.
      */
     const val STAGING_PREFIX = "staging-"
 
