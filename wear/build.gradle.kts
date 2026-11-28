@@ -21,7 +21,14 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:wearsync"))
+
     implementation(libs.androidx.core)
+    implementation(libs.androidx.compose.lifecycle.runtime)
+
+    // Receives upcoming launches from the phone over the Wear Data Layer
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.compose.activity)
 
     implementation(platform(libs.androidx.compose.bom))

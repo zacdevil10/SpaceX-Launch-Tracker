@@ -55,6 +55,11 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
     implementation(project(":network"))
+    implementation(project(":core:wearsync"))
+
+    // Sends upcoming launches to the watch app over the Wear Data Layer
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

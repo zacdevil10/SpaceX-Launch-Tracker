@@ -3,4 +3,5 @@
     <string name="app_name">SpaceX</string>
     <string name="next_launch_label">Next launch</string>
     <string name="waiting_for_phone">Open SpaceX on your phone to sync launches</string>
+    <string name="time_tbd">Time to be confirmed</string>
 </resources>
