@@ -14,8 +14,10 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesItem
 import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesPayload
+import kotlin.time.Duration.Companion.seconds
 
 /** The upcoming launches the phone app last sent over the Wear Data Layer. */
 class PhoneLaunchSource(context: Context) {
@@ -41,12 +43,21 @@ class PhoneLaunchSource(context: Context) {
         dataClient.addListener(listener, itemUri, DataClient.FILTER_LITERAL)
 
         try {
-            val buffer = dataClient.getDataItems(itemUri, DataClient.FILTER_LITERAL).await()
-            val stored = try {
-                buffer.mapNotNull { it.toPayload() }.maxByOrNull { it.sentAtEpochMillis }
-            } finally {
-                buffer.release()
+            // On a watch that has never been paired this call can hang without failing, so give
+            // up after a few seconds and show the "open the phone app" prompt. The listener
+            // still delivers the phone's launches whenever they arrive.
+            val buffer = withTimeoutOrNull(STORED_ITEM_TIMEOUT) {
+                dataClient.getDataItems(itemUri, DataClient.FILTER_LITERAL).await()
             }
+            val stored = buffer?.let {
+                try {
+                    it.mapNotNull { item -> item.toPayload() }
+                        .maxByOrNull { payload -> payload.sentAtEpochMillis }
+                } finally {
+                    it.release()
+                }
+            }
+            if (buffer == null) Log.w(TAG, "Timed out reading stored launches")
             send(stored)
         } catch (e: CancellationException) {
             throw e
@@ -65,5 +76,6 @@ class PhoneLaunchSource(context: Context) {
 
     private companion object {
         const val TAG = "PhoneLaunchSource"
+        val STORED_ITEM_TIMEOUT = 5.seconds
     }
 }
