@@ -19,28 +19,53 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A pull request is checked out as its merge into the base branch, so the second commit
+          # is the base to diff against.
+          fetch-depth: 2
+
+      # A pull request only builds, lints and tests the modules its changes reach. Pushes to dev
+      # and manual runs cover everything. See .github/scripts/affected_tasks.py.
+      - name: Find affected modules
+        id: affected
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            .github/scripts/affected_tasks.py --diff HEAD^1 HEAD
+          else
+            .github/scripts/affected_tasks.py --all
+          fi
 
       - name: Set up JDK 17
+        if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != ''
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Gradle
+        if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != ''
         uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug builds
-        run: ./gradlew assembleDevDebug assembleProdDebug :wear:assembleDebug
+        if: steps.affected.outputs.assemble != ''
+        env:
+          TASKS: ${{ steps.affected.outputs.assemble }}
+        run: ./gradlew $TASKS
 
       - name: Lint
-        run: ./gradlew lintDevDebug :wear:lintDebug
+        if: steps.affected.outputs.lint != ''
+        env:
+          TASKS: ${{ steps.affected.outputs.lint }}
+        run: ./gradlew $TASKS
 
       - name: Unit tests
-        # :network has no product flavours, so its tests run under testDebugUnitTest.
-        run: ./gradlew testDevDebugUnitTest :network:testDebugUnitTest :core:model:test :core:data:testDebugUnitTest :core:wearsync:test :core:notifications:testDebugUnitTest :wear:testDebugUnitTest :feature:launch:testDebugUnitTest
+        if: steps.affected.outputs.test != ''
+        env:
+          TASKS: ${{ steps.affected.outputs.test }}
+        run: ./gradlew $TASKS
 
       - name: Upload lint and test reports
-        if: always()
+        if: always() && (steps.affected.outputs.assemble != '' || steps.affected.outputs.test != '')
         uses: actions/upload-artifact@v4
         with:
           name: reports
