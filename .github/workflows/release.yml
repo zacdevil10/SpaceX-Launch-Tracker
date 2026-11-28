@@ -1,0 +1,138 @@
+name: Release
+
+# Every push to master (a dev -> master merge) whose appVersion has no vX.Y.Z tag yet builds the
+# signed phone and Wear bundles, uploads both to the Play internal testing track, then tags the
+# commit and publishes a GitHub release with the phone APK. Promote from internal to production
+# in Play Console. A push that doesn't bump appVersion in gradle/libs.versions.toml builds nothing.
+#
+# The signing key and Play service account come from secrets in the play-store environment, which
+# only master can deploy to. docs/RELEASING.md lists the secrets and how to set them.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read appVersion and look for its tag
+        id: version
+        run: |
+          version=$(sed -n 's/^appVersion *= *"\(.*\)"/\1/p' gradle/libs.versions.toml)
+          if [ -z "$version" ]; then
+            echo "::error::No appVersion in gradle/libs.versions.toml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::notice::v$version is already tagged, so there is nothing to release. Bump appVersion to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    name: Build and publish v${{ needs.version.outputs.version }}
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: play-store
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Restore the upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::PLAY_UPLOAD_KEYSTORE_BASE64 is not set in the play-store environment"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "SPACEX_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed bundles and APK
+        env:
+          SPACEX_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          SPACEX_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          SPACEX_UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew :app:bundleProdRelease :wear:bundleRelease :app:assembleProdRelease
+
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp app/build/outputs/bundle/prodRelease/*.aab "release/spacex-$VERSION-phone.aab"
+          cp wear/build/outputs/bundle/release/*.aab "release/spacex-$VERSION-wear.aab"
+          cp app/build/outputs/apk/prod/release/*.apk "release/spacex-$VERSION.apk"
+          ls -l release
+
+      - name: Check the bundles aren't debug-signed
+        run: |
+          for f in release/*.aab; do
+            out=$(jarsigner -verify -verbose -certs "$f")
+            if ! grep -q "jar verified" <<<"$out"; then
+              echo "::error::$f is not signed"
+              exit 1
+            fi
+            if grep -q "CN=Android Debug" <<<"$out"; then
+              echo "::error::$f is signed with the debug key. Check the PLAY_UPLOAD_* secrets."
+              exit 1
+            fi
+          done
+
+      - name: Upload to Play internal testing
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: uk.co.zac_h.spacex
+          releaseFiles: release/spacex-${{ env.VERSION }}-phone.aab,release/spacex-${{ env.VERSION }}-wear.aab
+          releaseName: ${{ env.VERSION }}
+          track: internal
+          status: completed
+
+      - name: Keep the bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ env.VERSION }}
+          path: release/
+
+      - name: Tag and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" release/* \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --generate-notes
