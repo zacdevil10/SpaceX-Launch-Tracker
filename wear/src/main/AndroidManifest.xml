@@ -3,6 +3,13 @@
 
     <uses-feature android:name="android.hardware.type.watch" />
 
+    <!--
+        The watch app posts no notifications of its own. It holds this so the phone's launch
+        alerts show on the watch: Wear OS doesn't bridge a phone app's notifications when the
+        watch has the same app and that app isn't allowed to notify.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
