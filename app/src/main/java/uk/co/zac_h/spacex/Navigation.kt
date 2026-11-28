@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -226,7 +227,8 @@ fun SpaceXNavigationRail(
             TopLevelNavigation.primaryDestinations.forEach { destination ->
                 SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
             }
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            // A fixed width: a divider fills the width it's given, and the rail has no bound.
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp).width(48.dp))
             TopLevelNavigation.moreDestinations.forEach { destination ->
                 SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
             }
