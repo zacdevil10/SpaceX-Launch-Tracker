@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
+import uk.co.zac_h.spacex.core.model.QuietHours
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,6 +53,22 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    val quietHoursFlow: Flow<QuietHours> = dataStore.data.map { preferences ->
+        QuietHours(
+            enabled = preferences[QUIET_HOURS_ENABLED] ?: false,
+            startMinutes = preferences[QUIET_HOURS_START] ?: QuietHours.DEFAULT_START,
+            endMinutes = preferences[QUIET_HOURS_END] ?: QuietHours.DEFAULT_END,
+        )
+    }
+
+    suspend fun setQuietHours(quietHours: QuietHours) {
+        dataStore.edit { preferences ->
+            preferences[QUIET_HOURS_ENABLED] = quietHours.enabled
+            preferences[QUIET_HOURS_START] = quietHours.startMinutes
+            preferences[QUIET_HOURS_END] = quietHours.endMinutes
+        }
+    }
+
     /** The version of the first-launch alerts prompt the user answered, or null if none. */
     val alertsPromptVersionFlow: Flow<Int?> = dataStore.data.map { preferences ->
         preferences[ALERTS_PROMPT_VERSION]
@@ -77,6 +94,9 @@ class SettingsRepository @Inject constructor(
         val DYNAMIC_COLOR = booleanPreferencesKey("preferences_dynamic_color")
         val ALERT_REMINDERS = booleanPreferencesKey("alerts_reminders")
         val ALERT_CHANGES = booleanPreferencesKey("alerts_changes")
+        val QUIET_HOURS_ENABLED = booleanPreferencesKey("quiet_hours_enabled")
+        val QUIET_HOURS_START = intPreferencesKey("quiet_hours_start_minutes")
+        val QUIET_HOURS_END = intPreferencesKey("quiet_hours_end_minutes")
         val ALERTS_PROMPT_VERSION = intPreferencesKey("alerts_prompt_version")
     }
 }
