@@ -1,6 +1,8 @@
 package uk.co.zac_h.spacex.feature.starlink.xr
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,19 +39,22 @@ fun AdaptiveStarlinkScreen(
 
     if (session != null && capabilities.isSpatialUiEnabled && capabilities.isContent3dEnabled) {
         Subspace {
-            SpatialRow(horizontalArrangement = SpatialArrangement.spacedBy(48.dp)) {
-                SpatialPanel(modifier = SubspaceModifier.width(560.dp).height(800.dp)) {
-                    StarlinkScreen(
-                        viewModel = viewModel,
-                        layout = StarlinkLayout.ListOnly,
-                        action = {
-                            FilledTonalButton(onClick = { session.scene.requestHomeSpace() }) {
-                                Text(stringResource(R.string.starlink_xr_exit_3d))
+            SpatialRow(horizontalArrangement = SpatialArrangement.spacedBy(32.dp)) {
+                SpatialPanel(modifier = SubspaceModifier.width(520.dp).height(760.dp)) {
+                    // A spatial panel is see-through until something draws a background.
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        StarlinkScreen(
+                            viewModel = viewModel,
+                            layout = StarlinkLayout.ListOnly,
+                            action = {
+                                FilledTonalButton(onClick = { session.scene.requestHomeSpace() }) {
+                                    Text(stringResource(R.string.starlink_xr_exit_3d))
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
-                SpatialGlobe(viewModel = viewModel, modifier = SubspaceModifier.size(800.dp))
+                SpatialGlobe(viewModel = viewModel, modifier = SubspaceModifier.size(720.dp))
             }
         }
     } else {
