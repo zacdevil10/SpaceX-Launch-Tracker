@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,16 +26,24 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -43,7 +52,7 @@ import uk.co.zac_h.spacex.core.ui.supportsDynamicTheming
 
 /**
  * The Settings screen. It opens full screen over whichever destination is showing, and has room
- * for more sections (launch alerts next) than the dialog it replaced.
+ * for more sections than the dialog it replaced.
  */
 @Composable
 fun SettingsScreen(
@@ -53,6 +62,27 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // The user may have changed notifications in system settings while away.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshNotificationAccess() }
+
+    // Turning an alert on asks for the notification permission first on Android 13+. If it's
+    // refused the switch stays off and a row offers system settings instead.
+    var pendingAlert by rememberSaveable { mutableStateOf<AlertKind?>(null) }
+    var permissionRefused by rememberSaveable { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val alert = pendingAlert
+        pendingAlert = null
+        viewModel.refreshNotificationAccess()
+        if (granted && alert != null) {
+            viewModel.updateAlerts { alert.set(it, true) }
+        } else {
+            permissionRefused = true
+        }
+    }
 
     SettingsScreen(
         settings = settings,
@@ -60,9 +90,33 @@ fun SettingsScreen(
         modifier = modifier,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
         onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
-        onChangeStagingAlerts = viewModel::updateStagingAlerts,
+        showAllowNotifications = permissionRefused && !settings.notificationAccess.appAllowed,
+        onChangeAlert = { alert, on ->
+            if (on && viewModel.needsNotificationPermission &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            ) {
+                pendingAlert = alert
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                viewModel.updateAlerts { alert.set(it, on) }
+            }
+        },
+        onOpenNotificationSettings = {
+            context.startActivity(viewModel.notificationSettingsIntent)
+        },
         onOpenDebugTools = onOpenDebugTools
     )
+}
+
+/** The free alert settings, each a switch. */
+enum class AlertKind {
+    REMINDERS,
+    CHANGES;
+
+    fun set(preferences: AlertPreferences, on: Boolean): AlertPreferences = when (this) {
+        REMINDERS -> preferences.copy(reminders = on)
+        CHANGES -> preferences.copy(changes = on)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,7 +127,9 @@ fun SettingsScreen(
     onChangeDynamicColorPreference: (useDynamicColor: Boolean) -> Unit,
     onChangeDarkThemeConfig: (darkThemeConfig: DarkThemeConfig) -> Unit,
     modifier: Modifier = Modifier,
-    onChangeStagingAlerts: (subscribed: Boolean) -> Unit = {},
+    showAllowNotifications: Boolean = false,
+    onChangeAlert: (alert: AlertKind, on: Boolean) -> Unit = { _, _ -> },
+    onOpenNotificationSettings: () -> Unit = {},
     /** Opens the debug tools. Null, and the row hidden, in release builds. */
     onOpenDebugTools: (() -> Unit)? = null,
     supportDynamicColor: Boolean = supportsDynamicTheming()
@@ -95,6 +151,23 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 16.dp)
         ) {
+            SettingsSectionTitle(text = "Launch alerts")
+            SettingsSwitchRow(
+                text = "Launch reminders",
+                description = "An hour before each launch with a confirmed time",
+                checked = settings.remindersShown,
+                onCheckedChange = { onChangeAlert(AlertKind.REMINDERS, it) }
+            )
+            SettingsSwitchRow(
+                text = "Scrubs and new dates",
+                description = "When a launch is scrubbed or moves to a new date",
+                checked = settings.changesShown,
+                onCheckedChange = { onChangeAlert(AlertKind.CHANGES, it) }
+            )
+            if (settings.alertsBlocked || showAllowNotifications) {
+                AllowNotificationsRow(onClick = onOpenNotificationSettings)
+            }
+
             SettingsSectionTitle(text = "Theme")
             if (supportDynamicColor) {
                 SettingsSubtitle(text = "Use Dynamic Color")
@@ -129,59 +202,62 @@ fun SettingsScreen(
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.DARK) }
                 )
             }
-            if (settings.stagingAlerts != null || onOpenDebugTools != null) {
+            onOpenDebugTools?.let {
                 SettingsSectionTitle(text = "Developer")
+                DebugToolsRow(onClick = it)
             }
-            settings.stagingAlerts?.let { subscribed ->
-                StagingAlertsRow(subscribed = subscribed, onChange = onChangeStagingAlerts)
-            }
-            onOpenDebugTools?.let { DebugToolsRow(onClick = it) }
         }
     }
 }
 
-/**
- * The dev build's switch for the staging Worker's alerts, sent with its `POST /test`. Turning it
- * on asks for the notification permission on Android 13 and later.
- */
+/** A setting that's on or off. The whole row is the touch target. */
 @Composable
-private fun StagingAlertsRow(
-    subscribed: Boolean,
-    onChange: (Boolean) -> Unit,
+private fun SettingsSwitchRow(
+    text: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
 ) {
-    val permission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { onChange(true) }
-
-    val turnOn = {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            onChange(true)
-        }
-    }
-
     Row(
         Modifier
             .fillMaxWidth()
             .toggleable(
-                value = subscribed,
+                value = checked,
                 role = Role.Switch,
-                onValueChange = { if (it) turnOn() else onChange(false) },
+                onValueChange = onCheckedChange,
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Staging alerts")
+            Text(text)
             Text(
-                text = "Test alerts from the staging Worker. Dev builds only.",
+                text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(Modifier.width(16.dp))
-        Switch(checked = subscribed, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Shown when Android is blocking alerts the user wants: opens the app's notification settings. */
+@Composable
+private fun AllowNotificationsRow(onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = "Notifications are off for this app in Android settings, so alerts can't be shown.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+        TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) {
+            Text("Allow in system settings")
+        }
     }
 }
 

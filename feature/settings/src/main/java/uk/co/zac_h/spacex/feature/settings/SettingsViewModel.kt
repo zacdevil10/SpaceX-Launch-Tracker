@@ -1,33 +1,42 @@
 package uk.co.zac_h.spacex.feature.settings
 
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.data.SettingsRepository
+import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
-import uk.co.zac_h.spacex.core.notifications.StagingAlerts
+import uk.co.zac_h.spacex.core.notifications.NotificationAccess
+import uk.co.zac_h.spacex.core.notifications.NotificationAccessState
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     val repository: SettingsRepository,
-    private val stagingAlerts: StagingAlerts
+    private val notificationAccess: NotificationAccess
 ) : ViewModel() {
+
+    private val access = MutableStateFlow(notificationAccess.state())
 
     val settingsUiState: StateFlow<SettingsUiState> = combine(
         repository.darkThemeConfigFlow,
         repository.useDynamicColorFlow,
-        stagingAlerts.isSubscribed
-    ) { darkThemeConfig, useDynamicColor, stagingSubscribed ->
+        repository.alertPreferencesFlow,
+        access
+    ) { darkThemeConfig, useDynamicColor, alerts, access ->
         SettingsUiState(
             useDynamicColor = useDynamicColor,
             darkThemeConfig = darkThemeConfig,
-            stagingAlerts = if (stagingAlerts.isAvailable) stagingSubscribed else null
+            alerts = alerts,
+            notificationAccess = access
         )
     }.stateIn(
         scope = viewModelScope,
@@ -35,15 +44,28 @@ class SettingsViewModel @Inject constructor(
         initialValue = SettingsUiState()
     )
 
-    fun updateDarkThemeConfig(darkThemeConfig: DarkThemeConfig) {
+    /** True on Android 13+ until the notification permission is granted. */
+    val needsNotificationPermission: Boolean
+        get() = notificationAccess.needsPermission()
+
+    val notificationSettingsIntent: Intent
+        get() = notificationAccess.settingsIntent()
+
+    /** Reads what Android allows again, for when the user comes back from system settings. */
+    fun refreshNotificationAccess() {
+        access.value = notificationAccess.state()
+    }
+
+    fun updateAlerts(change: (AlertPreferences) -> AlertPreferences) {
+        refreshNotificationAccess()
         viewModelScope.launch {
-            repository.setDarkThemeConfig(darkThemeConfig)
+            repository.setAlertPreferences(change(repository.alertPreferencesFlow.first()))
         }
     }
 
-    fun updateStagingAlerts(subscribed: Boolean) {
+    fun updateDarkThemeConfig(darkThemeConfig: DarkThemeConfig) {
         viewModelScope.launch {
-            stagingAlerts.setSubscribed(subscribed)
+            repository.setDarkThemeConfig(darkThemeConfig)
         }
     }
 
@@ -57,6 +79,17 @@ class SettingsViewModel @Inject constructor(
 data class SettingsUiState(
     val useDynamicColor: Boolean = true,
     val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
-    /** Whether the dev build is on the staging alert topics; null where there's no switch. */
-    val stagingAlerts: Boolean? = null
-)
+    val alerts: AlertPreferences = AlertPreferences(),
+    val notificationAccess: NotificationAccessState = NotificationAccessState()
+) {
+    /** Shown as on only when the setting is on and Android will actually show it. */
+    val remindersShown: Boolean
+        get() = alerts.reminders && notificationAccess.appAllowed && notificationAccess.remindersChannelOn
+
+    val changesShown: Boolean
+        get() = alerts.changes && notificationAccess.appAllowed && notificationAccess.changesChannelOn
+
+    /** An alert the user turned on that Android is blocking. */
+    val alertsBlocked: Boolean
+        get() = (alerts.reminders && !remindersShown) || (alerts.changes && !changesShown)
+}
