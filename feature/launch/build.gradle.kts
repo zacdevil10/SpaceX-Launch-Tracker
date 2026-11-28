@@ -29,4 +29,6 @@ dependencies {
 
     implementation(libs.androidx.compose.lifecycle.runtime)
     implementation(libs.androidx.compose.runtime.livedata)
+
+    testImplementation(libs.junit)
 }
