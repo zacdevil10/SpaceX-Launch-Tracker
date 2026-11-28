@@ -4,18 +4,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.scene.Scene
-import androidx.navigation3.scene.SceneStrategy
-import androidx.navigation3.scene.SceneStrategyScope
 import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialPanel
 import androidx.xr.compose.subspace.SpatialRow
@@ -26,8 +21,8 @@ import androidx.xr.compose.subspace.layout.width
 
 /**
  * Marks Navigation 3 entries as the list or the detail of a pair, so that in Full Space on a
- * headset [rememberSpatialListDetailSceneStrategy] can give each its own floating panel. Add the
- * result to the entry's other metadata.
+ * headset [SpatialListDetailPanels] can give each its own floating panel. Add the result to the
+ * entry's other metadata.
  */
 object SpatialListDetail {
     private const val LIST_KEY = "uk.co.zac_h.spacex.core.xr.list"
@@ -46,178 +41,101 @@ object SpatialListDetail {
     /** Marks a detail of the list that has the same [sceneKey]. */
     fun detailPane(sceneKey: Any): Map<String, Any> = mapOf(DETAIL_KEY to sceneKey)
 
-    internal fun listKey(entry: NavEntry<*>): Any? = entry.metadata[LIST_KEY]
+    /**
+     * The list and detail to show as panels for [entries], a back stack with its newest entry
+     * last: the top entry when it's a list, or the top entry and its list when it's a detail.
+     * Null when the top entry is neither, or is a detail without its list.
+     */
+    fun <T : Any> panes(entries: List<NavEntry<T>>): SpatialListDetailPanes<T>? {
+        val top = entries.lastOrNull() ?: return null
+        val detailKey = top.metadata[DETAIL_KEY]
+        return when {
+            detailKey != null -> {
+                val list = entries.lastOrNull { it.metadata[LIST_KEY] == detailKey } ?: return null
+                SpatialListDetailPanes(list = list, detail = top)
+            }
 
-    internal fun detailKey(entry: NavEntry<*>): Any? = entry.metadata[DETAIL_KEY]
+            top.metadata[LIST_KEY] != null -> SpatialListDetailPanes(list = top, detail = null)
+
+            else -> null
+        }
+    }
 
     @Suppress("UNCHECKED_CAST")
     internal fun placeholder(entry: NavEntry<*>): @Composable () -> Unit =
         entry.metadata[PLACEHOLDER_KEY] as? @Composable () -> Unit ?: {}
 }
 
+/** A list entry and the detail showing beside it, if one is open. */
+class SpatialListDetailPanes<T : Any>(val list: NavEntry<T>, val detail: NavEntry<T>?)
+
 /**
- * A scene strategy for Full Space on a headset. A list entry, alone or with one of its details on
- * top, is shown as two floating panels side by side in place of the app's own panel. Every other
- * entry, and everything outside Full Space, is left to the strategies after this one.
+ * Shows [panes] as two floating panels side by side, in place of the app's own panel, which steps
+ * aside while this is composed. Compose it only while [isSpatialUiEnabled] is true, and instead of
+ * the NavDisplay rather than inside it: a spatial panel is a separate composition, and NavDisplay
+ * can't move an entry into and out of one.
  *
  * @param chrome drawn in the list panel, for anything that should stay attached to the app while
  *   its own panel is away, such as a floating navigation rail.
- * @param onShowingChange told when the panels appear and when they go.
  */
 @Composable
-fun <T : Any> rememberSpatialListDetailSceneStrategy(
-    chrome: @Composable () -> Unit = {},
-    onShowingChange: (Boolean) -> Unit = {}
-): SceneStrategy<T> {
-    val enabled = isSpatialUiEnabled()
-    val currentChrome by rememberUpdatedState(chrome)
-    val currentOnShowingChange by rememberUpdatedState(onShowingChange)
-    // Moving from one pair of panels to another, the new scene arrives before the old one goes,
-    // so the scenes on screen are counted rather than the last one to speak winning.
-    val showing = remember { ShowingCount { currentOnShowingChange(it) } }
-    return remember(enabled) {
-        SpatialListDetailSceneStrategy(
-            enabled = enabled,
-            chrome = { currentChrome() },
-            showing = showing
-        )
-    }
-}
-
-/** Counts the spatial scenes on screen and reports when the first arrives and the last goes. */
-private class ShowingCount(private val onChange: (Boolean) -> Unit) {
-    private var count = 0
-
-    fun enter() {
-        if (count++ == 0) onChange(true)
-    }
-
-    fun leave() {
-        if (--count == 0) onChange(false)
-    }
-}
-
-private class SpatialListDetailSceneStrategy<T : Any>(
-    private val enabled: Boolean,
-    private val chrome: @Composable () -> Unit,
-    private val showing: ShowingCount
-) : SceneStrategy<T> {
-
-    override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
-        if (!enabled) return null
-        val top = entries.lastOrNull() ?: return null
-
-        val list: NavEntry<T>
-        val detail: NavEntry<T>?
-        val detailKey = SpatialListDetail.detailKey(top)
-        if (detailKey != null) {
-            list = entries.lastOrNull { SpatialListDetail.listKey(it) == detailKey } ?: return null
-            detail = top
-        } else if (SpatialListDetail.listKey(top) != null) {
-            list = top
-            detail = null
-        } else {
-            return null
-        }
-
-        return SpatialListDetailScene(
-            key = checkNotNull(SpatialListDetail.listKey(list)),
-            list = list,
-            detail = detail,
-            // Back from a detail returns to the list alone; back from the list leaves it.
-            previousEntries = entries.dropLast(1),
-            chrome = chrome,
-            showing = showing
-        )
-    }
-}
-
-private class SpatialListDetailScene<T : Any>(
-    override val key: Any,
-    private val list: NavEntry<T>,
-    private val detail: NavEntry<T>?,
-    override val previousEntries: List<NavEntry<T>>,
-    private val chrome: @Composable () -> Unit,
-    private val showing: ShowingCount
-) : Scene<T> {
-
-    override val entries: List<NavEntry<T>> = listOfNotNull(list, detail)
-
-    override val content: @Composable () -> Unit = {
-        DisposableEffect(Unit) {
-            showing.enter()
-            onDispose { showing.leave() }
-        }
-        // A spatial panel keeps its content composed after the panel has gone. An entry left
-        // composed there still holds its saved-state key, and showing that entry again anywhere
-        // then fails with "key was used multiple times". So the panels' content is disposed by
-        // hand when this scene goes.
-        val panelHosts = remember { mutableListOf<AbstractComposeView>() }
-        DisposableEffect(Unit) {
-            onDispose {
-                panelHosts.forEach { host -> host.post { host.disposeComposition() } }
-                panelHosts.clear()
+fun <T : Any> SpatialListDetailPanels(
+    panes: SpatialListDetailPanes<T>,
+    chrome: @Composable () -> Unit = {}
+) {
+    // A spatial panel keeps its content composed after the panel has gone. An entry left composed
+    // there still holds its saved-state key, and showing that entry again anywhere then fails with
+    // "key was used multiple times". So the panels' content is emptied and disposed by hand as
+    // this leaves, before whatever replaces it is set up.
+    val panelHosts = remember { mutableListOf<ComposeView>() }
+    DisposableEffect(Unit) {
+        onDispose {
+            panelHosts.forEach { host ->
+                // Emptied first: a disposed view that is still attached composes its content again.
+                host.setContent { }
+                host.disposeComposition()
             }
+            panelHosts.clear()
         }
-        // While a Subspace is showing, the app's own panel steps aside for these two.
-        Subspace {
-            SpatialRow(horizontalArrangement = SpatialArrangement.spacedBy(PanelGap)) {
-                SpatialPanel(
-                    modifier = SubspaceModifier.width(ListPanelWidth).height(PanelHeight)
-                ) {
-                    // A spatial panel is see-through until something draws a background.
-                    RememberPanelHost(panelHosts)
-                    Surface(modifier = Modifier.fillMaxSize()) {
-                        chrome()
-                        list.Content()
-                    }
+    }
+
+    Subspace {
+        SpatialRow(horizontalArrangement = SpatialArrangement.spacedBy(PanelGap)) {
+            SpatialPanel(modifier = SubspaceModifier.width(ListPanelWidth).height(PanelHeight)) {
+                RememberPanelHost(panelHosts)
+                // A spatial panel is see-through until something draws a background.
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    chrome()
+                    key(panes.list.contentKey) { panes.list.Content() }
                 }
-                SpatialPanel(
-                    modifier = SubspaceModifier.width(DetailPanelWidth).height(PanelHeight)
-                ) {
-                    RememberPanelHost(panelHosts)
-                    Surface(modifier = Modifier.fillMaxSize()) {
-                        if (detail != null) {
-                            key(detail.contentKey) { detail.Content() }
-                        } else {
-                            SpatialListDetail.placeholder(list)()
-                        }
+            }
+            SpatialPanel(modifier = SubspaceModifier.width(DetailPanelWidth).height(PanelHeight)) {
+                RememberPanelHost(panelHosts)
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    val detail = panes.detail
+                    if (detail != null) {
+                        key(detail.contentKey) { detail.Content() }
+                    } else {
+                        SpatialListDetail.placeholder(panes.list)()
                     }
                 }
             }
         }
     }
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is SpatialListDetailScene<*>) return false
-        return key == other.key &&
-            list == other.list &&
-            detail == other.detail &&
-            previousEntries == other.previousEntries
-    }
-
-    override fun hashCode(): Int {
-        var result = key.hashCode()
-        result = 31 * result + list.hashCode()
-        result = 31 * result + (detail?.hashCode() ?: 0)
-        result = 31 * result + previousEntries.hashCode()
-        return result
-    }
 }
 
-// Together the panels take the footprint of the app's own panel (1024 x 640dp), so the pair and
-// the rail beside it stay in view where that panel was.
-/** Adds the view hosting this panel's content to [hosts], for the scene to dispose later. */
+/** Adds the view hosting this panel's content to [hosts], for the panels to dispose later. */
 @Composable
-private fun RememberPanelHost(hosts: MutableList<AbstractComposeView>) {
-    val host = LocalView.current.parent as? AbstractComposeView
+private fun RememberPanelHost(hosts: MutableList<ComposeView>) {
+    val host = LocalView.current.parent as? ComposeView
     DisposableEffect(host) {
         if (host != null && host !in hosts) hosts.add(host)
         onDispose { }
     }
 }
 
+// Together the panels take the footprint of the app's own panel (1024 x 640dp), so the pair and
+// the rail beside it stay in view where that panel was.
 private val PanelGap = 24.dp
 private val ListPanelWidth = 400.dp
 private val DetailPanelWidth = 600.dp

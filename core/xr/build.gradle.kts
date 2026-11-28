@@ -14,9 +14,10 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
 
-    // The scene strategy that puts a list and its detail in separate panels
+    // Navigation 3 entries, for showing a list and its detail in separate panels
     implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
+
+    testImplementation(libs.junit)
 
     implementation(libs.androidx.xr.compose)
     implementation(libs.androidx.xr.compose.material3)
