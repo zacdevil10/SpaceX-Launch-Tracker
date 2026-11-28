@@ -12,4 +12,9 @@
     <string name="rocket_label">Rocket</string>
     <string name="pad_label">Pad</string>
     <string name="webcast_live">Webcast live on your phone</string>
+    <string name="tile_label">Next launch</string>
+    <string name="complication_label">Launch countdown</string>
+    <string name="complication_title">T-</string>
+    <string name="complication_tbd">TBD</string>
+    <string name="complication_description">Countdown to %1$s</string>
 </resources>
