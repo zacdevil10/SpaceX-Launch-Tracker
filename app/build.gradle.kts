@@ -54,6 +54,7 @@ dependencies {
     implementation(project(":feature:starlink"))
 
     implementation(project(":core:common"))
+    implementation(project(":core:data"))
     implementation(project(":core:ui"))
     implementation(project(":network"))
 

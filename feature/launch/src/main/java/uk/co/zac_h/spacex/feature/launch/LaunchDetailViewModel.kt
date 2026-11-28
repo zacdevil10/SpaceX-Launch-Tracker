@@ -2,8 +2,6 @@ package uk.co.zac_h.spacex.feature.launch
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dagger.assisted.Assisted
@@ -16,7 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import uk.co.zac_h.spacex.core.data.LaunchRepository
-import uk.co.zac_h.spacex.network.dto.news.ArticleResponse
+import uk.co.zac_h.spacex.core.data.NewsRepository
+import uk.co.zac_h.spacex.core.model.Article
 
 /**
  * One launch's details, read from the database by [launchId], and the news articles about it.
@@ -26,7 +25,7 @@ import uk.co.zac_h.spacex.network.dto.news.ArticleResponse
 class LaunchDetailViewModel @AssistedInject constructor(
     @Assisted val launchId: String,
     launchRepository: LaunchRepository,
-    newsRepository: LaunchNewsRepository
+    newsRepository: NewsRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<LaunchDetailUiState> = launchRepository.launch(launchId)
@@ -35,10 +34,8 @@ class LaunchDetailViewModel @AssistedInject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LaunchDetailUiState.Loading)
 
-    val articles: Flow<PagingData<ArticleResponse>> =
-        Pager(PagingConfig(pageSize = 10)) {
-            newsRepository.articlesPagingSource(launchId)
-        }.flow.cachedIn(viewModelScope)
+    val articles: Flow<PagingData<Article>> =
+        newsRepository.articles(launchId).cachedIn(viewModelScope)
 
     @AssistedFactory
     interface Factory {

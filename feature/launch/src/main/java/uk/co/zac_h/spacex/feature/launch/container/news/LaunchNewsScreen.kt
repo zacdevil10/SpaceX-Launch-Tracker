@@ -10,16 +10,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
+import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
 import uk.co.zac_h.spacex.core.common.utils.convertDate
-import uk.co.zac_h.spacex.core.common.utils.toMillis
 import uk.co.zac_h.spacex.core.ui.Article
-import uk.co.zac_h.spacex.network.dto.news.ArticleResponse
 
 @Composable
 fun LaunchNewsScreen(
     modifier: Modifier = Modifier,
-    articles: LazyPagingItems<ArticleResponse>
+    articles: LazyPagingItems<Article>
 ) {
     NetworkVerticalListContent(
         modifier = modifier,
@@ -46,8 +45,8 @@ fun LaunchNewsScreen(
                     title = article.title,
                     url = article.url,
                     image = article.imageUrl,
-                    site = article.newsSite,
-                    published = article.publishedAt.toMillis()?.convertDate()
+                    site = article.site,
+                    published = article.published?.toEpochMilli()?.convertDate()
                 )
             }
         }

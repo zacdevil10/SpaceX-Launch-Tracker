@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import uk.co.zac_h.spacex.core.data.SettingsRepository
+import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import javax.inject.Inject
 
 @HiltViewModel
@@ -46,9 +48,3 @@ data class SettingsUiState(
     val useDynamicColor: Boolean = true,
     val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM
 )
-
-enum class DarkThemeConfig(val value: Int) {
-    FOLLOW_SYSTEM(0),
-    LIGHT(1),
-    DARK(2)
-}
