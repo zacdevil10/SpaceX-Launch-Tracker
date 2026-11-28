@@ -7,7 +7,6 @@ import uk.co.zac_h.spacex.core.model.CrewStatus
 import uk.co.zac_h.spacex.core.model.FirstStage
 import uk.co.zac_h.spacex.core.model.Landing
 import uk.co.zac_h.spacex.core.model.Launch
-import uk.co.zac_h.spacex.core.model.LaunchUpdate
 import uk.co.zac_h.spacex.core.model.LaunchStatus
 import uk.co.zac_h.spacex.core.model.Mission
 import uk.co.zac_h.spacex.core.model.NetPrecision
@@ -18,7 +17,6 @@ import uk.co.zac_h.spacex.network.launchlibrary.model.AstronautFlightDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.FirstStageNormalDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.TimelineEventDto
-import uk.co.zac_h.spacex.network.launchlibrary.model.UpdateDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.VidURLDto
 import java.time.Duration
 
@@ -49,24 +47,11 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     webcastLive = webcastLive ?: false,
     firstStages = rocket?.launcherStage.orEmpty().map { it.toFirstStage() },
     crew = rocket?.spacecraftStage.orEmpty().flatMap { it.launchCrew.orEmpty() }.map { it.toCrewMember() },
-    updates = updates.orEmpty()
-        .mapNotNull { it.toLaunchUpdate() }
-        .sortedByDescending { it.createdOn },
     timeline = timeline.orEmpty()
         .mapNotNull { it.toTimelineEvent() }
         .sortedBy { it.relativeTime },
     lastUpdated = lastUpdated.toInstantOrNull()
 )
-
-private fun UpdateDto.toLaunchUpdate(): LaunchUpdate? = comment?.takeIf { it.isNotBlank() }?.let {
-    LaunchUpdate(
-        id = id,
-        comment = it.trim(),
-        author = createdBy,
-        infoUrl = infoUrl?.takeIf { url -> url.isNotBlank() },
-        createdOn = createdOn.toInstantOrNull()
-    )
-}
 
 // Launch Library sends relative time as a signed ISO 8601 duration, such as "-PT38M".
 private fun TimelineEventDto.toTimelineEvent(): TimelineEvent? {

@@ -34,8 +34,6 @@ data class Launch(
     val webcastLive: Boolean,
     val firstStages: List<FirstStage>,
     val crew: List<CrewMember>,
-    /** Notes Launch Library's editors post as the launch approaches, newest first. */
-    val updates: List<LaunchUpdate>,
     /** Planned events relative to T-0, in order, such as prop load or MECO. */
     val timeline: List<TimelineEvent>,
     /** When Launch Library last changed this launch. */
@@ -116,15 +114,6 @@ data class CrewMember(
     val id: Int,
     val role: String?,
     val astronaut: Astronaut,
-)
-
-/** A note from Launch Library's editors, such as "Static fire complete". */
-data class LaunchUpdate(
-    val id: Int,
-    val comment: String,
-    val author: String?,
-    val infoUrl: String?,
-    val createdOn: Instant?,
 )
 
 /** One step of a launch's countdown or flight, such as "MECO" at T+2:28. */

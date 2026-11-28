@@ -110,20 +110,6 @@ class LaunchMapperTest {
     }
 
     @Test
-    fun `maps updates newest first and drops empty ones`() {
-        val updates = fixture().toLaunch().updates
-
-        assertEquals(listOf(16830, 16795), updates.map { it.id })
-        with(updates.first()) {
-            assertEquals("Now targeting Nov 29 at 04:39 UTC", comment)
-            assertEquals("Cosmic_Penguin", author)
-            assertNull(infoUrl)
-            assertEquals(Instant.parse("2026-11-20T18:31:00Z"), createdOn)
-        }
-        assertEquals("https://www.spacex.com/launches/crew12", updates.last().infoUrl)
-    }
-
-    @Test
     fun `maps the timeline in order and drops events without a time`() {
         val timeline = fixture().toLaunch().timeline
 
@@ -144,7 +130,6 @@ class LaunchMapperTest {
         assertTrue(launch.crew.isEmpty())
         assertNull(launch.netPrecision)
         assertTrue(launch.hasExactNet)
-        assertTrue(launch.updates.isEmpty())
         assertTrue(launch.timeline.isEmpty())
     }
 }

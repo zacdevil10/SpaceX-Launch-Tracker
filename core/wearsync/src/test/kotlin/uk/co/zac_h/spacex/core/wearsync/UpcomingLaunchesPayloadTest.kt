@@ -30,7 +30,6 @@ class UpcomingLaunchesPayloadTest {
         webcastLive = true,
         firstStages = emptyList(),
         crew = emptyList(),
-        updates = emptyList(),
         timeline = emptyList(),
         lastUpdated = null
     )

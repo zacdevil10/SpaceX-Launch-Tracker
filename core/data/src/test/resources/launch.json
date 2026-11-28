@@ -142,32 +142,6 @@
       }
     ]
   },
-  "updates": [
-    {
-      "id": 16795,
-      "profile_image": null,
-      "comment": "Added launch.",
-      "info_url": "https://www.spacex.com/launches/crew12",
-      "created_by": "Cosmic_Penguin",
-      "created_on": "2026-11-18T18:55:00Z"
-    },
-    {
-      "id": 16830,
-      "profile_image": null,
-      "comment": "Now targeting Nov 29 at 04:39 UTC",
-      "info_url": null,
-      "created_by": "Cosmic_Penguin",
-      "created_on": "2026-11-20T18:31:00Z"
-    },
-    {
-      "id": 16831,
-      "profile_image": null,
-      "comment": "  ",
-      "info_url": null,
-      "created_by": "Someone",
-      "created_on": "2026-11-21T18:31:00Z"
-    }
-  ],
   "timeline": [
     {
       "type": {
