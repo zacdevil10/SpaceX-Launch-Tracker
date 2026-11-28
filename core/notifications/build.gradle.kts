@@ -7,6 +7,9 @@ plugins {
 
 android {
     namespace = "uk.co.zac_h.spacex.core.notifications"
+
+    // The code logs failures with android.util.Log, which the JVM tests can't run otherwise.
+    testOptions.unitTests.isReturnDefaultValues = true
 }
 
 dependencies {

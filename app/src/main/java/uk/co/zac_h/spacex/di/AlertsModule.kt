@@ -5,14 +5,15 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import uk.co.zac_h.spacex.BuildConfig
-import uk.co.zac_h.spacex.core.notifications.StagingAlertsAvailable
+import uk.co.zac_h.spacex.core.notifications.AlertTopicPrefix
+import uk.co.zac_h.spacex.core.notifications.AlertTopics
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AlertsModule {
 
-    /** Only the dev flavour offers the staging alerts switch. */
+    /** Dev builds subscribe to the staging Worker's topics, so they never get real alerts. */
     @Provides
-    @StagingAlertsAvailable
-    fun stagingAlertsAvailable(): Boolean = BuildConfig.STAGING_ALERTS
+    @AlertTopicPrefix
+    fun alertTopicPrefix(): String = if (BuildConfig.STAGING_ALERTS) AlertTopics.STAGING_PREFIX else ""
 }
