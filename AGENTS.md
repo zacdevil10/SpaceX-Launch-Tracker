@@ -286,8 +286,8 @@ time: see `LaunchesViewModelTest`.
 
 - New modules apply the convention plugins (`spacex.android.library`, `spacex.android.test`,
   `spacex.kotlin.jvm`, `spacex.android.compose`, `spacex.android.screenshot`, `spacex.hilt`)
-  instead of configuring Android, Kotlin, Compose or Hilt by hand. SDK levels and every dependency version belong in the version
-  catalog.
+  instead of configuring Android, Kotlin, Compose or Hilt by hand. SDK levels and every
+  dependency version belong in the version catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
 - R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
   own resources. Reach another module's resource through that module's `R`, with an import alias
