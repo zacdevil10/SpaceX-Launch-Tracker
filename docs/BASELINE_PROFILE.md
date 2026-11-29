@@ -42,6 +42,9 @@ than one is attached, pick one phone or tablet by its serial from `adb devices`:
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateBaselineProfile
 ```
 
+Both also replace any copy of the app on that device, and Gradle uninstalls the app when the run
+ends, so whatever build was there before is gone along with its data.
+
 ## Measure
 
 Each benchmark runs twice: with nothing compiled ahead of time, and with the baseline profile.
