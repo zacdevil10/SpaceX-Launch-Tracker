@@ -21,7 +21,7 @@ private val ArticleMinWidth = 360.dp
 fun ArticlesScreen(
     viewModel: ArticlesViewModel = hiltViewModel()
 ) {
-    val articles = viewModel.articlesLiveData.collectAsLazyPagingItems()
+    val articles = viewModel.articles.collectAsLazyPagingItems()
 
     val articlesLazyListState = rememberLazyStaggeredGridState()
 
