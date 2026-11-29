@@ -56,6 +56,9 @@ interface LaunchRepository {
      */
     suspend fun manualRefreshPrevious(): ApiResult<Unit>?
 
+    /** The refresh run while the app is closed; null when skipped to save calls. */
+    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>?
+
     /** The automatic next launch refresh; null when skipped to save calls. */
     suspend fun pollNextLaunch(): ApiResult<Unit>?
 
@@ -105,6 +108,9 @@ internal class StoreLaunchRepository @Inject constructor(
             is ManualRefreshPolicy.Decision.LowBudget ->
                 ApiResult.Failure(TooManyRequestsException(decision.waitSeconds))
         }
+
+    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
+        launchStore.refreshUpcomingInBackground()
 
     override suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
 

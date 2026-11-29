@@ -92,6 +92,9 @@ class FakeLaunchRepository : LaunchRepository {
         return ApiResult.Success(Unit)
     }
 
+    /** The background refresh is recorded as an unforced [refreshUpcoming]. */
+    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? = refreshUpcoming(false)
+
     override suspend fun pollNextLaunch(): ApiResult<Unit>? {
         pollCount++
         return pollResult
