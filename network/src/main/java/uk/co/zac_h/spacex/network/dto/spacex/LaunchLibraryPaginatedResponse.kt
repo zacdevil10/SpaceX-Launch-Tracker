@@ -13,4 +13,3 @@ data class LaunchLibraryPaginatedResponse<T>(
     val previous: String? = null,
     val results: List<T>
 )
-
