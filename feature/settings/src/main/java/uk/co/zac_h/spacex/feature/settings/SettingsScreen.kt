@@ -1,9 +1,9 @@
 package uk.co.zac_h.spacex.feature.settings
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.Manifest
 import android.os.Build
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -403,11 +403,7 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
 
 /** Tips through Google Play, or the Buy Me a Coffee link for installs from elsewhere. */
 @Composable
-private fun SupportSection(
-    tipJar: TipJarState,
-    tipEvent: TipEvent?,
-    onTip: (Tip) -> Unit
-) {
+private fun SupportSection(tipJar: TipJarState, tipEvent: TipEvent?, onTip: (Tip) -> Unit) {
     val uriHandler = LocalUriHandler.current
     Column(Modifier.padding(horizontal = 16.dp)) {
         Text(
@@ -446,8 +442,10 @@ private fun SupportSection(
             Text(
                 text = when (tipEvent) {
                     TipEvent.THANK_YOU -> "Thank you for supporting the app!"
+
                     TipEvent.PENDING ->
                         "Your tip is pending. It will go through once the payment completes."
+
                     TipEvent.FAILED -> "Something went wrong, so the tip didn't go through."
                 },
                 style = MaterialTheme.typography.bodyMedium,
