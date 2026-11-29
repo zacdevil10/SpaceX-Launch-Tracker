@@ -12,6 +12,8 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -22,6 +24,7 @@ import uk.co.zac_h.spacex.core.ui.LabelValue
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.FirstStageItem
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
+import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
 
 @Composable
@@ -88,7 +91,7 @@ fun LaunchCoresScreen(
                                     LabelValue(
                                         modifier = Modifier
                                             .padding(top = 8.dp),
-                                        label = "Landing Location",
+                                        label = stringResource(R.string.launch_core_landing_location_label),
                                         value = location
                                     )
                                 }
@@ -96,7 +99,7 @@ fun LaunchCoresScreen(
                                     LabelValue(
                                         modifier = Modifier
                                             .padding(top = 8.dp),
-                                        label = "Landing Type",
+                                        label = stringResource(R.string.launch_core_landing_type_label),
                                         value = it.landingType
                                     )
                                 }
@@ -105,7 +108,7 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = "Previous Flight",
+                                    label = stringResource(R.string.launch_core_previous_flight_label),
                                     value = previousFlight.replace(" | ", "\n")
                                 )
                             }
@@ -113,15 +116,19 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = "Turn Around Time",
-                                    value = "$days days"
+                                    label = stringResource(R.string.launch_core_turnaround_label),
+                                    value = pluralStringResource(
+                                        R.plurals.launch_core_turnaround_days,
+                                        days,
+                                        days
+                                    )
                                 )
                             }
                             it.totalFlights?.let { flights ->
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = "Total Flights",
+                                    label = stringResource(R.string.launch_core_total_flights_label),
                                     value = flights.toString()
                                 )
                             }
