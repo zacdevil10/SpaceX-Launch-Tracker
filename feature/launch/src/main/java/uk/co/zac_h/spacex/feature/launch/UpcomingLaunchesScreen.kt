@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.model.ApiResult
@@ -36,7 +37,7 @@ fun UpcomingLaunchesScreen(
         retry = { retry() }
     ) {
         LazyColumn(
-            modifier = Modifier,
+            modifier = Modifier.testTag(LaunchTestTags.UPCOMING_LIST),
             state = listState
         ) {
             item(key = "next_launch_update") {
@@ -44,6 +45,7 @@ fun UpcomingLaunchesScreen(
             }
             itemsIndexed(it) { position, launch ->
                 LaunchContainer(
+                    modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                     patch = launch.missionPatch,
                     missionName = launch.missionName,
                     date = launch.launchDate,
