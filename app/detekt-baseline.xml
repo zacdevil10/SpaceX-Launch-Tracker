@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:DebugToolsScreen.kt:(launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT)</ID>
+    <ID>ArgumentListWrapping:DeepLinks.kt:DeepLinks$(uri.host, ignoreCase = true)</ID>
+    <ID>ArgumentListWrapping:DeepLinks.kt:DeepLinks$(uri.scheme, ignoreCase = true)</ID>
+    <ID>ArgumentListWrapping:DeepLinksTest.kt:DeepLinksTest$("https://spacex.zac-h.co.uk/launches/")</ID>
+    <ID>ArgumentListWrapping:DeepLinksTest.kt:DeepLinksTest$(DeepLink(TopLevelNavigation.Launches, emptyList()), DeepLinks.parse("https://spacex.zac-h.co.uk/launches/"))</ID>
+    <ID>ArgumentListWrapping:DeepLinksTest.kt:DeepLinksTest$(DeepLink(TopLevelNavigation.Launches, emptyList()), DeepLinks.parse(DeepLinks.launches))</ID>
+    <ID>ArgumentListWrapping:DeepLinksTest.kt:DeepLinksTest$(DeepLinks.launches)</ID>
+    <ID>ArgumentListWrapping:DeepLinksTest.kt:DeepLinksTest$(TopLevelNavigation.Launches, emptyList())</ID>
+    <ID>ArgumentListWrapping:Navigation.kt:(destination, selectedDestination, navigateToTopLevelDestination)</ID>
+    <ID>ArgumentListWrapping:WearRefreshWorker.kt:WearRefreshWorker.Companion$( INTERVAL_HOURS, TimeUnit.HOURS )</ID>
+    <ID>BinaryExpressionWrapping:DeepLinks.kt:DeepLinks$!SCHEME.equals(uri.scheme, ignoreCase = true) || !HOST.equals(uri.host, ignoreCase = true)</ID>
+    <ID>BinaryExpressionWrapping:DrawerBackHandler.kt:LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return</ID>
+    <ID>BinaryExpressionWrapping:Navigation.kt:TopLevelNavigation.Companion$it.placement == Placement.OVERLAY</ID>
+    <ID>BinaryExpressionWrapping:Navigation.kt:TopLevelNavigation.Companion$it.placement == Placement.SECONDARY || it.placement == Placement.OVERLAY</ID>
+    <ID>BlankLineBetweenWhenConditions:MainActivity.kt:MainActivity$when (showAlertsPrompt) { true -&gt; AlertsPromptScreen(onAnswer = viewModel::answerAlertsPrompt) false -&gt; SpaceXApp( widthSize = windowSize.widthSizeClass, deepLink = deepLink, onDeepLinkOpened = { deepLink = null } ) // A moment while the answer is read, so the app doesn't flash up first. null -&gt; Surface(Modifier.fillMaxSize()) {} }</ID>
+    <ID>BlankLineBetweenWhenConditions:MainActivityViewModel.kt:MainActivityViewModel$when ( AlertsPrompt.decide(answered, notificationAccess.isUpdatedInstall()) ) { AlertsPrompt.Decision.ASK -&gt; true AlertsPrompt.Decision.SKIP_AND_RECORD -&gt; { repository.setAlertsPromptVersion(AlertsPrompt.VERSION) false } AlertsPrompt.Decision.NONE -&gt; false }</ID>
+    <ID>ClassSignature:App.kt:App : ApplicationProvider</ID>
+    <ID>ClassSignature:DebugToolsViewModel.kt:DebugToolsUiState</ID>
+    <ID>ClassSignature:DebugToolsViewModel.kt:DebugToolsViewModel : ViewModel</ID>
+    <ID>ClassSignature:DeepLinks.kt:DeepLink</ID>
+    <ID>ClassSignature:MainActivity.kt:ThemeSettings</ID>
+    <ID>EnumWrapping:WindowLayout.kt:ContentType</ID>
+    <ID>EnumWrapping:WindowLayout.kt:NavigationType</ID>
+    <ID>FunctionLiteral:Navigation.kt:TopLevelNavigation.Companion$&lt;anonymous&gt;</ID>
+    <ID>FunctionSignature:AlertsModule.kt:AlertsModule$@Provides @AlertTopicPrefix fun alertTopicPrefix: String</ID>
+    <ID>FunctionSignature:DebugToolsScreen.kt:@Composable fun DebugToolsScreen</ID>
+    <ID>ImportOrdering:Navigation.kt:import androidx.annotation.DrawableRes import androidx.compose.foundation.layout.Arrangement import androidx.compose.foundation.layout.Column import androidx.compose.foundation.layout.ColumnScope import androidx.compose.foundation.layout.WindowInsets import androidx.compose.foundation.layout.WindowInsetsSides import androidx.compose.foundation.layout.fillMaxHeight import androidx.compose.foundation.layout.fillMaxWidth import androidx.compose.foundation.layout.only import androidx.compose.foundation.layout.padding import androidx.compose.foundation.layout.safeDrawing import androidx.compose.foundation.layout.width import androidx.compose.foundation.rememberScrollState import androidx.compose.foundation.verticalScroll import androidx.compose.material.icons.Icons import androidx.compose.material.icons.filled.Menu import androidx.compose.material3.ExperimentalMaterial3Api import androidx.compose.material3.DrawerState import androidx.compose.material3.DrawerValue import androidx.compose.material3.HorizontalDivider import androidx.compose.material3.Icon import androidx.compose.material3.MaterialTheme import androidx.compose.material3.ModalBottomSheet import androidx.compose.material3.ModalDrawerSheet import androidx.compose.material3.NavigationBar import androidx.compose.material3.NavigationBarItem import androidx.compose.material3.NavigationRail import androidx.compose.material3.NavigationRailDefaults import androidx.compose.material3.NavigationRailItem import androidx.compose.material3.PermanentDrawerSheet import androidx.compose.material3.Text import androidx.compose.material3.rememberDrawerState import androidx.compose.runtime.Composable import androidx.compose.ui.Alignment import androidx.compose.ui.Modifier import androidx.compose.ui.res.painterResource import androidx.compose.ui.unit.dp import androidx.navigation3.runtime.NavKey import uk.co.zac_h.spacex.core.common.R import uk.co.zac_h.spacex.core.ui.ComponentPreviews import uk.co.zac_h.spacex.core.ui.SpaceXTheme import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerHeader import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem</ID>
+    <ID>MaxLineLength:AlertsModule.kt:AlertsModule$fun</ID>
+    <ID>MaxLineLength:DebugToolsScreen.kt:state = DebugToolsUiState(launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT)</ID>
+    <ID>MaxLineLength:DeepLinks.kt:DeepLinks$if</ID>
+    <ID>MaxLineLength:DeepLinksTest.kt:DeepLinksTest$assertEquals(DeepLink(TopLevelNavigation.Launches, emptyList()), DeepLinks.parse("https://spacex.zac-h.co.uk/launches/"))</ID>
+    <ID>MaxLineLength:DeepLinksTest.kt:DeepLinksTest$assertEquals(DeepLink(TopLevelNavigation.Launches, emptyList()), DeepLinks.parse(DeepLinks.launches))</ID>
+    <ID>MaxLineLength:DrawerBackHandler.kt:val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return</ID>
+    <ID>MaxLineLength:Navigation.kt:SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)</ID>
+    <ID>MaxLineLength:Navigation.kt:TopLevelNavigation.Companion$entries.filter { it.placement == Placement.SECONDARY || it.placement == Placement.OVERLAY }</ID>
+    <ID>MultiLineIfElse:SpaceXApp.kt:null</ID>
+    <ID>ReturnCount:DeepLinks.kt:DeepLinks$fun parse: DeepLink?</ID>
+    <ID>SwallowedException:WearLaunchPublisher.kt:WearLaunchPublisher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:WearLaunchPublisher.kt:WearLaunchPublisher$e: Exception</ID>
+    <ID>TooManyFunctions:Navigation.kt:uk.co.zac_h.spacex.Navigation.kt</ID>
+    <ID>TrailingCommaOnCallSite:MainActivity.kt:MainActivity$( isSystemInDarkTheme(), viewModel.settings, )</ID>
+    <ID>TrailingCommaOnCallSite:MainActivity.kt:MainActivity$( lightScrim = android.graphics.Color.TRANSPARENT, darkScrim = android.graphics.Color.TRANSPARENT, )</ID>
+    <ID>TrailingCommaOnCallSite:MainActivity.kt:MainActivity$( lightScrim = lightScrim, darkScrim = darkScrim, )</ID>
+    <ID>TrailingCommaOnCallSite:MainActivity.kt:MainActivity$( statusBarStyle = SystemBarStyle.auto( lightScrim = android.graphics.Color.TRANSPARENT, darkScrim = android.graphics.Color.TRANSPARENT, ) { darkTheme }, navigationBarStyle = SystemBarStyle.auto( lightScrim = lightScrim, darkScrim = darkScrim, ) { darkTheme }, )</ID>
+    <ID>TrailingCommaOnCallSite:TopLevelBackStackTest.kt:TopLevelBackStackTest$( Tab.HOME to mutableListOf("home"), Tab.NEWS to mutableListOf("news"), Tab.MORE to mutableListOf("more"), )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DeepLinks.kt:DeepLink$( val destination: TopLevelNavigation, val backStack: List&lt;NavKey&gt;, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:MainActivity.kt:ThemeSettings$( val darkTheme: Boolean, val settingsUiState: SettingsUiState, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TopLevelBackStack.kt:TopLevelBackStack$( val startRoute: R, private val stacks: Map&lt;R, MutableList&lt;T&gt;&gt;, private val currentRoute: MutableState&lt;R&gt;, )</ID>
+  </CurrentIssues>
+</SmellBaseline>
