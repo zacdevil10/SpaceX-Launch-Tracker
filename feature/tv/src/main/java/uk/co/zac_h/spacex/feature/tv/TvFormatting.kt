@@ -1,7 +1,7 @@
 package uk.co.zac_h.spacex.feature.tv
 
+import uk.co.zac_h.spacex.core.model.LaunchCountdown
 import uk.co.zac_h.spacex.core.model.NetPrecision
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -9,19 +9,16 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * The big-screen countdown to T-0: "T-1d 02:13:04", "T-02:13:04", or "T+00:05:10" once the time
- * has passed (Launch Library keeps a launch upcoming until it's confirmed).
+ * The big-screen countdown to T-0: "T-1d 02:13:04", "T-02:13:04", or "T+00:05:10" from T-0 onwards
+ * (Launch Library keeps a launch upcoming until it's confirmed).
  */
 internal fun countdown(net: Instant, now: Instant): String {
-    val left = Duration.between(now, net)
-    val sign = if (left.isNegative) "T+" else "T-"
-    // Duration's toHoursPart and friends need API 31, so split the seconds by hand.
-    val total = left.abs().seconds
-    val days = total / 86_400
+    val countdown = LaunchCountdown.between(net.toEpochMilli(), now.toEpochMilli())
+    val sign = if (countdown.reached) "T+" else "T-"
     val clock = String.format(
-        Locale.ENGLISH, "%02d:%02d:%02d", total % 86_400 / 3600, total % 3600 / 60, total % 60
+        Locale.ENGLISH, "%02d:%02d:%02d", countdown.hours, countdown.minutes, countdown.seconds
     )
-    return if (days > 0) "$sign${days}d $clock" else "$sign$clock"
+    return if (countdown.days > 0) "$sign${countdown.days}d $clock" else "$sign$clock"
 }
 
 /**
