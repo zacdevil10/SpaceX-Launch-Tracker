@@ -19,9 +19,8 @@ import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import javax.inject.Inject
 
 @HiltViewModel
-class RocketViewModel @Inject constructor(
-    repository: VehicleRepository
-) : AgencyVehiclesViewModel<RocketsFilterState>(repository, RocketsFilterState()) {
+class RocketViewModel @Inject constructor(repository: VehicleRepository) :
+    AgencyVehiclesViewModel<RocketsFilterState>(repository, RocketsFilterState()) {
 
     override val vehicles: Flow<ApiResult<List<VehicleItem>>> =
         repository.rockets

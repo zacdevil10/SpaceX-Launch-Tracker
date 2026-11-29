@@ -82,11 +82,7 @@ data class LaunchItem(
         timeline = launch.timeline.map { TimelineItem(it) }
     )
 
-    data class Status(
-        val type: Int?,
-        val name: String?,
-        val description: String?
-    )
+    data class Status(val type: Int?, val name: String?, val description: String?)
 
     val cores: List<ListItem>
         get() = firstStage?.let { firstStageList ->

@@ -145,22 +145,26 @@ fun AssetsList(
                     state = astronautListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
+
                 1 -> RocketsScreen(
                     selectedId = selectedIdOnPage,
                     state = rocketsListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
+
                 2 -> DragonScreen(
                     selectedId = selectedIdOnPage,
                     state = dragonListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
+
                 3 -> PagedVehiclesScreen(
                     vehicles = hiltViewModel<PagedVehiclesViewModel>().launchers,
                     selectedId = selectedIdOnPage,
                     state = coreListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
+
                 4 -> PagedVehiclesScreen(
                     vehicles = hiltViewModel<PagedVehiclesViewModel>().spacecraft,
                     selectedId = selectedIdOnPage,

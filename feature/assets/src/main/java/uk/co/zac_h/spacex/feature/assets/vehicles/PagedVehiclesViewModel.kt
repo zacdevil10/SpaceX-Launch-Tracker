@@ -18,9 +18,7 @@ import javax.inject.Inject
  * loaded until its tab first collects it.
  */
 @HiltViewModel
-class PagedVehiclesViewModel @Inject constructor(
-    repository: VehicleRepository
-) : ViewModel() {
+class PagedVehiclesViewModel @Inject constructor(repository: VehicleRepository) : ViewModel() {
 
     val launchers: Flow<PagingData<CoreItem>> =
         repository.launchers().map { page -> page.map(::CoreItem) }.cachedIn(viewModelScope)
