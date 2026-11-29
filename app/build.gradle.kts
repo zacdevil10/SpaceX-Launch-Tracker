@@ -86,6 +86,7 @@ dependencies {
     implementation(project(":feature:assets"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:tv"))
+    implementation(project(":feature:widget"))
 
     implementation(project(":core:common"))
     implementation(project(":core:data"))
