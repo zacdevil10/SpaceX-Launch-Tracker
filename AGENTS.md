@@ -171,6 +171,12 @@ formatting, back stack handling) rather than in composables, and add tests besid
   `spacex.hilt`) instead of configuring Android, Compose or Hilt by hand. SDK levels and every
   dependency version belong in the version catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
+- R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
+  own resources. Reach another module's resource through that module's `R`, with an import alias
+  when a file needs two (`import uk.co.zac_h.spacex.core.ui.R as UiR`). Shared icons live in
+  `:core:ui`.
+- Libraries are not minified, so they have no `proguard-rules.pro`. A library that needs keep rules
+  adds a `consumer-rules.pro` at its root, and the convention plugin picks it up when it exists.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.

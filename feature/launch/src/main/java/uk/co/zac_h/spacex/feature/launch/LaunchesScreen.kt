@@ -31,6 +31,7 @@ import uk.co.zac_h.spacex.core.common.rememberTrackedLazyListState
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
+import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.model.ApiResult
 
 /**

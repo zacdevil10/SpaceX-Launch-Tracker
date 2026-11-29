@@ -31,7 +31,7 @@ import uk.co.zac_h.spacex.core.common.isScrollingUp
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.ui.FilterRow
 import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
-import uk.co.zac_h.spacex.feature.assets.R
+import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehiclesList
 import uk.co.zac_h.spacex.core.model.ApiResult
