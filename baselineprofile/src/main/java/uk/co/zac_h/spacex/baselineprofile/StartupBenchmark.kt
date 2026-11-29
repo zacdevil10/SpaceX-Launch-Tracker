@@ -28,8 +28,7 @@ class StartupBenchmark {
 
     /** What a user gets after installing from Play: the baseline profile compiled. */
     @Test
-    fun startupWithBaselineProfile() =
-        startup(CompilationMode.Partial(BaselineProfileMode.Require))
+    fun startupWithBaselineProfile() = startup(CompilationMode.Partial(BaselineProfileMode.Require))
 
     private fun startup(compilationMode: CompilationMode) = rule.measureRepeated(
         packageName = TARGET_PACKAGE,
