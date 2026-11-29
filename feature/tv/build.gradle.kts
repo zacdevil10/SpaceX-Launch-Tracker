@@ -23,5 +23,5 @@ dependencies {
     implementation(libs.androidx.compose.hilt.viewmodel)
     implementation(libs.coil.compose)
 
-    testImplementation(libs.junit)
+    testImplementation(project(":core:testing"))
 }

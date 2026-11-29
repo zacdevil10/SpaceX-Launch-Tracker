@@ -12,15 +12,18 @@ import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import javax.inject.Inject
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** The TV's one screen: the next launch, kept current on the phone's next-launch cadence. */
 @HiltViewModel
 class TvLaunchViewModel @Inject constructor(
-    private val repository: LaunchRepository
+    private val repository: LaunchRepository,
+    private val timeSource: TimeSource
 ) : ViewModel() {
 
     private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
-    private var manualRefreshAllowedAt = 0L
+    private var manualRefreshAllowedAt: TimeMark? = null
 
     init {
         // Fills an empty cache on first open; does nothing while stored launches are fresh.
@@ -52,9 +55,8 @@ class TvLaunchViewModel @Inject constructor(
 
     /** The Refresh button. Ignored while refreshing or within 30 seconds of the last press. */
     fun refreshNow() {
-        val now = System.currentTimeMillis()
-        if (now < manualRefreshAllowedAt) return
-        manualRefreshAllowedAt = now + repository.manualRefreshCooldown.inWholeMilliseconds
+        if (manualRefreshAllowedAt?.hasNotPassedNow() == true) return
+        manualRefreshAllowedAt = timeSource.markNow() + repository.manualRefreshCooldown
         refresh.value = ApiResult.Pending
         viewModelScope.launch { refresh.value = repository.refreshNextLaunch(force = true) }
     }
