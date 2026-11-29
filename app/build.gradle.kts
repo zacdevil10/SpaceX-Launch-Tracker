@@ -19,7 +19,10 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks, optimises and renames the code, then unused resources are dropped.
+            // Keep rules live in proguard-rules.pro and in each library's consumer-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             setProguardFiles(
                 listOf(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
