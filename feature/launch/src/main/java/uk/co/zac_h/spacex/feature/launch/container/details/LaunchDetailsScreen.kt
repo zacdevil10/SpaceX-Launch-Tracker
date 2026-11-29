@@ -44,6 +44,7 @@ import uk.co.zac_h.spacex.core.ui.component.DynamicAsyncImage
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
+import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,7 +157,7 @@ fun LaunchDetailsScreen(
             ) {
                 Icon(
                     modifier = Modifier.padding(end = 4.dp),
-                    painter = painterResource(id = R.drawable.ic_calendar_plus),
+                    painter = painterResource(id = UiR.drawable.ic_calendar_plus),
                     contentDescription = "",
                     tint = MaterialTheme.colorScheme.primary
                 )

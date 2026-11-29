@@ -36,6 +36,7 @@ import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehiclesList
+import uk.co.zac_h.spacex.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,7 +98,7 @@ fun DragonContent(
                 FloatingActionButton(
                     content = {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_sort_black_24dp),
+                            painter = painterResource(id = CoreUiR.drawable.ic_sort_black_24dp),
                             contentDescription = stringResource(R.string.assets_filter_and_sort)
                         )
                     },
