@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:ListPosition.kt:(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)</ID>
+    <ID>BlankLineBetweenWhenConditions:ArrayUtils.kt:when (direction) { Order.ASCENDING -&gt; sortedWith(compareBy(nullsLast(), selector)) Order.DESCENDING -&gt; sortedWith(compareByDescending(selector)).sortedWith( compareByDescending( nullsLast(), selector ) ) }</ID>
+    <ID>BlankLineBetweenWhenConditions:DateUtils.kt:when { diff &lt; 50 * MINUTE_MILLIS -&gt; return (diff / MINUTE_MILLIS).toString() + "m" diff &lt; 24 * HOUR_MILLIS -&gt; return (diff / HOUR_MILLIS).toString() + "h" diff &lt; 48 * HOUR_MILLIS -&gt; return "1d" else -&gt; { val calendar = Calendar.getInstance() calendar.time = date calendar.add(Calendar.DATE, 7) val formattedDate: String = if (calendar.time &lt; currentDate) { moreThanSevenDays.format(date) } else { lessThanSevenDays.format(date) } return formattedDate } }</ID>
+    <ID>BlankLineBetweenWhenConditions:NetworkContent.kt:when (val loadState = result.loadState.refresh) { is LoadState.Loading -&gt; LoadingIndicator() is LoadState.Error -&gt; NetworkError(exception = loadState.error, retry = result::retry) is LoadState.NotLoading -&gt; LazyColumn( modifier = modifier, state = state ) { content() pagingFooter(loadState = result.loadState.append, retry = result::retry) } }</ID>
+    <ID>CommentSpacing:DateUtils.kt://Timestamp is in seconds</ID>
+    <ID>FinalNewline:RecyclerViewItem.kt:uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem.kt</ID>
+    <ID>FinalNewline:RocketFamilyFilter.kt:uk.co.zac_h.spacex.core.common.filter.RocketFamilyFilter.kt</ID>
+    <ID>FinalNewline:TextResource.kt:uk.co.zac_h.spacex.core.common.utils.TextResource.kt</ID>
+    <ID>FunctionLiteral:ListPosition.kt:&lt;anonymous&gt;</ID>
+    <ID>FunctionSignature:ApiLimitBanner.kt:@Composable fun ApiLimitBanner</ID>
+    <ID>FunctionSignature:DateUtils.kt:fun Long.formatDateMillisDDMMM: String</ID>
+    <ID>FunctionSignature:DateUtils.kt:fun Long.formatDateMillisShort: String</ID>
+    <ID>FunctionSignature:DateUtils.kt:fun Long.formatDateMillisYYYY: Int</ID>
+    <ID>FunctionSignature:DateUtils.kt:fun String.dateStringToMillis: Long?</ID>
+    <ID>FunctionSignature:DateUtils.kt:fun getString: String</ID>
+    <ID>FunctionSignature:NetworkContent.kt:@Composable internal fun NetworkError</ID>
+    <ID>FunctionSignature:NetworkContent.kt:@Composable internal fun PagingError</ID>
+    <ID>ImportOrdering:ApiLimitBanner.kt:import androidx.compose.runtime.Composable import androidx.compose.runtime.getValue import androidx.compose.runtime.produceState import androidx.compose.ui.res.pluralStringResource import androidx.compose.ui.res.stringResource import kotlinx.coroutines.delay import uk.co.zac_h.spacex.core.ui.Banner import uk.co.zac_h.spacex.core.model.TooManyRequestsException</ID>
+    <ID>ImportOrdering:NetworkContent.kt:import androidx.compose.animation.animateContentSize import androidx.compose.foundation.layout.Box import androidx.compose.foundation.layout.Column import androidx.compose.foundation.layout.fillMaxSize import androidx.compose.foundation.layout.fillMaxWidth import androidx.compose.foundation.layout.padding import androidx.compose.foundation.lazy.LazyColumn import androidx.compose.foundation.lazy.LazyListScope import androidx.compose.foundation.lazy.LazyListState import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope import androidx.compose.material3.Button import androidx.compose.material3.LinearProgressIndicator import androidx.compose.material3.Text import androidx.compose.runtime.Composable import androidx.compose.ui.Alignment import androidx.compose.ui.Modifier import androidx.compose.ui.unit.dp import androidx.paging.LoadState import androidx.paging.compose.LazyPagingItems import uk.co.zac_h.spacex.core.ui.DevicePreviews import uk.co.zac_h.spacex.core.ui.SpaceXTheme import uk.co.zac_h.spacex.core.model.ApiResult import uk.co.zac_h.spacex.core.model.TooManyRequestsException</ID>
+    <ID>MagicNumber:DateUtils.kt:1000</ID>
+    <ID>MagicNumber:DateUtils.kt:1000000000000L</ID>
+    <ID>MagicNumber:DateUtils.kt:1000L</ID>
+    <ID>MagicNumber:DateUtils.kt:24</ID>
+    <ID>MagicNumber:DateUtils.kt:48</ID>
+    <ID>MagicNumber:DateUtils.kt:50</ID>
+    <ID>MagicNumber:DateUtils.kt:7</ID>
+    <ID>MaxLineLength:ListPosition.kt:snapshotFlow { ListPosition(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset) }</ID>
+    <ID>NewLineAtEndOfFile:RecyclerViewItem.kt:uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem.kt</ID>
+    <ID>NewLineAtEndOfFile:RocketFamilyFilter.kt:uk.co.zac_h.spacex.core.common.filter.RocketFamilyFilter.kt</ID>
+    <ID>NewLineAtEndOfFile:TextResource.kt:uk.co.zac_h.spacex.core.common.utils.TextResource.kt</ID>
+    <ID>ReturnCount:DateUtils.kt:fun getString: String</ID>
+    <ID>SwallowedException:DateUtils.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DateUtils.kt:e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>
