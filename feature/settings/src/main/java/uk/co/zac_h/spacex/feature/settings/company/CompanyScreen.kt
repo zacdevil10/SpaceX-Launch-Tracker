@@ -104,7 +104,7 @@ fun CompanyDetails(
                     painter = painterResource(id = R.drawable.ic_baseline_web_24),
                     contentDescription = ""
                 )
-                Text(text = "Website")
+                Text(text = stringResource(R.string.website_label))
             }
         }
         company.wikiUrl?.let {
@@ -119,7 +119,7 @@ fun CompanyDetails(
                     painter = painterResource(id = R.drawable.ic_wikipedia),
                     contentDescription = ""
                 )
-                Text(text = "Wikipedia")
+                Text(text = stringResource(R.string.wikipedia_label))
             }
         }
         company.foundingYear?.let {

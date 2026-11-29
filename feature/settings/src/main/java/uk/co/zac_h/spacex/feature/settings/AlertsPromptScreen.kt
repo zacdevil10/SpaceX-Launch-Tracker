@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import uk.co.zac_h.spacex.core.common.R
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
+import uk.co.zac_h.spacex.feature.settings.R as SettingsR
 
 /**
  * The first-launch question, shown before the Launches screen on new installs. Turn on switches
@@ -89,15 +91,14 @@ private fun AlertsPromptContent(
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Get launch alerts?",
+                text = stringResource(SettingsR.string.alerts_prompt_title),
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() }
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "A reminder an hour before each launch, and a heads-up when one is " +
-                    "scrubbed or moved. You can change this at any time in Settings.",
+                text = stringResource(SettingsR.string.alerts_prompt_message),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -110,7 +111,7 @@ private fun AlertsPromptContent(
                     .fillMaxWidth()
                     .widthIn(max = 360.dp)
             ) {
-                Text("Turn on")
+                Text(stringResource(SettingsR.string.alerts_prompt_turn_on))
             }
             TextButton(
                 onClick = onNotNow,
@@ -118,7 +119,7 @@ private fun AlertsPromptContent(
                     .fillMaxWidth()
                     .widthIn(max = 360.dp)
             ) {
-                Text("Not now")
+                Text(stringResource(SettingsR.string.alerts_prompt_not_now))
             }
         }
     }
