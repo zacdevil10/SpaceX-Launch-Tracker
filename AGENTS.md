@@ -13,13 +13,14 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 
 | Module | Kind | What it holds |
 | --- | --- | --- |
-| `:app` | Android app | Phone, tablet and TV entry points, the Navigation 3 host, deep links, Wear publishing, the debug tools menu |
+| `:app` | Android app | Phone, tablet and TV entry points, the Navigation 3 host, deep links, Wear publishing, the background refresh, the debug tools menu |
 | `:wear` | Wear OS app | Launch list and detail, the next-launch tile, the countdown complication |
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
 | `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
+| `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
 | `:core:common` | Android library | Shared screen helpers: filters, `NetworkContent`, date and string utilities |
 | `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
@@ -88,7 +89,12 @@ Other form factors:
 - **TV**: `TvActivity` in `:app` (launched by `LEANBACK_LAUNCHER`) shows `TvLaunchScreen` from
   `:feature:tv`. It ships in the phone bundle, so the manifest requires neither touch nor leanback.
 - **Wear OS**: `:wear` is its own APK with the same application id, so Play shows one listing.
-  `WearLaunchPublisher` and `WearRefreshWorker` in `:app` keep the watch supplied.
+  `WearLaunchPublisher` and `UpcomingRefreshWorker` in `:app` keep the watch supplied.
+- **Home screen widget**: `NextLaunchWidget` in `:feature:widget` shows the next launch from Room
+  and makes no network calls. `UpcomingRefreshWorker` refreshes the data every 2 hours while a
+  widget is placed or a watch is connected, and `NextLaunchWidgetUpdater` redraws the widget when
+  the stored launch changes or its countdown text is due to. What it shows is decided in plain
+  Kotlin (`NextLaunchWidgetState`), with tests.
 - **Android XR**: there is no XR module on `dev` yet. A headset runs the phone app as a large
   window, so it gets the expanded layout.
 
@@ -177,6 +183,7 @@ formatting, back stack handling) rather than in composables, and add tests besid
 - Every countdown to T-0 is formatted from `LaunchCountdown.between` in `:core:model`, so phone, TV
   and Wear agree on the numbers and on when it ends. Each form factor keeps its own display format
   but never splits the time itself. The Wear complication is the exception: the system counts it
-  down.
+  down. The widget is the same within a day of launch, where a system `Chronometer` ticks the
+  seconds, and uses `LaunchCountdown` for "T-2d 4h" before that.
 - Comments explain why, in full sentences, and public classes get a short KDoc. Match the style of
   the file being edited.

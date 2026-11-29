@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="next_launch_widget_name">Next launch</string>
+    <string name="next_launch_widget_description">The next SpaceX launch and a countdown to it.</string>
+    <string name="next_launch_widget_title">Next launch</string>
+    <string name="next_launch_widget_empty">Open the app to load launches</string>
+    <string name="next_launch_widget_liftoff">Liftoff</string>
+    <!-- %s is the system's own countdown, such as 03:12:45. -->
+    <string name="next_launch_widget_countdown_format" translatable="false">T-%s</string>
+
+    <!-- Sample text for the widget picker. -->
+    <string name="next_launch_widget_preview_name" translatable="false">Starlink Group 10-12</string>
+    <string name="next_launch_widget_preview_detail" translatable="false">Falcon 9 · SLC-40</string>
+    <string name="next_launch_widget_preview_countdown" translatable="false">T-2d 4h</string>
+</resources>

@@ -48,6 +48,10 @@ class LaunchRepository @Inject constructor(
     suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit> =
         launchStore.refreshNextLaunch(force)
 
+    /** The refresh run while the app is closed; null when skipped to save calls. */
+    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
+        launchStore.refreshUpcomingInBackground()
+
     /** The automatic next launch refresh; null when skipped to save calls. */
     suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
 
