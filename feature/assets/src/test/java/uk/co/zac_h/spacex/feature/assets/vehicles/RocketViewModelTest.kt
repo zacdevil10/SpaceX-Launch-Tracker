@@ -20,7 +20,7 @@ import java.time.LocalDate
 
 /**
  * The rockets list: its filters and order, and what it shows while the agency refreshes. Rockets
- * that haven't flown yet count as the newest, so they come last oldest first and first newest first.
+ * that haven't flown yet sort as the newest: last when oldest first, first when newest first.
  */
 class RocketViewModelTest {
 
