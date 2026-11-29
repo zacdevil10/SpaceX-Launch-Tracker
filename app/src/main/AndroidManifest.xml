@@ -32,7 +32,10 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
+            <!-- App links: /launch/{id} and /launches, the links DeepLinks parses. Android 12 and
+                 later only opens them in the app once the site's /.well-known/assetlinks.json
+                 lists the key the app is signed with. See docs/RELEASING.md. -->
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
@@ -40,6 +43,7 @@
 
                 <data
                     android:host="spacex.zac-h.co.uk"
+                    android:pathPrefix="/launch"
                     android:scheme="https" />
             </intent-filter>
 
@@ -47,7 +51,7 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
 
-            <tools:validation testUrl="https://spacex.zac-h.co.uk" />
+            <tools:validation testUrl="https://spacex.zac-h.co.uk/launches" />
         </activity>
 
         <activity
