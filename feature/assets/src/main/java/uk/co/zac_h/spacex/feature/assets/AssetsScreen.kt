@@ -28,12 +28,12 @@ import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
 import uk.co.zac_h.spacex.feature.assets.astronauts.AstronautsScreen
+import uk.co.zac_h.spacex.feature.assets.vehicles.PagedVehiclesScreen
+import uk.co.zac_h.spacex.feature.assets.vehicles.PagedVehiclesViewModel
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleType
 import uk.co.zac_h.spacex.feature.assets.vehicles.dragon.DragonScreen
-import uk.co.zac_h.spacex.feature.assets.vehicles.launcher.LauncherScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.rockets.RocketsScreen
-import uk.co.zac_h.spacex.feature.assets.vehicles.spacecraft.SpacecraftScreen
 
 /**
  * The asset lists: astronauts, rockets, second stages, cores and capsules.
@@ -146,22 +146,28 @@ fun AssetsList(
                     state = astronautListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
+
                 1 -> RocketsScreen(
                     selectedId = selectedIdOnPage,
                     state = rocketsListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
+
                 2 -> DragonScreen(
                     selectedId = selectedIdOnPage,
                     state = dragonListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
-                3 -> LauncherScreen(
+
+                3 -> PagedVehiclesScreen(
+                    vehicles = hiltViewModel<PagedVehiclesViewModel>().launchers,
                     selectedId = selectedIdOnPage,
                     state = coreListState,
                     onItemClick = { onVehicleClick(type, it) }
                 )
-                4 -> SpacecraftScreen(
+
+                4 -> PagedVehiclesScreen(
+                    vehicles = hiltViewModel<PagedVehiclesViewModel>().spacecraft,
                     selectedId = selectedIdOnPage,
                     state = capsulesListState,
                     onItemClick = { onVehicleClick(type, it) }
