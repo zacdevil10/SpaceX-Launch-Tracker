@@ -24,6 +24,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:core:common` | Android library | Shared screen helpers: filters, `NetworkContent`, date and string utilities |
 | `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
 | `:core:database` | Android library | Room database, entities and DAOs |
+| `:core:testing` | Android library | Unit test helpers: `MainDispatcherRule`, fake repositories, model fixtures. Test dependency only |
 | `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
 | `:core:model` | Kotlin JVM | App-owned models. No Android, no Compose |
 | `:core:wearsync` | Kotlin JVM | Paths and payload format the phone sends the watch |
@@ -40,6 +41,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 - `:feature:tv` uses the TV Material theme (`TvTheme`), never `SpaceXTheme` from `:core:ui`.
 - `:wear` depends only on `:core:wearsync` (and `:core:model` through it). The watch makes no
   network calls: the phone sends it launches over the Wear Data Layer.
+- `:core:testing` is only ever a `testImplementation` dependency.
 - Declare module dependencies as `project(":core:data")`, not `projects.core.data`. The CI script
   reads those strings to build the dependency graph and fails on type-safe accessors.
 
@@ -171,6 +173,13 @@ tasks CI would run for a set of files:
 Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
 network. There are no instrumented tests. Put logic worth testing in plain Kotlin (mappers, rules,
 formatting, back stack handling) rather than in composables, and add tests beside it.
+
+ViewModel tests use `kotlinx-coroutines-test` and Turbine with the helpers in `:core:testing`:
+`MainDispatcherRule` stands in for the main dispatcher, and `FakeLaunchRepository` and
+`FakeNewsRepository` stand in for the data layer. A repository a ViewModel test needs to fake is an
+interface in `:core:data` with its implementation bound in `RepositoryModule`. ViewModels that
+measure time take a `kotlin.time.TimeSource` rather than reading the system clock, so tests can move
+time: see `LaunchesViewModelTest`.
 
 ## CI and branching
 
