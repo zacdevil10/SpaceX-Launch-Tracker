@@ -19,6 +19,10 @@ private const val LAUNCH_DETAILS = "launch:details"
 
 private const val TIMEOUT_MS = 30_000L
 
+// A swipe is injected in steps of 5 ms, so this crosses half the list in 50 ms: fast enough to fling.
+private const val FLING_STEPS = 10
+private const val FLING_SETTLE_MS = 1_500L
+
 /**
  * Waits until the upcoming launches are on screen, which is when the app is ready to use.
  *
@@ -67,9 +71,7 @@ internal fun MacrobenchmarkScope.openLaunchDetails() {
 
     val details = device.wait(Until.findObject(By.res(LAUNCH_DETAILS)), TIMEOUT_MS)
         ?: error("The launch details did not open.")
-    details.setGestureMargin(device.displayWidth / 5)
-    details.fling(Direction.DOWN)
-    device.waitForIdle()
+    flingContent(details, Direction.DOWN)
 
     device.pressBack()
     device.waitForIdle()
@@ -78,9 +80,29 @@ internal fun MacrobenchmarkScope.openLaunchDetails() {
 
 private fun MacrobenchmarkScope.flingDownAndUp(tag: String) {
     val list = list(tag)
-    list.fling(Direction.DOWN)
-    device.waitForIdle()
-    list.fling(Direction.UP)
+    flingContent(list, Direction.DOWN)
+    flingContent(list, Direction.UP)
+}
+
+/**
+ * Flings the content of [target] so it moves towards [direction], with a quick swipe through the
+ * middle of it.
+ *
+ * `UiObject2.fling` would be the obvious call, but it waits five seconds for a scroll event that
+ * Compose lists never send, which makes every run slow and fills the frame timings with idle
+ * frames.
+ */
+private fun MacrobenchmarkScope.flingContent(target: UiObject2, direction: Direction) {
+    val bounds = target.visibleBounds
+    val x = bounds.centerX()
+    val top = bounds.top + bounds.height() / 4
+    val bottom = bounds.bottom - bounds.height() / 4
+    when (direction) {
+        Direction.DOWN -> device.swipe(x, bottom, x, top, FLING_STEPS)
+        else -> device.swipe(x, top, x, bottom, FLING_STEPS)
+    }
+    // Let the fling run out before the next gesture.
+    SystemClock.sleep(FLING_SETTLE_MS)
     device.waitForIdle()
 }
 
