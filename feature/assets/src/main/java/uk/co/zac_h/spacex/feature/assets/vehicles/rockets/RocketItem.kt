@@ -1,10 +1,10 @@
 package uk.co.zac_h.spacex.feature.assets.vehicles.rockets
 
+import uk.co.zac_h.spacex.core.common.utils.TextResource
+import uk.co.zac_h.spacex.core.common.utils.metricFormat
 import uk.co.zac_h.spacex.core.model.Rocket
 import uk.co.zac_h.spacex.core.model.RocketFamily
 import uk.co.zac_h.spacex.core.model.RocketType
-import uk.co.zac_h.spacex.core.common.utils.TextResource
-import uk.co.zac_h.spacex.core.common.utils.metricFormat
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.SpecsItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
