@@ -42,7 +42,9 @@ data class LaunchItem(
     /** Percent chance of favourable weather. */
     val weatherProbability: Int? = null,
     val weatherConcerns: String? = null,
-    val timeline: List<TimelineItem> = emptyList()
+    val timeline: List<TimelineItem> = emptyList(),
+    /** What the share button sends: a line about the launch and the app's link to it. */
+    val shareText: String? = null
 ) : RecyclerViewItem {
 
     constructor(
@@ -76,7 +78,8 @@ data class LaunchItem(
         windowEnd = launch.windowEnd?.toEpochMilli()?.takeIf { launch.hasExactNet },
         weatherProbability = launch.weatherProbability,
         weatherConcerns = launch.weatherConcerns,
-        timeline = launch.timeline.map { TimelineItem(it) }
+        timeline = launch.timeline.map { TimelineItem(it) },
+        shareText = launchShareText(launch)
     )
 
     data class Status(
