@@ -30,8 +30,10 @@ object NextLaunchWidgetUpdater {
     /** Whether the user has put at least one next launch widget on a home screen. */
     suspend fun isPlaced(context: Context): Boolean {
         // A TV has no home screen widgets, and no widget service to ask.
-        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS)) return false
-        return GlanceAppWidgetManager(context).getGlanceIds(NextLaunchWidget::class.java).isNotEmpty()
+        val hasWidgets = context.packageManager.hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS)
+        if (!hasWidgets) return false
+        val placed = GlanceAppWidgetManager(context).getGlanceIds(NextLaunchWidget::class.java)
+        return placed.isNotEmpty()
     }
 
     /** Redraws every placed widget from the stored launches. */
@@ -89,10 +91,8 @@ object NextLaunchWidgetUpdater {
     )
 
     /** Redraws the widgets at a booked time. It makes no network calls. */
-    internal class RedrawWorker(
-        context: Context,
-        params: WorkerParameters
-    ) : CoroutineWorker(context, params) {
+    internal class RedrawWorker(context: Context, params: WorkerParameters) :
+        CoroutineWorker(context, params) {
 
         override suspend fun doWork(): Result {
             if (!isPlaced(applicationContext)) return Result.success()

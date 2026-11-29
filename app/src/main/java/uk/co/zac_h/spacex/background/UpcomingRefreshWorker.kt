@@ -60,7 +60,8 @@ class UpcomingRefreshWorker @AssistedInject constructor(
         /** Schedules the refresh every [INTERVAL_HOURS] hours, keeping any existing schedule. */
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<UpcomingRefreshWorker>(
-                INTERVAL_HOURS, TimeUnit.HOURS
+                INTERVAL_HOURS,
+                TimeUnit.HOURS
             )
                 .setConstraints(
                     Constraints.Builder()
@@ -72,7 +73,11 @@ class UpcomingRefreshWorker @AssistedInject constructor(
 
             val workManager = WorkManager.getInstance(context)
             workManager.cancelUniqueWork(OLD_WEAR_WORK_NAME)
-            workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+            workManager.enqueueUniquePeriodicWork(
+                WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
         }
     }
 }

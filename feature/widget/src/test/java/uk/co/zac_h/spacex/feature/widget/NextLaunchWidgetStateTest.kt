@@ -76,7 +76,10 @@ class NextLaunchWidgetStateTest {
             WidgetCountdown.Label("T-2d 4h"),
             stateAt(before(Duration.ofDays(2).plusHours(4).plusMinutes(30))).countdown
         )
-        assertEquals(WidgetCountdown.Label("T-1d 0h"), stateAt(before(Duration.ofDays(1))).countdown)
+        assertEquals(
+            WidgetCountdown.Label("T-1d 0h"),
+            stateAt(before(Duration.ofDays(1))).countdown
+        )
     }
 
     @Test
@@ -85,7 +88,10 @@ class NextLaunchWidgetStateTest {
             WidgetCountdown.Ticking(net.toEpochMilli()),
             stateAt(before(Duration.ofDays(1).minusSeconds(1))).countdown
         )
-        assertEquals(WidgetCountdown.Ticking(net.toEpochMilli()), stateAt(before(Duration.ofSeconds(1))).countdown)
+        assertEquals(
+            WidgetCountdown.Ticking(net.toEpochMilli()),
+            stateAt(before(Duration.ofSeconds(1))).countdown
+        )
     }
 
     @Test

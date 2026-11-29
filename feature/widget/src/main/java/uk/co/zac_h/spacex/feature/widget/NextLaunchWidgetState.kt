@@ -84,12 +84,13 @@ internal fun widgetCountdown(launch: Launch, nowEpochMillis: Long): WidgetCountd
  * the system does the counting, so it is T-0, when the countdown gives way to the status.
  */
 fun nextRedrawDelayMillis(launches: List<Launch>, nowEpochMillis: Long): Long? {
-    val launch = launches.firstOrNull() ?: return null
-    val net = launch.net?.takeIf { launch.hasExactNet } ?: return null
+    val net = launches.firstOrNull()?.takeIf { it.hasExactNet }?.net ?: return null
     val left = net.toEpochMilli() - nowEpochMillis
     return when {
         left <= 0 -> null
+
         left < DAY_MILLIS -> left
+
         // Just past the hour boundary, so the redraw sees the new hour.
         else -> left % HOUR_MILLIS + REDRAW_MARGIN_MILLIS
     }
@@ -101,14 +102,22 @@ fun nextRedrawDelayMillis(launches: List<Launch>, nowEpochMillis: Long): Long? {
  * earlier than) so a placeholder is never read as a real date.
  */
 internal fun widgetDate(launch: Launch, zone: ZoneId): String {
-    val net: Instant = launch.net ?: return "Date to be announced"
-    if (launch.hasExactNet) return EXACT.format(net.atZone(zone))
+    val net = launch.net
+    return when {
+        net == null -> "Date to be announced"
+        launch.hasExactNet -> EXACT.format(net.atZone(zone))
+        else -> roughDate(launch, net)
+    }
+}
+
+private fun roughDate(launch: Launch, net: Instant): String {
     val utc = net.atZone(ZoneOffset.UTC)
     return when (launch.netPrecision) {
         NetPrecision.MORNING, NetPrecision.AFTERNOON, NetPrecision.DAY, NetPrecision.WEEK ->
             "NET ${DAY.format(utc)}"
 
         NetPrecision.MONTH -> "NET ${MONTH.format(utc)}"
+
         else -> "NET ${utc.year}"
     }
 }

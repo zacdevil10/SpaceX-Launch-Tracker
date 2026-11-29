@@ -2,10 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!-- Off on TV, which has no home screen widgets, so the receiver never wakes there. -->
+        <!-- A TV has no home screen widgets, so nothing there ever wakes this receiver. -->
         <receiver
             android:name=".NextLaunchWidgetReceiver"
-            android:enabled="@bool/next_launch_widget_enabled"
             android:exported="true"
             android:label="@string/next_launch_widget_name">
             <intent-filter>

@@ -136,7 +136,12 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long) {
                     Label(text = state.date)
                     Spacer(modifier = GlanceModifier.height(6.dp))
                 }
-                Countdown(countdown = state.countdown, date = state.date, showsDate = details, now = now)
+                Countdown(
+                    countdown = state.countdown,
+                    date = state.date,
+                    showsDate = details,
+                    now = now
+                )
             }
         }
     }
@@ -156,20 +161,18 @@ private fun Countdown(countdown: WidgetCountdown, date: String, showsDate: Boole
 
         is WidgetCountdown.Ticking -> {
             val colour = GlanceTheme.colors.onSurface.getColor(context).toArgb()
-            AndroidRemoteViews(
-                remoteViews = RemoteViews(context.packageName, R.layout.next_launch_widget_countdown).apply {
-                    // A Chronometer counts from a time on the clock that runs since boot.
-                    val base = SystemClock.elapsedRealtime() + (countdown.netEpochMillis - now)
-                    setChronometer(
-                        R.id.next_launch_widget_chronometer,
-                        base,
-                        context.getString(R.string.next_launch_widget_countdown_format),
-                        true
-                    )
-                    setChronometerCountDown(R.id.next_launch_widget_chronometer, true)
-                    setTextColor(R.id.next_launch_widget_chronometer, colour)
-                }
+            val views = RemoteViews(context.packageName, R.layout.next_launch_widget_countdown)
+            // A Chronometer counts from a time on the clock that runs since boot.
+            val base = SystemClock.elapsedRealtime() + (countdown.netEpochMillis - now)
+            views.setChronometer(
+                R.id.next_launch_widget_chronometer,
+                base,
+                context.getString(R.string.next_launch_widget_countdown_format),
+                true
             )
+            views.setChronometerCountDown(R.id.next_launch_widget_chronometer, true)
+            views.setTextColor(R.id.next_launch_widget_chronometer, colour)
+            AndroidRemoteViews(remoteViews = views)
         }
     }
 }
