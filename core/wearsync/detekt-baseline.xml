@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:UpcomingLaunchesPayloadTest.kt:UpcomingLaunchesPayloadTest$(id = 1, name = "Go for Launch", abbreviation = "Go", description = null)</ID>
+    <ID>MaxLineLength:UpcomingLaunchesPayload.kt:UpcomingLaunchesPayload.Companion$/** The payload in [bytes], or null if they aren't one (for example from a future format). */</ID>
+    <ID>MaxLineLength:UpcomingLaunchesPayloadTest.kt:UpcomingLaunchesPayloadTest$status = LaunchStatus(id = 1, name = "Go for Launch", abbreviation = "Go", description = null)</ID>
+    <ID>TrailingCommaOnDeclarationSite:UpcomingLaunchesPayload.kt:UpcomingLaunchesPayload$( /** When the phone built this payload, in milliseconds since the epoch. */ val sentAtEpochMillis: Long, val launches: List&lt;WearLaunch&gt;, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:UpcomingLaunchesPayload.kt:WearLaunch$( val id: String, val name: String, /** The launch time in milliseconds since the epoch, or null if there is none yet. */ @SerialName("net") val netEpochMillis: Long? = null, /** Launch Library's short status, such as "Go" or "TBD". */ val status: String? = null, val rocket: String? = null, val pad: String? = null, val webcastLive: Boolean = false, )</ID>
+  </CurrentIssues>
+</SmellBaseline>
