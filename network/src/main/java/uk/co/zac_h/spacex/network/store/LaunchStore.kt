@@ -6,6 +6,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.flatMap
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
@@ -123,6 +124,24 @@ class LaunchStore @Inject constructor(
             page.flatMap { listOfNotNull(decode(it)) }
         }
 
+    /**
+     * Stored launches matching [query], upcoming first and then most recent first, paged from the
+     * database. It makes no calls, so it only finds launches already on the device:
+     * [oldestPreviousNet] says how far back those go. A blank query matches nothing.
+     */
+    fun searchLaunches(query: String, pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE): Flow<PagingData<LaunchDetailedDto>> {
+        if (LaunchSearch.terms(query).isEmpty()) return flowOf(PagingData.empty())
+        val (term1, term2, term3, term4) = LaunchSearch.likeArguments(query)
+        return Pager(config = PagingConfig(pageSize = pageSize)) {
+            launchDao.searchPagingSource(term1, term2, term3, term4)
+        }.flow.map { page ->
+            page.flatMap { listOfNotNull(decode(it)) }
+        }
+    }
+
+    /** Launch time of the oldest stored previous launch, in milliseconds since the epoch. */
+    val oldestPreviousNet: Flow<Long?> = launchDao.observeOldestPreviousNet()
+
     /** Whether previous launches were checked for changes within their window. */
     suspend fun previousLaunchesAreFresh(): Boolean =
         !refresher.isStale(PREVIOUS_LAUNCHES, Freshness.PREVIOUS_LAUNCHES)
@@ -236,6 +255,7 @@ internal fun LaunchDetailedDto.toEntity(upcoming: Boolean) = LaunchEntity(
     net = net.toEpochMillis(),
     upcoming = upcoming,
     lastUpdated = lastUpdated.toEpochMillis(),
+    searchText = searchText(),
     json = networkJson.encodeToString(LaunchDetailedDto.serializer(), this)
 )
 

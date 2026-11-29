@@ -46,6 +46,12 @@ class NetFormattingTest {
     }
 
     @Test
+    fun `search coverage names the month of the oldest stored launch`() {
+        assertEquals("December 2026", formatSearchCoverage(net, ZoneOffset.UTC))
+        assertEquals("November 2026", formatSearchCoverage(net, newYork))
+    }
+
+    @Test
     fun `relative times read like a countdown clock`() {
         assertEquals("T-38:00", formatRelativeTime(Duration.ofMinutes(-38)))
         assertEquals("T+2:28", formatRelativeTime(Duration.parse("PT2M28S")))

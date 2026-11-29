@@ -39,6 +39,17 @@ class FakeLaunchDao : LaunchDao {
     override suspend fun oldestPreviousNet(): Long? =
         rows.value.values.filter { !it.upcoming }.mapNotNull { it.net }.minOrNull()
 
+    override fun observeOldestPreviousNet(): Flow<Long?> = rows.map { all ->
+        all.values.filter { !it.upcoming }.mapNotNull { it.net }.minOrNull()
+    }
+
+    override fun searchPagingSource(
+        term1: String,
+        term2: String,
+        term3: String,
+        term4: String
+    ): PagingSource<Int, LaunchEntity> = error("Paging reads are Room's job; tests read rows directly")
+
     override suspend fun deletePrevious() {
         rows.value = rows.value.filterValues { it.upcoming }
     }
