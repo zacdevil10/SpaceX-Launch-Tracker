@@ -13,7 +13,8 @@ Usage:
   affected_tasks.py --diff BASE HEAD    files changed between two commits
   affected_tasks.py FILE...             the given repo-relative paths
 
-Prints assemble=, shrink=, lint= and test= lines, and appends them to $GITHUB_OUTPUT when it is set.
+Prints detekt=, assemble=, shrink=, lint= and test= lines, and appends them to $GITHUB_OUTPUT when
+it is set.
 """
 import os
 import re
@@ -40,8 +41,8 @@ IGNORED = (
 )
 
 # What CI runs for each kind of module, keyed by the plugin that marks it. The first match wins.
-# Lint only runs on the two apps, as it always has. shrink runs R8 on an app's release build, so
-# a missing keep rule or class fails the pull request instead of the release.
+# Every module also has a detekt task, added in tasks_for. shrink runs R8 on an app's release build,
+# so a missing keep rule or class fails the pull request instead of the release.
 KINDS = (
     ("spacex.android.application", dict(
         app=True, assemble=["assembleDevDebug", "assembleProdDebug"],
@@ -51,8 +52,10 @@ KINDS = (
         app=True, assemble=["assembleDebug"], shrink=["minifyReleaseWithR8"],
         lint=["lintDebug"], test=["testDebugUnitTest"])),
     ("spacex.android.library", dict(
-        app=False, assemble=["assembleDebug"], shrink=[], lint=[], test=["testDebugUnitTest"])),
-    ("kotlin.jvm", dict(app=False, assemble=["assemble"], shrink=[], lint=[], test=["test"])),
+        app=False, assemble=["assembleDebug"], shrink=[], lint=["lintDebug"],
+        test=["testDebugUnitTest"])),
+    ("spacex.kotlin.jvm", dict(
+        app=False, assemble=["assemble"], shrink=[], lint=["lint"], test=["test"])),
 )
 
 
@@ -134,9 +137,10 @@ def affected_modules(files, modules):
 
 def tasks_for(affected, modules):
     reverse = dependents(modules)
-    out = {"assemble": [], "shrink": [], "lint": [], "test": []}
+    out = {"detekt": [], "assemble": [], "shrink": [], "lint": [], "test": []}
     for module in sorted(affected):
         kind, _ = modules[module]
+        out["detekt"].append(f"{module}:detekt")
         # Assembling an app compiles the libraries under it, so a library is only assembled on
         # its own when no app uses it.
         in_an_app = any(modules[m][0]["app"] for m in closure({module}, reverse))

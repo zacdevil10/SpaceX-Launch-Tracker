@@ -16,7 +16,11 @@ internal fun countdown(net: Instant, now: Instant): String {
     val countdown = LaunchCountdown.between(net.toEpochMilli(), now.toEpochMilli())
     val sign = if (countdown.reached) "T+" else "T-"
     val clock = String.format(
-        Locale.ENGLISH, "%02d:%02d:%02d", countdown.hours, countdown.minutes, countdown.seconds
+        Locale.ENGLISH,
+        "%02d:%02d:%02d",
+        countdown.hours,
+        countdown.minutes,
+        countdown.seconds
     )
     return if (countdown.days > 0) "$sign${countdown.days}d $clock" else "$sign$clock"
 }

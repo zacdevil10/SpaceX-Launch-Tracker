@@ -24,7 +24,7 @@ jobs:
           # is the base to diff against.
           fetch-depth: 2
 
-      # A pull request only builds, lints and tests the modules its changes reach. Pushes to dev
+      # A pull request only checks, builds, lints and tests the modules its changes reach. Pushes to dev
       # and manual runs cover everything. See .github/scripts/affected_tasks.py.
       - name: Find affected modules
         id: affected
@@ -45,6 +45,13 @@ jobs:
       - name: Set up Gradle
         if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != ''
         uses: gradle/actions/setup-gradle@v4
+
+      # detekt reads the sources without compiling them, so it runs first and fails fast.
+      - name: Detekt
+        if: steps.affected.outputs.detekt != ''
+        env:
+          TASKS: ${{ steps.affected.outputs.detekt }}
+        run: ./gradlew $TASKS
 
       - name: Assemble debug builds
         if: steps.affected.outputs.assemble != ''
@@ -72,7 +79,7 @@ jobs:
           TASKS: ${{ steps.affected.outputs.test }}
         run: ./gradlew $TASKS
 
-      - name: Upload lint and test reports
+      - name: Upload detekt, lint and test reports
         if: always() && (steps.affected.outputs.assemble != '' || steps.affected.outputs.test != '')
         uses: actions/upload-artifact@v4
         with:
