@@ -13,8 +13,8 @@ Usage:
   affected_tasks.py --diff BASE HEAD    files changed between two commits
   affected_tasks.py FILE...             the given repo-relative paths
 
-Prints detekt=, assemble=, shrink=, lint= and test= lines, and appends them to $GITHUB_OUTPUT when
-it is set.
+Prints detekt=, assemble=, shrink=, lint=, test= and screenshot= lines, and appends them to
+$GITHUB_OUTPUT when it is set. screenshot= lists modules rather than tasks.
 """
 import os
 import re
@@ -63,6 +63,11 @@ KINDS = (
         lint=[], test=[])),
 )
 
+# A module that applies this plugin gets screenshot tests generated from its previews. CI runs them
+# through Roborazzi's record, verify or compare task instead of the plain unit test task, which runs
+# the same tests, so screenshot= lists the modules and the workflow picks the task.
+SCREENSHOT_MARKER = "spacex.android.screenshot"
+
 
 def fail(message):
     sys.exit(f"affected_tasks: {message}")
@@ -91,6 +96,8 @@ def read_modules():
         unknown = deps - set(names)
         if unknown:
             fail(f"{name} depends on {sorted(unknown)}, missing from settings.gradle.kts")
+        if f"libs.plugins.{SCREENSHOT_MARKER})" in build:
+            kind = dict(kind, screenshot=True)
         modules[name] = (kind, deps)
     return modules
 
@@ -142,7 +149,7 @@ def affected_modules(files, modules):
 
 def tasks_for(affected, modules):
     reverse = dependents(modules)
-    out = {"detekt": [], "assemble": [], "shrink": [], "lint": [], "test": []}
+    out = {"detekt": [], "assemble": [], "shrink": [], "lint": [], "test": [], "screenshot": []}
     for module in sorted(affected):
         kind, _ = modules[module]
         out["detekt"].append(f"{module}:detekt")
@@ -153,7 +160,9 @@ def tasks_for(affected, modules):
             out["assemble"] += [f"{module}:{t}" for t in kind["assemble"]]
         out["shrink"] += [f"{module}:{t}" for t in kind["shrink"]]
         out["lint"] += [f"{module}:{t}" for t in kind["lint"]]
-        if (ROOT / module_dir(module) / "src" / "test").is_dir():
+        if kind.get("screenshot"):
+            out["screenshot"].append(module)
+        elif (ROOT / module_dir(module) / "src" / "test").is_dir():
             out["test"] += [f"{module}:{t}" for t in kind["test"]]
     return out
 
