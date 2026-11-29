@@ -13,12 +13,13 @@ import java.util.Locale
  */
 fun countdown(netEpochMillis: Long, nowEpochMillis: Long): String {
     val countdown = LaunchCountdown.between(netEpochMillis, nowEpochMillis)
+    // Round the last partial minute up, so "T-1m" shows until the time arrives.
+    val minutesRoundedUp = maxOf(1, countdown.minutes + if (countdown.seconds > 0) 1 else 0)
     return when {
         countdown.reached -> "Due"
         countdown.days > 0 -> "T-${countdown.days}d ${countdown.hours}h"
         countdown.hours > 0 -> "T-${countdown.hours}h ${countdown.minutes}m"
-        // Round the last partial minute up, so "T-1m" shows until the time arrives.
-        else -> "T-${maxOf(1, countdown.minutes + if (countdown.seconds > 0) 1 else 0)}m"
+        else -> "T-${minutesRoundedUp}m"
     }
 }
 
