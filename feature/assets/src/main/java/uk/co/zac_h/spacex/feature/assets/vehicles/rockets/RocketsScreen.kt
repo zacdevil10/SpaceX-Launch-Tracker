@@ -97,7 +97,7 @@ fun RocketsContent(
             AnimatedVisibility(
                 visible = state.isScrollingUp() && rockets is UiState.Success,
                 enter = scaleIn(),
-                exit = scaleOut(),
+                exit = scaleOut()
             ) {
                 FloatingActionButton(
                     content = {

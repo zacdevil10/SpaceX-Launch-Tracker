@@ -91,7 +91,7 @@ fun DragonContent(
             AnimatedVisibility(
                 visible = state.isScrollingUp() && dragons is UiState.Success,
                 enter = scaleIn(),
-                exit = scaleOut(),
+                exit = scaleOut()
             ) {
                 FloatingActionButton(
                     content = {
