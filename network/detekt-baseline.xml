@@ -1,0 +1,198 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:AssetStore.kt:AssetStore$(AgencyEndpointDetailedDto.serializer(), agency)</ID>
+    <ID>ArgumentListWrapping:AssetStoreTest.kt:AssetStoreTest$(id = it, serialNumber = "B$it")</ID>
+    <ID>ArgumentListWrapping:LaunchLibraryResponseParsingTest.kt:LaunchLibraryResponseParsingTest$("astronauts")</ID>
+    <ID>ArgumentListWrapping:LaunchLibraryService.kt:LaunchLibraryService$("launcher_config__manufacturer__name")</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0))</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(LaunchDetailedDto.serializer(), entity.json)</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0)</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(fromUpcomingEndpoint = true)</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(limit = pageSize, netLt = oldest?.toIso8601())</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true))))</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true)))</ID>
+    <ID>ArgumentListWrapping:LaunchStore.kt:LaunchStore$(upcoming = next.isUpcoming(fromUpcomingEndpoint = true))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("2026-11-20T08:30:00.123Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("a", "2026-12-01T10:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("a", "2026-12-03T10:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("b", "2026-12-02T10:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("flown", "2026-12-01T10:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("flying", "2026-11-25T10:00:00Z", statusId = 6)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("flying", "2026-12-01T11:50:00Z", statusId = 6)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("hold", "2026-12-01T11:50:00Z", statusId = 5)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("launchlibrary/upcoming.json")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("next", "2026-12-05T10:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("p0", "2026-11-24T10:00:00Z", lastUpdated = "2026-11-24T12:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("p3")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$("removed", "2026-12-03T10:00:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(2, "2026-10-20T10:00:00Z", null)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(2, "2026-11-10T10:00:00Z", null)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(2, null, null)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(Freshness.NEXT_LAUNCH_POLL_NEAR, runBlocking { store.nextLaunchPollInterval() })</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(LaunchDetailedDto.serializer(), launchDao.rows.value.getValue("p3").json)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(Triple(2, null, null), Triple(2, "2026-11-10T10:00:00Z", null), Triple(2, "2026-10-20T10:00:00Z", null))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(flown("p0", "2026-11-24T10:00:00Z", lastUpdated = "2026-11-24T12:00:00Z"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(it % 24)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(java.time.Instant.parse("2026-11-20T08:30:00.123Z").toEpochMilli(), entity.lastUpdated)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(javaClass.classLoader?.getResource("launchlibrary/upcoming.json"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(lastUpdated = "2026-11-20T08:30:00.123456Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(lastUpdated = "2026-11-24T13:00:00Z", name = "Corrected")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(lastUpdated = "2026-11-25T10:01:00Z")</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("a", "2026-12-01T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("a", "2026-12-03T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("flown", "2026-12-01T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("flying", "2026-11-25T10:00:00Z", statusId = 6).copy(lastUpdated = "2026-11-25T10:01:00Z"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("flying", "2026-12-01T11:50:00Z", statusId = 6))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("hold", "2026-12-01T11:50:00Z", statusId = 5))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(launch("removed", "2026-12-03T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z"))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(listOf(launch("flown", "2026-12-01T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z")))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(listOf(launch("flying", "2026-12-01T11:50:00Z", statusId = 6)))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(listOf(launch("hold", "2026-12-01T11:50:00Z", statusId = 5)))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(listOf(launch("removed", "2026-12-03T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z")))</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(metadataDao)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(service, launchDao, metadataDao, Refresher(metadataDao) { now }, callBudget)</ID>
+    <ID>ArgumentListWrapping:LaunchStoreTest.kt:LaunchStoreTest$(text)</ID>
+    <ID>ArgumentListWrapping:ListStore.kt:ListStore$(::decode)</ID>
+    <ID>ArgumentListWrapping:ListStore.kt:ListStore$(list, id)</ID>
+    <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$("application/json".toMediaType())</ID>
+    <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))</ID>
+    <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(HttpLoggingInterceptor.Level.BODY)</ID>
+    <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(environment.current().baseUrl + API_THROTTLE)</ID>
+    <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(response.body.string())</ID>
+    <ID>ArgumentListWrapping:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$(pageSize = state.config.pageSize)</ID>
+    <ID>ArgumentListWrapping:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$("""{"detail":"Request was throttled. Expected available in 120 seconds."}""")</ID>
+    <ID>ArgumentListWrapping:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$(throttled("""{"detail":"Request was throttled. Expected available in 120 seconds."}"""))</ID>
+    <ID>ArgumentListWrapping:RefresherTest.kt:RefresherTest$(429, body.toResponseBody())</ID>
+    <ID>ArgumentListWrapping:RefresherTest.kt:RefresherTest$(Response.error&lt;Any&gt;(429, body.toResponseBody()))</ID>
+    <ID>BinaryExpressionWrapping:LaunchStore.kt:LaunchStore$latest.newestChange() ?: 0</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$(1..101).map { flown("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z") } + history</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$it % 24</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$it.id == "p3"</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$service.previous = (1..101).map { flown("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z") } + history</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$service.previous = listOf(flown("p0", "2026-11-24T10:00:00Z", lastUpdated = "2026-11-24T12:00:00Z")) + history.map { if (it.id == "p3") it.copy(lastUpdated = "2026-11-24T13:00:00Z", name = "Corrected") else it }</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$service.previous = listOf(launch("flying", "2026-11-25T10:00:00Z", statusId = 6).copy(lastUpdated = "2026-11-25T10:01:00Z"))</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$service.upcoming = listOf(launch("a", "2026-12-03T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))</ID>
+    <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$store = LaunchStore(service, launchDao, metadataDao, Refresher(metadataDao) { now }, callBudget) { now }</ID>
+    <ID>BinaryExpressionWrapping:NetworkModule.kt:NetworkModule$environment.current().baseUrl + API_THROTTLE</ID>
+    <ID>BlankLineBetweenWhenConditions:HttpExceptions.kt:when (code()) { 429 -&gt; TooManyRequestsException( RateLimitInterceptor.secondsFromThrottleMessage( runCatching { response()?.errorBody()?.string() }.getOrNull() )?.toInt() ) else -&gt; Exception(message()) }</ID>
+    <ID>BlankLineBetweenWhenConditions:ListItemsMediator.kt:ListItemsMediator$when (loadType) { LoadType.PREPEND -&gt; MediatorResult.Success(endOfPaginationReached = true) LoadType.REFRESH -&gt; when (val result = store.refresh(state.config.pageSize)) { is ApiResult.Failure -&gt; MediatorResult.Error(result.exception) else -&gt; MediatorResult.Success(endOfPaginationReached = false) } LoadType.APPEND -&gt; try { MediatorResult.Success(endOfPaginationReached = store.loadMore(state.config.pageSize)) } catch (e: CancellationException) { throw e } catch (e: Exception) { MediatorResult.Error(e.toApiException()) } }</ID>
+    <ID>BlankLineBetweenWhenConditions:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$when (loadType) { // The list starts at the most recent launch, so there is never anything before it. LoadType.PREPEND -&gt; MediatorResult.Success(endOfPaginationReached = true) LoadType.REFRESH -&gt; when (val result = store.refreshPreviousLaunches(pageSize = state.config.pageSize)) { is ApiResult.Failure -&gt; MediatorResult.Error(result.exception) else -&gt; MediatorResult.Success(endOfPaginationReached = false) } LoadType.APPEND -&gt; try { MediatorResult.Success( endOfPaginationReached = store.loadOlderPreviousLaunches(state.config.pageSize) ) } catch (e: CancellationException) { throw e } catch (e: Exception) { MediatorResult.Error(e.toApiException()) } }</ID>
+    <ID>ClassSignature:ArticleResponse.kt:ArticleResponse$Launch</ID>
+    <ID>ClassSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource : LocalSharedPreferences</ID>
+    <ID>ClassSignature:LaunchLibraryEnvironmentInterceptor.kt:LaunchLibraryEnvironmentInterceptor : Interceptor</ID>
+    <ID>ClassSignature:ListItemsMediator.kt:ListItemsMediator : RemoteMediator</ID>
+    <ID>ClassSignature:LocalSharedPreferences.kt:LocalSharedPreferences&lt;R&gt;</ID>
+    <ID>ClassSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator : RemoteMediator</ID>
+    <ID>CommentSpacing:Constants.kt://Endpoints</ID>
+    <ID>CommentSpacing:Constants.kt://Hosts</ID>
+    <ID>CommentSpacing:Constants.kt://Paging</ID>
+    <ID>FinalNewline:SpaceflightNewsPagingSource.kt:uk.co.zac_h.spacex.network.datasource.remote.news.SpaceflightNewsPagingSource.kt</ID>
+    <ID>FunctionLiteral:AssetStoreTest.kt:AssetStoreTest$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:DebugSettings.kt:DebugSettings$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:FakeDaos.kt:FakeLaunchDao$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:FakeDaos.kt:FakeListItemDao$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:LaunchStore.kt:LaunchStore$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:LaunchStoreTest.kt:LaunchStoreTest$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:ListStore.kt:ListStore$&lt;anonymous&gt;</ID>
+    <ID>FunctionLiteral:RefresherTest.kt:RefresherTest$&lt;anonymous&gt;</ID>
+    <ID>FunctionSignature:AssetStore.kt:AssetStore$fun astronauts: Flow&lt;PagingData&lt;AstronautEndpointNormalDto&gt;&gt;</ID>
+    <ID>FunctionSignature:AssetStore.kt:AssetStore$fun spacecraft: Flow&lt;PagingData&lt;SpacecraftNormalDto&gt;&gt;</ID>
+    <ID>FunctionSignature:AssetStoreTest.kt:AssetStoreTest$private fun launchers</ID>
+    <ID>FunctionSignature:DebugSettings.kt:DebugSettings$override fun current: LaunchLibraryEnvironment</ID>
+    <ID>FunctionSignature:FakeDaos.kt:FakeLaunchDao$override suspend fun getUpcoming: List&lt;LaunchEntity&gt;</ID>
+    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$override fun observe: Flow&lt;ListItemEntity?&gt;</ID>
+    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$override suspend fun getAstronauts: LaunchLibraryPaginatedResponse&lt;AstronautEndpointNormalDto&gt;</ID>
+    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$override suspend fun getLaunchers: LaunchLibraryPaginatedResponse&lt;LauncherDetailedDto&gt;</ID>
+    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$override suspend fun getLaunchersForConfig: LaunchLibraryPaginatedResponse&lt;LauncherDetailedDto&gt;</ID>
+    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$override suspend fun getSpacecrafts: LaunchLibraryPaginatedResponse&lt;SpacecraftNormalDto&gt;</ID>
+    <ID>FunctionSignature:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$@Binds abstract fun bindsLaunchLibraryEnvironmentSource: LaunchLibraryEnvironmentSource</ID>
+    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:fun &lt;R, T&gt; ApiResult&lt;LaunchLibraryPaginatedResponse&lt;T&gt;&gt;.mapResults</ID>
+    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:internal fun &lt;R, T&gt; LaunchLibraryPaginatedResponse&lt;T&gt;.mapResponse</ID>
+    <ID>FunctionSignature:LaunchStore.kt:LaunchStore$@OptIn(ExperimentalPagingApi::class) fun previousLaunches: Flow&lt;PagingData&lt;LaunchDetailedDto&gt;&gt;</ID>
+    <ID>FunctionSignature:ListItemsMediator.kt:ListItemsMediator$override suspend fun initialize: InitializeAction</ID>
+    <ID>FunctionSignature:ListStore.kt:ListStore$fun item: Flow&lt;T?&gt;</ID>
+    <ID>FunctionSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$override suspend fun initialize: InitializeAction</ID>
+    <ID>FunctionSignature:RateLimitInterceptor.kt:RateLimitInterceptor.Companion$internal fun secondsFromThrottleEndpoint: Long?</ID>
+    <ID>ImportOrdering:LaunchStoreTest.kt:import kotlinx.coroutines.flow.first import kotlinx.coroutines.runBlocking import org.junit.Assert.assertEquals import org.junit.Assert.assertFalse import org.junit.Assert.assertNull import org.junit.Before import org.junit.Test import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto import uk.co.zac_h.spacex.network.retrofit.networkJson import uk.co.zac_h.spacex.core.model.ApiResult import kotlin.time.Duration.Companion.minutes</ID>
+    <ID>ImportOrdering:Refresher.kt:import kotlinx.coroutines.flow.Flow import kotlinx.coroutines.flow.map import kotlinx.coroutines.sync.Mutex import kotlinx.coroutines.sync.withLock import retrofit2.HttpException import uk.co.zac_h.spacex.core.database.FetchMetadataDao import uk.co.zac_h.spacex.core.database.FetchMetadataEntity import uk.co.zac_h.spacex.core.model.ApiResult import uk.co.zac_h.spacex.network.toApiException as httpToApiException import java.util.concurrent.ConcurrentHashMap import javax.inject.Inject import javax.inject.Singleton import kotlin.coroutines.cancellation.CancellationException import kotlin.time.Duration</ID>
+    <ID>MagicNumber:HttpExceptions.kt:429</ID>
+    <ID>MagicNumber:RateLimitGate.kt:RateLimitGate$1000</ID>
+    <ID>MagicNumber:RateLimitGate.kt:RateLimitGate$999</ID>
+    <ID>MaxLineLength:AssetStore.kt:AssetStore$fun</ID>
+    <ID>MaxLineLength:AssetStore.kt:AssetStore$json = networkJson.encodeToString(AgencyEndpointDetailedDto.serializer(), agency)</ID>
+    <ID>MaxLineLength:AssetStoreTest.kt:AssetStoreTest$private fun launchers</ID>
+    <ID>MaxLineLength:DebugSettings.kt:DebugSettings$override</ID>
+    <ID>MaxLineLength:DebugSettings.kt:DebugSettings$val</ID>
+    <ID>MaxLineLength:FakeDaos.kt:FakeLaunchDao$override suspend fun getUpcoming: List&lt;LaunchEntity&gt;</ID>
+    <ID>MaxLineLength:FakeDaos.kt:FakeListItemDao$override fun observe: Flow&lt;ListItemEntity?&gt;</ID>
+    <ID>MaxLineLength:Freshness.kt:Freshness$/** Boosters change after each flight (flight count, status), so they're checked a few times a day. */</ID>
+    <ID>MaxLineLength:LaunchLibraryEnvironment.kt:LaunchLibraryEnvironmentSource$*</ID>
+    <ID>MaxLineLength:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$abstract</ID>
+    <ID>MaxLineLength:LaunchLibraryResponseParsingTest.kt:LaunchLibraryResponseParsingTest$val response = parse&lt;LaunchLibraryPaginatedResponse&lt;AstronautEndpointNormalDto&gt;&gt;("astronauts")</ID>
+    <ID>MaxLineLength:LaunchLibraryService.kt:LaunchLibraryService$@Query("launcher_config__manufacturer__name") launcherConfigManufacturerName: String = "SpaceX"</ID>
+    <ID>MaxLineLength:LaunchStore.kt:LaunchStore$fun</ID>
+    <ID>MaxLineLength:LaunchStore.kt:LaunchStore$launchDao.upsertAll(listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true))))</ID>
+    <ID>MaxLineLength:LaunchStore.kt:LaunchStore$metadataDao.upsert(FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0))</ID>
+    <ID>MaxLineLength:LaunchStore.kt:LaunchStore$runCatching { networkJson.decodeFromString(LaunchDetailedDto.serializer(), entity.json) }.getOrNull()</ID>
+    <ID>MaxLineLength:LaunchStore.kt:LaunchStore$val response = httpService.getPreviousLaunches(limit = pageSize, netLt = oldest?.toIso8601())</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$assertEquals(Freshness.NEXT_LAUNCH_POLL_NEAR, runBlocking { store.nextLaunchPollInterval() })</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$assertEquals(java.time.Instant.parse("2026-11-20T08:30:00.123Z").toEpochMilli(), entity.lastUpdated)</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$fun</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$history.map { if (it.id == "p3") it.copy(lastUpdated = "2026-11-24T13:00:00Z", name = "Corrected") else it }</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$listOf(Triple(2, null, null), Triple(2, "2026-11-10T10:00:00Z", null), Triple(2, "2026-10-20T10:00:00Z", null))</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$networkJson.decodeFromString&lt;LaunchLibraryPaginatedResponse&lt;LaunchDetailedDto&gt;&gt;(text).results</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$runBlocking { store.storeUpcoming(listOf(launch("flying", "2026-12-01T11:50:00Z", statusId = 6))) }</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$runBlocking { store.storeUpcoming(listOf(launch("hold", "2026-12-01T11:50:00Z", statusId = 5))) }</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$service.previous</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$service.previous = (1..101).map { flown("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z") } + history</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$service.previous = listOf(launch("flying", "2026-11-25T10:00:00Z", statusId = 6).copy(lastUpdated = "2026-11-25T10:01:00Z"))</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$service.upcoming = listOf(launch("a", "2026-12-03T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$store = LaunchStore(service, launchDao, metadataDao, Refresher(metadataDao) { now }, callBudget) { now }</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$store.storeUpcoming(listOf(launch("flown", "2026-12-01T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z")))</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$store.storeUpcoming(listOf(launch("removed", "2026-12-03T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z")))</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$val launch = launch("a", "2026-12-01T10:00:00Z").copy(lastUpdated = "2026-11-20T08:30:00.123456Z")</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$val p3 = networkJson.decodeFromString(LaunchDetailedDto.serializer(), launchDao.rows.value.getValue("p3").json)</ID>
+    <ID>MaxLineLength:LaunchStoreTest.kt:LaunchStoreTest$val text = checkNotNull(javaClass.classLoader?.getResource("launchlibrary/upcoming.json")).readText()</ID>
+    <ID>MaxLineLength:ListStore.kt:ListStore$fun</ID>
+    <ID>MaxLineLength:NetworkModule.kt:NetworkModule$RateLimitInterceptor.secondsFromThrottleEndpoint(response.body.string())</ID>
+    <ID>MaxLineLength:NetworkModule.kt:NetworkModule$if (hasLogging) addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))</ID>
+    <ID>MaxLineLength:NetworkModule.kt:NetworkModule$private val jsonConverterFactory = networkJson.asConverterFactory("application/json".toMediaType())</ID>
+    <ID>MaxLineLength:NetworkModule.kt:NetworkModule$val request = Request.Builder().url(environment.current().baseUrl + API_THROTTLE).build()</ID>
+    <ID>MaxLineLength:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$LoadType.REFRESH</ID>
+    <ID>MaxLineLength:RateLimitInterceptor.kt:RateLimitInterceptor.Companion$/** Reads N from "... Expected available in N seconds." or null if there is no such number. */</ID>
+    <ID>MaxLineLength:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$server.enqueue(throttled("""{"detail":"Request was throttled. Expected available in 120 seconds."}"""))</ID>
+    <ID>MaxLineLength:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$val body = """[{"your_request_limit":15,"limit_frequency_secs":3600,"current_use":15,"next_use_secs":1234,"ident":"1.2.3.4"}]"""</ID>
+    <ID>MaxLineLength:Refresher.kt:Refresher$/** Records that the data under [key] is current as of now, e.g. when a wider fetch covered it. */</ID>
+    <ID>MaxLineLength:Refresher.kt:Refresher$/** When the data under [key] was last fetched, in milliseconds since the epoch, or null if never. */</ID>
+    <ID>MaxLineLength:RefresherTest.kt:RefresherTest$val result = refresh { throw HttpException(Response.error&lt;Any&gt;(429, body.toResponseBody())) }</ID>
+    <ID>MultiLineIfElse:NetworkModule.kt:NetworkModule$null</ID>
+    <ID>NewLineAtEndOfFile:SpaceflightNewsPagingSource.kt:uk.co.zac_h.spacex.network.datasource.remote.news.SpaceflightNewsPagingSource.kt</ID>
+    <ID>ParameterListWrapping:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$( limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String, isPlaceholder: Boolean, launcherConfigId: Int, mode: String )</ID>
+    <ID>ParameterListWrapping:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$( limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String, isPlaceholder: Boolean, mode: String )</ID>
+    <ID>ParameterListWrapping:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$( limit: Int, offset: Int, search: String, mode: String )</ID>
+    <ID>ParameterListWrapping:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$( limit: Int, offset: Int, search: String, ordering: String, mode: String )</ID>
+    <ID>ParameterListWrapping:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$(settings: DebugSettings)</ID>
+    <ID>ParameterListWrapping:LaunchStore.kt:LaunchStore$(pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE)</ID>
+    <ID>ParameterListWrapping:ListStore.kt:ListStore$(id: String)</ID>
+    <ID>PropertyWrapping:LaunchLibraryResponseParsingTest.kt:LaunchLibraryResponseParsingTest$val response = parse&lt;LaunchLibraryPaginatedResponse&lt;AstronautEndpointNormalDto&gt;&gt;("astronauts")</ID>
+    <ID>PropertyWrapping:RefresherTest.kt:RefresherTest$val result = refresh { throw HttpException(Response.error&lt;Any&gt;(429, body.toResponseBody())) }</ID>
+    <ID>ReturnCount:RateLimitGate.kt:RateLimitGate$fun remainingSeconds: Long?</ID>
+    <ID>ReturnCount:RateLimitInterceptor.kt:RateLimitInterceptor$override fun intercept: Response</ID>
+    <ID>TooGenericExceptionCaught:ListItemsMediator.kt:ListItemsMediator$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Refresher.kt:Refresher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SpaceflightNewsPagingSource.kt:SpaceflightNewsPagingSource$e: Exception</ID>
+    <ID>TooManyFunctions:LaunchStore.kt:LaunchStore</ID>
+    <ID>TrailingCommaOnDeclarationSite:ArticleResponse.kt:ArticleResponse.Launch$( @SerialName("launch_id") val id: String, val provider: String, )</ID>
+    <ID>Wrapping:AssetStoreTest.kt:AssetStoreTest$LauncherDetailedDto(id = it, serialNumber = "B$it")</ID>
+    <ID>Wrapping:LaunchStore.kt:LaunchStore$networkJson.decodeFromString(LaunchDetailedDto.serializer(), entity.json)</ID>
+    <ID>Wrapping:LaunchStoreTest.kt:LaunchStoreTest$flown("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z")</ID>
+    <ID>Wrapping:LaunchStoreTest.kt:LaunchStoreTest$if (it.id == "p3") it.copy(lastUpdated = "2026-11-24T13:00:00Z", name = "Corrected") else it</ID>
+    <ID>Wrapping:LaunchStoreTest.kt:LaunchStoreTest$now</ID>
+  </CurrentIssues>
+</SmellBaseline>
