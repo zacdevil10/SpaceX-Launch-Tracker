@@ -37,7 +37,6 @@ IGNORED = (
     "README.md",
     "docs/",
     "screenshots/",
-    "sonar-project.properties",
 )
 
 # What CI runs for each kind of module, keyed by the plugin that marks it. The first match wins.
