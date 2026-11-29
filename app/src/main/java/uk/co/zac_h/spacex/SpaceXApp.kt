@@ -51,6 +51,7 @@ import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
 import uk.co.zac_h.spacex.core.xr.SpatialListDetail
 import uk.co.zac_h.spacex.core.xr.SpatialListDetailPanels
+import uk.co.zac_h.spacex.core.xr.SpatialListDetailPanes
 import uk.co.zac_h.spacex.core.xr.isSpatialUiEnabled
 import uk.co.zac_h.spacex.core.xr.isXrDevice
 import uk.co.zac_h.spacex.debug.DebugTools
@@ -462,10 +463,43 @@ fun SpaceXNavHost(
     // scene inside it, because each panel is a composition of its own.
     val spatialPanes = if (spatialUi) SpatialListDetail.panes(entries) else null
 
-    // The panels and the NavDisplay can show the same entry, and an entry must have left one
-    // before it's set up in the other, or its saved state key is in use twice and the app
-    // crashes. Removing one and adding the other in a single pass doesn't guarantee that order,
-    // so a switch between them leaves one frame with neither.
+    // Beside this panel whenever the list panel isn't there to carry it.
+    if (spatialUi && spatialPanes == null) spatialRail()
+
+    SpatialPanelsOrNavDisplay(
+        spatialPanes = spatialPanes,
+        spatialRail = spatialRail,
+        // NavDisplay handles back when it's showing. With the panels, back closes the detail, or
+        // returns from another destination's list to the start destination.
+        canGoBack = spatialPanes?.detail != null || currentRoute != startRoute,
+        onBack = { topLevelBackStack.removeLast() }
+    ) {
+        NavDisplay(
+            entries = entries,
+            modifier = modifier,
+            sceneStrategies = listOf(listDetailStrategy),
+            onBack = { topLevelBackStack.removeLast() }
+        )
+    }
+}
+
+/**
+ * Shows [spatialPanes] as floating panels when there are some, and [navDisplay] when there are
+ * none.
+ *
+ * The panels and the NavDisplay can show the same entry, and an entry must have left one before
+ * it's set up in the other, or its saved state key is in use twice and the app crashes. Removing
+ * one and adding the other in a single pass doesn't guarantee that order, so a switch between
+ * them leaves one frame with neither.
+ */
+@Composable
+private fun SpatialPanelsOrNavDisplay(
+    spatialPanes: SpatialListDetailPanes<NavKey>?,
+    spatialRail: @Composable () -> Unit,
+    canGoBack: Boolean,
+    onBack: () -> Unit,
+    navDisplay: @Composable () -> Unit
+) {
     val wantPanels = spatialPanes != null
     var showingPanels by remember { mutableStateOf<Boolean?>(wantPanels) }
     LaunchedEffect(wantPanels) {
@@ -476,22 +510,10 @@ fun SpaceXNavHost(
         }
     }
 
-    // Beside this panel whenever the list panel isn't there to carry it.
-    if (spatialUi && spatialPanes == null) spatialRail()
-
     if (showingPanels == true && spatialPanes != null) {
         SpatialListDetailPanels(panes = spatialPanes, chrome = spatialRail)
-        // NavDisplay handles back when it's showing. Here back closes the detail, or returns
-        // from another destination's list to the start destination.
-        BackHandler(enabled = spatialPanes.detail != null || currentRoute != startRoute) {
-            topLevelBackStack.removeLast()
-        }
+        BackHandler(enabled = canGoBack, onBack = onBack)
     } else if (showingPanels == false && spatialPanes == null) {
-        NavDisplay(
-            entries = entries,
-            modifier = modifier,
-            sceneStrategies = listOf(listDetailStrategy),
-            onBack = { topLevelBackStack.removeLast() }
-        )
+        navDisplay()
     }
 }
