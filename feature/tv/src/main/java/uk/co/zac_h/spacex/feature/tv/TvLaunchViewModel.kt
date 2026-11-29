@@ -70,11 +70,10 @@ class TvLaunchViewModel @Inject constructor(
     }
 
     /** Runs [block] as a flow that ends with how it went. The repository throws when it fails. */
-    private fun refreshing(block: suspend () -> Unit): Flow<Refresh> =
-        flow {
-            block()
-            emit(Refresh.DONE)
-        }.catch { emit(Refresh.FAILED) }
+    private fun refreshing(block: suspend () -> Unit): Flow<Refresh> = flow {
+        block()
+        emit(Refresh.DONE)
+    }.catch { emit(Refresh.FAILED) }
 
     private enum class Refresh { RUNNING, DONE, FAILED }
 }

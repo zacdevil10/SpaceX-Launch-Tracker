@@ -38,8 +38,7 @@ class VehicleRepository @Inject constructor(
         }
 
     /** Fetches the agency if it is out of date, or always when [force]. Throws when that fails. */
-    suspend fun refreshAgency(force: Boolean = false): Unit =
-        assetStore.refreshAgency(force)
+    suspend fun refreshAgency(force: Boolean = false): Unit = assetStore.refreshAgency(force)
 
     /** Stored boosters, fetching each page once and the list again only once it is out of date. */
     fun launchers(): Flow<PagingData<Launcher>> =

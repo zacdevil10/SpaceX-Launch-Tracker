@@ -43,8 +43,7 @@ class LaunchRepository @Inject constructor(
      * Fetches upcoming launches if the stored ones are older than their window, or if [force].
      * Throws when the fetch fails, with a 429 as `TooManyRequestsException`.
      */
-    suspend fun refreshUpcoming(force: Boolean = false): Unit =
-        launchStore.refreshUpcoming(force)
+    suspend fun refreshUpcoming(force: Boolean = false): Unit = launchStore.refreshUpcoming(force)
 
     /**
      * Fetches the next launch if it is more than a minute old, or if [force]. Throws when the
