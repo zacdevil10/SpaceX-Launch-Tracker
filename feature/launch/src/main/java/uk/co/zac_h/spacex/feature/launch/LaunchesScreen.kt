@@ -53,7 +53,7 @@ fun LaunchesScreen(
 ) {
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
     val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
-    val previous = viewModel.previousLaunchesLiveData.collectAsLazyPagingItems()
+    val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
 
     val upcomingLazyListState = rememberTrackedLazyListState(viewModel.upcomingPosition) {
         viewModel.upcomingPosition = it

@@ -16,7 +16,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import uk.co.zac_h.spacex.core.common.Header
-import uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem
+import uk.co.zac_h.spacex.core.common.ListItem
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LabelValue
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -27,7 +27,7 @@ import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
 @Composable
 fun LaunchCoresScreen(
     modifier: Modifier = Modifier,
-    cores: List<RecyclerViewItem>
+    cores: List<ListItem>
 ) {
     LazyColumn(
         modifier = modifier,
