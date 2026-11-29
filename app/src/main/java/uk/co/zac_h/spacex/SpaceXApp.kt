@@ -1,13 +1,13 @@
 package uk.co.zac_h.spacex
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -179,7 +179,8 @@ fun SpaceXNavigationWrapper(
             drawerState = drawerState,
             // Horizontal drags on the Starlink globe turn it, so the edge swipe mustn't open the
             // drawer there. The drawer can still be closed by swiping while it's open.
-            gesturesEnabled = drawerState.isOpen || selectedDestination != TopLevelNavigation.Starlink
+            gesturesEnabled = drawerState.isOpen ||
+                selectedDestination != TopLevelNavigation.Starlink
         ) {
             SpaceXAppContent(
                 navigationType = navigationType,
@@ -230,7 +231,9 @@ fun SpaceXAppContent(
                 // Hidden while the keyboard is up, so a search field has room for its results.
                 @OptIn(ExperimentalLayoutApi::class)
                 val imeVisible = WindowInsets.isImeVisible
-                AnimatedVisibility(visible = navigationType == NavigationType.BOTTOM_NAVIGATION && !imeVisible) {
+                AnimatedVisibility(
+                    visible = navigationType == NavigationType.BOTTOM_NAVIGATION && !imeVisible
+                ) {
                     SpaceXBottomNavigationBar(
                         selectedDestination = topLevelBackStack.topLevelRoute,
                         navigateToTopLevelDestination = navigateToTopLevelDestination

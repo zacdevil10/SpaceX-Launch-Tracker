@@ -39,7 +39,8 @@ class StarlinkStoreTest {
 
     @Before
     fun setUp() {
-        response = networkJson.decodeFromString(ListSerializer(GpElementDto.serializer()), resource())
+        response =
+            networkJson.decodeFromString(ListSerializer(GpElementDto.serializer()), resource())
         val metadata = FakeFetchMetadataDao()
         store = StarlinkStore(service, dao, Refresher(metadata) { now }, metadata) { now }
     }
@@ -96,8 +97,11 @@ class StarlinkStoreTest {
         failWith = HttpException(
             Response.error<Any>(
                 403,
-                ("GP data has not updated since your last successful download of GROUP=starlink at " +
-                    "2027-01-15 07:30:00 UTC. Data is updated once every 2 hours.").toResponseBody()
+                (
+                    "GP data has not updated since your last successful download of " +
+                        "GROUP=starlink at 2027-01-15 07:30:00 UTC. Data is updated once every " +
+                        "2 hours."
+                    ).toResponseBody()
             )
         )
         val result = store.refresh()
@@ -106,7 +110,8 @@ class StarlinkStoreTest {
 
         // Retrying, even forced, doesn't reach CelesTrak again until then.
         now += 60.minutes()
-        assertTrue((store.refresh(force = true) as ApiResult.Failure).exception is CelestrakRateLimitedException)
+        val forced = store.refresh(force = true) as ApiResult.Failure
+        assertTrue(forced.exception is CelestrakRateLimitedException)
         assertEquals(1, calls)
 
         now = error.retryAtMillis

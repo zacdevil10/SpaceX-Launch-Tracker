@@ -21,7 +21,11 @@ class TopLevelNavigationTest {
     @Test
     fun `the More sheet lists Starlink, Company and Settings`() {
         assertEquals(
-            listOf(TopLevelNavigation.Starlink, TopLevelNavigation.Company, TopLevelNavigation.Settings),
+            listOf(
+                TopLevelNavigation.Starlink,
+                TopLevelNavigation.Company,
+                TopLevelNavigation.Settings
+            ),
             TopLevelNavigation.moreDestinations
         )
     }

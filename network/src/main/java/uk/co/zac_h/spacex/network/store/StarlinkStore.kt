@@ -42,7 +42,10 @@ class StarlinkStore @Inject constructor(
      */
     suspend fun refresh(force: Boolean = false): ApiResult<Unit> {
         val retryAt = metadataDao.get(RETRY_AT)?.fetchedAt
-        if (retryAt != null && clock.now() < retryAt && refresher.isStale(STARLINK, Freshness.STARLINK)) {
+        if (retryAt != null &&
+            clock.now() < retryAt &&
+            refresher.isStale(STARLINK, Freshness.STARLINK)
+        ) {
             return ApiResult.Failure(CelestrakRateLimitedException(retryAt))
         }
         return refresher.refresh(STARLINK, Freshness.STARLINK, force) {

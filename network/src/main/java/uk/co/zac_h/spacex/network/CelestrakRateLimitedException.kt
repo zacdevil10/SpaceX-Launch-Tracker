@@ -20,7 +20,12 @@ class CelestrakRateLimitedException(val retryAtMillis: Long) :
 internal fun celestrakRetryAt(body: String?, now: Long): Long {
     val lastDownload = body
         ?.let { LAST_DOWNLOAD.find(it)?.groupValues?.get(1) }
-        ?.let { runCatching { LocalDateTime.parse(it, LAST_DOWNLOAD_FORMAT).toInstant(ZoneOffset.UTC).toEpochMilli() }.getOrNull() }
+        ?.let { text ->
+            runCatching {
+                LocalDateTime.parse(text, LAST_DOWNLOAD_FORMAT).toInstant(ZoneOffset.UTC)
+                    .toEpochMilli()
+            }.getOrNull()
+        }
     return (lastDownload ?: now) + CELESTRAK_UPDATE_INTERVAL_MILLIS
 }
 
