@@ -13,7 +13,7 @@ Usage:
   affected_tasks.py --diff BASE HEAD    files changed between two commits
   affected_tasks.py FILE...             the given repo-relative paths
 
-Prints assemble=, lint= and test= lines, and appends them to $GITHUB_OUTPUT when it is set.
+Prints detekt=, assemble=, lint= and test= lines, and appends them to $GITHUB_OUTPUT when it is set.
 """
 import os
 import re
@@ -39,7 +39,7 @@ IGNORED = (
 )
 
 # What CI runs for each kind of module, keyed by the plugin that marks it. The first match wins.
-# Lint only runs on the two apps, as it always has.
+# Every module also has a detekt task, added in tasks_for.
 KINDS = (
     ("spacex.android.application", dict(
         app=True, assemble=["assembleDevDebug", "assembleProdDebug"],
@@ -47,8 +47,8 @@ KINDS = (
     ("spacex.android.wear.application", dict(
         app=True, assemble=["assembleDebug"], lint=["lintDebug"], test=["testDebugUnitTest"])),
     ("spacex.android.library", dict(
-        app=False, assemble=["assembleDebug"], lint=[], test=["testDebugUnitTest"])),
-    ("kotlin.jvm", dict(app=False, assemble=["assemble"], lint=[], test=["test"])),
+        app=False, assemble=["assembleDebug"], lint=["lintDebug"], test=["testDebugUnitTest"])),
+    ("spacex.kotlin.jvm", dict(app=False, assemble=["assemble"], lint=["lint"], test=["test"])),
 )
 
 
@@ -130,9 +130,10 @@ def affected_modules(files, modules):
 
 def tasks_for(affected, modules):
     reverse = dependents(modules)
-    out = {"assemble": [], "lint": [], "test": []}
+    out = {"detekt": [], "assemble": [], "lint": [], "test": []}
     for module in sorted(affected):
         kind, _ = modules[module]
+        out["detekt"].append(f"{module}:detekt")
         # Assembling an app compiles the libraries under it, so a library is only assembled on
         # its own when no app uses it.
         in_an_app = any(modules[m][0]["app"] for m in closure({module}, reverse))
