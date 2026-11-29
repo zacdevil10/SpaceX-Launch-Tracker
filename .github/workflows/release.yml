@@ -5,8 +5,8 @@ name: Release
 # commit and publishes a GitHub release with the phone APK. Promote from internal to production
 # in Play Console. A push that doesn't bump appVersion in gradle/libs.versions.toml builds nothing.
 #
-# The signing key and Play service account come from secrets in the play-store environment, which
-# only master can deploy to. docs/RELEASING.md lists the secrets and how to set them.
+# The signing key, Play service account and prod google-services.json come from secrets in the
+# play-store environment, which only master can deploy to. docs/RELEASING.md lists the secrets and how to set them.
 
 on:
   push:
@@ -82,6 +82,36 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "SPACEX_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      # The tracked app/google-services.json is a placeholder with no project, so a build that uses
+      # it compiles but Firebase (alerts, Crashlytics, Analytics) fails at runtime. The prod flavour
+      # reads app/src/prod/google-services.json first, which is git-ignored, so it comes from a
+      # secret here. Only :app applies the google-services plugin, so Wear needs no file.
+      - name: Restore the prod Firebase config
+        env:
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_PROD_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_BASE64" ]; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 is not set in the play-store environment, so the build would use the placeholder google-services.json and Firebase would not work. See docs/RELEASING.md."
+            exit 1
+          fi
+          file=app/src/prod/google-services.json
+          mkdir -p "$(dirname "$file")"
+          if ! echo "$GOOGLE_SERVICES_BASE64" | base64 --decode > "$file" 2>/dev/null; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 is not valid base64. Set it again with the command in docs/RELEASING.md."
+            exit 1
+          fi
+          if ! jq -e . "$file" >/dev/null 2>&1; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 does not decode to JSON. Set it again with the command in docs/RELEASING.md."
+            exit 1
+          fi
+          project_id=$(jq -r '.project_info.project_id // ""' "$file")
+          api_key=$(jq -r '[.client[]? | select(.client_info.android_client_info.package_name == "uk.co.zac_h.spacex") | .api_key[]?.current_key // empty] | first // ""' "$file")
+          if [ -z "$project_id" ] || [ -z "$api_key" ]; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 is the placeholder, or has no API key for uk.co.zac_h.spacex. Use the google-services.json downloaded from the Firebase console."
+            exit 1
+          fi
+          echo "Using Firebase project $project_id"
 
       - name: Build signed bundles and APK
         env:
