@@ -189,7 +189,10 @@ formatting, back stack handling) rather than in composables, and add tests besid
 - A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
   (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
   `spacex.kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
-- Dependabot opens dependency pull requests against `dev` daily.
+- Dependabot opens pull requests against `dev`: Gradle dependencies daily, and GitHub Actions
+  weekly as one grouped pull request.
+- Workflows pin every action to a full commit SHA with the version in a trailing comment
+  (`uses: actions/checkout@<sha> # v4.4.0`). Never reference an action by tag or branch.
 
 ## Conventions
 
