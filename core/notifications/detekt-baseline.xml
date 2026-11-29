@@ -30,15 +30,11 @@
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(alert, now)</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(force = true)</ID>
-    <ID>ArgumentListWrapping:NotificationAccess.kt:NotificationAccess$(id)</ID>
     <ID>BinaryExpressionWrapping:AlertNotifier.kt:AlertNotifier$manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE</ID>
-    <ID>BinaryExpressionWrapping:NotificationAccess.kt:NotificationAccess$manager.getNotificationChannelCompat(id)?.importance != NotificationManagerCompat.IMPORTANCE_NONE</ID>
     <ID>BlankLineBetweenWhenConditions:LaunchAlertHandler.kt:LaunchAlertHandler$when { alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}") AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}") !store.markShown(alert.key) -&gt; Log.i(TAG, "Dropped a repeat of ${alert.key}") else -&gt; { // Quiet hours follow the phone's clock at the moment the alert arrives. val localTime = now.atZone(ZoneId.systemDefault()).toLocalTime() val quiet = settingsRepository.quietHoursFlow.first().isQuietAt(localTime) notifier.show(alert, now, quiet) // After a scrub or new date, fetch the new time so the launch list, and the watch // through WearLaunchPublisher, match the alert. FCM gives a high-priority message // about 20 seconds, so this gives up rather than hold the process. if (alert.type.isChange) { withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) } } } }</ID>
     <ID>ClassSignature:AlertNotifier.kt:AlertNotifier</ID>
-    <ID>ClassSignature:NotificationAccess.kt:NotificationAccess</ID>
     <ID>FunctionLiteral:LaunchAlertHandler.kt:LaunchAlertHandler$&lt;anonymous&gt;</ID>
     <ID>FunctionSignature:AlertsPrompt.kt:AlertsPrompt$fun decide: Decision</ID>
-    <ID>FunctionSignature:NotificationAccess.kt:NotificationAccess$fun needsPermission: Boolean</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$.</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH)</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)</ID>
@@ -56,7 +52,6 @@
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }</ID>
-    <ID>MaxLineLength:NotificationAccess.kt:NotificationAccess$manager.getNotificationChannelCompat(id)?.importance != NotificationManagerCompat.IMPORTANCE_NONE</ID>
     <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_EVENT</ID>
     <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_REMINDER</ID>
     <ID>ParameterListWrapping:AlertsPrompt.kt:AlertsPrompt$(answeredVersion: Int?, isUpdatedInstall: Boolean, currentVersion: Int = VERSION)</ID>
@@ -64,7 +59,6 @@
     <ID>TooGenericExceptionCaught:TopicSubscriptionManager.kt:TopicSubscriptionManager$e: Exception</ID>
     <ID>TrailingCommaOnCallSite:AlertRulesTest.kt:AlertRulesTest$( type = type, launchId = "b0d27def-0a88-44c3-a947-1fd5b8503e2c", name = "Falcon 9 Block 5 | USSF-380", net = net, oldNet = if (type.isChange) net.minusSeconds(86_400) else null, sentAt = net.minusSeconds(3_600), )</ID>
     <ID>TrailingCommaOnCallSite:LaunchAlert.kt:LaunchAlert.Companion$( type = type, launchId = launchId, name = name, net = net, oldNet = if (type.isChange) oldNet else null, sentAt = sentAt, )</ID>
-    <ID>TrailingCommaOnCallSite:NotificationAccess.kt:NotificationAccess$( appAllowed = canPost(), remindersChannelOn = isChannelOn(AlertNotifier.CHANNEL_REMINDERS), changesChannelOn = isChannelOn(AlertNotifier.CHANNEL_CHANGES), )</ID>
     <ID>TrailingCommaOnDeclarationSite:AlertsPrompt.kt:AlertsPrompt$Decision</ID>
     <ID>TrailingCommaOnDeclarationSite:LaunchAlert.kt:LaunchAlert$( val type: AlertType, val launchId: String, /** As Launch Library gives it, for example `Falcon 9 Block 5 | USSF-380`. */ val name: String, val net: Instant, /** The launch time before a scrub or new date; null for a reminder. */ val oldNet: Instant?, val sentAt: Instant, )</ID>
     <ID>TrailingCommaOnDeclarationSite:LaunchAlertHandler.kt:LaunchAlertHandler$( private val store: AlertStore, private val notifier: AlertNotifier, private val launchRepository: LaunchRepository, private val settingsRepository: SettingsRepository, )</ID>

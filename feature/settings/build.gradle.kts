@@ -18,4 +18,6 @@ dependencies {
     // What Android allows the alert switches to show
     implementation(project(":core:notifications"))
     implementation(libs.androidx.compose.activity)
+
+    testImplementation(project(":core:testing"))
 }
