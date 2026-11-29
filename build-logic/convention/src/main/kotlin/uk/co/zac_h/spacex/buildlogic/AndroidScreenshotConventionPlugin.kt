@@ -24,6 +24,7 @@ class AndroidScreenshotConventionPlugin : Plugin<Project> {
 
         val android = extensions.getByType<LibraryExtension>()
         android.testOptions.unitTests.isIncludeAndroidResources = true
+        android.sourceSets.getByName("test").kotlin.srcDir(rootDir.resolve(TESTER_SOURCES))
 
         extensions.configure<RoborazziExtension> {
             generateComposePreviewRobolectricTests.apply {
@@ -34,6 +35,9 @@ class AndroidScreenshotConventionPlugin : Plugin<Project> {
                 // Robolectric renders with the SDK named here rather than compileSdk, which it
                 // may not support yet. Each preview's own device spec sets the screen size.
                 robolectricConfig.set(mapOf("sdk" to "[$ROBOLECTRIC_SDK]"))
+                testerQualifiedClassName.set(TESTER_CLASS)
+                // Lets the tester, which scans like the default one, see includePrivatePreviews.
+                useScanOptionParametersInTester.set(true)
             }
         }
 
@@ -46,6 +50,11 @@ class AndroidScreenshotConventionPlugin : Plugin<Project> {
 
     private companion object {
         const val ROBOLECTRIC_SDK = 36
+
+        // Shared by every module with screenshot tests. It lives outside the modules so that CI
+        // runs every module's screenshot tests when it changes.
+        const val TESTER_SOURCES = "build-logic/screenshot/src"
+        const val TESTER_CLASS = "uk.co.zac_h.spacex.screenshot.InspectionModePreviewTester"
 
         val TEST_LIBRARIES = listOf(
             "junit",

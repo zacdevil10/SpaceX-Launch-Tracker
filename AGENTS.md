@@ -221,8 +221,12 @@ names, so a module needs no test code. To cover a new screen, add a preview.
 - To compare locally, record on `dev` first, then switch branch and run compare or verify. Mac and
   Linux can render text slightly differently, so only compare images made on the same machine.
 - Previews must draw the same thing every run. A clock or animation that never stops keeps a test
-  from going idle, so skip it under `LocalInspectionMode`, as `Countdown` does. Coil shows each
-  image's placeholder in inspection mode, so no screenshot depends on the network.
+  from going idle, so skip it under `LocalInspectionMode`, as `Countdown` does. Roborazzi doesn't
+  set inspection mode itself, so the tests run through `InspectionModePreviewTester`
+  (`build-logic/screenshot/src`), and images show their placeholder rather than loading from the
+  network. A preview that draws nothing, such as a list with no items, fails its test.
+- `composable-preview-scanner` must stay at the version Roborazzi was built against (see the
+  comment in the version catalog), or every test fails with `NoSuchMethodError`.
 - For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
   module's other unit tests too.
 
