@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:LaunchTimeTest.kt:LaunchTimeTest$(0L, tileFreshnessMillis(WearLaunch(id = "a", name = "A", netEpochMillis = now - 1), now))</ID>
+    <ID>ArgumentListWrapping:LaunchTimeTest.kt:LaunchTimeTest$(0L, tileFreshnessMillis(WearLaunch(id = "a", name = "A", netEpochMillis = null), now))</ID>
+    <ID>ArgumentListWrapping:LaunchTimeTest.kt:LaunchTimeTest$(WearLaunch(id = "a", name = "A", netEpochMillis = now - 1), now)</ID>
+    <ID>ArgumentListWrapping:LaunchTimeTest.kt:LaunchTimeTest$(WearLaunch(id = "a", name = "A", netEpochMillis = null), now)</ID>
+    <ID>ArgumentListWrapping:LaunchTimeTest.kt:LaunchTimeTest$(id = "a", name = "A", netEpochMillis = now - 1)</ID>
+    <ID>ArgumentListWrapping:LaunchTimeTest.kt:LaunchTimeTest$(id = "a", name = "A", netEpochMillis = null)</ID>
+    <ID>ArgumentListWrapping:MainActivity.kt:MainActivity$(this, Manifest.permission.POST_NOTIFICATIONS)</ID>
+    <ID>BinaryExpressionWrapping:LaunchTimeTest.kt:LaunchTimeTest$now - 1</ID>
+    <ID>BinaryExpressionWrapping:MainActivity.kt:MainActivity$ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED</ID>
+    <ID>BlankLineBetweenWhenConditions:LaunchTime.kt:when { days &gt; 0 -&gt; "T-${days}d ${hours}h" hours &gt; 0 -&gt; "T-${hours}h ${minutes}m" // Round the last partial minute up, so "T-1m" shows until the time arrives. else -&gt; "T-${maxOf(1, minutes + if (left.inWholeSeconds % 60 &gt; 0) 1 else 0)}m" }</ID>
+    <ID>FunctionSignature:LaunchTime.kt:fun nextLaunch: WearLaunch?</ID>
+    <ID>LongMethod:NextLaunchTileService.kt:internal fun tileLayout: LayoutElementBuilders.LayoutElement</ID>
+    <ID>MagicNumber:LaunchTime.kt:60</ID>
+    <ID>MagicNumber:LaunchTime.kt:60_000</ID>
+    <ID>MagicNumber:NextLaunchTilePreview.kt:11</ID>
+    <ID>MagicNumber:NextLaunchTilePreview.kt:2026</ID>
+    <ID>MagicNumber:NextLaunchTilePreview.kt:29</ID>
+    <ID>MagicNumber:NextLaunchTilePreview.kt:39</ID>
+    <ID>MagicNumber:NextLaunchTilePreview.kt:4</ID>
+    <ID>MagicNumber:NextLaunchTileService.kt:3</ID>
+    <ID>MaxLineLength:LaunchTimeTest.kt:LaunchTimeTest$assertEquals(0L, tileFreshnessMillis(WearLaunch(id = "a", name = "A", netEpochMillis = now - 1), now))</ID>
+    <ID>MaxLineLength:LaunchTimeTest.kt:LaunchTimeTest$assertEquals(0L, tileFreshnessMillis(WearLaunch(id = "a", name = "A", netEpochMillis = null), now))</ID>
+    <ID>MaxLineLength:MainActivity.kt:MainActivity$val</ID>
+    <ID>MaxLineLength:NextLaunchTileService.kt:NextLaunchTileService$*</ID>
+    <ID>TooGenericExceptionCaught:PhoneLaunchSource.kt:PhoneLaunchSource$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>
