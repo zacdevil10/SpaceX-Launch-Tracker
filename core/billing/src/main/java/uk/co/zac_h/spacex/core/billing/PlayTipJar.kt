@@ -17,10 +17,9 @@ import kotlinx.coroutines.sync.withLock
  * Sells tips through Play Billing. Every tip is consumed as soon as it's paid for. Consuming also
  * acknowledges it, which Play needs within 3 days or it refunds the purchase.
  */
-internal class PlayTipJar(
-    private val gateway: BillingGateway,
-    private val scope: CoroutineScope
-) : TipJar {
+internal class PlayTipJar(private val gateway: BillingGateway, scope: CoroutineScope) : TipJar {
+
+    private val scope = scope
 
     private val _state = MutableStateFlow<TipJarState>(TipJarState.Loading)
     override val state: StateFlow<TipJarState> = _state.asStateFlow()
@@ -35,9 +34,12 @@ internal class PlayTipJar(
             gateway.purchaseUpdates.collect { update ->
                 when (update) {
                     is PurchaseUpdate.Purchases -> update.purchases.forEach { handle(it) }
+
                     PurchaseUpdate.Cancelled -> Unit
+
                     // Consuming the old purchase lets this tip be bought again.
                     PurchaseUpdate.AlreadyOwned -> finishUnconsumed()
+
                     PurchaseUpdate.Failed -> _events.send(TipEvent.FAILED)
                 }
             }
@@ -89,6 +91,7 @@ internal class PlayTipJar(
             }
 
             PurchaseStatus.PENDING -> _events.send(TipEvent.PENDING)
+
             PurchaseStatus.OTHER -> Unit
         }
     }

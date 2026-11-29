@@ -36,7 +36,9 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
                         PurchaseUpdate.Purchases(purchases.orEmpty().map { it.toTipPurchase() })
 
                     BillingResponseCode.USER_CANCELED -> PurchaseUpdate.Cancelled
+
                     BillingResponseCode.ITEM_ALREADY_OWNED -> PurchaseUpdate.AlreadyOwned
+
                     else -> PurchaseUpdate.Failed
                 }
             )
@@ -100,8 +102,9 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
     }
 
     override fun launch(activity: Activity, productId: String): Boolean {
-        val product = details[productId] ?: return false
-        val offerToken = product.oneTimePurchaseOfferDetails?.offerToken ?: return false
+        val product = details[productId]
+        val offerToken = product?.oneTimePurchaseOfferDetails?.offerToken
+        if (product == null || offerToken == null) return false
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
