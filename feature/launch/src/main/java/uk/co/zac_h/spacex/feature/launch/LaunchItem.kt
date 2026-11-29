@@ -34,7 +34,10 @@ data class LaunchItem(
     val webcastLive: Boolean,
     val firstStage: List<FirstStageItem>?,
     val crew: List<CrewItem>?,
-    /** False when [launchDate] is a placeholder, such as a month, so there is no time to count down to. */
+    /**
+     * False when [launchDate] is a placeholder, such as a month, so there is no time to count down
+     * to.
+     */
     val exactNet: Boolean = true,
     /** Launch window in epoch millis, only when [exactNet]. */
     val windowStart: Long? = null,
@@ -144,7 +147,7 @@ data class CrewItem(
     val bio: String?,
     val image: String?,
     val role: String?,
-    val firstFlight: String?,
+    val firstFlight: String?
 ) : ListItem {
 
     constructor(
@@ -166,7 +169,7 @@ data class VideoItem(
     val description: String?,
     val imageUrl: String?,
     val url: String,
-    val source: String?,
+    val source: String?
 ) : ListItem {
 
     constructor(

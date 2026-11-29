@@ -91,7 +91,7 @@ fun FilterableVehiclesContent(
             AnimatedVisibility(
                 visible = state.isScrollingUp() && vehicles is ApiResult.Success,
                 enter = scaleIn(),
-                exit = scaleOut(),
+                exit = scaleOut()
             ) {
                 FloatingActionButton(
                     content = {
