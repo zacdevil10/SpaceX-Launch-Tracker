@@ -160,6 +160,7 @@ fun LaunchListScreen(
                     onRefreshNextLaunch = onRefreshNextLaunch,
                     onPullRefresh = onPullRefreshUpcoming
                 )
+
                 1 -> PreviousLaunchesScreen(
                     previous = previous,
                     listState = previousLazyListState,

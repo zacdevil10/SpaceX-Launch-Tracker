@@ -2,7 +2,6 @@ package uk.co.zac_h.spacex.network.store
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.time.Duration.Companion.hours
 
 /**
  * Decides whether a refresh the user asked for (the refresh button, pull to refresh) may spend a
@@ -24,16 +23,20 @@ class ManualRefreshPolicy @Inject constructor(
 
     private var allowedAt = Long.MIN_VALUE
 
-    /** Asks to refresh now. [Decision.Allowed] starts the cooldown, so ask only when about to call. */
+    /**
+     * Asks to refresh now. [Decision.Allowed] starts the cooldown, so ask only when about to call.
+     */
     @Synchronized
     fun request(): Decision {
         val now = clock.now()
         if (now < allowedAt) return Decision.CoolingDown
-        callBudget.millisUntilRemaining(RESERVED_FOR_SCREENS + 1)?.let { wait ->
-            return Decision.LowBudget(waitSeconds = ((wait + 999) / 1000).toInt())
+        val wait = callBudget.millisUntilRemaining(RESERVED_FOR_SCREENS + 1)
+        return if (wait != null) {
+            Decision.LowBudget(waitSeconds = ((wait + 999) / 1000).toInt())
+        } else {
+            allowedAt = now + Freshness.MANUAL_REFRESH_COOLDOWN.inWholeMilliseconds
+            Decision.Allowed
         }
-        allowedAt = now + Freshness.MANUAL_REFRESH_COOLDOWN.inWholeMilliseconds
-        return Decision.Allowed
     }
 
     sealed interface Decision {
@@ -42,7 +45,7 @@ class ManualRefreshPolicy @Inject constructor(
         /** Too soon after the last manual refresh. Ignored without a message, like a double tap. */
         data object CoolingDown : Decision
 
-        /** Too few calls left this hour. [waitSeconds] is how long until a refresh is allowed again. */
+        /** Too few calls left this hour. [waitSeconds] is how long until a refresh is allowed. */
         data class LowBudget(val waitSeconds: Int) : Decision
     }
 

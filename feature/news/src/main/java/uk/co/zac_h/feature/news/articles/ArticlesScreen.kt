@@ -33,9 +33,7 @@ private const val PULL_REFRESH_TIMEOUT_MILLIS = 15_000L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArticlesScreen(
-    viewModel: ArticlesViewModel = hiltViewModel()
-) {
+fun ArticlesScreen(viewModel: ArticlesViewModel = hiltViewModel()) {
     val articles = viewModel.articlesLiveData.collectAsLazyPagingItems()
 
     val articlesLazyListState = rememberLazyStaggeredGridState()

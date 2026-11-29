@@ -5,8 +5,8 @@ import androidx.paging.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.mapper.toLaunch
-import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import uk.co.zac_h.spacex.network.store.LaunchStore
 import uk.co.zac_h.spacex.network.store.ManualRefreshPolicy
@@ -69,7 +69,9 @@ class LaunchRepository @Inject constructor(
     private suspend fun manualRefresh(refresh: suspend () -> ApiResult<Unit>): ApiResult<Unit>? =
         when (val decision = manualRefreshPolicy.request()) {
             ManualRefreshPolicy.Decision.Allowed -> refresh()
+
             ManualRefreshPolicy.Decision.CoolingDown -> null
+
             is ManualRefreshPolicy.Decision.LowBudget ->
                 ApiResult.Failure(TooManyRequestsException(decision.waitSeconds))
         }

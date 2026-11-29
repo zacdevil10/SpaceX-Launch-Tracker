@@ -94,7 +94,8 @@ class LaunchesViewModel @Inject constructor(
     fun refreshNextLaunch() = manualRefresh(pulled = false) { repository.manualRefreshNextLaunch() }
 
     /** Pull to refresh on upcoming launches: fetches them all, which covers the next launch too. */
-    fun pullToRefreshUpcoming() = manualRefresh(pulled = true) { repository.manualRefreshUpcoming() }
+    fun pullToRefreshUpcoming() =
+        manualRefresh(pulled = true) { repository.manualRefreshUpcoming() }
 
     /**
      * Runs a manual refresh of upcoming launches and reports it in the "Updated X ago" row. The

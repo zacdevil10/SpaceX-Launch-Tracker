@@ -40,7 +40,8 @@ class CallBudget @Inject constructor(private val clock: Clock) : Interceptor {
     fun millisUntilRemaining(wanted: Int): Long? {
         val excess = wanted.coerceAtMost(LIMIT) - remaining()
         if (excess <= 0) return null
-        // remaining() has just dropped expired calls, so the first [excess] are the ones to wait out.
+        // remaining() has just dropped expired calls, so the first [excess] are the ones to wait
+        // out.
         val freesAt = calls.elementAt(excess - 1) + WINDOW_MILLIS
         return (freesAt - clock.now()).coerceAtLeast(1)
     }
