@@ -141,7 +141,7 @@ so keep the two `DebugTools` objects in step.
 
 ## Build, lint and test
 
-JDK 17. The configuration cache is on.
+JDK 21. The configuration cache is on.
 
 ```sh
 ./gradlew :app:assembleDevDebug            # phone and TV, dev flavour
