@@ -14,56 +14,86 @@ import javax.inject.Inject
 import kotlin.time.Duration
 
 /**
- * Launches for every form factor, from the Room cache that [LaunchStore] keeps current. Screens
- * observe the flows and call the refresh functions; nothing here returns a Launch Library DTO.
+ * Launches for every form factor. Screens observe the flows and call the refresh functions;
+ * nothing here returns a Launch Library DTO. An interface so ViewModel tests can use a fake.
  */
-class LaunchRepository @Inject constructor(
-    private val launchStore: LaunchStore,
-    private val manualRefreshPolicy: ManualRefreshPolicy
-) {
+interface LaunchRepository {
 
     /** Upcoming launches, soonest first, updated whenever [refreshUpcoming] stores new ones. */
-    val upcomingLaunches: Flow<List<Launch>> =
-        launchStore.upcomingLaunches.map { launches -> launches.map { it.toLaunch() } }
+    val upcomingLaunches: Flow<List<Launch>>
 
     /** One stored launch, upcoming or previous, or null while it isn't stored. */
-    fun launch(id: String): Flow<Launch?> = launchStore.launch(id).map { it?.toLaunch() }
+    fun launch(id: String): Flow<Launch?>
 
     /** Previous launches, newest first, fetching only older pages and changes as needed. */
-    fun previousLaunches(): Flow<PagingData<Launch>> =
-        launchStore.previousLaunches().map { page -> page.map { it.toLaunch() } }
+    fun previousLaunches(): Flow<PagingData<Launch>>
 
     /** When upcoming launches were last fetched, in milliseconds since the epoch. */
-    val upcomingFetchedAt: Flow<Long?> = launchStore.upcomingFetchedAt
+    val upcomingFetchedAt: Flow<Long?>
 
     /** When the next launch was last fetched, in milliseconds since the epoch. */
-    val nextLaunchFetchedAt: Flow<Long?> = launchStore.nextLaunchFetchedAt
+    val nextLaunchFetchedAt: Flow<Long?>
 
     /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit> =
-        launchStore.refreshUpcoming(force)
+    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit>
 
     /** Fetches the next launch if it is more than a minute old, or if [force]. */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit> =
-        launchStore.refreshNextLaunch(force)
+    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit>
 
     /**
      * The refresh button: fetches the next launch now. Returns null when ignored because another
      * manual refresh ran within the last 30 seconds, and a [TooManyRequestsException] failure,
      * without calling, when too few calls are left this hour.
      */
-    suspend fun manualRefreshNextLaunch(): ApiResult<Unit>? =
-        manualRefresh { launchStore.refreshNextLaunch(force = true) }
+    suspend fun manualRefreshNextLaunch(): ApiResult<Unit>?
 
     /** Pull to refresh on upcoming launches: fetches them all now, under the same rules. */
-    suspend fun manualRefreshUpcoming(): ApiResult<Unit>? =
-        manualRefresh { launchStore.refreshUpcoming(force = true) }
+    suspend fun manualRefreshUpcoming(): ApiResult<Unit>?
 
     /**
      * Pull to refresh on previous launches: asks now for the ones that changed since the last
      * sync, under the same rules. The paged list updates from the database.
      */
-    suspend fun manualRefreshPrevious(): ApiResult<Unit>? =
+    suspend fun manualRefreshPrevious(): ApiResult<Unit>?
+
+    /** The automatic next launch refresh; null when skipped to save calls. */
+    suspend fun pollNextLaunch(): ApiResult<Unit>?
+
+    /** How long to wait before the next automatic refresh of the next launch. */
+    suspend fun nextLaunchPollInterval(): Duration
+}
+
+/** [LaunchRepository] over the Room cache that [LaunchStore] keeps current. */
+internal class StoreLaunchRepository @Inject constructor(
+    private val launchStore: LaunchStore,
+    private val manualRefreshPolicy: ManualRefreshPolicy
+) : LaunchRepository {
+
+    override val upcomingLaunches: Flow<List<Launch>> =
+        launchStore.upcomingLaunches.map { launches -> launches.map { it.toLaunch() } }
+
+    override fun launch(id: String): Flow<Launch?> = launchStore.launch(id).map { it?.toLaunch() }
+
+    override fun previousLaunches(): Flow<PagingData<Launch>> =
+        launchStore.previousLaunches().map { page -> page.map { it.toLaunch() } }
+
+    override val upcomingFetchedAt: Flow<Long?> = launchStore.upcomingFetchedAt
+
+    override val nextLaunchFetchedAt: Flow<Long?> = launchStore.nextLaunchFetchedAt
+
+    override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> =
+        launchStore.refreshUpcoming(force)
+
+    override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> =
+        launchStore.refreshNextLaunch(force)
+
+    override suspend fun manualRefreshNextLaunch(): ApiResult<Unit>? =
+        manualRefresh { launchStore.refreshNextLaunch(force = true) }
+
+    override suspend fun manualRefreshUpcoming(): ApiResult<Unit>? =
+        manualRefresh { launchStore.refreshUpcoming(force = true) }
+
+    override suspend fun manualRefreshPrevious(): ApiResult<Unit>? =
         manualRefresh { launchStore.refreshPreviousLaunches(force = true) }
 
     private suspend fun manualRefresh(refresh: suspend () -> ApiResult<Unit>): ApiResult<Unit>? =
@@ -76,9 +106,7 @@ class LaunchRepository @Inject constructor(
                 ApiResult.Failure(TooManyRequestsException(decision.waitSeconds))
         }
 
-    /** The automatic next launch refresh; null when skipped to save calls. */
-    suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
+    override suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
 
-    /** How long to wait before the next automatic refresh of the next launch. */
-    suspend fun nextLaunchPollInterval(): Duration = launchStore.nextLaunchPollInterval()
+    override suspend fun nextLaunchPollInterval(): Duration = launchStore.nextLaunchPollInterval()
 }
