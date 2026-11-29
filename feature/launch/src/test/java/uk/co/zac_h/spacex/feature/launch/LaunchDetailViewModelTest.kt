@@ -2,6 +2,7 @@ package uk.co.zac_h.spacex.feature.launch
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,6 +26,13 @@ class LaunchDetailViewModelTest {
     private fun viewModel(launchId: String = launch.id) =
         LaunchDetailViewModel(launchId, launchRepository, newsRepository)
 
+    /** Stands in for the screen: the state only leaves loading while something collects it. */
+    private fun TestScope.observe(viewModel: LaunchDetailViewModel) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+    }
+
     @Test
     fun `the state is loading until the screen observes it`() {
         launchRepository.storedLaunches.value = listOf(launch)
@@ -37,7 +45,7 @@ class LaunchDetailViewModelTest {
         launchRepository.storedLaunches.value = listOf(launch, testLaunch(id = "other"))
         val viewModel = viewModel()
 
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        observe(viewModel)
 
         assertEquals(LaunchDetailUiState.Loaded(LaunchItem(launch)), viewModel.uiState.value)
     }
@@ -46,7 +54,7 @@ class LaunchDetailViewModelTest {
     fun `a launch that is not stored is not found, then loads once it is stored`() = runTest {
         val viewModel = viewModel()
 
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        observe(viewModel)
         assertEquals(LaunchDetailUiState.NotFound, viewModel.uiState.value)
 
         launchRepository.storedLaunches.value = listOf(launch)
@@ -57,7 +65,7 @@ class LaunchDetailViewModelTest {
     fun `a change to the stored launch reaches the screen`() = runTest {
         launchRepository.storedLaunches.value = listOf(launch)
         val viewModel = viewModel()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        observe(viewModel)
 
         val renamed = launch.copy(name = "Crew-12 (delayed)")
         launchRepository.storedLaunches.value = listOf(renamed)

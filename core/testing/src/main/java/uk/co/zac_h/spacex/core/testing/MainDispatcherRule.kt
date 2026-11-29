@@ -20,7 +20,7 @@ class MainDispatcherRule(
     val dispatcher: TestDispatcher = UnconfinedTestDispatcher()
 ) : TestWatcher() {
 
-    /** Virtual time, for a ViewModel that takes a [TimeSource]. Moves only when the test moves it. */
+    /** Virtual time for a ViewModel that takes a [TimeSource]. It moves only when the test does. */
     val timeSource: TimeSource get() = dispatcher.scheduler.timeSource
 
     override fun starting(description: Description) {

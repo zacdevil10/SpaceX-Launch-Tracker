@@ -110,7 +110,7 @@ class LaunchesViewModelTest {
     }
 
     @Test
-    fun `launches appear when a refresh stores them, and retrying goes back to pending`() = runTest {
+    fun `retrying goes back to pending, and launches appear once they are stored`() = runTest {
         repository.refreshUpcomingResult = ApiResult.Failure(offline)
         val viewModel = viewModel()
 

@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** The TV screen's states, and the same polling and cooldown rules as the phone's launches screen. */
+/** The TV screen's states, and the same polling and cooldown rules as the phone's launches. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TvLaunchViewModelTest {
 
