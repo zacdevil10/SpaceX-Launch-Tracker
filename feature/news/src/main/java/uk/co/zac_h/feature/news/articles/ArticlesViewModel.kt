@@ -16,7 +16,7 @@ class ArticlesViewModel @Inject constructor(
     private val repository: NewsRepository
 ) : ViewModel() {
 
-    val articlesLiveData: Flow<PagingData<ArticleItem>> = repository.articles()
+    val articles: Flow<PagingData<ArticleItem>> = repository.articles()
         .map { page -> page.map(::ArticleItem) }
         .cachedIn(viewModelScope)
 }

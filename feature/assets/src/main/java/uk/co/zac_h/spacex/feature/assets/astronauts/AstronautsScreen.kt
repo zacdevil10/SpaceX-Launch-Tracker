@@ -30,7 +30,7 @@ fun AstronautsScreen(
     selectedId: String?,
     onItemClick: (VehicleItem) -> Unit
 ) {
-    val astronauts = viewModel.astronautLiveData.collectAsLazyPagingItems()
+    val astronauts = viewModel.astronauts.collectAsLazyPagingItems()
 
     AstronautsContent(
         astronauts = astronauts,

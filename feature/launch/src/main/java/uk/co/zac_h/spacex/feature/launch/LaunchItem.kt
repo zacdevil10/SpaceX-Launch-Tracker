@@ -2,7 +2,7 @@ package uk.co.zac_h.spacex.feature.launch
 
 import androidx.core.net.toUri
 import uk.co.zac_h.spacex.core.common.Header
-import uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem
+import uk.co.zac_h.spacex.core.common.ListItem
 import uk.co.zac_h.spacex.core.common.utils.formatCrewDate
 import uk.co.zac_h.spacex.core.common.utils.orUnknown
 import uk.co.zac_h.spacex.core.model.CoreType
@@ -34,7 +34,10 @@ data class LaunchItem(
     val webcastLive: Boolean,
     val firstStage: List<FirstStageItem>?,
     val crew: List<CrewItem>?,
-    /** False when [launchDate] is a placeholder, such as a month, so there is no time to count down to. */
+    /**
+     * False when [launchDate] is a placeholder, such as a month, so there is no time to count down
+     * to.
+     */
     val exactNet: Boolean = true,
     /** Launch window in epoch millis, only when [exactNet]. */
     val windowStart: Long? = null,
@@ -45,7 +48,7 @@ data class LaunchItem(
     val timeline: List<TimelineItem> = emptyList(),
     /** What the share button sends: a line about the launch and the app's link to it. */
     val shareText: String? = null
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(
         launch: Launch
@@ -82,13 +85,9 @@ data class LaunchItem(
         shareText = launchShareText(launch)
     )
 
-    data class Status(
-        val type: Int?,
-        val name: String?,
-        val description: String?
-    )
+    data class Status(val type: Int?, val name: String?, val description: String?)
 
-    val cores: List<RecyclerViewItem>
+    val cores: List<ListItem>
         get() = firstStage?.let { firstStageList ->
             if (firstStageList.size > 1) {
                 firstStageList.groupBy { firstStageItem ->
@@ -116,7 +115,7 @@ data class FirstStageItem(
     val landingLocationFull: String?,
     val previousFlight: String?,
     val turnAroundTimeDays: Int?
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(
         stage: FirstStage
@@ -147,8 +146,8 @@ data class CrewItem(
     val bio: String?,
     val image: String?,
     val role: String?,
-    val firstFlight: String?,
-) : RecyclerViewItem {
+    val firstFlight: String?
+) : ListItem {
 
     constructor(
         member: CrewMember
@@ -169,8 +168,8 @@ data class VideoItem(
     val description: String?,
     val imageUrl: String?,
     val url: String,
-    val source: String?,
-) : RecyclerViewItem {
+    val source: String?
+) : ListItem {
 
     constructor(
         missionName: String,
