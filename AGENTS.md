@@ -174,5 +174,9 @@ formatting, back stack handling) rather than in composables, and add tests besid
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
+- Every countdown to T-0 is formatted from `LaunchCountdown.between` in `:core:model`, so phone, TV
+  and Wear agree on the numbers and on when it ends. Each form factor keeps its own display format
+  but never splits the time itself. The Wear complication is the exception: the system counts it
+  down.
 - Comments explain why, in full sentences, and public classes get a short KDoc. Match the style of
   the file being edited.
