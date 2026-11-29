@@ -1,0 +1,24 @@
+# The style the code already follows, for Android Studio and other editors. detekt's ktlint rules
+# do not read this file: config/detekt/detekt.yml sets the same style for them, so change both.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+max_line_length = 100
+
+# Android Studio's Kotlin style, with no trailing commas and the IDE's default import order:
+# alphabetical, then java, javax and kotlin, then aliases.
+ktlint_code_style = android_studio
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+
+# Composables that emit UI are named like classes.
+ktlint_function_naming_ignore_when_annotated_with = Composable
