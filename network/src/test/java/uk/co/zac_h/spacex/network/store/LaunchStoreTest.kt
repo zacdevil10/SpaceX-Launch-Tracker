@@ -198,6 +198,26 @@ class LaunchStoreTest {
     }
 
     @Test
+    fun `the background refresh fetches upcoming launches once they are out of date`() {
+        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
+
+        assertEquals(ApiResult.Success(Unit), runBlocking { store.refreshUpcomingInBackground() })
+        now += 5.minutes.inWholeMilliseconds
+        runBlocking { store.refreshUpcomingInBackground() }
+
+        assertEquals(1, service.upcomingCalls.size)
+    }
+
+    @Test
+    fun `the background refresh stops before using the calls kept for screens`() {
+        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
+        repeat(CallBudget.LIMIT - CallBudget.RESERVED_FOR_SCREENS) { callBudget.record() }
+
+        assertNull(runBlocking { store.refreshUpcomingInBackground() })
+        assertEquals(emptyList<Pair<Int, String?>>(), service.upcomingCalls)
+    }
+
+    @Test
     fun `polls more often from an hour before launch`() {
         service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
         runBlocking { store.refreshUpcoming() }
