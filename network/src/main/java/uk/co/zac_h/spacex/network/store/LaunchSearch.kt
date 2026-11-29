@@ -17,11 +17,10 @@ internal object LaunchSearch {
      * a launch's search text, in any order, so "starlink 10-12" finds "Starlink Group 10-12".
      * Empty when the query is blank.
      */
-    fun terms(query: String): List<String> =
-        query.lowercase(Locale.ROOT)
-            .trim()
-            .split(WHITESPACE, limit = MAX_TERMS)
-            .filter { it.isNotEmpty() }
+    fun terms(query: String): List<String> = query.lowercase(Locale.ROOT)
+        .trim()
+        .split(WHITESPACE, limit = MAX_TERMS)
+        .filter { it.isNotEmpty() }
 
     /**
      * [terms] as the four arguments of the search query: each escaped for LIKE, and "" for a term
