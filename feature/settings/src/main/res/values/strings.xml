@@ -15,4 +15,42 @@
     <!-- Theme -->
     <string name="theme_label">Theme</string>
 
+    <string name="settings_dynamic_color">Use Dynamic Color</string>
+    <string name="settings_dynamic_color_yes">Yes</string>
+    <string name="settings_dynamic_color_no">No</string>
+    <string name="settings_dark_mode">Dark Mode Preferences</string>
+    <string name="settings_dark_mode_system">System default</string>
+    <string name="settings_dark_mode_light">Light</string>
+    <string name="settings_dark_mode_dark">Dark</string>
+
+    <!-- Launch alerts -->
+    <string name="settings_alerts_title">Launch alerts</string>
+    <string name="settings_alerts_reminders">Launch reminders</string>
+    <string name="settings_alerts_reminders_description">An hour before each launch with a confirmed time</string>
+    <string name="settings_alerts_changes">Scrubs and new dates</string>
+    <string name="settings_alerts_changes_description">When a launch is scrubbed or moves to a new date</string>
+    <string name="settings_alerts_blocked">Notifications are off for this app in Android settings, so alerts can\'t be shown.</string>
+    <string name="settings_alerts_allow">Allow in system settings</string>
+
+    <!-- Quiet hours -->
+    <string name="settings_quiet_hours">Quiet hours</string>
+    <string name="settings_quiet_hours_description">Alerts still arrive, without sound or vibration</string>
+    <string name="settings_quiet_hours_from">From</string>
+    <string name="settings_quiet_hours_until">Until</string>
+    <string name="settings_quiet_hours_start_title">Quiet hours start</string>
+    <string name="settings_quiet_hours_end_title">Quiet hours end</string>
+    <string name="settings_dialog_ok">OK</string>
+    <string name="settings_dialog_cancel">Cancel</string>
+
+    <!-- First-launch alerts prompt -->
+    <string name="alerts_prompt_title">Get launch alerts?</string>
+    <string name="alerts_prompt_message">A reminder an hour before each launch, and a heads-up when one is scrubbed or moved. You can change this at any time in Settings.</string>
+    <string name="alerts_prompt_turn_on">Turn on</string>
+    <string name="alerts_prompt_not_now">Not now</string>
+
+    <!-- Debug builds only -->
+    <string name="settings_developer_title" translatable="false">Developer</string>
+    <string name="settings_debug_tools" translatable="false">Debug tools</string>
+    <string name="settings_debug_tools_description" translatable="false">Switch the Launch Library server. Debug builds only.</string>
+
 </resources>

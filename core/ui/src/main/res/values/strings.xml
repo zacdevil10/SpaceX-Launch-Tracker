@@ -13,4 +13,16 @@
     <!-- FragmentViewPager -->
     <string name="filter_desc">Open filter</string>
 
+    <string name="astronaut_status_label">Status</string>
+    <string name="astronaut_first_flight_label">First flight</string>
+
+    <!-- Filter sheet -->
+    <string name="filter_reset_button_label">Reset</string>
+
+    <!-- Navigation drawer -->
+    <string name="navigation_drawer_title" translatable="false">SpaceX - Launch Tracker</string>
+
+    <!-- Top app bar -->
+    <string name="navigate_up_description">Navigate up</string>
+
 </resources>

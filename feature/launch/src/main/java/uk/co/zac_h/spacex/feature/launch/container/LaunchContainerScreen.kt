@@ -56,14 +56,14 @@ fun LaunchContainerScreen(
     var expanded by rememberSaveable { mutableIntStateOf(-1) }
 
     val screens = listOfNotNull(
-        PagerItem("Details") {
+        PagerItem(stringResource(R.string.launch_tab_details)) {
             LaunchDetailsScreen(launch = launch, isFullscreen = isFullscreen)
         },
-        PagerItem("First stage") {
+        PagerItem(stringResource(R.string.launch_tab_first_stage)) {
             LaunchCoresScreen(cores = launch.cores)
         },
         if (!launch.crew.isNullOrEmpty()) {
-            PagerItem("Crew") {
+            PagerItem(stringResource(R.string.launch_tab_crew)) {
                 LaunchCrewScreen(
                     crew = launch.crew,
                     expandedPosition = expanded,
@@ -72,11 +72,11 @@ fun LaunchContainerScreen(
             }
         } else null,
         if (launch.timeline.isNotEmpty()) {
-            PagerItem("Timeline") {
+            PagerItem(stringResource(R.string.launch_tab_timeline)) {
                 LaunchTimelineScreen(timeline = launch.timeline)
             }
         } else null,
-        PagerItem("News") {
+        PagerItem(stringResource(R.string.launch_tab_news)) {
             LaunchNewsScreen(articles = articles)
         }
     )

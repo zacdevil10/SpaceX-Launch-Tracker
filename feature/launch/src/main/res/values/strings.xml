@@ -69,4 +69,33 @@
     <string name="watch_label">Watch</string>
     <string name="watch_on_domain_label">Watch on %1$s</string>
 
+    <string name="launches_tab_upcoming">Upcoming</string>
+    <string name="launches_tab_past">Past</string>
+    <string name="launch_details_not_found">This launch is no longer available</string>
+    <string name="launch_news_empty">No articles found for this launch.</string>
+    <string name="launch_mission_type_label">Type:</string>
+    <string name="launch_mission_orbit_label">Orbit:</string>
+
+    <!-- Launch cores -->
+    <string name="core_landing_location">Landing Location</string>
+    <string name="core_landing_type">Landing Type</string>
+    <string name="core_previous_flight">Previous Flight</string>
+    <string name="core_turnaround">Turn Around Time</string>
+    <plurals name="core_turnaround_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="core_total_flights">Total Flights</string>
+
+    <!-- Launch detail tabs -->
+    <string name="launch_tab_details">Details</string>
+    <string name="launch_tab_first_stage">First stage</string>
+    <string name="launch_tab_crew">Crew</string>
+    <string name="launch_tab_timeline">Timeline</string>
+    <string name="launch_tab_news">News</string>
+
+    <string name="launch_countdown_finished_label">Watch Live</string>
+    <string name="launch_calendar_event_title">%1$s - SpaceX</string>
+    <string name="launch_calendar_no_app">No supported calendar apps found.</string>
+
 </resources>
