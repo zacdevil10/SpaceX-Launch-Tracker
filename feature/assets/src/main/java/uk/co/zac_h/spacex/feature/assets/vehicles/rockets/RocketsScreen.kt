@@ -104,7 +104,7 @@ fun RocketsContent(
                     content = {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_sort_black_24dp),
-                            contentDescription = stringResource(R.string.assets_filter_and_sort_description)
+                            contentDescription = stringResource(R.string.assets_filter_and_sort)
                         )
                     },
                     onClick = {
@@ -188,7 +188,9 @@ fun RocketsFilterModalBottomSheet(
                 selected = RocketType.FALCON_HEAVY in filter.type.value,
                 enabled = filter.family.value == RocketFamily.FALCON,
                 onClick = { setRocketType(RocketType.FALCON_HEAVY) },
-                label = { Text(text = stringResource(R.string.rocket_filter_falcon_heavy_chip_label)) }
+                label = {
+                    Text(text = stringResource(R.string.rocket_filter_falcon_heavy_chip_label))
+                }
             )
         }
         FilterRow(label = stringResource(R.string.rocket_filter_order_label)) {
@@ -200,7 +202,9 @@ fun RocketsFilterModalBottomSheet(
             FilterChip(
                 selected = filter.order.value == Order.DESCENDING,
                 onClick = { setOrder(Order.DESCENDING) },
-                label = { Text(text = stringResource(R.string.rocket_filter_descending_chip_label)) }
+                label = {
+                    Text(text = stringResource(R.string.rocket_filter_descending_chip_label))
+                }
             )
         }
     }

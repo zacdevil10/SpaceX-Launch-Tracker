@@ -91,7 +91,7 @@ fun LaunchCoresScreen(
                                     LabelValue(
                                         modifier = Modifier
                                             .padding(top = 8.dp),
-                                        label = stringResource(R.string.launch_core_landing_location_label),
+                                        label = stringResource(R.string.core_landing_location),
                                         value = location
                                     )
                                 }
@@ -99,7 +99,7 @@ fun LaunchCoresScreen(
                                     LabelValue(
                                         modifier = Modifier
                                             .padding(top = 8.dp),
-                                        label = stringResource(R.string.launch_core_landing_type_label),
+                                        label = stringResource(R.string.core_landing_type),
                                         value = it.landingType
                                     )
                                 }
@@ -108,7 +108,7 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = stringResource(R.string.launch_core_previous_flight_label),
+                                    label = stringResource(R.string.core_previous_flight),
                                     value = previousFlight.replace(" | ", "\n")
                                 )
                             }
@@ -116,9 +116,9 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = stringResource(R.string.launch_core_turnaround_label),
+                                    label = stringResource(R.string.core_turnaround),
                                     value = pluralStringResource(
-                                        R.plurals.launch_core_turnaround_days,
+                                        R.plurals.core_turnaround_days,
                                         days,
                                         days
                                     )
@@ -128,7 +128,7 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = stringResource(R.string.launch_core_total_flights_label),
+                                    label = stringResource(R.string.core_total_flights),
                                     value = flights.toString()
                                 )
                             }

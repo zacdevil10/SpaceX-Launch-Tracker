@@ -117,8 +117,14 @@ fun LaunchListScreen(
     onRefreshNextLaunch: () -> Unit = {}
 ) {
     val tabs = listOf(
-        Tab(label = stringResource(R.string.launches_tab_upcoming), icon = R.drawable.ic_baseline_schedule_24),
-        Tab(label = stringResource(R.string.launches_tab_past), icon = R.drawable.ic_history_black_24dp)
+        Tab(
+            label = stringResource(R.string.launches_tab_upcoming),
+            icon = R.drawable.ic_baseline_schedule_24
+        ),
+        Tab(
+            label = stringResource(R.string.launches_tab_past),
+            icon = R.drawable.ic_history_black_24dp
+        )
     )
 
     Scaffold(

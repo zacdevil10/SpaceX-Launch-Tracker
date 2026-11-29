@@ -76,15 +76,15 @@
     <string name="launch_mission_orbit_label">Orbit:</string>
 
     <!-- Launch cores -->
-    <string name="launch_core_landing_location_label">Landing Location</string>
-    <string name="launch_core_landing_type_label">Landing Type</string>
-    <string name="launch_core_previous_flight_label">Previous Flight</string>
-    <string name="launch_core_turnaround_label">Turn Around Time</string>
-    <plurals name="launch_core_turnaround_days">
+    <string name="core_landing_location">Landing Location</string>
+    <string name="core_landing_type">Landing Type</string>
+    <string name="core_previous_flight">Previous Flight</string>
+    <string name="core_turnaround">Turn Around Time</string>
+    <plurals name="core_turnaround_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="launch_core_total_flights_label">Total Flights</string>
+    <string name="core_total_flights">Total Flights</string>
 
     <!-- Launch detail tabs -->
     <string name="launch_tab_details">Details</string>

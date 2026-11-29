@@ -74,7 +74,8 @@ internal fun TvLaunchContent(
             when (state) {
                 is TvLaunchUiState.Loaded -> LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
                 TvLaunchUiState.Loading -> Message(stringResource(R.string.tv_loading))
-                TvLaunchUiState.NoLaunches -> Message(stringResource(R.string.tv_no_launches), onRefresh)
+                TvLaunchUiState.NoLaunches ->
+                    Message(stringResource(R.string.tv_no_launches), onRefresh)
                 TvLaunchUiState.Error -> Message(stringResource(R.string.tv_error), onRefresh)
             }
         }
@@ -152,7 +153,8 @@ private fun LaunchDetails(launch: Launch, isRefreshing: Boolean, now: Instant, o
                 )
             }
             Text(
-                text = net?.let { launchTime(it, launch.netPrecision) } ?: stringResource(R.string.tv_date_tbc),
+                text = net?.let { launchTime(it, launch.netPrecision) }
+                    ?: stringResource(R.string.tv_date_tbc),
                 style = MaterialTheme.typography.headlineSmall
             )
 
@@ -196,7 +198,11 @@ private fun Message(text: String, onRefresh: (() -> Unit)? = null) {
         Text(text = text, style = MaterialTheme.typography.headlineSmall)
         onRefresh?.let {
             Spacer(Modifier.height(24.dp))
-            RefreshButton(isRefreshing = false, onRefresh = it, label = stringResource(R.string.tv_try_again))
+            RefreshButton(
+                isRefreshing = false,
+                onRefresh = it,
+                label = stringResource(R.string.tv_try_again)
+            )
         }
     }
 }

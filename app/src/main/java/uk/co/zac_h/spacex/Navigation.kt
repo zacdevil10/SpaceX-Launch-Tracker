@@ -40,12 +40,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
-import uk.co.zac_h.spacex.R as AppR
 import uk.co.zac_h.spacex.core.common.R
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerHeader
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem
+import uk.co.zac_h.spacex.R as AppR
 
 @Composable
 fun SpaceXPermanentNavigationDrawerContent(
