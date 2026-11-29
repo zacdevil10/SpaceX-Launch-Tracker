@@ -32,6 +32,8 @@ wear-protolayout = "1.4.2"
 wear-complications = "1.3.0"
 concurrent-futures = "1.3.0"
 kotlinx-coroutines-play-services = "1.11.0"
+kotlinx-coroutines-test = "1.11.0"
+turbine = "1.2.1"
 wear-tooling-preview = "1.0.0"
 
 # The app version. Each app's versionCode is built from its minSdk and this:
@@ -129,6 +131,8 @@ kotlin-gradlePluginApi = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-a
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines-test" }
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
