@@ -21,7 +21,8 @@ import java.util.Locale
  * else. A time Launch Library only knows roughly reads "NET Dec 2026", never as a made-up hour.
  */
 internal fun launchShareText(launch: Launch, zone: ZoneId = ZoneId.systemDefault()): String {
-    val what = launch.rocket?.takeIf { it.isNotBlank() }?.let { "${launch.name} on $it" } ?: launch.name
+    val rocket = launch.rocket?.takeIf { it.isNotBlank() }
+    val what = if (rocket != null) "${launch.name} on $rocket" else launch.name
     val whenText = launch.net?.let { net ->
         if (launch.hasExactNet) {
             SHARE_TIME.format(net.atZone(zone))

@@ -13,14 +13,15 @@ import java.util.UUID
  * there.
  *
  * Links:
- * - `https://spacex.zac-h.co.uk/launch/{id}` opens a launch. Launch alerts and shared launches use it.
+ * - `https://spacex.zac-h.co.uk/launch/{id}` opens a launch. Launch alerts and shared launches
+ *   use it.
  * - `https://spacex.zac-h.co.uk/launches` opens the launch list.
  */
 object DeepLinks {
     const val HOST = LaunchLinks.HOST
     private const val SCHEME = LaunchLinks.SCHEME
 
-    /** The link that opens the launch with [launchId]. Built by [LaunchLinks], shared with alerts and sharing. */
+    /** The link that opens the launch with [launchId], built by [LaunchLinks]. */
     fun launch(launchId: String): String = LaunchLinks.launch(launchId)
 
     /** The link that opens the launch list. */
