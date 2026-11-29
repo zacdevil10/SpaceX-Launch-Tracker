@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -310,7 +311,9 @@ fun SpaceXNavHost(
             metadata = ListDetailSceneStrategy.listPane(
                 sceneKey = LaunchesKey,
                 detailPlaceholder = {
-                    Pane(isTablet = true) { PanePlaceholder(label = "Select a launch") }
+                    Pane(isTablet = true) {
+                        PanePlaceholder(label = stringResource(R.string.pane_select_launch))
+                    }
                 }
             )
         ) {
@@ -347,7 +350,9 @@ fun SpaceXNavHost(
             metadata = ListDetailSceneStrategy.listPane(
                 sceneKey = AssetsKey,
                 detailPlaceholder = {
-                    Pane(isTablet = true) { PanePlaceholder(label = "Select an asset") }
+                    Pane(isTablet = true) {
+                        PanePlaceholder(label = stringResource(R.string.pane_select_asset))
+                    }
                 }
             )
         ) {

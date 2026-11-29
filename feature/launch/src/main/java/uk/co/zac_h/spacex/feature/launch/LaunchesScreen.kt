@@ -20,6 +20,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -29,10 +30,10 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import uk.co.zac_h.spacex.core.common.rememberTrackedLazyListState
 import uk.co.zac_h.spacex.core.model.ApiResult
-import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
+import uk.co.zac_h.spacex.core.ui.R as CoreUiR
 
 /**
  * The upcoming and past launch lists.
@@ -124,8 +125,14 @@ fun LaunchListScreen(
     onPullRefreshPrevious: () -> Unit = {}
 ) {
     val tabs = listOf(
-        Tab(label = "Upcoming", icon = R.drawable.ic_baseline_schedule_24),
-        Tab(label = "Past", icon = R.drawable.ic_history_black_24dp)
+        Tab(
+            label = stringResource(R.string.launches_tab_upcoming),
+            icon = CoreUiR.drawable.ic_baseline_schedule_24
+        ),
+        Tab(
+            label = stringResource(R.string.launches_tab_past),
+            icon = CoreUiR.drawable.ic_history_black_24dp
+        )
     )
 
     Scaffold(
