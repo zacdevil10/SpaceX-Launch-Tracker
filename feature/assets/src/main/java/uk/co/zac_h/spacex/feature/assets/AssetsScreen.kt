@@ -20,6 +20,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import uk.co.zac_h.spacex.core.common.ListPosition
 import uk.co.zac_h.spacex.core.common.rememberTrackedLazyListState
@@ -109,11 +110,11 @@ fun AssetsList(
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     val tabs = listOf(
-        Tab(label = "Astronauts"),
-        Tab(label = "Rockets"),
-        Tab(label = "Second stage"),
-        Tab(label = "Core"),
-        Tab(label = "Capsules")
+        Tab(label = stringResource(R.string.assets_tab_astronauts)),
+        Tab(label = stringResource(R.string.assets_tab_rockets)),
+        Tab(label = stringResource(R.string.assets_tab_second_stage)),
+        Tab(label = stringResource(R.string.assets_tab_core)),
+        Tab(label = stringResource(R.string.assets_tab_capsules))
     )
 
     Scaffold(

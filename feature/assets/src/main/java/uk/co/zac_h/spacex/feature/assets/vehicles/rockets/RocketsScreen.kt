@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
@@ -103,7 +104,7 @@ fun RocketsContent(
                     content = {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_sort_black_24dp),
-                            contentDescription = "Filter and sort"
+                            contentDescription = stringResource(R.string.assets_filter_and_sort_description)
                         )
                     },
                     onClick = {
@@ -158,48 +159,48 @@ fun RocketsFilterModalBottomSheet(
         sheetState = sheetState,
         reset = reset
     ) {
-        FilterRow(label = "Family:") {
+        FilterRow(label = stringResource(R.string.rocket_filter_family_label)) {
             FilterChip(
                 selected = filter.family.value == RocketFamily.FALCON,
                 onClick = { setFamily(RocketFamily.FALCON) },
-                label = { Text(text = "Falcon") }
+                label = { Text(text = stringResource(R.string.rocket_filter_falcon_chip_label)) }
             )
             FilterChip(
                 selected = filter.family.value == RocketFamily.STARSHIP,
                 onClick = { setFamily(RocketFamily.STARSHIP) },
-                label = { Text(text = "Starship") }
+                label = { Text(text = stringResource(R.string.rocket_filter_starship_chip_label)) }
             )
         }
-        FilterRow(label = "Type:") {
+        FilterRow(label = stringResource(R.string.rocket_filter_type_label)) {
             FilterChip(
                 selected = RocketType.FALCON_ONE in filter.type.value,
                 enabled = filter.family.value == RocketFamily.FALCON,
                 onClick = { setRocketType(RocketType.FALCON_ONE) },
-                label = { Text(text = "Falcon 1") }
+                label = { Text(text = stringResource(R.string.rocket_filter_falcon_1_chip_label)) }
             )
             FilterChip(
                 selected = RocketType.FALCON_NINE in filter.type.value,
                 enabled = filter.family.value == RocketFamily.FALCON,
                 onClick = { setRocketType(RocketType.FALCON_NINE) },
-                label = { Text(text = "Falcon 9") }
+                label = { Text(text = stringResource(R.string.rocket_filter_falcon_9_chip_label)) }
             )
             FilterChip(
                 selected = RocketType.FALCON_HEAVY in filter.type.value,
                 enabled = filter.family.value == RocketFamily.FALCON,
                 onClick = { setRocketType(RocketType.FALCON_HEAVY) },
-                label = { Text(text = "Falcon Heavy") }
+                label = { Text(text = stringResource(R.string.rocket_filter_falcon_heavy_chip_label)) }
             )
         }
-        FilterRow(label = "Order:") {
+        FilterRow(label = stringResource(R.string.rocket_filter_order_label)) {
             FilterChip(
                 selected = filter.order.value == Order.ASCENDING,
                 onClick = { setOrder(Order.ASCENDING) },
-                label = { Text(text = "Ascending") }
+                label = { Text(text = stringResource(R.string.rocket_filter_ascending_chip_label)) }
             )
             FilterChip(
                 selected = filter.order.value == Order.DESCENDING,
                 onClick = { setOrder(Order.DESCENDING) },
-                label = { Text(text = "Descending") }
+                label = { Text(text = stringResource(R.string.rocket_filter_descending_chip_label)) }
             )
         }
     }

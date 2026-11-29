@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
@@ -97,7 +98,7 @@ fun DragonContent(
                     content = {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_sort_black_24dp),
-                            contentDescription = "Filter and sort"
+                            contentDescription = stringResource(R.string.assets_filter_and_sort_description)
                         )
                     },
                     onClick = {
@@ -147,16 +148,16 @@ fun DragonFilterModalBottomSheet(
         sheetState = sheetState,
         reset = reset
     ) {
-        FilterRow(label = "Order:") {
+        FilterRow(label = stringResource(R.string.rocket_filter_order_label)) {
             FilterChip(
                 selected = filter.order.value == Order.ASCENDING,
                 onClick = { setOrder(Order.ASCENDING) },
-                label = { Text(text = "Ascending") }
+                label = { Text(text = stringResource(R.string.rocket_filter_ascending_chip_label)) }
             )
             FilterChip(
                 selected = filter.order.value == Order.DESCENDING,
                 onClick = { setOrder(Order.DESCENDING) },
-                label = { Text(text = "Descending") }
+                label = { Text(text = stringResource(R.string.rocket_filter_descending_chip_label)) }
             )
         }
     }
