@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="tv_next_launch_label">NEXT LAUNCH</string>
+    <string name="tv_loading">Loading the next launch…</string>
+    <string name="tv_no_launches">No upcoming launches</string>
+    <string name="tv_error">Couldn\'t load the next launch</string>
+    <string name="tv_date_tbc">Date to be confirmed</string>
+    <string name="tv_weather_go">%1$d%% weather go</string>
+    <string name="tv_webcast_live">Webcast live</string>
+    <string name="tv_refresh">Refresh</string>
+    <string name="tv_try_again">Try again</string>
+    <string name="tv_updating">Updating…</string>
+
+</resources>

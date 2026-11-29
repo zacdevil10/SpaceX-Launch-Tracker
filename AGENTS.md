@@ -109,7 +109,8 @@ Alerts come from a separate Cloudflare Worker,
 [spacex-launch-alerts](https://github.com/zacdevil10/spacex-launch-alerts), which polls Launch
 Library and sends to FCM topics. The app subscribes to topics and holds no account or token on a
 server. `:core:notifications` parses the payload, drops stale and repeated alerts, applies quiet
-hours and posts the notification. The payload format is `PAYLOAD.md` in the Worker repository, and
+hours and posts the notification. Its text comes from the module's string resources through
+`AlertStrings`, so `alertText` stays plain Kotlin and its tests read `strings.xml` directly. The payload format is `PAYLOAD.md` in the Worker repository, and
 a change to it needs a matching change in both repositories.
 
 ## Flavours and Firebase config
@@ -227,6 +228,9 @@ time: see `LaunchesViewModelTest`.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
+- User-visible text goes in the `strings.xml` of the module that shows it, read with
+  `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample
+  text and the countdown and date formats built in plain Kotlin stay inline.
 - Every countdown to T-0 is formatted from `LaunchCountdown.between` in `:core:model`, so phone, TV
   and Wear agree on the numbers and on when it ends. Each form factor keeps its own display format
   but never splits the time itself. The Wear complication is the exception: the system counts it
