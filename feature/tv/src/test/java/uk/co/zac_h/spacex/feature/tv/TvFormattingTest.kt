@@ -21,7 +21,8 @@ class TvFormattingTest {
     @Test
     fun `counts up once the time has passed`() {
         assertEquals("T+00:05:10", countdown(net, net.plusSeconds(5 * 60 + 10)))
-        assertEquals("T-00:00:00", countdown(net, net))
+        assertEquals("T+00:00:00", countdown(net, net))
+        assertEquals("T-00:00:00", countdown(net, net.minusMillis(1)))
     }
 
     @Test
