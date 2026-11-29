@@ -68,7 +68,7 @@ internal fun LaunchSearchBar(
                 placeholder = { Text(text = stringResource(R.string.launches_search_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                // Results update as the query is typed, so the search key only puts the keyboard away.
+                // Results update as the query is typed, so the search key only hides the keyboard.
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
@@ -81,7 +81,9 @@ internal fun LaunchSearchBar(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.launches_search_clear_description)
+                        contentDescription = stringResource(
+                            R.string.launches_search_clear_description
+                        )
                     )
                 }
             }
@@ -124,7 +126,8 @@ internal fun LaunchSearchResults(
                     missionName = launch.missionName,
                     date = launch.launchDate,
                     vehicle = launch.rocket,
-                    reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
+                    reused = launch.rocket == "Falcon 9" &&
+                        launch.firstStage?.firstOrNull()?.reused == true,
                     landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
                         if (launch.rocket != "Falcon 9" && it == "N/A") null else it
                     },
@@ -142,8 +145,11 @@ internal fun LaunchSearchResults(
                         SearchNote(text = stringResource(R.string.launches_search_no_results))
                     }
                     SearchNote(
-                        text = coverage?.let { stringResource(R.string.launches_search_coverage, it) }
-                            ?: stringResource(R.string.launches_search_coverage_none)
+                        text = if (coverage != null) {
+                            stringResource(R.string.launches_search_coverage, coverage)
+                        } else {
+                            stringResource(R.string.launches_search_coverage_none)
+                        }
                     )
                 }
             }

@@ -18,7 +18,10 @@ internal object LaunchSearch {
      * Empty when the query is blank.
      */
     fun terms(query: String): List<String> =
-        query.lowercase(Locale.ROOT).trim().split(WHITESPACE, limit = MAX_TERMS).filter { it.isNotEmpty() }
+        query.lowercase(Locale.ROOT)
+            .trim()
+            .split(WHITESPACE, limit = MAX_TERMS)
+            .filter { it.isNotEmpty() }
 
     /**
      * [terms] as the four arguments of the search query: each escaped for LIKE, and "" for a term
@@ -40,8 +43,8 @@ internal object LaunchSearch {
  * What a launch can be found by: its name and mission name, rocket, pad, launch site and mission
  * type, lower case and separated by line breaks so a match can't run from one into the next.
  */
-internal fun LaunchDetailedDto.searchText(): String =
-    listOfNotNull(
+internal fun LaunchDetailedDto.searchText(): String {
+    val fields = listOfNotNull(
         name,
         mission?.name,
         rocket?.configuration?.name,
@@ -51,7 +54,8 @@ internal fun LaunchDetailedDto.searchText(): String =
         mission?.type,
         mission?.orbit?.name
     )
-        .map { it.trim().lowercase(Locale.ROOT) }
+    return fields.map { it.trim().lowercase(Locale.ROOT) }
         .filter { it.isNotEmpty() }
         .distinct()
         .joinToString("\n")
+}

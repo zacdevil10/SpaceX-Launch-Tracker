@@ -66,7 +66,7 @@ fun SpaceXTabLayout(
     pagerState: PagerState,
     tabs: List<Tab>,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    trailing: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     var scrollableTabs by remember { mutableStateOf(false) }
 
@@ -98,7 +98,7 @@ fun SpaceXTabLayout(
                         setScrollableTab = { scrollableTabs = true }
                     )
                 }
-            },
+            }
         )
     }
 

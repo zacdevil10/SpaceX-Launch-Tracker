@@ -45,7 +45,8 @@ class FakeLaunchDao : LaunchDao {
         term2: String,
         term3: String,
         term4: String
-    ): PagingSource<Int, LaunchEntity> = error("Paging reads are Room's job; tests read rows directly")
+    ): PagingSource<Int, LaunchEntity> =
+        error("Paging reads are Room's job; tests read rows directly")
 
     override suspend fun deletePrevious() {
         rows.value = rows.value.filterValues { it.upcoming }

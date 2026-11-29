@@ -11,8 +11,11 @@ class LaunchSearchTest {
 
     /** Real upcoming launches captured from Launch Library (src/test/resources). */
     private val fixture: List<LaunchDetailedDto> by lazy {
-        val text = checkNotNull(javaClass.classLoader?.getResource("launchlibrary/upcoming.json")).readText()
-        networkJson.decodeFromString<LaunchLibraryPaginatedResponse<LaunchDetailedDto>>(text).results
+        val resource = javaClass.classLoader?.getResource("launchlibrary/upcoming.json")
+        val text = checkNotNull(resource).readText()
+        networkJson
+            .decodeFromString<LaunchLibraryPaginatedResponse<LaunchDetailedDto>>(text)
+            .results
     }
 
     @Test
@@ -42,7 +45,10 @@ class LaunchSearchTest {
 
     @Test
     fun `wildcards in a query are looked for as written`() {
-        assertEquals(listOf("100\\%", "a\\_b", "c\\\\d", ""), LaunchSearch.likeArguments("100% a_b c\\d"))
+        assertEquals(
+            listOf("100\\%", "a\\_b", "c\\\\d", ""),
+            LaunchSearch.likeArguments("100% a_b c\\d")
+        )
     }
 
     @Test
@@ -51,9 +57,14 @@ class LaunchSearchTest {
         val text = launch.searchText()
 
         assertEquals(text.lowercase(), text)
-        listOfNotNull(launch.name, launch.rocket?.configuration?.name, launch.pad?.name, launch.pad?.location?.name)
-            .also { assertTrue("the fixture has a name, rocket or pad", it.isNotEmpty()) }
-            .forEach { assertTrue("$it is searchable", it.lowercase() in text) }
+        val searchable = listOfNotNull(
+            launch.name,
+            launch.rocket?.configuration?.name,
+            launch.pad?.name,
+            launch.pad?.location?.name
+        )
+        assertTrue("the fixture has a name, rocket or pad", searchable.isNotEmpty())
+        searchable.forEach { assertTrue("$it is searchable", it.lowercase() in text) }
     }
 
     @Test

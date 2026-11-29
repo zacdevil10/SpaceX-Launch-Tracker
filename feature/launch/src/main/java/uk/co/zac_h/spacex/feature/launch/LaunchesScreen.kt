@@ -34,10 +34,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import uk.co.zac_h.spacex.core.common.rememberTrackedLazyListState
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
-import uk.co.zac_h.spacex.core.model.ApiResult
 
 /**
  * The upcoming and past launch lists.
@@ -163,7 +163,9 @@ fun LaunchListScreen(
                             IconButton(onClick = it.onOpen) {
                                 Icon(
                                     imageVector = Icons.Filled.Search,
-                                    contentDescription = stringResource(R.string.launches_search_description)
+                                    contentDescription = stringResource(
+                                        R.string.launches_search_description
+                                    )
                                 )
                             }
                         }

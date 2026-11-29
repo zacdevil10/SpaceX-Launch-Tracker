@@ -130,11 +130,15 @@ class LaunchStore @Inject constructor(
      * database. It makes no calls, so it only finds launches already on the device:
      * [oldestPreviousNet] says how far back those go. A blank query matches nothing.
      */
-    fun searchLaunches(query: String, pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE): Flow<PagingData<LaunchDetailedDto>> {
+    fun searchLaunches(
+        query: String,
+        pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE
+    ): Flow<PagingData<LaunchDetailedDto>> {
         if (LaunchSearch.terms(query).isEmpty()) return flowOf(PagingData.empty())
-        val (term1, term2, term3, term4) = LaunchSearch.likeArguments(query)
+        val terms = LaunchSearch.likeArguments(query)
+        val (term1, term2, term3) = terms
         return Pager(config = PagingConfig(pageSize = pageSize)) {
-            launchDao.searchPagingSource(term1, term2, term3, term4)
+            launchDao.searchPagingSource(term1, term2, term3, terms.last())
         }.flow.map { page ->
             page.flatMap { listOfNotNull(decode(it)) }
         }
