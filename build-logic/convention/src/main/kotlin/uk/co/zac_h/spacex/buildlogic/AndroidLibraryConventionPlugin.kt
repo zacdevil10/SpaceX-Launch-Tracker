@@ -5,7 +5,10 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** An Android library module, with the release build type and ProGuard files every library uses. */
+/**
+ * An Android library module. A module that needs keep rules adds a `consumer-rules.pro`, which is
+ * passed on to the app that minifies it. Libraries are not minified themselves.
+ */
 class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.library")
@@ -13,17 +16,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)
             configureLint(lint)
-            defaultConfig.consumerProguardFiles("consumer-rules.pro")
 
-            buildTypes.getByName("release") {
-                isMinifyEnabled = false
-                setProguardFiles(
-                    listOf(
-                        getDefaultProguardFile("proguard-android-optimize.txt"),
-                        "proguard-rules.pro"
-                    )
-                )
-            }
+            val consumerRules = file("consumer-rules.pro")
+            if (consumerRules.exists()) defaultConfig.consumerProguardFiles(consumerRules)
         }
 
         configureDetekt()
