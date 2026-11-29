@@ -12,7 +12,6 @@ import uk.co.zac_h.spacex.core.model.Launcher
 import uk.co.zac_h.spacex.core.model.Rocket
 import uk.co.zac_h.spacex.core.model.Spacecraft
 import uk.co.zac_h.spacex.core.model.SpacecraftConfiguration
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.store.AssetStore
 import javax.inject.Inject
 
@@ -38,8 +37,8 @@ class VehicleRepository @Inject constructor(
             } }
         }
 
-    /** Fetches the agency if it is out of date, or always when [force]. */
-    suspend fun refreshAgency(force: Boolean = false): ApiResult<Unit> =
+    /** Fetches the agency if it is out of date, or always when [force]. Throws when that fails. */
+    suspend fun refreshAgency(force: Boolean = false): Unit =
         assetStore.refreshAgency(force)
 
     /** Stored boosters, fetching each page once and the list again only once it is out of date. */

@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.isScrollingUp
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.ui.FilterRow
@@ -34,7 +35,6 @@ import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehiclesList
-import uk.co.zac_h.spacex.core.model.ApiResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +44,7 @@ fun DragonScreen(
     state: LazyListState,
     onItemClick: (VehicleItem) -> Unit
 ) {
-    val dragons by viewModel.dragons.collectAsStateWithLifecycle(ApiResult.Pending)
+    val dragons by viewModel.dragons.collectAsStateWithLifecycle(UiState.Loading)
     val filter by viewModel.filter.collectAsStateWithLifecycle(DragonFilterState())
 
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -74,7 +74,7 @@ fun DragonScreen(
 @Composable
 fun DragonContent(
     modifier: Modifier = Modifier,
-    dragons: ApiResult<List<VehicleItem>>,
+    dragons: UiState<List<VehicleItem>>,
     state: LazyListState,
     retry: () -> Unit,
     showBottomSheet: Boolean,
@@ -89,7 +89,7 @@ fun DragonContent(
     Scaffold(
         floatingActionButton = {
             AnimatedVisibility(
-                visible = state.isScrollingUp() && dragons is ApiResult.Success,
+                visible = state.isScrollingUp() && dragons is UiState.Success,
                 enter = scaleIn(),
                 exit = scaleOut(),
             ) {

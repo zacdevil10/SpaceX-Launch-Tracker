@@ -7,7 +7,6 @@ import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -43,25 +42,25 @@ class Refresher @Inject constructor(
 
     /**
      * Runs [fetch] unless the data under [key] is younger than [maxAge] and [force] is false, and
-     * records the fetch time when it succeeds. Returns [ApiResult.Success] when the stored data is
-     * current, or [ApiResult.Failure] when the fetch failed; stored data is untouched on failure.
+     * records the fetch time when it succeeds. Returns once the stored data is current, and throws
+     * when the fetch failed, with a 429 as `TooManyRequestsException`; stored data is untouched on
+     * failure.
      */
     suspend fun refresh(
         key: String,
         maxAge: Duration,
         force: Boolean = false,
         fetch: suspend () -> Unit
-    ): ApiResult<Unit> = mutexes.getOrPut(key) { Mutex() }.withLock {
-        if (!force && !isStale(key, maxAge)) return@withLock ApiResult.Success(Unit)
+    ): Unit = mutexes.getOrPut(key) { Mutex() }.withLock {
+        if (!force && !isStale(key, maxAge)) return@withLock
         try {
             fetch()
-            markFetched(key)
-            ApiResult.Success(Unit)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            ApiResult.Failure(e.toApiException())
+            throw e.toApiException()
         }
+        markFetched(key)
     }
 }
 

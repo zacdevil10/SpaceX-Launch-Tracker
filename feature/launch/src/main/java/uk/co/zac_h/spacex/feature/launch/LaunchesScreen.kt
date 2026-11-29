@@ -27,11 +27,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.rememberTrackedLazyListState
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
-import uk.co.zac_h.spacex.core.model.ApiResult
 
 /**
  * The upcoming and past launch lists.
@@ -49,7 +49,7 @@ fun LaunchesScreen(
     onLaunchClick: (launchId: String) -> Unit,
     viewModel: LaunchesViewModel = hiltViewModel()
 ) {
-    val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
+    val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(UiState.Loading)
     val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunchesLiveData.collectAsLazyPagingItems()
 
@@ -104,7 +104,7 @@ fun LaunchListScreen(
     modifier: Modifier = Modifier,
     pagerState: PagerState,
     detailPaneVisible: Boolean,
-    upcoming: ApiResult<List<LaunchItem>>,
+    upcoming: UiState<List<LaunchItem>>,
     previous: LazyPagingItems<LaunchItem>,
     upcomingLazyListState: LazyListState,
     previousLazyListState: LazyListState,

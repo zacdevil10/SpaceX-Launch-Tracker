@@ -7,9 +7,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.common.filter.FilterOrder
 import uk.co.zac_h.spacex.core.common.filter.RocketFamilyFilter
 import uk.co.zac_h.spacex.core.common.filter.RocketTypeFilter
@@ -19,9 +20,11 @@ import uk.co.zac_h.spacex.core.model.RocketFamily
 import uk.co.zac_h.spacex.core.model.RocketType
 import uk.co.zac_h.spacex.core.common.utils.filterAll
 import uk.co.zac_h.spacex.core.common.utils.sortedBy
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.asUiState
+import uk.co.zac_h.spacex.core.common.map
+import uk.co.zac_h.spacex.core.common.uiStateOf
 import uk.co.zac_h.spacex.core.data.VehicleRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
-import uk.co.zac_h.spacex.core.data.withRefresh
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,13 +35,13 @@ class RocketViewModel @Inject constructor(
     private val _filter = MutableStateFlow(RocketsFilterState())
     val filter: StateFlow<RocketsFilterState> = _filter
 
-    private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
+    private val refresh = MutableStateFlow<UiState<Unit>>(UiState.Loading)
 
-    private val _rockets: Flow<ApiResult<List<RocketItem>>> =
+    private val _rockets: Flow<UiState<List<RocketItem>>> =
         repository.rockets
             .map { rockets -> rockets?.map(::RocketItem) }
-            .withRefresh(refresh)
-    val rockets: Flow<ApiResult<List<RocketItem>>> = combine(_rockets, _filter) { result, filter ->
+            .asUiState(refresh)
+    val rockets: Flow<UiState<List<RocketItem>>> = combine(_rockets, _filter) { result, filter ->
         result.map { rocketList ->
             rocketList.filterAll(
                 if (filter.family.isFiltered) { rocket ->
@@ -57,8 +60,9 @@ class RocketViewModel @Inject constructor(
 
     /** Fetches the agency if the stored one is out of date (it holds the rockets). */
     fun getRockets() {
-        refresh.value = ApiResult.Pending
-        viewModelScope.launch { refresh.value = repository.refreshAgency() }
+        uiStateOf { repository.refreshAgency() }
+            .onEach { refresh.value = it }
+            .launchIn(viewModelScope)
     }
 
     fun filterByRocketFamily(family: RocketFamily) {

@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import uk.co.zac_h.spacex.core.model.Article
-import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
+import uk.co.zac_h.spacex.core.common.PagingListContent
 import uk.co.zac_h.spacex.core.common.utils.convertDate
 import uk.co.zac_h.spacex.core.ui.Article
 
@@ -20,7 +20,7 @@ fun LaunchNewsScreen(
     modifier: Modifier = Modifier,
     articles: LazyPagingItems<Article>
 ) {
-    NetworkVerticalListContent(
+    PagingListContent(
         modifier = modifier,
         result = articles,
         state = rememberLazyListState()

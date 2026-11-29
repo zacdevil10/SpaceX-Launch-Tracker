@@ -7,6 +7,7 @@ import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.core.data.SettingsRepository
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.coroutines.cancellation.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
@@ -34,10 +35,19 @@ class LaunchAlertHandler @Inject constructor(
                 // After a scrub or new date, fetch the new time so the launch list, and the watch
                 // through WearLaunchPublisher, match the alert. FCM gives a high-priority message
                 // about 20 seconds, so this gives up rather than hold the process.
-                if (alert.type.isChange) {
-                    withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }
-                }
+                if (alert.type.isChange) refreshUpcoming()
             }
+        }
+    }
+
+    /** A failed or slow refresh is dropped: the alert is already showing, and the list catches up later. */
+    private suspend fun refreshUpcoming() {
+        try {
+            withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Couldn't refresh upcoming launches after an alert", e)
         }
     }
 

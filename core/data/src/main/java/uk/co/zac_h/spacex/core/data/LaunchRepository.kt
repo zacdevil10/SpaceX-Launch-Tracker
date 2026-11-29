@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.mapper.toLaunch
 import uk.co.zac_h.spacex.core.model.Launch
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.store.Freshness
 import uk.co.zac_h.spacex.network.store.LaunchStore
 import javax.inject.Inject
@@ -40,16 +39,25 @@ class LaunchRepository @Inject constructor(
     /** How long a manual refresh of the next launch is ignored after the last one. */
     val manualRefreshCooldown: Duration = Freshness.MANUAL_REFRESH_COOLDOWN
 
-    /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit> =
+    /**
+     * Fetches upcoming launches if the stored ones are older than their window, or if [force].
+     * Throws when the fetch fails, with a 429 as `TooManyRequestsException`.
+     */
+    suspend fun refreshUpcoming(force: Boolean = false): Unit =
         launchStore.refreshUpcoming(force)
 
-    /** Fetches the next launch if it is more than a minute old, or if [force]. */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit> =
+    /**
+     * Fetches the next launch if it is more than a minute old, or if [force]. Throws when the
+     * fetch fails.
+     */
+    suspend fun refreshNextLaunch(force: Boolean = false): Unit =
         launchStore.refreshNextLaunch(force)
 
-    /** The automatic next launch refresh; null when skipped to save calls. */
-    suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
+    /**
+     * The automatic next launch refresh. Returns false when skipped to save calls, and throws
+     * when the fetch fails.
+     */
+    suspend fun pollNextLaunch(): Boolean = launchStore.pollNextLaunch()
 
     /** How long to wait before the next automatic refresh of the next launch. */
     suspend fun nextLaunchPollInterval(): Duration = launchStore.nextLaunchPollInterval()

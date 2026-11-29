@@ -14,4 +14,6 @@ dependencies {
     implementation(libs.androidx.compose.paging)
 
     implementation(project(":core:ui"))
+
+    testImplementation(libs.junit)
 }

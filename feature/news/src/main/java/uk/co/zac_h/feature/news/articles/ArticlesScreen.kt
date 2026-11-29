@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.common.PagingContent
 import uk.co.zac_h.spacex.core.common.pagingFooter
 import uk.co.zac_h.spacex.core.common.utils.convertDate
 import uk.co.zac_h.spacex.core.ui.Article
@@ -25,7 +25,7 @@ fun ArticlesScreen(
 
     val articlesLazyListState = rememberLazyStaggeredGridState()
 
-    NetworkContent(
+    PagingContent(
         modifier = Modifier.fillMaxSize(),
         result = articles
     ) {

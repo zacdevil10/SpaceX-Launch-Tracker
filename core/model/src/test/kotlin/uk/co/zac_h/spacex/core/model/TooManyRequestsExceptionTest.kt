@@ -22,12 +22,4 @@ class TooManyRequestsExceptionTest {
     fun `an unknown wait has no countdown`() {
         assertNull(TooManyRequestsException().secondsRemaining())
     }
-
-    @Test
-    fun `map transforms only a success`() {
-        assertEquals(ApiResult.Success(2), ApiResult.Success(1).map { it + 1 })
-        assertEquals(ApiResult.Pending, ApiResult.Pending.map { _: Int -> 0 })
-        val failure = ApiResult.Failure(IllegalStateException())
-        assertEquals(failure, failure.map { _: Int -> 0 })
-    }
 }

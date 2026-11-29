@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
 import uk.co.zac_h.spacex.core.database.ListItemDao
 import uk.co.zac_h.spacex.core.database.ListItemEntity
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
 import uk.co.zac_h.spacex.network.retrofit.networkJson
 import kotlin.time.Duration
@@ -49,9 +48,9 @@ internal class ListStore<T : Any>(
 
     /**
      * Replaces the stored list with its first page, if older than [maxAge] or if [force]. Older
-     * pages are fetched again as the list scrolls.
+     * pages are fetched again as the list scrolls. Throws when the fetch fails.
      */
-    suspend fun refresh(pageSize: Int, force: Boolean = false): ApiResult<Unit> =
+    suspend fun refresh(pageSize: Int, force: Boolean = false): Unit =
         refresher.refresh(list, maxAge, force) {
             val page = fetch(pageSize, 0).results
             listItemDao.replaceList(list, page.toEntities(startPosition = 0))

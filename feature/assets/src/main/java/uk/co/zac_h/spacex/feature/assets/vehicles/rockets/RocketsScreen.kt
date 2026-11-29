@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.isScrollingUp
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.model.RocketFamily
@@ -36,7 +37,6 @@ import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehiclesList
-import uk.co.zac_h.spacex.core.model.ApiResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +46,7 @@ fun RocketsScreen(
     state: LazyListState,
     onItemClick: (VehicleItem) -> Unit
 ) {
-    val rockets by viewModel.rockets.collectAsStateWithLifecycle(ApiResult.Pending)
+    val rockets by viewModel.rockets.collectAsStateWithLifecycle(UiState.Loading)
     val filter by viewModel.filter.collectAsStateWithLifecycle(RocketsFilterState())
 
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -78,7 +78,7 @@ fun RocketsScreen(
 @Composable
 fun RocketsContent(
     modifier: Modifier = Modifier,
-    rockets: ApiResult<List<VehicleItem>>,
+    rockets: UiState<List<VehicleItem>>,
     state: LazyListState,
     retry: () -> Unit,
     showBottomSheet: Boolean,
@@ -95,7 +95,7 @@ fun RocketsContent(
     Scaffold(
         floatingActionButton = {
             AnimatedVisibility(
-                visible = state.isScrollingUp() && rockets is ApiResult.Success,
+                visible = state.isScrollingUp() && rockets is UiState.Success,
                 enter = scaleIn(),
                 exit = scaleOut(),
             ) {

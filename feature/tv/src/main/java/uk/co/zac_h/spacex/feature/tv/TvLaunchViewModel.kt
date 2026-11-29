@@ -6,10 +6,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import uk.co.zac_h.spacex.core.data.LaunchRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import javax.inject.Inject
 
@@ -19,21 +21,23 @@ class TvLaunchViewModel @Inject constructor(
     private val repository: LaunchRepository
 ) : ViewModel() {
 
-    private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
+    private val refresh = MutableStateFlow(Refresh.RUNNING)
     private var manualRefreshAllowedAt = 0L
 
     init {
         // Fills an empty cache on first open; does nothing while stored launches are fresh.
-        viewModelScope.launch { refresh.value = repository.refreshUpcoming() }
+        refreshing { repository.refreshUpcoming() }
+            .onEach { refresh.value = it }
+            .launchIn(viewModelScope)
     }
 
     val uiState: Flow<TvLaunchUiState> =
         combine(repository.upcomingLaunches, refresh) { launches, refresh ->
             val next = launches.firstOrNull()
             when {
-                next != null -> TvLaunchUiState.Loaded(next, isRefreshing = refresh is ApiResult.Pending)
-                refresh is ApiResult.Failure -> TvLaunchUiState.Error
-                refresh is ApiResult.Success -> TvLaunchUiState.NoLaunches
+                next != null -> TvLaunchUiState.Loaded(next, isRefreshing = refresh == Refresh.RUNNING)
+                refresh == Refresh.FAILED -> TvLaunchUiState.Error
+                refresh == Refresh.DONE -> TvLaunchUiState.NoLaunches
                 else -> TvLaunchUiState.Loading
             }
         }
@@ -45,7 +49,10 @@ class TvLaunchViewModel @Inject constructor(
      */
     suspend fun keepNextLaunchFresh() {
         while (true) {
-            repository.pollNextLaunch()?.let { refresh.value = it }
+            // A poll skipped to save calls leaves the state as it is.
+            flow { emit(if (repository.pollNextLaunch()) Refresh.DONE else null) }
+                .catch { emit(Refresh.FAILED) }
+                .collect { result -> result?.let { refresh.value = it } }
             delay(repository.nextLaunchPollInterval())
         }
     }
@@ -55,9 +62,20 @@ class TvLaunchViewModel @Inject constructor(
         val now = System.currentTimeMillis()
         if (now < manualRefreshAllowedAt) return
         manualRefreshAllowedAt = now + repository.manualRefreshCooldown.inWholeMilliseconds
-        refresh.value = ApiResult.Pending
-        viewModelScope.launch { refresh.value = repository.refreshNextLaunch(force = true) }
+        refresh.value = Refresh.RUNNING
+        refreshing { repository.refreshNextLaunch(force = true) }
+            .onEach { refresh.value = it }
+            .launchIn(viewModelScope)
     }
+
+    /** Runs [block] as a flow that ends with how it went. The repository throws when it fails. */
+    private fun refreshing(block: suspend () -> Unit): Flow<Refresh> =
+        flow {
+            block()
+            emit(Refresh.DONE)
+        }.catch { emit(Refresh.FAILED) }
+
+    private enum class Refresh { RUNNING, DONE, FAILED }
 }
 
 sealed interface TvLaunchUiState {

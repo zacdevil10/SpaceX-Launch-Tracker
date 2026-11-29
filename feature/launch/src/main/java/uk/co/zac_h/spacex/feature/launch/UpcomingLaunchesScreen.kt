@@ -10,8 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import uk.co.zac_h.spacex.core.common.NetworkContent
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.UiStateContent
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LaunchContainer
 import uk.co.zac_h.spacex.core.ui.LaunchState
@@ -21,7 +21,7 @@ import uk.co.zac_h.spacex.feature.launch.preview.LaunchesPreviewParameterProvide
 @Composable
 fun UpcomingLaunchesScreen(
     modifier: Modifier = Modifier,
-    upcoming: ApiResult<List<LaunchItem>>,
+    upcoming: UiState<List<LaunchItem>>,
     detailPaneVisible: Boolean,
     listState: LazyListState,
     selectedLaunchId: String?,
@@ -30,9 +30,9 @@ fun UpcomingLaunchesScreen(
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
     onRefreshNextLaunch: () -> Unit = {}
 ) {
-    NetworkContent(
+    UiStateContent(
         modifier = modifier,
-        result = upcoming,
+        state = upcoming,
         retry = { retry() }
     ) {
         LazyColumn(
@@ -79,7 +79,7 @@ fun UpcomingLaunchesScreenPreview(
         UpcomingLaunchesScreen(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background),
-            upcoming = ApiResult.Success(launchList),
+            upcoming = UiState.Success(launchList),
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,
@@ -97,7 +97,7 @@ fun UpcomingLaunchesPendingScreenPreview() {
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
-            upcoming = ApiResult.Pending,
+            upcoming = UiState.Loading,
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,
@@ -115,7 +115,7 @@ fun UpcomingLaunchesFailureScreenPreview() {
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
-            upcoming = ApiResult.Failure(Exception()),
+            upcoming = UiState.Error(Exception()),
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,

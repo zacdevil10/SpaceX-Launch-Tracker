@@ -10,7 +10,6 @@ import org.junit.Test
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
 import uk.co.zac_h.spacex.network.retrofit.networkJson
-import uk.co.zac_h.spacex.core.model.ApiResult
 import kotlin.time.Duration.Companion.minutes
 
 class LaunchStoreTest {
@@ -181,9 +180,8 @@ class LaunchStoreTest {
         service.upcoming = listOf(launch("a", "2026-12-03T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))
         service.upcomingCalls.clear()
 
-        val result = runBlocking { store.refreshNextLaunch() }
+        runBlocking { store.refreshNextLaunch() }
 
-        assertEquals(ApiResult.Success(Unit), result)
         assertEquals(listOf(1 to "1,2,5,6,8", 10 to null), service.upcomingCalls)
         assertEquals(listOf("b", "a"), upcoming().map { it.id })
     }
@@ -193,7 +191,7 @@ class LaunchStoreTest {
         service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
         repeat(CallBudget.LIMIT - CallBudget.RESERVED_FOR_SCREENS) { callBudget.record() }
 
-        assertNull(runBlocking { store.pollNextLaunch() })
+        assertFalse(runBlocking { store.pollNextLaunch() })
         assertEquals(emptyList<Pair<Int, String?>>(), service.upcomingCalls)
     }
 
@@ -226,9 +224,8 @@ class LaunchStoreTest {
     fun `first open fetches the most recent page of previous launches`() {
         service.previous = history
 
-        val result = runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
+        runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
 
-        assertEquals(ApiResult.Success(Unit), result)
         assertEquals(listOf(Triple(2, null, null)), service.previousCalls)
         assertEquals(listOf("p1", "p2"), launchDao.previousIds())
     }

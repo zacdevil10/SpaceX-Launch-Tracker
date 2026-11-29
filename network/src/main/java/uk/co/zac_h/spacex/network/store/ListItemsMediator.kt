@@ -5,7 +5,6 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import uk.co.zac_h.spacex.core.database.ListItemEntity
-import uk.co.zac_h.spacex.core.model.ApiResult
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -29,9 +28,13 @@ internal class ListItemsMediator(
         state: PagingState<Int, ListItemEntity>
     ): MediatorResult = when (loadType) {
         LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
-        LoadType.REFRESH -> when (val result = store.refresh(state.config.pageSize)) {
-            is ApiResult.Failure -> MediatorResult.Error(result.exception)
-            else -> MediatorResult.Success(endOfPaginationReached = false)
+        LoadType.REFRESH -> try {
+            store.refresh(state.config.pageSize)
+            MediatorResult.Success(endOfPaginationReached = false)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            MediatorResult.Error(e)
         }
         LoadType.APPEND -> try {
             MediatorResult.Success(endOfPaginationReached = store.loadMore(state.config.pageSize))

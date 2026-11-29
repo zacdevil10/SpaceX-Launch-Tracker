@@ -21,7 +21,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
-| `:core:common` | Android library | Shared screen helpers: filters, `NetworkContent`, date and string utilities |
+| `:core:common` | Android library | Shared screen helpers: filters, `UiState` and `UiStateContent`, date and string utilities |
 | `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
 | `:core:database` | Android library | Room database, entities and DAOs |
 | `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
@@ -52,8 +52,13 @@ exists to stay inside that.
 - Room is the source of truth. Screens observe the database through a repository, and the stores in
   `network/.../store` (`LaunchStore`, `AssetStore`, `ListStore`) refresh it only when it is stale.
 - `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs.
-  A 429 surfaces as `TooManyRequestsException` inside an `ApiResult`. Don't add calls, polling or
-  eager refreshes without accounting for the limit.
+  Don't add calls, polling or eager refreshes without accounting for the limit.
+- Repositories expose plain flows and suspend functions, and a failed fetch throws (a 429 as
+  `TooManyRequestsException`). There is no result wrapper in the data layer. A ViewModel turns
+  that into what its screen shows: `UiState` from `:core:common` (Loading, Success, Error) for a
+  screen that waits for content, built with `uiStateOf { }` or the flow `catch` operator, and
+  drawn by `UiStateContent`. Anything that refreshes outside a ViewModel catches the failure
+  itself.
 - Launch Library DTOs are generated at build time from `network/openapi/launch-library-2.3.0.json`
   into `network/build/`. They are not in git, so a fresh checkout has no `...Dto` classes until
   `:network:generateLaunchLibraryModels` (part of any build) has run. The build first relaxes the
