@@ -1,0 +1,48 @@
+# Overrides on top of detekt's defaults (buildUponDefaultConfig is on). Anything not listed here
+# keeps its default.
+
+complexity:
+  # Composables take their state and callbacks as parameters and lay out a whole screen in one
+  # function, so the limits meant for ordinary functions don't fit them.
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+
+naming:
+  # Composables that emit UI are named like classes.
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  # The application id is uk.co.zac_h.spacex, so every package has an underscore in it.
+  PackageNaming:
+    packagePattern: '[a-z]+(\.[a-z][A-Za-z0-9_]*)*'
+
+style:
+  # Dimensions, weights and alphas are written inline in composables, as in `16.dp`. Theme colours
+  # and sizes are property declarations, which the default already allows.
+  MagicNumber:
+    ignoreAnnotated: ['Composable']
+  # The same limit as max_line_length in .editorconfig.
+  MaxLineLength:
+    maxLineLength: 100
+  # Previews are private functions that only Android Studio calls.
+  UnusedPrivateFunction:
+    ignoreAnnotated:
+      - 'Preview'
+      - 'ComponentPreviews'
+      - 'DevicePreviews'
+      - 'DynamicThemePreviews'
+
+ktlint:
+  # detekt's ktlint rules take their settings from here and do not read .editorconfig, so this
+  # has to agree with it. Android Studio's style means a 100 character line and no trailing commas.
+  code_style: 'android_studio'
+  # Android Studio's default import order, which the code uses: alphabetical, then java, javax
+  # and kotlin, then aliases.
+  ImportOrdering:
+    layout: '*,java.**,javax.**,kotlin.**,^'
+  # Both duplicate a detekt rule configured above, and report every line and file a second time.
+  MaximumLineLength:
+    active: false
+  PackageName:
+    active: false
