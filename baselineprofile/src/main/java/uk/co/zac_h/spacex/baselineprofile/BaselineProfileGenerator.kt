@@ -2,7 +2,6 @@ package uk.co.zac_h.spacex.baselineprofile
 
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.LargeTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -12,7 +11,6 @@ import org.junit.runner.RunWith
  * on install. Run it with `./gradlew :app:generateBaselineProfile`: see docs/BASELINE_PROFILE.md.
  */
 @RunWith(AndroidJUnit4::class)
-@LargeTest
 class BaselineProfileGenerator {
 
     @get:Rule
