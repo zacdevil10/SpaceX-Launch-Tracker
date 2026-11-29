@@ -91,7 +91,8 @@ Other form factors:
 - **Wear OS**: `:wear` is its own APK with the same application id, so Play shows one listing.
   `WearLaunchPublisher` and `UpcomingRefreshWorker` in `:app` keep the watch supplied.
 - **Home screen widget**: `NextLaunchWidget` in `:feature:widget` shows the next launch from Room
-  and makes no network calls. `UpcomingRefreshWorker` refreshes the data every 2 hours while a
+  and never calls Launch Library. Its only request is for the launch's image, its background when
+  there is one, which Coil caches. `UpcomingRefreshWorker` refreshes the data every 2 hours while a
   widget is placed or a watch is connected, and `NextLaunchWidgetUpdater` redraws the widget when
   the stored launch changes or its countdown text is due to. What it shows is decided in plain
   Kotlin (`NextLaunchWidgetState`), with tests.
