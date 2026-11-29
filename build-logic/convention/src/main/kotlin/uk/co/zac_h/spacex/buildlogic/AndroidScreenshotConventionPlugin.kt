@@ -49,7 +49,8 @@ class AndroidScreenshotConventionPlugin : Plugin<Project> {
     }
 
     private companion object {
-        const val ROBOLECTRIC_SDK = 36
+        // Robolectric needs Java 21 to run SDK 35 and later, and CI runs Gradle on JDK 17.
+        const val ROBOLECTRIC_SDK = 34
 
         // Shared by every module with screenshot tests. It lives outside the modules so that CI
         // runs every module's screenshot tests when it changes.
