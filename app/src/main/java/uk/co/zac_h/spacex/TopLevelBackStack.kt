@@ -22,7 +22,7 @@ class TopLevelBackStack<R : Any, T : Any>(
     val startRoute: R,
     private val stacks: Map<R, MutableList<T>>,
     private val currentRoute: MutableState<R>,
-    private val isOverlay: (T) -> Boolean = { false },
+    private val isOverlay: (T) -> Boolean = { false }
 ) {
 
     init {
@@ -67,8 +67,10 @@ class TopLevelBackStack<R : Any, T : Any>(
     private fun closeOverlays() {
         stacks.values.forEach { stack ->
             // A stack's root is never an overlay, so the search starts above it.
-            val overlay = (1..stack.lastIndex).firstOrNull { isOverlay(stack[it]) } ?: return@forEach
-            while (stack.size > overlay) stack.removeAt(stack.lastIndex)
+            val overlay = (1..stack.lastIndex).firstOrNull { isOverlay(stack[it]) }
+            if (overlay != null) {
+                while (stack.size > overlay) stack.removeAt(stack.lastIndex)
+            }
         }
     }
 
