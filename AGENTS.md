@@ -152,6 +152,19 @@ JDK 17. The configuration cache is on.
 ./gradlew :core:model:test                 # Kotlin JVM modules
 ```
 
+Release builds of `:app` and `:wear` are shrunk with R8 (`isMinifyEnabled` and `isShrinkResources`),
+which debug builds never run, so code can work in debug and break in release. To run R8 alone:
+
+```sh
+./gradlew :app:minifyProdReleaseWithR8 :wear:minifyReleaseWithR8
+```
+
+Most libraries ship their own keep rules. Add a rule only for something of ours that is found by
+name or reflection at runtime, and put it where the code lives: a library's `consumer-rules.pro`
+(as `:network` does for its DTOs), or `app/proguard-rules.pro` and `wear/proguard-rules.pro` for
+the apps. `:core:model` and `:core:wearsync` are plain JVM modules and can't carry rules, so
+rules for their classes go in the apps' files.
+
 Every module runs Android lint and detekt, both set up by the convention plugins. To get the exact
 tasks CI would run for a set of files:
 
@@ -202,11 +215,12 @@ time: see `LaunchesViewModelTest`.
   `gradle/libs.versions.toml` builds, uploads to Play internal testing and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
-- CI (`.github/workflows/ci.yml`) runs detekt, assembles, lints and unit tests. On a pull request it only runs
-  the modules the change reaches, worked out by `.github/scripts/affected_tasks.py` from
-  `settings.gradle.kts` and each module's `build.gradle.kts`. A change outside every module (the
-  version catalog, `build-logic/`, `config/detekt/`, `.editorconfig`, root build files, the workflow)
-  runs everything, except the documentation and metadata paths in the script's `IGNORED` list.
+- CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
+  unit tests. On a pull request it only runs the modules the change reaches, worked out by
+  `.github/scripts/affected_tasks.py` from `settings.gradle.kts` and each module's
+  `build.gradle.kts`. A change outside every module (the version catalog, `build-logic/`,
+  `config/detekt/`, `.editorconfig`, root build files, the workflow) runs everything, except the
+  documentation and metadata paths in the script's `IGNORED` list.
 - A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
   (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
   `spacex.kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
