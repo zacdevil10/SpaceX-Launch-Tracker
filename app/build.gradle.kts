@@ -87,6 +87,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
 
     testImplementation(libs.junit)
+    testImplementation(project(":core:testing"))
 
     //Debug tools menu (debug builds only)
     debugImplementation(libs.androidx.compose.hilt.viewmodel)
