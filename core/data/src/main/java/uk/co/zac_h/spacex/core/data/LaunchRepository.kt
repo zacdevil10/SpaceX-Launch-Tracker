@@ -50,9 +50,8 @@ interface LaunchRepository {
 }
 
 /** [LaunchRepository] over the Room cache that [LaunchStore] keeps current. */
-internal class StoreLaunchRepository @Inject constructor(
-    private val launchStore: LaunchStore
-) : LaunchRepository {
+internal class StoreLaunchRepository @Inject constructor(private val launchStore: LaunchStore) :
+    LaunchRepository {
 
     override val upcomingLaunches: Flow<List<Launch>> =
         launchStore.upcomingLaunches.map { launches -> launches.map { it.toLaunch() } }

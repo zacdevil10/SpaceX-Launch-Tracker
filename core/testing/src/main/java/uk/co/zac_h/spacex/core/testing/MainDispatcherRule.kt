@@ -16,9 +16,8 @@ import kotlin.time.TimeSource
  * by the time the call that launched it returns. `runTest` shares this rule's virtual time.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class MainDispatcherRule(
-    val dispatcher: TestDispatcher = UnconfinedTestDispatcher()
-) : TestWatcher() {
+class MainDispatcherRule(val dispatcher: TestDispatcher = UnconfinedTestDispatcher()) :
+    TestWatcher() {
 
     /** Virtual time for a ViewModel that takes a [TimeSource]. It moves only when the test does. */
     val timeSource: TimeSource get() = dispatcher.scheduler.timeSource
