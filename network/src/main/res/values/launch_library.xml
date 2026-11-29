@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Whether release builds call the Launch Library development server, which is not rate
+        limited. Always false in the app people install. The app module turns it on for the two
+        build types the baseline profile journeys and benchmarks run against, because they start
+        the app many times over and would use up the 15 calls an hour production allows.
+    -->
+    <bool name="launch_library_development_server">false</bool>
+</resources>
