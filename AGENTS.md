@@ -129,18 +129,44 @@ JDK 17. The configuration cache is on.
 ./gradlew :app:assembleDevDebug            # phone and TV, dev flavour
 ./gradlew :app:assembleProdDebug
 ./gradlew :wear:assembleDebug
-./gradlew :app:lintDevDebug :wear:lintDebug
+./gradlew :app:lintDevDebug :wear:lintDebug # the apps
+./gradlew :core:data:lintDebug             # Android libraries
+./gradlew :core:model:lint                 # Kotlin JVM modules
+./gradlew detekt                           # every module, or :core:data:detekt for one
 ./gradlew :app:testDevDebugUnitTest        # the app has flavours
 ./gradlew :core:data:testDebugUnitTest     # Android libraries
 ./gradlew :core:model:test                 # Kotlin JVM modules
 ```
 
-Lint runs on the two app modules only. To get the exact tasks CI would run for a set of files:
+Every module runs Android lint and detekt, both set up by the convention plugins. To get the exact
+tasks CI would run for a set of files:
 
 ```sh
 .github/scripts/affected_tasks.py app/src/main/java/uk/co/zac_h/spacex/DeepLinks.kt
 .github/scripts/affected_tasks.py --all
 ```
+
+### Static analysis
+
+- detekt checks code smells and, through its ktlint rules, formatting. It only reports: nothing is
+  auto-corrected. The rules are detekt's defaults plus `config/detekt/detekt.yml`.
+- The formatting style is Android Studio's with a 100 character line and no trailing commas. It is
+  written down twice, because detekt's ktlint rules do not read `.editorconfig`: in
+  `.editorconfig` for the IDE and under `ktlint` in `config/detekt/detekt.yml` for detekt. Change
+  both together.
+- detekt is the 2.0 alpha (`dev.detekt`), the only line that supports this Kotlin version. Its
+  plugin id, rule names and options differ from the 1.x documentation found in most search
+  results. Use only the plain `detekt` and `detektBaseline` tasks: they read the files under `src`
+  without compiling. The plugin also adds a task per variant and source set (`detektDevDebug`,
+  `detektMain`), which CI does not run and the baselines do not cover.
+- Each module's `detekt-baseline.xml` lists the findings that existed when detekt was added. Only
+  new findings fail the build, so fix a new finding rather than adding it to a baseline. When a
+  cleanup removes old findings, shrink the baseline with `./gradlew :core:data:detektBaseline`.
+- Don't reformat a whole file to satisfy the formatting rules: its old findings are in the
+  baseline, and a mass reformat conflicts with open pull requests.
+- Android lint fails on errors and reports warnings. A module with a `lint-baseline.xml` had
+  errors when lint was first run on it. Regenerate one by deleting it and running that module's
+  lint task with `-Dlint.baselines.continue=true`.
 
 Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
 network. There are no instrumented tests. Put logic worth testing in plain Kotlin (mappers, rules,
@@ -155,21 +181,21 @@ formatting, back stack handling) rather than in composables, and add tests besid
   `gradle/libs.versions.toml` builds, uploads to Play internal testing and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
-- CI (`.github/workflows/ci.yml`) assembles, lints and unit tests. On a pull request it only runs
+- CI (`.github/workflows/ci.yml`) runs detekt, assembles, lints and unit tests. On a pull request it only runs
   the modules the change reaches, worked out by `.github/scripts/affected_tasks.py` from
   `settings.gradle.kts` and each module's `build.gradle.kts`. A change outside every module (the
-  version catalog, `build-logic/`, root build files, the workflow) runs everything, except the
-  documentation and metadata paths in the script's `IGNORED` list.
+  version catalog, `build-logic/`, `config/detekt/`, `.editorconfig`, root build files, the workflow)
+  runs everything, except the documentation and metadata paths in the script's `IGNORED` list.
 - A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
   (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
-  `kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
+  `spacex.kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
 - Dependabot opens dependency pull requests against `dev` daily.
 
 ## Conventions
 
-- New modules apply the convention plugins (`spacex.android.library`, `spacex.android.compose`,
-  `spacex.hilt`) instead of configuring Android, Compose or Hilt by hand. SDK levels and every
-  dependency version belong in the version catalog.
+- New modules apply the convention plugins (`spacex.android.library`, `spacex.kotlin.jvm`,
+  `spacex.android.compose`, `spacex.hilt`) instead of configuring Android, Kotlin, Compose or Hilt
+  by hand. SDK levels and every dependency version belong in the version catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
 - R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
   own resources. Reach another module's resource through that module's `R`, with an import alias

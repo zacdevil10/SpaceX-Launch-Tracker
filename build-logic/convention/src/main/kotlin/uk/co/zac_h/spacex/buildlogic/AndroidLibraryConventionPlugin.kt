@@ -15,9 +15,12 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)
+            configureLint(lint)
 
             val consumerRules = file("consumer-rules.pro")
             if (consumerRules.exists()) defaultConfig.consumerProguardFiles(consumerRules)
         }
+
+        configureDetekt()
     }
 }

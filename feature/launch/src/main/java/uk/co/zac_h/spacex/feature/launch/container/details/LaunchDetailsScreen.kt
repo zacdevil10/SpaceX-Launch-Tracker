@@ -42,9 +42,9 @@ import uk.co.zac_h.spacex.core.ui.LaunchContainer
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.component.DynamicAsyncImage
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
-import uk.co.zac_h.spacex.core.ui.R as UiR
 import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
+import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

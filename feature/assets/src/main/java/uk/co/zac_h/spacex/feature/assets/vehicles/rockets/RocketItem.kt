@@ -5,12 +5,12 @@ import uk.co.zac_h.spacex.core.model.RocketFamily
 import uk.co.zac_h.spacex.core.model.RocketType
 import uk.co.zac_h.spacex.core.common.utils.TextResource
 import uk.co.zac_h.spacex.core.common.utils.metricFormat
-import uk.co.zac_h.spacex.core.common.R as CommonR
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.SpecsItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.toEpochMilliUtc
 import kotlin.math.roundToInt
+import uk.co.zac_h.spacex.core.common.R as CommonR
 
 data class RocketItem(
     override val id: Int,
