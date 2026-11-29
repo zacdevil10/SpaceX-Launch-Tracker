@@ -27,12 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Company
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LabelValue
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.settings.R
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @Composable
 fun CompanyScreen(
@@ -86,7 +87,7 @@ fun CompanyDetails(
         Spacer(modifier = Modifier.height(64.dp))
         Image(
             modifier = Modifier.fillMaxWidth(),
-            painter = painterResource(id = R.drawable.ic_spacex_logo),
+            painter = painterResource(id = UiR.drawable.ic_spacex_logo),
             contentDescription = "",
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
         )
@@ -101,7 +102,7 @@ fun CompanyDetails(
             ) {
                 Icon(
                     modifier = Modifier.padding(end = 8.dp),
-                    painter = painterResource(id = R.drawable.ic_baseline_web_24),
+                    painter = painterResource(id = UiR.drawable.ic_baseline_web_24),
                     contentDescription = ""
                 )
                 Text(text = "Website")
@@ -116,7 +117,7 @@ fun CompanyDetails(
             ) {
                 Icon(
                     modifier = Modifier.padding(end = 8.dp),
-                    painter = painterResource(id = R.drawable.ic_wikipedia),
+                    painter = painterResource(id = UiR.drawable.ic_wikipedia),
                     contentDescription = ""
                 )
                 Text(text = "Wikipedia")

@@ -87,3 +87,60 @@ SPACEX_UPLOAD_KEYSTORE_PASSWORD=...
 SPACEX_UPLOAD_KEY_ALIAS=...
 SPACEX_UPLOAD_KEY_PASSWORD=...
 ```
+
+## App links
+
+`https://spacex.zac-h.co.uk/launch/{id}` and `/launches` open in the app (see `DeepLinks.kt`). The
+intent filter in the app manifest has `android:autoVerify="true"`, and on Android 12 and later a
+tapped link only opens the app once Android has verified the site. Until then it opens the browser.
+Launch alerts are not affected, because a notification opens the app directly.
+
+Verification needs this file at `https://spacex.zac-h.co.uk/.well-known/assetlinks.json`, served
+over https with status 200, no redirect, and `Content-Type: application/json`:
+
+```json
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uk.co.zac_h.spacex",
+      "sha256_cert_fingerprints": [
+        "<Play app signing key SHA-256>",
+        "<upload key SHA-256>"
+      ]
+    }
+  }
+]
+```
+
+The fingerprints are public, so the file is safe to publish. Both are in Play Console → Test and
+release → App integrity → App signing:
+
+- The **app signing key** certificate signs what Play delivers, so it covers every Play install.
+- The **upload key** certificate signs the APK attached to GitHub releases, so it covers sideloaded
+  installs.
+
+If either key ever changes, add the new fingerprint to the file and keep the old one while installs
+signed with it are still in use.
+
+To check the file, ask Google what it reads:
+
+```sh
+curl "https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://spacex.zac-h.co.uk&relation=delegate_permission/common.handle_all_urls"
+```
+
+To check a device, after installing the app:
+
+```sh
+adb shell pm verify-app-links --re-verify uk.co.zac_h.spacex
+adb shell pm get-app-links uk.co.zac_h.spacex    # spacex.zac-h.co.uk should say "verified"
+```
+
+Debug builds are signed with a debug key that the file doesn't list, so they never verify. To try
+links in a debug build, approve the domain by hand:
+
+```sh
+adb shell pm set-app-links-user-selection --user cur --package uk.co.zac_h.spacex true spacex.zac-h.co.uk
+adb shell am start -a android.intent.action.VIEW -d "https://spacex.zac-h.co.uk/launches"
+```

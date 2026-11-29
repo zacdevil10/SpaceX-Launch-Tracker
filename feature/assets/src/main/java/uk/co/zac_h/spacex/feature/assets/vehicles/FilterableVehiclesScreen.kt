@@ -31,7 +31,7 @@ import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.ui.FilterRow
 import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
-import uk.co.zac_h.spacex.feature.assets.R
+import uk.co.zac_h.spacex.core.ui.R
 
 /**
  * A list of agency vehicles with a button that opens a filter and sort sheet. The screen for each
