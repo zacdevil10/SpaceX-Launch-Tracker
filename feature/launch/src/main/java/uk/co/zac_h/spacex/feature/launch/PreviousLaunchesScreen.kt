@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -43,6 +44,7 @@ fun PreviousLaunchesScreen(
         onRefresh = onRefresh
     ) {
         NetworkVerticalListContent(
+            modifier = Modifier.testTag(LaunchTestTags.PREVIOUS_LIST),
             result = previous,
             state = listState
         ) {
@@ -57,6 +59,7 @@ fun PreviousLaunchesScreen(
 
                 launch?.let {
                     LaunchContainer(
+                        modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                         patch = launch.missionPatch,
                         missionName = launch.missionName,
                         date = launch.launchDate,
