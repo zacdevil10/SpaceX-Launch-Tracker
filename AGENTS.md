@@ -76,6 +76,8 @@ The phone app uses Navigation 3. The pieces are all in `:app`:
   `ListDetailSceneStrategy`, so the list and its detail sit side by side when there is room.
 - `DeepLinks.kt`: Navigation 3 leaves deep links to the app. `https://spacex.zac-h.co.uk/launch/{id}`
   and `/launches` are parsed into a destination and a back stack. Launch alerts open the first.
+  They are verified app links, so they depend on the `assetlinks.json` the site hosts: see
+  [docs/RELEASING.md](docs/RELEASING.md#app-links).
 
 Layout follows the window width class: a bottom bar when compact, a navigation rail when medium, a
 rail with two panes when expanded. Only the navigation host reads `NavigationType` and
@@ -198,7 +200,10 @@ time: see `LaunchesViewModelTest`.
 - A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
   (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
   `spacex.kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
-- Dependabot opens dependency pull requests against `dev` daily.
+- Dependabot opens pull requests against `dev`: Gradle dependencies daily, and GitHub Actions
+  weekly as one grouped pull request.
+- Workflows pin every action to a full commit SHA with the version in a trailing comment
+  (`uses: actions/checkout@<sha> # v4.4.0`). Never reference an action by tag or branch.
 
 ## Conventions
 
@@ -206,6 +211,12 @@ time: see `LaunchesViewModelTest`.
   `spacex.android.compose`, `spacex.hilt`) instead of configuring Android, Kotlin, Compose or Hilt
   by hand. SDK levels and every dependency version belong in the version catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
+- R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
+  own resources. Reach another module's resource through that module's `R`, with an import alias
+  when a file needs two (`import uk.co.zac_h.spacex.core.ui.R as UiR`). Shared icons live in
+  `:core:ui`.
+- Libraries are not minified, so they have no `proguard-rules.pro`. A library that needs keep rules
+  adds a `consumer-rules.pro` at its root, and the convention plugin picks it up when it exists.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
