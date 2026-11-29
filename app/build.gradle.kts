@@ -1,3 +1,5 @@
+import com.android.build.api.variant.ResValue
+
 plugins {
     alias(libs.plugins.spacex.android.application)
     alias(libs.plugins.spacex.android.compose)
@@ -5,6 +7,7 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -42,6 +45,28 @@ android {
 
     buildFeatures {
         buildConfig = true
+        resValues = true
+    }
+}
+
+baselineProfile {
+    // One profile for both flavours, kept in src/main/generated/baselineProfiles and committed, so
+    // release builds and CI never need a device. See docs/BASELINE_PROFILE.md.
+    mergeIntoMain = true
+}
+
+androidComponents {
+    // The baseline profile plugin adds two copies of the release build type: nonMinifiedRelease,
+    // which the profile is recorded on, and benchmarkRelease, which the benchmarks measure. Both
+    // start the app over and over, so they call the Launch Library development server instead of
+    // spending the 15 calls an hour production allows.
+    onVariants { variant ->
+        if (variant.buildType == "nonMinifiedRelease" || variant.buildType == "benchmarkRelease") {
+            variant.resValues.put(
+                variant.makeResValueKey("bool", "launch_library_development_server"),
+                ResValue("true")
+            )
+        }
     }
 }
 
@@ -85,6 +110,10 @@ dependencies {
     implementation(libs.androidx.navigationevent.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
+
+    // Installs the baseline profile on devices and stores that don't do it themselves
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
 

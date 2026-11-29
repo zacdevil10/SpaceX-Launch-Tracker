@@ -50,6 +50,11 @@ KINDS = (
     ("spacex.android.library", dict(
         app=False, assemble=["assembleDebug"], lint=[], test=["testDebugUnitTest"])),
     ("kotlin.jvm", dict(app=False, assemble=["assemble"], lint=[], test=["test"])),
+    # A device test module, such as the baseline profile journeys. CI has no device to run it on,
+    # so it only checks that it still compiles. The app depends on it for the profile but never
+    # compiles it, hence standalone.
+    ("spacex.android.test", dict(
+        app=False, standalone=True, assemble=["compileNonMinifiedReleaseKotlin"], lint=[], test=[])),
 )
 
 
@@ -137,7 +142,7 @@ def tasks_for(affected, modules):
         # Assembling an app compiles the libraries under it, so a library is only assembled on
         # its own when no app uses it.
         in_an_app = any(modules[m][0]["app"] for m in closure({module}, reverse))
-        if kind["app"] or not in_an_app:
+        if kind["app"] or kind.get("standalone") or not in_an_app:
             out["assemble"] += [f"{module}:{t}" for t in kind["assemble"]]
         out["lint"] += [f"{module}:{t}" for t in kind["lint"]]
         if (ROOT / module_dir(module) / "src" / "test").is_dir():

@@ -36,6 +36,10 @@ gradlePlugin {
             id = libs.plugins.spacex.android.library.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidLibraryConventionPlugin"
         }
+        register("androidTest") {
+            id = libs.plugins.spacex.android.test.get().pluginId
+            implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidTestConventionPlugin"
+        }
         register("androidCompose") {
             id = libs.plugins.spacex.android.compose.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidComposeConventionPlugin"
