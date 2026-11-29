@@ -73,7 +73,12 @@ fun SatelliteListScreen(
     contentPadding: PaddingValues = PaddingValues()
 ) {
     var showCountryPicker by rememberSaveable { mutableStateOf(false) }
-    val selectedCountry = filter.countryCode?.let { code -> state.countries.firstOrNull { it.code == code } }
+    val selectedCountry = filter.countryCode?.let { code ->
+        state.countries.firstOrNull {
+            it.code ==
+                code
+        }
+    }
     val listState = rememberLazyListState()
 
     LazyColumn(
@@ -104,7 +109,10 @@ fun SatelliteListScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     CircularProgressIndicator()
-                    Text(stringResource(R.string.starlink_list_loading), textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.starlink_list_loading),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -166,7 +174,10 @@ private fun Filters(
             trailingIcon = {
                 if (filter.query.isNotEmpty()) {
                     IconButton(onClick = { onQuery("") }) {
-                        Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.starlink_clear_search))
+                        Icon(
+                            Icons.Default.Clear,
+                            contentDescription = stringResource(R.string.starlink_clear_search)
+                        )
                     }
                 }
             }
@@ -180,7 +191,9 @@ private fun Filters(
                 onClick = onPickCountry,
                 label = {
                     Text(
-                        countryName?.let { stringResource(R.string.starlink_filter_country_selected, it) }
+                        countryName?.let {
+                            stringResource(R.string.starlink_filter_country_selected, it)
+                        }
                             ?: stringResource(R.string.starlink_filter_country)
                     )
                 },
@@ -198,13 +211,19 @@ private fun Filters(
         if (!isLoading) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.starlink_list_count, "%,d".format(shown), "%,d".format(total)),
+                    text = stringResource(
+                        R.string.starlink_list_count,
+                        "%,d".format(shown),
+                        "%,d".format(total)
+                    ),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (filter.isActive) {
-                    TextButton(onClick = onClearFilters) { Text(stringResource(R.string.starlink_filter_clear)) }
+                    TextButton(onClick = onClearFilters) {
+                        Text(stringResource(R.string.starlink_filter_clear))
+                    }
                 }
             }
         }
@@ -233,7 +252,12 @@ private fun SatelliteListItem(
                         text = listOf(
                             stringResource(R.string.starlink_norad_id, row.noradId),
                             row.shell.label,
-                            row.fix?.let { stringResource(R.string.starlink_altitude_value, it.position.altitudeKm) }
+                            row.fix?.let {
+                                stringResource(
+                                    R.string.starlink_altitude_value,
+                                    it.position.altitudeKm
+                                )
+                            }
                         ).filterNotNull().joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -241,14 +265,23 @@ private fun SatelliteListItem(
                     Text(
                         text = when {
                             row.fix == null -> stringResource(R.string.starlink_no_position)
-                            row.countryName != null -> stringResource(R.string.starlink_over_country, row.countryName)
+
+                            row.countryName != null -> stringResource(
+                                R.string.starlink_over_country,
+                                row.countryName
+                            )
+
                             else -> stringResource(R.string.starlink_over_sea)
                         },
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
                 Icon(
-                    imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    imageVector = if (expanded) {
+                        Icons.Default.KeyboardArrowUp
+                    } else {
+                        Icons.Default.KeyboardArrowDown
+                    },
                     contentDescription = null
                 )
             }
@@ -266,13 +299,19 @@ private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Uni
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (details == null) {
-            Box(modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
             return@Column
         }
         details.fix?.let { SatelliteStats(it) }
-        Row(modifier = Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Stat(
                 label = stringResource(R.string.starlink_inclination),
                 value = stringResource(R.string.starlink_inclination_value, details.inclination)
@@ -283,7 +322,11 @@ private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Uni
             )
             Stat(
                 label = stringResource(R.string.starlink_perigee_apogee),
-                value = stringResource(R.string.starlink_perigee_apogee_value, details.lowestKm, details.highestKm)
+                value = stringResource(
+                    R.string.starlink_perigee_apogee_value,
+                    details.lowestKm,
+                    details.highestKm
+                )
             )
         }
         Stat(
@@ -297,8 +340,12 @@ private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Uni
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             GroundTrackMap(track = details.groundTrack, modifier = Modifier.fillMaxWidth())
             Text(
-                // The Earth turns 360° in a sidereal day, so each orbit's track lands this far west.
-                text = stringResource(R.string.starlink_ground_track, details.shape.periodMinutes * 360 / SIDEREAL_DAY_MINUTES),
+                // The Earth turns 360° in a sidereal day, so each orbit's track lands this far
+                // west.
+                text = stringResource(
+                    R.string.starlink_ground_track,
+                    details.shape.periodMinutes * 360 / SIDEREAL_DAY_MINUTES
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -358,7 +405,9 @@ private fun CountryPicker(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.starlink_cancel)) } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.starlink_cancel)) }
+        }
     )
 }
 
@@ -375,13 +424,23 @@ private fun CountryRow(name: String, count: Int?, selected: Boolean, onClick: ()
             text = name,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
         )
         if (count != null) {
             Text(
                 text = stringResource(R.string.starlink_country_count, count),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (count > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (count >
+                    0
+                ) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
             )
         }
     }

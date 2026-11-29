@@ -32,7 +32,13 @@ class GroundTrackTest {
     fun `ground track spans the requested window and stays within the inclination`() {
         val constellation = Constellation(listOf(Satellite(1, "TEST", elements)))
         val now = elements.epochMillis + 3_600_000L
-        val track = constellation.groundTrack(0, now, minutesBefore = 10.0, minutesAfter = 20.0, stepMinutes = 0.5)
+        val track = constellation.groundTrack(
+            0,
+            now,
+            minutesBefore = 10.0,
+            minutesAfter = 20.0,
+            stepMinutes = 0.5
+        )
 
         assertEquals(61, track.size)
         assertEquals(-10.0, track.first().minutesFromNow, 1e-9)

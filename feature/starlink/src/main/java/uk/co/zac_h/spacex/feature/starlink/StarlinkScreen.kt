@@ -66,18 +66,6 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-/** How [StarlinkScreen] lays itself out. */
-enum class StarlinkLayout {
-    /** The globe or the list, with a toggle between them. */
-    Standard,
-
-    /**
-     * Just the list, with the header, speed controls and selected satellite above it, for when the
-     * globe is drawn somewhere else, such as in 3D beside this panel on Android XR.
-     */
-    ListOnly
-}
-
 /**
  * An interactive globe with every Starlink satellite where it is right now.
  *
@@ -95,8 +83,18 @@ fun StarlinkScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         when {
-            layout == StarlinkLayout.ListOnly -> ListOnlyMode(viewModel = viewModel, uiState = uiState, action = action)
-            mode == StarlinkMode.Globe -> GlobeMode(viewModel = viewModel, uiState = uiState, action = action)
+            layout == StarlinkLayout.ListOnly -> ListOnlyMode(
+                viewModel = viewModel,
+                uiState = uiState,
+                action = action
+            )
+
+            mode == StarlinkMode.Globe -> GlobeMode(
+                viewModel = viewModel,
+                uiState = uiState,
+                action = action
+            )
+
             uiState.satelliteCount > 0 -> ListMode(viewModel = viewModel, action = action)
         }
 
@@ -111,7 +109,11 @@ fun StarlinkScreen(
 }
 
 @Composable
-private fun GlobeMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState, action: (@Composable () -> Unit)?) {
+private fun GlobeMode(
+    viewModel: StarlinkViewModel,
+    uiState: StarlinkUiState,
+    action: (@Composable () -> Unit)?
+) {
     val tapRadius = with(LocalDensity.current) { 24.dp.toPx() }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -128,7 +130,10 @@ private fun GlobeMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState, ac
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 ModeToggle(mode = StarlinkMode.Globe, onMode = viewModel::setMode)
                 action?.invoke()
             }
@@ -174,13 +179,20 @@ private fun ListMode(viewModel: StarlinkViewModel, action: (@Composable () -> Un
 }
 
 @Composable
-private fun ListOnlyMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState, action: (@Composable () -> Unit)?) {
+private fun ListOnlyMode(
+    viewModel: StarlinkViewModel,
+    uiState: StarlinkUiState,
+    action: (@Composable () -> Unit)?
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 StarlinkHeader(
                     modifier = Modifier.weight(1f),
                     uiState = uiState,
@@ -197,7 +209,9 @@ private fun ListOnlyMode(viewModel: StarlinkViewModel, uiState: StarlinkUiState,
             )
             SelectedSatellite(frames = viewModel.frames, onClose = viewModel::clearSelection)
         }
-        if (uiState.satelliteCount > 0) SatelliteList(viewModel = viewModel, modifier = Modifier.weight(1f))
+        if (uiState.satelliteCount > 0) {
+            SatelliteList(viewModel = viewModel, modifier = Modifier.weight(1f))
+        }
     }
 }
 
@@ -226,7 +240,11 @@ private fun SatelliteList(viewModel: StarlinkViewModel, modifier: Modifier) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ModeToggle(mode: StarlinkMode, onMode: (StarlinkMode) -> Unit, modifier: Modifier = Modifier) {
+private fun ModeToggle(
+    mode: StarlinkMode,
+    onMode: (StarlinkMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val labels = mapOf(
         StarlinkMode.Globe to stringResource(R.string.starlink_mode_globe),
         StarlinkMode.List to stringResource(R.string.starlink_mode_list)
@@ -238,7 +256,9 @@ private fun ModeToggle(mode: StarlinkMode, onMode: (StarlinkMode) -> Unit, modif
                 onClick = { onMode(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, StarlinkMode.entries.size),
                 colors = SegmentedButtonDefaults.colors(
-                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f)
+                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(
+                        alpha = 0.85f
+                    )
                 )
             ) {
                 Text(labels.getValue(option))
@@ -332,7 +352,10 @@ private fun StarlinkHeader(
 
     OverlaySurface(modifier = modifier) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text(text = stringResource(R.string.starlink_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.starlink_title),
+                style = MaterialTheme.typography.titleMedium
+            )
             if (uiState.satelliteCount > 0) {
                 Text(
                     text = pluralStringResource(
@@ -345,7 +368,10 @@ private fun StarlinkHeader(
             }
             simulatedSecond?.let { seconds ->
                 Text(
-                    text = stringResource(R.string.starlink_simulated_time, TIME_FORMAT.format(Instant.ofEpochSecond(seconds))),
+                    text = stringResource(
+                        R.string.starlink_simulated_time,
+                        TIME_FORMAT.format(Instant.ofEpochSecond(seconds))
+                    ),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -357,7 +383,9 @@ private fun StarlinkHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                error != null && uiState.satelliteCount > 0 -> Row(verticalAlignment = Alignment.CenterVertically) {
+                error != null && uiState.satelliteCount > 0 -> Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = stringResource(R.string.starlink_update_failed),
                         style = MaterialTheme.typography.bodySmall,
@@ -370,7 +398,9 @@ private fun StarlinkHeader(
                     text = stringResource(
                         R.string.starlink_updated,
                         DateUtils.getRelativeTimeSpanString(
-                            uiState.fetchedAt, now.coerceAtLeast(uiState.fetchedAt), DateUtils.MINUTE_IN_MILLIS
+                            uiState.fetchedAt,
+                            now.coerceAtLeast(uiState.fetchedAt),
+                            DateUtils.MINUTE_IN_MILLIS
                         )
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -397,7 +427,10 @@ private fun SelectedSatellite(frames: StateFlow<SatelliteFrame?>, onClose: () ->
                     )
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.starlink_close))
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = stringResource(R.string.starlink_close)
+                    )
                 }
             }
             Spacer(modifier = Modifier.size(8.dp))
@@ -408,7 +441,10 @@ private fun SelectedSatellite(frames: StateFlow<SatelliteFrame?>, onClose: () ->
 
 @Composable
 internal fun SatelliteStats(fix: SatelliteFix) {
-    Row(modifier = Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         Stat(
             label = stringResource(R.string.starlink_altitude),
             value = stringResource(R.string.starlink_altitude_value, fix.position.altitudeKm)
@@ -419,7 +455,11 @@ internal fun SatelliteStats(fix: SatelliteFix) {
         )
         Stat(
             label = stringResource(R.string.starlink_position),
-            value = stringResource(R.string.starlink_position_value, fix.position.latitude, fix.position.longitude)
+            value = stringResource(
+                R.string.starlink_position_value,
+                fix.position.latitude,
+                fix.position.longitude
+            )
         )
     }
 }
@@ -427,7 +467,11 @@ internal fun SatelliteStats(fix: SatelliteFix) {
 @Composable
 internal fun Stat(label: String, value: String) {
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(text = value, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -467,7 +511,8 @@ private fun EmptyState(modifier: Modifier, refresh: ApiResult<Unit>, onRetry: ()
         ) {
             val error = (refresh as? ApiResult.Failure)?.exception
             if (error is CelestrakRateLimitedException) {
-                // Retrying early can't work and CelesTrak blocks IPs that keep asking, so no button.
+                // Retrying early can't work and CelesTrak blocks IPs that keep asking, so there
+                // is no button.
                 Text(stringResource(R.string.starlink_load_failed))
                 Text(text = rateLimitedText(error), style = MaterialTheme.typography.bodyMedium)
             } else if (error != null) {

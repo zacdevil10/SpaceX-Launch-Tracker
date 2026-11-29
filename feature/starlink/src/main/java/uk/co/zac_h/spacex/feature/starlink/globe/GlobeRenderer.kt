@@ -10,12 +10,12 @@ import android.opengl.GLES20.GL_COMPILE_STATUS
 import android.opengl.GLES20.GL_CULL_FACE
 import android.opengl.GLES20.GL_DEPTH_BUFFER_BIT
 import android.opengl.GLES20.GL_DEPTH_TEST
-import android.opengl.GLES20.GL_LEQUAL
-import android.opengl.GLES20.GL_LESS
 import android.opengl.GLES20.GL_DYNAMIC_DRAW
 import android.opengl.GLES20.GL_ELEMENT_ARRAY_BUFFER
 import android.opengl.GLES20.GL_FLOAT
 import android.opengl.GLES20.GL_FRAGMENT_SHADER
+import android.opengl.GLES20.GL_LEQUAL
+import android.opengl.GLES20.GL_LESS
 import android.opengl.GLES20.GL_LINEAR
 import android.opengl.GLES20.GL_LINEAR_MIPMAP_LINEAR
 import android.opengl.GLES20.GL_LINE_STRIP
@@ -184,7 +184,6 @@ class GlobeRenderer(
         glDisable(GL_BLEND)
     }
 
-
     private fun drawEarth(matrix: FloatArray, sun: FloatArray) {
         glEnable(GL_CULL_FACE)
         glUseProgram(earthProgram)
@@ -230,7 +229,9 @@ class GlobeRenderer(
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     }
 
-    /** A UV sphere whose texture coordinates match an equirectangular map with 0° in the middle. */
+    /**
+     * A UV sphere whose texture coordinates match an equirectangular map with 0° in the middle.
+     */
     private fun createEarth() {
         val vertices = FloatArray((STACKS + 1) * (SLICES + 1) * 5)
         var v = 0
@@ -267,7 +268,12 @@ class GlobeRenderer(
         earthVertices = buffers[0]
         earthIndices = buffers[1]
         glBindBuffer(GL_ARRAY_BUFFER, earthVertices)
-        glBufferData(GL_ARRAY_BUFFER, vertices.size * FLOAT_BYTES, floatBuffer(vertices), GL_STATIC_DRAW)
+        glBufferData(
+            GL_ARRAY_BUFFER,
+            vertices.size * FLOAT_BYTES,
+            floatBuffer(vertices),
+            GL_STATIC_DRAW
+        )
         glBindBuffer(GL_ARRAY_BUFFER, 0)
         val indexBuffer: ShortBuffer = ByteBuffer.allocateDirect(indices.size * 2)
             .order(ByteOrder.nativeOrder()).asShortBuffer().put(indices).apply { position(0) }
@@ -284,7 +290,11 @@ class GlobeRenderer(
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
-        val bitmap = BitmapFactory.decodeResource(resources, earthTexture, BitmapFactory.Options().apply { inScaled = false })
+        val bitmap = BitmapFactory.decodeResource(
+            resources,
+            earthTexture,
+            BitmapFactory.Options().apply { inScaled = false }
+        )
         GLUtils.texImage2D(GL_TEXTURE_2D, 0, bitmap, 0)
         bitmap.recycle()
         glGenerateMipmap(GL_TEXTURE_2D)

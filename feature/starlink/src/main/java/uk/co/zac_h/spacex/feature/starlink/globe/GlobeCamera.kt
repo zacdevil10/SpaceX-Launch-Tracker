@@ -16,8 +16,10 @@ class GlobeCamera {
 
     @Volatile var longitude = 0f
         private set
+
     @Volatile var latitude = Math.toRadians(25.0).toFloat()
         private set
+
     @Volatile var distance = 3.2f
         private set
 
@@ -55,7 +57,7 @@ class GlobeCamera {
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], 0f, 0f, 0f, 0f, 1f, 0f)
         val projection = FloatArray(16)
         val aspect = if (height == 0) 1f else width.toFloat() / height
-        Matrix.perspectiveM(projection, 0, FIELD_OF_VIEW, aspect, 0.02f, 50f)
+        Matrix.perspectiveM(projection, 0, FIELD_OF_VIEW, aspect, NEAR_PLANE, FAR_PLANE)
         val viewProjection = FloatArray(16)
         Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0)
         return viewProjection
@@ -65,7 +67,14 @@ class GlobeCamera {
      * The index of the satellite drawn nearest to the tap at [x], [y] (pixels) within
      * [radiusPx], ignoring satellites hidden behind the Earth, or -1 if there is none.
      */
-    fun pick(x: Float, y: Float, width: Int, height: Int, positions: FloatArray, radiusPx: Float): Int {
+    fun pick(
+        x: Float,
+        y: Float,
+        width: Int,
+        height: Int,
+        positions: FloatArray,
+        radiusPx: Float
+    ): Int {
         if (width == 0 || height == 0) return -1
         val matrix = viewProjection(width, height)
         val eye = eye()
@@ -78,7 +87,10 @@ class GlobeCamera {
             val py = positions[i * 3 + 1]
             val pz = positions[i * 3 + 2]
             if (px == 0f && py == 0f && pz == 0f) continue
-            point[0] = px; point[1] = py; point[2] = pz; point[3] = 1f
+            point[0] = px
+            point[1] = py
+            point[2] = pz
+            point[3] = 1f
             Matrix.multiplyMV(clip, 0, matrix, 0, point, 0)
             if (clip[3] <= 0f) continue
             val sx = (clip[0] / clip[3] + 1f) * 0.5f * width
@@ -94,6 +106,8 @@ class GlobeCamera {
 
     companion object {
         const val FIELD_OF_VIEW = 45f
+        private const val NEAR_PLANE = 0.02f
+        private const val FAR_PLANE = 50f
         const val MIN_DISTANCE = 1.35f
         const val MAX_DISTANCE = 12f
         private val MAX_LATITUDE = Math.toRadians(85.0).toFloat()

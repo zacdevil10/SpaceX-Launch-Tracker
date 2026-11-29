@@ -18,6 +18,9 @@ import kotlin.math.sqrt
 /** Earth radius used to scale the scene: the globe is drawn as a unit sphere. */
 const val SCENE_EARTH_RADIUS_KM = Sgp4.RADIUS_EARTH_KM
 
+/** Rounds of refining latitude and height in [ecefToGeodetic], plenty to converge in orbit. */
+private const val GEODETIC_ITERATIONS = 5
+
 /**
  * Writes the scene position (Earth radii) of TEME position [x], [y], [z] (km) into [out] at
  * [offset], for Greenwich sidereal angle with cosine [cosGmst] and sine [sinGmst].
@@ -49,7 +52,7 @@ fun ecefToGeodetic(x: Double, y: Double, z: Double): Geodetic {
     val p = sqrt(x * x + y * y)
     var lat = atan2(z, p * (1.0 - e2))
     var height = 0.0
-    repeat(5) {
+    repeat(GEODETIC_ITERATIONS) {
         val sinLat = sin(lat)
         val n = a / sqrt(1.0 - e2 * sinLat * sinLat)
         height = p / cos(lat) - n
@@ -74,6 +77,14 @@ fun sunDirectionScene(epochMillis: Long): FloatArray {
     val z = sin(obliquity) * sin(eclipticLongitude)
     val gmst = greenwichSiderealTime(epochMillis)
     val out = FloatArray(3)
-    temeToScene(x * SCENE_EARTH_RADIUS_KM, y * SCENE_EARTH_RADIUS_KM, z * SCENE_EARTH_RADIUS_KM, cos(gmst), sin(gmst), out, 0)
+    temeToScene(
+        x * SCENE_EARTH_RADIUS_KM,
+        y * SCENE_EARTH_RADIUS_KM,
+        z * SCENE_EARTH_RADIUS_KM,
+        cos(gmst),
+        sin(gmst),
+        out,
+        0
+    )
     return out
 }

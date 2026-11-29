@@ -18,9 +18,13 @@ class FramesTest {
     fun `scene frame has the north pole up and 90 east towards minus z`() {
         val out = FloatArray(3)
         temeToScene(0.0, 0.0, SCENE_EARTH_RADIUS_KM, 1.0, 0.0, out, 0)
-        assertEquals(0f, out[0], 1e-6f); assertEquals(1f, out[1], 1e-6f); assertEquals(0f, out[2], 1e-6f)
+        assertEquals(0f, out[0], 1e-6f)
+        assertEquals(1f, out[1], 1e-6f)
+        assertEquals(0f, out[2], 1e-6f)
         temeToScene(0.0, SCENE_EARTH_RADIUS_KM, 0.0, 1.0, 0.0, out, 0)
-        assertEquals(0f, out[0], 1e-6f); assertEquals(0f, out[1], 1e-6f); assertEquals(-1f, out[2], 1e-6f)
+        assertEquals(0f, out[0], 1e-6f)
+        assertEquals(0f, out[1], 1e-6f)
+        assertEquals(-1f, out[2], 1e-6f)
     }
 
     @Test
@@ -28,7 +32,8 @@ class FramesTest {
         // After a quarter turn of the Earth, a point fixed in space sits over 90 degrees west.
         val out = FloatArray(3)
         temeToScene(SCENE_EARTH_RADIUS_KM, 0.0, 0.0, 0.0, 1.0, out, 0)
-        assertEquals(0f, out[0], 1e-6f); assertEquals(1f, out[2], 1e-6f)
+        assertEquals(0f, out[0], 1e-6f)
+        assertEquals(1f, out[2], 1e-6f)
     }
 
     @Test

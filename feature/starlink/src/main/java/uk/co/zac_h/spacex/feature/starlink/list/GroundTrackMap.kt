@@ -61,7 +61,8 @@ private fun DrawScope.drawTrack(points: List<TrackPoint>, color: Color, stroke: 
         val previous = points.getOrNull(index - 1)
         when {
             previous == null -> path.moveTo(offset.x, offset.y)
-            abs(point.longitude - previous.longitude) > 180 -> {
+
+            abs(point.longitude - previous.longitude) > HALF_TURN_DEGREES -> {
                 // Crossing the antimeridian: run the line to the map's edge, then carry on from
                 // the opposite edge, rather than drawing it back across the whole map.
                 val eastward = point.longitude < previous.longitude
@@ -75,6 +76,7 @@ private fun DrawScope.drawTrack(points: List<TrackPoint>, color: Color, stroke: 
                 path.moveTo(entry.x, entry.y)
                 path.lineTo(offset.x, offset.y)
             }
+
             else -> path.lineTo(offset.x, offset.y)
         }
     }
@@ -85,6 +87,8 @@ internal fun DrawScope.project(point: TrackPoint): Offset = Offset(
     x = ((point.longitude + 180) / 360 * size.width).toFloat(),
     y = ((90 - point.latitude) / 180 * size.height).toFloat()
 )
+
+private const val HALF_TURN_DEGREES = 180
 
 private val PAST_COLOR = Color(0x99FFFFFF)
 private val FUTURE_COLOR = Color(0xFFFF9800)

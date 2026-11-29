@@ -17,7 +17,7 @@ data class SimulationClock(
 
     /** True when simulated time matches real time. */
     fun isLive(realMillis: Long): Boolean =
-        speed == 1 && kotlin.math.abs(timeAt(realMillis) - realMillis) < 1_000
+        speed == 1 && kotlin.math.abs(timeAt(realMillis) - realMillis) < LIVE_TOLERANCE_MILLIS
 
     /**
      * How often to work out new positions. In real time a satellite moves about 4 km in half a
@@ -27,6 +27,9 @@ data class SimulationClock(
 
     companion object {
         val SPEEDS = listOf(1, 60, 600)
+
+        /** How far from real time the clock can be and still count as live. */
+        private const val LIVE_TOLERANCE_MILLIS = 1_000
 
         fun live(realMillis: Long) = SimulationClock(realMillis, realMillis)
     }

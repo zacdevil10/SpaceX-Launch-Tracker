@@ -30,7 +30,8 @@ data class TrackPoint(
  */
 class Constellation(val satellites: List<Satellite>) {
 
-    private val propagators: List<Sgp4?> = satellites.map { runCatching { Sgp4(it.elements) }.getOrNull() }
+    private val propagators: List<Sgp4?> =
+        satellites.map { runCatching { Sgp4(it.elements) }.getOrNull() }
 
     private val indexById: Map<Int, Int> =
         satellites.withIndex().associate { (index, satellite) -> satellite.noradId to index }
@@ -111,18 +112,29 @@ class Constellation(val satellites: List<Satellite>) {
         val points = mutableListOf<TrackPoint>()
         var offset = -minutesBefore
         while (offset <= minutesAfter + 1e-9) {
-            val time = timeMillis + (offset * 60_000).toLong()
+            val time = timeMillis + (offset * MILLIS_PER_MINUTE).toLong()
             if (sgp4.propagate(minutesSince(sgp4, time), state)) {
                 val gmst = greenwichSiderealTime(time)
                 val position = temeToGeodetic(state, cos(gmst), sin(gmst))
-                points += TrackPoint(position.latitude, position.longitude, position.altitudeKm, offset)
+                points += TrackPoint(
+                    position.latitude,
+                    position.longitude,
+                    position.altitudeKm,
+                    offset
+                )
             }
             offset += stepMinutes
         }
         return points
     }
 
-    private fun fix(index: Int, timeMillis: Long, cosGmst: Double, sinGmst: Double, state: DoubleArray): SatelliteFix? {
+    private fun fix(
+        index: Int,
+        timeMillis: Long,
+        cosGmst: Double,
+        sinGmst: Double,
+        state: DoubleArray
+    ): SatelliteFix? {
         val sgp4 = propagators[index] ?: return null
         if (!sgp4.propagate(minutesSince(sgp4, timeMillis), state)) return null
         val satellite = satellites[index]
@@ -140,5 +152,8 @@ class Constellation(val satellites: List<Satellite>) {
         return ecefToGeodetic(ecefX, ecefY, state[2])
     }
 
-    private fun minutesSince(sgp4: Sgp4, timeMillis: Long) = (timeMillis - sgp4.epochMillis) / 60_000.0
+    private fun minutesSince(sgp4: Sgp4, timeMillis: Long) =
+        (timeMillis - sgp4.epochMillis) / MILLIS_PER_MINUTE
 }
+
+private const val MILLIS_PER_MINUTE = 60_000.0

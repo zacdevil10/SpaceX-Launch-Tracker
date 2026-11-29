@@ -57,7 +57,9 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
     private var dragStartRay = 0f
     private var dragged = false
 
-    /** Called with the index of the satellite tapped, or -1 for a tap on the Earth or empty space. */
+    /**
+     * Called with the index of the satellite tapped, or -1 for a tap on the Earth or empty space.
+     */
     var onPick: (Int) -> Unit = {}
 
     private val input = InteractableComponent.create(session, ::onInput)
@@ -157,7 +159,9 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
 
     private fun setYaw(degrees: Float) {
         yaw = degrees
-        pivot.setPose(pivot.getPose().copy(rotation = Quaternion.fromAxisAngle(Vector3.Up, degrees)))
+        pivot.setPose(
+            pivot.getPose().copy(rotation = Quaternion.fromAxisAngle(Vector3.Up, degrees))
+        )
     }
 
     /**

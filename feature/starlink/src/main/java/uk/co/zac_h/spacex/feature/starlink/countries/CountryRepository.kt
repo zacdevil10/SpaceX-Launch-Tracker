@@ -12,9 +12,7 @@ import javax.inject.Singleton
 
 /** Loads the bundled country borders once, the first time they're needed. */
 @Singleton
-class CountryRepository @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
+class CountryRepository @Inject constructor(@ApplicationContext private val context: Context) {
     private val mutex = Mutex()
     private var lookup: CountryLookup? = null
 

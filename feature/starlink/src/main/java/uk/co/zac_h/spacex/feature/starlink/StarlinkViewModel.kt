@@ -84,8 +84,8 @@ class StarlinkViewModel @Inject constructor(
     private val _globeFocus = MutableSharedFlow<Double>(extraBufferCapacity = 1)
 
     /**
-     * Longitudes for a globe drawn elsewhere, such as the 3D one on Android XR, to turn towards when
-     * a satellite is picked from the list. The phone globe turns its [camera] instead.
+     * Longitudes for a globe drawn elsewhere, such as the 3D one on Android XR, to turn towards
+     * when a satellite is picked from the list. The phone globe turns its [camera] instead.
      */
     val globeFocus: SharedFlow<Double> = _globeFocus
 
@@ -120,12 +120,31 @@ class StarlinkViewModel @Inject constructor(
                     val shells = constellation.satellites.map { it.shell() }
                     while (true) {
                         val fixes = constellation.fixes(simulation.timeAt(clock.now()))
-                        emit(constellation.satellites.mapIndexed { index, satellite ->
-                            val fix = fixes[index]
-                            val country = fix?.let { lookup.countryAt(it.position.latitude, it.position.longitude) }
-                            SatelliteRow(satellite.noradId, satellite.name, shells[index], fix, country?.code, country?.name)
-                        })
-                        delay(if (simulation.speed == 1) LIST_INTERVAL_MILLIS else LIST_INTERVAL_FAST_MILLIS)
+                        emit(
+                            constellation.satellites.mapIndexed { index, satellite ->
+                                val fix = fixes[index]
+                                val country = fix?.let {
+                                    lookup.countryAt(it.position.latitude, it.position.longitude)
+                                }
+                                SatelliteRow(
+                                    satellite.noradId,
+                                    satellite.name,
+                                    shells[index],
+                                    fix,
+                                    country?.code,
+                                    country?.name
+                                )
+                            }
+                        )
+                        delay(
+                            if (simulation.speed ==
+                                1
+                            ) {
+                                LIST_INTERVAL_MILLIS
+                            } else {
+                                LIST_INTERVAL_FAST_MILLIS
+                            }
+                        )
                     }
                 }
             }
@@ -136,7 +155,11 @@ class StarlinkViewModel @Inject constructor(
         emit(countries.lookup().countries.map { it.code to it.name }.distinctBy { it.first })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val listState: StateFlow<SatelliteListState> = combine(rows, _filter, allCountries) { rows, filter, countries ->
+    val listState: StateFlow<SatelliteListState> = combine(
+        rows,
+        _filter,
+        allCountries
+    ) { rows, filter, countries ->
         if (rows == null) {
             SatelliteListState(isLoading = true)
         } else {
@@ -157,34 +180,49 @@ class StarlinkViewModel @Inject constructor(
         combine(constellation.filterNotNull(), _expandedId, simulation, ::Triple)
             .flatMapLatest { (constellation, expandedId, simulation) ->
                 val index = expandedId?.let(constellation::indexOf) ?: -1
-                if (index < 0) flowOf(null) else flow<SatelliteDetails?> {
-                    val satellite = constellation.satellites[index]
-                    val shape = satellite.elements.shape()
-                    while (true) {
-                        val now = simulation.timeAt(clock.now())
-                        val track = constellation.groundTrack(
-                            index,
-                            now,
-                            minutesBefore = shape.periodMinutes / 2,
-                            minutesAfter = shape.periodMinutes / 2
-                        )
-                        // The track is exactly one orbit, measured on the same oblate Earth as the
-                        // altitude shown, so the current altitude always sits between the two.
-                        val nextOrbit = track
-                        emit(
-                            SatelliteDetails(
-                                noradId = satellite.noradId,
-                                fix = constellation.fix(index, now),
-                                shape = shape,
-                                inclination = satellite.elements.inclination,
-                                elementsEpochMillis = satellite.elements.epochMillis,
-                                timeMillis = now,
-                                lowestKm = nextOrbit.minOfOrNull { it.altitudeKm } ?: shape.perigeeKm,
-                                highestKm = nextOrbit.maxOfOrNull { it.altitudeKm } ?: shape.apogeeKm,
-                                groundTrack = track
+                if (index < 0) {
+                    flowOf(null)
+                } else {
+                    flow<SatelliteDetails?> {
+                        val satellite = constellation.satellites[index]
+                        val shape = satellite.elements.shape()
+                        while (true) {
+                            val now = simulation.timeAt(clock.now())
+                            val track = constellation.groundTrack(
+                                index,
+                                now,
+                                minutesBefore = shape.periodMinutes / 2,
+                                minutesAfter = shape.periodMinutes / 2
                             )
-                        )
-                        delay(if (simulation.speed == 1) DETAILS_INTERVAL_MILLIS else LIST_INTERVAL_FAST_MILLIS)
+                            // The track is exactly one orbit, measured on the same oblate Earth
+                            // as the altitude shown, so the current altitude always sits between
+                            // the two.
+                            val nextOrbit = track
+                            emit(
+                                SatelliteDetails(
+                                    noradId = satellite.noradId,
+                                    fix = constellation.fix(index, now),
+                                    shape = shape,
+                                    inclination = satellite.elements.inclination,
+                                    elementsEpochMillis = satellite.elements.epochMillis,
+                                    timeMillis = now,
+                                    lowestKm =
+                                        nextOrbit.minOfOrNull { it.altitudeKm } ?: shape.perigeeKm,
+                                    highestKm =
+                                        nextOrbit.maxOfOrNull { it.altitudeKm } ?: shape.apogeeKm,
+                                    groundTrack = track
+                                )
+                            )
+                            delay(
+                                if (simulation.speed ==
+                                    1
+                                ) {
+                                    DETAILS_INTERVAL_MILLIS
+                                } else {
+                                    LIST_INTERVAL_FAST_MILLIS
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -214,7 +252,9 @@ class StarlinkViewModel @Inject constructor(
         viewModelScope.launch {
             refreshState.value = ApiResult.Pending
             val result = store.refresh(force)
-            if (result is ApiResult.Failure) Log.w(TAG, "Couldn't refresh Starlink orbits", result.exception)
+            if (result is ApiResult.Failure) {
+                Log.w(TAG, "Couldn't refresh Starlink orbits", result.exception)
+            }
             refreshState.value = result
         }
     }
@@ -253,7 +293,11 @@ class StarlinkViewModel @Inject constructor(
     }
 
     fun toggleShell(shell: Shell) {
-        _filter.update { it.copy(shells = if (shell in it.shells) it.shells - shell else it.shells + shell) }
+        _filter.update {
+            it.copy(
+                shells = if (shell in it.shells) it.shells - shell else it.shells + shell
+            )
+        }
     }
 
     fun setCountry(code: String?) {

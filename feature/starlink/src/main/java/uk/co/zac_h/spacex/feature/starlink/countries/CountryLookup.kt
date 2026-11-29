@@ -22,7 +22,11 @@ class Polygon(internal val rings: List<DoubleArray>) {
 
     /** Even-odd ray casting over every ring, so points inside a hole are outside. */
     fun contains(latitude: Double, longitude: Double): Boolean {
-        if (longitude < minLon || longitude > maxLon || latitude < minLat || latitude > maxLat) return false
+        if (longitude < minLon || longitude > maxLon || latitude < minLat ||
+            latitude > maxLat
+        ) {
+            return false
+        }
         var inside = false
         for (ring in rings) {
             var j = ring.size - 2
@@ -53,7 +57,11 @@ class Polygon(internal val rings: List<DoubleArray>) {
 class CountryLookup(val countries: List<Country>) {
 
     fun countryAt(latitude: Double, longitude: Double): Country? =
-        countries.firstOrNull { country -> country.polygons.any { it.contains(latitude, longitude) } }
+        countries.firstOrNull { country ->
+            country.polygons.any {
+                it.contains(latitude, longitude)
+            }
+        }
 
     companion object {
         /**
@@ -67,7 +75,9 @@ class CountryLookup(val countries: List<Country>) {
                     code = country.getValue("c").jsonPrimitive.content,
                     name = country.getValue("n").jsonPrimitive.content,
                     polygons = country.getValue("p").jsonArray.map { polygon ->
-                        Polygon(polygon.jsonArray.map { ring -> (ring as JsonArray).toDoubleArray() })
+                        Polygon(
+                            polygon.jsonArray.map { ring -> (ring as JsonArray).toDoubleArray() }
+                        )
                     }
                 )
             }

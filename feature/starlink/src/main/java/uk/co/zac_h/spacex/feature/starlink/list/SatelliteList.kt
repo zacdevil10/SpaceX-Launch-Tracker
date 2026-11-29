@@ -43,13 +43,17 @@ data class SatelliteFilter(
 }
 
 /**
- * The rows matching [filter], in their original order. The query matches any part of the name, ignoring
- * case and punctuation (so "starlink 1007" finds STARLINK-1007), or the start of the NORAD id.
+ * The rows matching [filter], in their original order. The query matches any part of the name,
+ * ignoring case and punctuation (so "starlink 1007" finds STARLINK-1007), or the start of the
+ * NORAD id.
  */
 fun List<SatelliteRow>.filtered(filter: SatelliteFilter): List<SatelliteRow> {
     val query = filter.query.trim().normalised()
     return filter { row ->
-        (query.isEmpty() || row.name.normalised().contains(query) || row.noradId.toString().startsWith(query)) &&
+        val matchesQuery = query.isEmpty() ||
+            row.name.normalised().contains(query) ||
+            row.noradId.toString().startsWith(query)
+        matchesQuery &&
             (filter.shells.isEmpty() || row.shell in filter.shells) &&
             (filter.countryCode == null || row.countryCode == filter.countryCode)
     }

@@ -122,14 +122,23 @@ class Sgp4(elements: OrbitalElements) {
         val psisq = abs(1.0 - etasq)
         val coef = qzms24 * tsi.pow(4)
         val coef1 = coef / psisq.pow(3.5)
-        val cc2 = coef1 * no * (ao * (1.0 + 1.5 * etasq + eeta * (4.0 + etasq)) +
-            0.375 * J2 * tsi / psisq * con41 * (8.0 + 3.0 * etasq * (8.0 + etasq)))
+        val cc2 = coef1 * no * (
+            ao * (1.0 + 1.5 * etasq + eeta * (4.0 + etasq)) +
+                0.375 * J2 * tsi / psisq * con41 * (8.0 + 3.0 * etasq * (8.0 + etasq))
+            )
         cc1 = bstar * cc2
         val cc3 = if (ecco > 1.0e-4) -2.0 * coef * tsi * J3OJ2 * no * sinio / ecco else 0.0
         x1mth2 = 1.0 - cosio2
-        cc4 = 2.0 * no * coef1 * ao * omeosq * (eta * (2.0 + 0.5 * etasq) + ecco * (0.5 + 2.0 * etasq) -
-            J2 * tsi / (ao * psisq) * (-3.0 * con41 * (1.0 - 2.0 * eeta + etasq * (1.5 - 0.5 * eeta)) +
-                0.75 * x1mth2 * (2.0 * etasq - eeta * (1.0 + etasq)) * cos(2.0 * argpo)))
+        cc4 =
+            2.0 * no * coef1 * ao * omeosq *
+            (
+                eta * (2.0 + 0.5 * etasq) + ecco * (0.5 + 2.0 * etasq) -
+                    J2 * tsi / (ao * psisq) *
+                    (
+                        -3.0 * con41 * (1.0 - 2.0 * eeta + etasq * (1.5 - 0.5 * eeta)) +
+                            0.75 * x1mth2 * (2.0 * etasq - eeta * (1.0 + etasq)) * cos(2.0 * argpo)
+                        )
+                )
         cc5 = 2.0 * coef1 * ao * omeosq * (1.0 + 2.75 * (etasq + eeta) + eeta * etasq)
 
         val cosio4 = cosio2 * cosio2
@@ -141,7 +150,9 @@ class Sgp4(elements: OrbitalElements) {
         argpdot = -0.5 * temp1 * con42 + 0.0625 * temp2 * (7.0 - 114.0 * cosio2 + 395.0 * cosio4) +
             temp3 * (3.0 - 36.0 * cosio2 + 49.0 * cosio4)
         val xhdot1 = -temp1 * cosio
-        nodedot = xhdot1 + (0.5 * temp2 * (4.0 - 19.0 * cosio2) + 2.0 * temp3 * (3.0 - 7.0 * cosio2)) * cosio
+        nodedot =
+            xhdot1 +
+            (0.5 * temp2 * (4.0 - 19.0 * cosio2) + 2.0 * temp3 * (3.0 - 7.0 * cosio2)) * cosio
         omgcof = bstar * cc3 * cos(argpo)
         xmcof = if (ecco > 1.0e-4) -X2O3 * coef * bstar / eeta else 0.0
         nodecf = 3.5 * omeosq * xhdot1 * cc1
@@ -164,9 +175,16 @@ class Sgp4(elements: OrbitalElements) {
             d4 = 0.5 * temp * ao * tsi * (221.0 * ao + 31.0 * sfour) * cc1
             t3cof = d2 + 2.0 * cc1sq
             t4cof = 0.25 * (3.0 * d3 + cc1 * (12.0 * d2 + 10.0 * cc1sq))
-            t5cof = 0.2 * (3.0 * d4 + 12.0 * cc1 * d3 + 6.0 * d2 * d2 + 15.0 * cc1sq * (2.0 * d2 + cc1sq))
+            t5cof =
+                0.2 *
+                (3.0 * d4 + 12.0 * cc1 * d3 + 6.0 * d2 * d2 + 15.0 * cc1sq * (2.0 * d2 + cc1sq))
         } else {
-            d2 = 0.0; d3 = 0.0; d4 = 0.0; t3cof = 0.0; t4cof = 0.0; t5cof = 0.0
+            d2 = 0.0
+            d3 = 0.0
+            d4 = 0.0
+            t3cof = 0.0
+            t4cof = 0.0
+            t5cof = 0.0
         }
     }
 

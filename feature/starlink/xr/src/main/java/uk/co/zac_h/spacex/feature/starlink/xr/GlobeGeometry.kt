@@ -33,7 +33,9 @@ internal class MeshData(
     fun vertexBytes(): ByteBuffer {
         val buffer = ByteBuffer.allocateDirect(vertexCount * stride).order(ByteOrder.nativeOrder())
         for (v in 0 until vertexCount) {
-            buffer.putFloat(positions[v * 3]).putFloat(positions[v * 3 + 1]).putFloat(positions[v * 3 + 2])
+            buffer.putFloat(positions[v * 3])
+                .putFloat(positions[v * 3 + 1])
+                .putFloat(positions[v * 3 + 2])
             if (uvs != null) buffer.putFloat(uvs[v * 2]).putFloat(uvs[v * 2 + 1])
             val color = colors[v]
             buffer.put((color ushr 24).toByte()).put((color ushr 16).toByte())
@@ -238,7 +240,11 @@ internal object GlobeGeometry {
 
     private fun normalize(x: Float, y: Float, z: Float): FloatArray {
         val length = sqrt(x * x + y * y + z * z)
-        return if (length == 0f) floatArrayOf(0f, 1f, 0f) else floatArrayOf(x / length, y / length, z / length)
+        return if (length == 0f) {
+            floatArrayOf(0f, 1f, 0f)
+        } else {
+            floatArrayOf(x / length, y / length, z / length)
+        }
     }
 
     private fun negate(v: FloatArray) = floatArrayOf(-v[0], -v[1], -v[2])
