@@ -20,8 +20,11 @@ sealed interface NextLaunchWidgetState {
         val name: String,
         val rocket: String?,
         val site: String?,
-        /** When it launches, such as "Thu 3 Dec, 14:20" or "NET Dec 2026". */
-        val date: String,
+        /**
+         * When it launches, such as "Thu 3 Dec, 14:20" or "NET Dec 2026", or null when Launch
+         * Library has no date yet. The widget shows its own text for that from its resources.
+         */
+        val date: String?,
         val countdown: WidgetCountdown
     ) : NextLaunchWidgetState
 }
@@ -101,10 +104,10 @@ fun nextRedrawDelayMillis(launches: List<Launch>, nowEpochMillis: Long): Long? {
  * rougher one is read in UTC, where Launch Library stores it as midnight, and marked "NET" (no
  * earlier than) so a placeholder is never read as a real date.
  */
-internal fun widgetDate(launch: Launch, zone: ZoneId): String {
+internal fun widgetDate(launch: Launch, zone: ZoneId): String? {
     val net = launch.net
     return when {
-        net == null -> "Date to be announced"
+        net == null -> null
         launch.hasExactNet -> EXACT.format(net.atZone(zone))
         else -> roughDate(launch, net)
     }

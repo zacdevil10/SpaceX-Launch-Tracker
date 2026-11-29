@@ -205,6 +205,8 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bi
 
                 is NextLaunchWidgetState.NextLaunch -> {
                     val details = NextLaunchWidget.showsDetails(LocalSize.current)
+                    val date = state.date
+                        ?: context.getString(R.string.next_launch_widget_date_unknown)
                     if (details) {
                         Label(
                             text = context.getString(R.string.next_launch_widget_title),
@@ -216,12 +218,12 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bi
                         listOfNotNull(state.rocket, state.site).joinToString(" · ")
                             .takeIf { it.isNotEmpty() }
                             ?.let { Label(text = it, colours = colours) }
-                        Label(text = state.date, colours = colours)
+                        Label(text = date, colours = colours)
                         Spacer(modifier = GlanceModifier.height(6.dp))
                     }
                     Countdown(
                         countdown = state.countdown,
-                        date = state.date,
+                        date = date,
                         showsDate = details,
                         now = now,
                         colours = colours

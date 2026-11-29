@@ -118,7 +118,7 @@ class NextLaunchWidgetStateTest {
         val state = stateAt(0, launch(net = null))
 
         assertEquals(WidgetCountdown.None, state.countdown)
-        assertEquals("Date to be announced", state.date)
+        assertNull(state.date)
     }
 
     @Test
