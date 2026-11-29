@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex.feature.launch
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -61,6 +62,10 @@ fun LaunchesScreen(
     val previousLazyListState = rememberTrackedLazyListState(viewModel.previousPosition) {
         viewModel.previousPosition = it
     }
+
+    // Tells the system the app is ready to use once the upcoming launches are showing, which is
+    // what "time to full display" measures in the startup benchmark and in Play's vitals.
+    ReportDrawnWhen { upcoming is ApiResult.Success }
 
     val scrollBehavior = SpaceXTabRowDefaults.pinnedScrollBehavior()
 

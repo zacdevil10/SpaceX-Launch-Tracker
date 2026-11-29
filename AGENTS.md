@@ -15,6 +15,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | --- | --- | --- |
 | `:app` | Android app | Phone, tablet and TV entry points, the Navigation 3 host, deep links, Wear publishing, the debug tools menu |
 | `:wear` | Wear OS app | Launch list and detail, the next-launch tile, the countdown complication |
+| `:baselineprofile` | Device test | Baseline profile journeys and startup and scrolling benchmarks for `:app` |
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
@@ -193,8 +194,23 @@ tasks CI would run for a set of files:
   lint task with `-Dlint.baselines.continue=true`.
 
 Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
-network. There are no instrumented tests. Put logic worth testing in plain Kotlin (mappers, rules,
-formatting, back stack handling) rather than in composables, and add tests beside it.
+network. The only tests that need a device are the baseline profile journeys and benchmarks in
+`:baselineprofile`, which nothing runs automatically. Put logic worth testing in plain Kotlin
+(mappers, rules, formatting, back stack handling) rather than in composables, and add tests beside
+it.
+
+## Baseline profile
+
+`:app` ships a baseline profile, committed under `app/src/main/generated/baselineProfiles/`. It is
+recorded by the journeys in `:baselineprofile` with `./gradlew :app:generateBaselineProfile`, which
+needs an emulator or device. [docs/BASELINE_PROFILE.md](docs/BASELINE_PROFILE.md) covers
+regenerating it and running the benchmarks.
+
+- The journeys find screens by test tag. `LaunchTestTags` in `:feature:launch` and the constants in
+  `baselineprofile/.../Journeys.kt` must stay the same.
+- The `nonMinifiedRelease` and `benchmarkRelease` build types of `:app` come from the baseline
+  profile plugin. They are release builds that call the Launch Library development server
+  (`launch_library_development_server`), and they are never published.
 
 ViewModel tests use `kotlinx-coroutines-test` and Turbine with the helpers in `:core:testing`:
 `MainDispatcherRule` stands in for the main dispatcher, and `FakeLaunchRepository` and
@@ -219,8 +235,10 @@ time: see `LaunchesViewModelTest`.
   `config/detekt/`, `.editorconfig`, root build files, the workflow) runs everything, except the
   documentation and metadata paths in the script's `IGNORED` list.
 - A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
-  (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
-  `spacex.kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
+  (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library`,
+  `spacex.android.test` or `spacex.kotlin.jvm`). CI only runs detekt on and compiles a
+  `spacex.android.test` module, since it has no device to run it on. A module is only unit tested
+  in CI when it has a `src/test` directory.
 - Dependabot opens pull requests against `dev`: Gradle dependencies daily, and GitHub Actions
   weekly as one grouped pull request.
 - Workflows pin every action to a full commit SHA with the version in a trailing comment
@@ -228,9 +246,10 @@ time: see `LaunchesViewModelTest`.
 
 ## Conventions
 
-- New modules apply the convention plugins (`spacex.android.library`, `spacex.kotlin.jvm`,
-  `spacex.android.compose`, `spacex.hilt`) instead of configuring Android, Kotlin, Compose or Hilt
-  by hand. SDK levels and every dependency version belong in the version catalog.
+- New modules apply the convention plugins (`spacex.android.library`, `spacex.android.test`,
+  `spacex.kotlin.jvm`, `spacex.android.compose`, `spacex.hilt`) instead of configuring Android,
+  Kotlin, Compose or Hilt by hand. SDK levels and every dependency version belong in the version
+  catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
 - R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
   own resources. Reach another module's resource through that module's `R`, with an import alias
