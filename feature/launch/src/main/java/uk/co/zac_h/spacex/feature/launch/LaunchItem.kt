@@ -2,7 +2,7 @@ package uk.co.zac_h.spacex.feature.launch
 
 import androidx.core.net.toUri
 import uk.co.zac_h.spacex.core.common.Header
-import uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem
+import uk.co.zac_h.spacex.core.common.ListItem
 import uk.co.zac_h.spacex.core.common.utils.formatCrewDate
 import uk.co.zac_h.spacex.core.common.utils.orUnknown
 import uk.co.zac_h.spacex.core.model.CoreType
@@ -43,7 +43,7 @@ data class LaunchItem(
     val weatherProbability: Int? = null,
     val weatherConcerns: String? = null,
     val timeline: List<TimelineItem> = emptyList()
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(
         launch: Launch
@@ -85,7 +85,7 @@ data class LaunchItem(
         val description: String?
     )
 
-    val cores: List<RecyclerViewItem>
+    val cores: List<ListItem>
         get() = firstStage?.let { firstStageList ->
             if (firstStageList.size > 1) {
                 firstStageList.groupBy { firstStageItem ->
@@ -113,7 +113,7 @@ data class FirstStageItem(
     val landingLocationFull: String?,
     val previousFlight: String?,
     val turnAroundTimeDays: Int?
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(
         stage: FirstStage
@@ -145,7 +145,7 @@ data class CrewItem(
     val image: String?,
     val role: String?,
     val firstFlight: String?,
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(
         member: CrewMember
@@ -167,7 +167,7 @@ data class VideoItem(
     val imageUrl: String?,
     val url: String,
     val source: String?,
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(
         missionName: String,

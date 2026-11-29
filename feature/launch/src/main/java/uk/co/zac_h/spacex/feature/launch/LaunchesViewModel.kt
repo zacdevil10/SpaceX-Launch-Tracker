@@ -48,7 +48,7 @@ class LaunchesViewModel @Inject constructor(
             }
         }
 
-    val previousLaunchesLiveData: Flow<PagingData<LaunchItem>> =
+    val previousLaunches: Flow<PagingData<LaunchItem>> =
         repository.previousLaunches()
             .map { page -> page.map { LaunchItem(it) } }
             .cachedIn(viewModelScope)

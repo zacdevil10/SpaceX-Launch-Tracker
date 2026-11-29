@@ -1,68 +1,44 @@
 package uk.co.zac_h.spacex.feature.assets.vehicles.rockets
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.common.filter.FilterOrder
 import uk.co.zac_h.spacex.core.common.filter.RocketFamilyFilter
 import uk.co.zac_h.spacex.core.common.filter.RocketTypeFilter
 import uk.co.zac_h.spacex.core.common.filter.toFilter
-import uk.co.zac_h.spacex.core.model.Order
-import uk.co.zac_h.spacex.core.model.RocketFamily
-import uk.co.zac_h.spacex.core.model.RocketType
 import uk.co.zac_h.spacex.core.common.utils.filterAll
 import uk.co.zac_h.spacex.core.common.utils.sortedBy
 import uk.co.zac_h.spacex.core.data.VehicleRepository
 import uk.co.zac_h.spacex.core.model.ApiResult
-import uk.co.zac_h.spacex.core.data.withRefresh
+import uk.co.zac_h.spacex.core.model.Order
+import uk.co.zac_h.spacex.core.model.RocketFamily
+import uk.co.zac_h.spacex.core.model.RocketType
+import uk.co.zac_h.spacex.feature.assets.vehicles.AgencyVehiclesViewModel
+import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import javax.inject.Inject
 
 @HiltViewModel
 class RocketViewModel @Inject constructor(
-    private val repository: VehicleRepository
-) : ViewModel() {
+    repository: VehicleRepository
+) : AgencyVehiclesViewModel<RocketsFilterState>(repository, RocketsFilterState()) {
 
-    private val _filter = MutableStateFlow(RocketsFilterState())
-    val filter: StateFlow<RocketsFilterState> = _filter
-
-    private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
-
-    private val _rockets: Flow<ApiResult<List<RocketItem>>> =
+    override val vehicles: Flow<ApiResult<List<VehicleItem>>> =
         repository.rockets
             .map { rockets -> rockets?.map(::RocketItem) }
-            .withRefresh(refresh)
-    val rockets: Flow<ApiResult<List<RocketItem>>> = combine(_rockets, _filter) { result, filter ->
-        result.map { rocketList ->
-            rocketList.filterAll(
-                if (filter.family.isFiltered) { rocket ->
-                    rocket.family == filter.family.value
-                } else null,
-                if (filter.type.isFiltered) { rocket ->
-                    rocket.type in filter.type.value
-                } else null
-            ).sortedBy(filter.order.value) { rocket -> rocket.maidenFlightMillis }
-        }
-    }
-
-    init {
-        getRockets()
-    }
-
-    /** Fetches the agency if the stored one is out of date (it holds the rockets). */
-    fun getRockets() {
-        refresh.value = ApiResult.Pending
-        viewModelScope.launch { refresh.value = repository.refreshAgency() }
-    }
+            .filtered { rockets, filter ->
+                rockets.filterAll(
+                    if (filter.family.isFiltered) { rocket ->
+                        rocket.family == filter.family.value
+                    } else null,
+                    if (filter.type.isFiltered) { rocket ->
+                        rocket.type in filter.type.value
+                    } else null
+                ).sortedBy(filter.order.value) { rocket -> rocket.maidenFlightMillis }
+            }
 
     fun filterByRocketFamily(family: RocketFamily) {
-        _filter.update {
+        updateFilter {
             it.copy(
                 family = if (it.family.value == family) {
                     RocketFamily.NONE.toFilter()
@@ -75,7 +51,7 @@ class RocketViewModel @Inject constructor(
     }
 
     fun filterByRocketType(type: RocketType) {
-        _filter.update {
+        updateFilter {
             val list = it.type.value.toMutableList()
             if (type in list) list.remove(type) else list.add(type)
 
@@ -84,13 +60,7 @@ class RocketViewModel @Inject constructor(
     }
 
     fun updateOrder(order: Order) {
-        _filter.update {
-            it.copy(order = order.toFilter())
-        }
-    }
-
-    fun clearFilter() {
-        _filter.value = RocketsFilterState()
+        updateFilter { it.copy(order = order.toFilter()) }
     }
 }
 
