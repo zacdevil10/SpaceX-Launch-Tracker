@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex.feature.assets.vehicles
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -22,6 +23,7 @@ import uk.co.zac_h.spacex.feature.assets.vehicles.rockets.RocketItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.spacecraft.SpacecraftItem
 
 /** An asset's detail pane finds the asset of the type it was opened for, by id. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class VehicleDetailViewModelTest {
 
     @get:Rule

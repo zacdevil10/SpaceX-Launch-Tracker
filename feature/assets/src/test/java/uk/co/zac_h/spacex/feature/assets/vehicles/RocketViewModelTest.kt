@@ -18,7 +18,10 @@ import uk.co.zac_h.spacex.feature.assets.vehicles.rockets.RocketViewModel
 import uk.co.zac_h.spacex.feature.assets.vehicles.rockets.RocketsFilterState
 import java.time.LocalDate
 
-/** The rockets list: its filters and order, and what it shows while the agency refreshes. */
+/**
+ * The rockets list: its filters and order, and what it shows while the agency refreshes. Rockets
+ * that haven't flown yet count as the newest, so they come last oldest first and first newest first.
+ */
 class RocketViewModelTest {
 
     @get:Rule
@@ -130,13 +133,13 @@ class RocketViewModelTest {
     }
 
     @Test
-    fun `newest first keeps unflown rockets last`() = runTest {
+    fun `newest first puts unflown rockets at the top`() = runTest {
         storeAll()
         val viewModel = viewModel()
 
         viewModel.updateOrder(Order.DESCENDING)
 
-        assertEquals(listOf(4, 2, 1, 3, 5), viewModel.shownIds())
+        assertEquals(listOf(5, 4, 2, 1, 3), viewModel.shownIds())
     }
 
     // Filters

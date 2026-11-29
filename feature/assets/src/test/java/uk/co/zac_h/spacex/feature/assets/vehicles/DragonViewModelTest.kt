@@ -62,12 +62,12 @@ class DragonViewModelTest {
     }
 
     @Test
-    fun `newest first keeps unflown designs last, and reset goes back`() = runTest {
+    fun `newest first puts unflown designs at the top, and reset goes back`() = runTest {
         repository.spacecraftConfigurations.value = listOf(crew, unflown, cargo)
         val viewModel = viewModel()
 
         viewModel.updateOrder(Order.DESCENDING)
-        assertEquals(listOf(2, 1, 3), viewModel.shownIds())
+        assertEquals(listOf(3, 2, 1), viewModel.shownIds())
 
         viewModel.resetFilter()
         assertEquals(DragonFilterState(), viewModel.filter.value)
