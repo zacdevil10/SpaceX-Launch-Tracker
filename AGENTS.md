@@ -178,9 +178,8 @@ network. There are no instrumented tests. Put logic worth testing in plain Kotli
 formatting, back stack handling) rather than in composables, and add tests beside it.
 
 ViewModel tests use `kotlinx-coroutines-test` and Turbine with the helpers in `:core:testing`:
-`MainDispatcherRule` stands in for the main dispatcher, `FakeLaunchRepository` and
-`FakeNewsRepository` stand in for the data layer, and `FakeNotificationAccess` for what Android
-allows. Settings tests use the real `SettingsRepository` over a temporary DataStore file, from
+`MainDispatcherRule` stands in for the main dispatcher, the `Fake...Repository` classes stand in
+for the data layer, and `FakeNotificationAccess` for what Android allows. Settings tests use the real `SettingsRepository` over a temporary DataStore file, from
 `testSettingsRepository`. A repository a ViewModel test needs to fake is an interface in
 `:core:data` with its implementation bound in `RepositoryModule`. ViewModels that
 measure time take a `kotlin.time.TimeSource` rather than reading the system clock, so tests can move
