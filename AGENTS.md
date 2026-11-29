@@ -74,6 +74,8 @@ The phone app uses Navigation 3. The pieces are all in `:app`:
   `ListDetailSceneStrategy`, so the list and its detail sit side by side when there is room.
 - `DeepLinks.kt`: Navigation 3 leaves deep links to the app. `https://spacex.zac-h.co.uk/launch/{id}`
   and `/launches` are parsed into a destination and a back stack. Launch alerts open the first.
+  They are verified app links, so they depend on the `assetlinks.json` the site hosts: see
+  [docs/RELEASING.md](docs/RELEASING.md#app-links).
 
 Layout follows the window width class: a bottom bar when compact, a navigation rail when medium, a
 rail with two panes when expanded. Only the navigation host reads `NavigationType` and
