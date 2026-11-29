@@ -16,6 +16,8 @@ import kotlin.time.Duration.Companion.minutes
  * A [LaunchRepository] a test fills in by hand. Set the stored launches and what each refresh
  * returns, then read back which refreshes were asked for.
  */
+// Every function here is one LaunchRepository requires, so the count follows the interface.
+@Suppress("TooManyFunctions")
 class FakeLaunchRepository : LaunchRepository {
 
     /** The stored upcoming launches. */
