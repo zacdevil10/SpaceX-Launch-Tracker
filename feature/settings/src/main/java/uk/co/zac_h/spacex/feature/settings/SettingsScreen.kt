@@ -5,6 +5,7 @@ import android.os.Build
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -168,7 +170,7 @@ fun SettingsScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             SpaceXAppBar(
-                label = "Settings",
+                label = stringResource(R.string.menu_settings),
                 navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
                 navigationIconAction = navigateUp
             )
@@ -185,16 +187,16 @@ fun SettingsScreen(
                 .widthIn(max = SETTINGS_MAX_WIDTH)
                 .padding(bottom = 16.dp)
         ) {
-            SettingsSectionTitle(text = "Launch alerts")
+            SettingsSectionTitle(text = stringResource(R.string.settings_alerts_title))
             SettingsSwitchRow(
-                text = "Launch reminders",
-                description = "An hour before each launch with a confirmed time",
+                text = stringResource(R.string.settings_alerts_reminders),
+                description = stringResource(R.string.settings_alerts_reminders_description),
                 checked = settings.remindersShown,
                 onCheckedChange = { onChangeAlert(AlertKind.REMINDERS, it) }
             )
             SettingsSwitchRow(
-                text = "Scrubs and new dates",
-                description = "When a launch is scrubbed or moves to a new date",
+                text = stringResource(R.string.settings_alerts_changes),
+                description = stringResource(R.string.settings_alerts_changes_description),
                 checked = settings.changesShown,
                 onCheckedChange = { onChangeAlert(AlertKind.CHANGES, it) }
             )
@@ -202,57 +204,57 @@ fun SettingsScreen(
                 AllowNotificationsRow(onClick = onOpenNotificationSettings)
             }
             SettingsSwitchRow(
-                text = "Quiet hours",
-                description = "Alerts still arrive, without sound or vibration",
+                text = stringResource(R.string.settings_quiet_hours),
+                description = stringResource(R.string.settings_quiet_hours_description),
                 checked = settings.quietHours.enabled,
                 onCheckedChange = { onChangeQuietHours(settings.quietHours.copy(enabled = it)) }
             )
             if (settings.quietHours.enabled) {
                 QuietHoursEdge.entries.forEach { edge ->
                     SettingsValueRow(
-                        text = edge.label,
+                        text = stringResource(edge.label),
                         value = formatTime(edge.time(settings.quietHours), is24Hour),
                         onClick = { editingEdge = edge }
                     )
                 }
             }
 
-            SettingsSectionTitle(text = "Theme")
+            SettingsSectionTitle(text = stringResource(R.string.theme_label))
             if (supportDynamicColor) {
-                SettingsSubtitle(text = "Use Dynamic Color")
+                SettingsSubtitle(text = stringResource(R.string.settings_dynamic_color))
                 Column(Modifier.selectableGroup()) {
                     SettingsChoiceRow(
-                        text = "Yes",
+                        text = stringResource(R.string.settings_dynamic_color_yes),
                         selected = settings.useDynamicColor,
                         onClick = { onChangeDynamicColorPreference(true) }
                     )
                     SettingsChoiceRow(
-                        text = "No",
+                        text = stringResource(R.string.settings_dynamic_color_no),
                         selected = !settings.useDynamicColor,
                         onClick = { onChangeDynamicColorPreference(false) }
                     )
                 }
             }
-            SettingsSubtitle(text = "Dark Mode Preferences")
+            SettingsSubtitle(text = stringResource(R.string.settings_dark_mode))
             Column(Modifier.selectableGroup()) {
                 SettingsChoiceRow(
-                    text = "System default",
+                    text = stringResource(R.string.settings_dark_mode_system),
                     selected = settings.darkThemeConfig == DarkThemeConfig.FOLLOW_SYSTEM,
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.FOLLOW_SYSTEM) }
                 )
                 SettingsChoiceRow(
-                    text = "Light",
+                    text = stringResource(R.string.settings_dark_mode_light),
                     selected = settings.darkThemeConfig == DarkThemeConfig.LIGHT,
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.LIGHT) }
                 )
                 SettingsChoiceRow(
-                    text = "Dark",
+                    text = stringResource(R.string.settings_dark_mode_dark),
                     selected = settings.darkThemeConfig == DarkThemeConfig.DARK,
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.DARK) }
                 )
             }
             onOpenDebugTools?.let {
-                SettingsSectionTitle(text = "Developer")
+                SettingsSectionTitle(text = stringResource(R.string.settings_developer_title))
                 DebugToolsRow(onClick = it)
             }
         }
@@ -292,9 +294,9 @@ private fun SettingsSwitchRow(
 }
 
 /** The two ends of quiet hours, each set with the time picker. */
-enum class QuietHoursEdge(val label: String) {
-    START("From"),
-    END("Until");
+enum class QuietHoursEdge(@StringRes val label: Int) {
+    START(R.string.settings_quiet_hours_from),
+    END(R.string.settings_quiet_hours_until);
 
     fun time(quietHours: QuietHours): LocalTime = when (this) {
         START -> quietHours.start
@@ -352,14 +354,26 @@ private fun QuietHoursTimeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (edge == QuietHoursEdge.START) "Quiet hours start" else "Quiet hours end")
+            Text(
+                stringResource(
+                    if (edge == QuietHoursEdge.START) {
+                        R.string.settings_quiet_hours_start_title
+                    } else {
+                        R.string.settings_quiet_hours_end_title
+                    }
+                )
+            )
         },
         text = { TimePicker(state = state) },
         confirmButton = {
-            TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text("OK") }
+            TextButton(onClick = { onConfirm(state.hour, state.minute) }) {
+                Text(stringResource(R.string.settings_dialog_ok))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_dialog_cancel))
+            }
         }
     )
 }
@@ -373,12 +387,12 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
-            text = "Notifications are off for this app in Android settings, so alerts can't be shown.",
+            text = stringResource(R.string.settings_alerts_blocked),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error
         )
         TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-            Text("Allow in system settings")
+            Text(stringResource(R.string.settings_alerts_allow))
         }
     }
 }
@@ -392,9 +406,9 @@ private fun DebugToolsRow(onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text("Debug tools")
+        Text(stringResource(R.string.settings_debug_tools))
         Text(
-            text = "Switch the Launch Library server. Debug builds only.",
+            text = stringResource(R.string.settings_debug_tools_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
