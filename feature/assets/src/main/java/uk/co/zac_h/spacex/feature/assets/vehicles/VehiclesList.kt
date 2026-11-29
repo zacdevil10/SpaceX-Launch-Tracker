@@ -41,27 +41,12 @@ fun VehiclesList(
                 items = list,
                 key = { it.id }
             ) { vehicle ->
-                Vehicle(
-                    modifier = Modifier
-                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    image = vehicle.imageUrl,
-                    title = vehicle.title,
+                VehicleCard(
+                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                    vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
-                    navigate = {
-                        navigate(vehicle)
-                    }
-                ) {
-                    vehicle.description?.let {
-                        // A short summary: tapping the card opens the full description and specs.
-                        Text(
-                            text = it,
-                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                    navigate = navigate
+                )
             }
         }
         filter()
@@ -88,27 +73,40 @@ fun <T : VehicleItem> VehiclePaginatedList(
             val vehicle = vehicles[index]
 
             vehicle?.let {
-                Vehicle(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    image = vehicle.imageUrl,
-                    title = vehicle.title,
+                VehicleCard(
+                    vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
-                    navigate = {
-                        navigate(vehicle)
-                    }
-                ) {
-                    vehicle.description?.let {
-                        // A short summary: tapping the card opens the full description and specs.
-                        Text(
-                            text = it,
-                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                    navigate = navigate
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun VehicleCard(
+    modifier: Modifier = Modifier,
+    vehicle: VehicleItem,
+    isSelected: Boolean,
+    navigate: (VehicleItem) -> Unit
+) {
+    Vehicle(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        image = vehicle.imageUrl,
+        title = vehicle.title,
+        isSelected = isSelected,
+        navigate = {
+            navigate(vehicle)
+        }
+    ) {
+        vehicle.description?.let {
+            // A short summary: tapping the card opens the full description and specs.
+            Text(
+                text = it,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
