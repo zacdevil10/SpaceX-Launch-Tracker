@@ -35,6 +35,13 @@ image of Android 9 to 12), then:
 
 Commit the files it writes under `app/src/main/generated/baselineProfiles/`.
 
+Both this and the benchmarks run on every device adb can see, watches and TVs included. When more
+than one is attached, pick one phone or tablet by its serial from `adb devices`:
+
+```sh
+ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateBaselineProfile
+```
+
 ## Measure
 
 Each benchmark runs twice: with nothing compiled ahead of time, and with the baseline profile.
