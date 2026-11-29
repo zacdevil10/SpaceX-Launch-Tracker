@@ -52,6 +52,14 @@ jobs:
           TASKS: ${{ steps.affected.outputs.assemble }}
         run: ./gradlew $TASKS
 
+      # Release builds are shrunk with R8, which debug builds never run. This catches a change
+      # that R8 rejects before it reaches the release workflow.
+      - name: Shrink release builds with R8
+        if: steps.affected.outputs.shrink != ''
+        env:
+          TASKS: ${{ steps.affected.outputs.shrink }}
+        run: ./gradlew $TASKS
+
       - name: Lint
         if: steps.affected.outputs.lint != ''
         env:

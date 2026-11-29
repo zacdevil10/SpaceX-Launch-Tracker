@@ -14,7 +14,15 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Shrunk with R8 like the phone app. A watch has little storage, so size matters here.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+                )
+            )
         }
     }
 }
