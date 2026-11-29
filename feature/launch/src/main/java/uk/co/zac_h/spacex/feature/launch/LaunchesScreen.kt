@@ -38,7 +38,7 @@ import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
-import uk.co.zac_h.spacex.core.ui.R as UiR
+import uk.co.zac_h.spacex.core.ui.R as CoreUiR
 
 /**
  * The upcoming and past launch lists.
@@ -140,8 +140,14 @@ fun LaunchListScreen(
     search: LaunchSearchState? = null
 ) {
     val tabs = listOf(
-        Tab(label = "Upcoming", icon = UiR.drawable.ic_baseline_schedule_24),
-        Tab(label = "Past", icon = UiR.drawable.ic_history_black_24dp)
+        Tab(
+            label = stringResource(R.string.launches_tab_upcoming),
+            icon = CoreUiR.drawable.ic_baseline_schedule_24
+        ),
+        Tab(
+            label = stringResource(R.string.launches_tab_past),
+            icon = CoreUiR.drawable.ic_history_black_24dp
+        )
     )
 
     Scaffold(
