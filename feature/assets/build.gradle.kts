@@ -21,4 +21,6 @@ dependencies {
     implementation(libs.androidx.compose.lifecycle.runtime)
     implementation(libs.androidx.compose.hilt.viewmodel)
     implementation(libs.androidx.compose.paging)
+
+    testImplementation(project(":core:testing"))
 }
