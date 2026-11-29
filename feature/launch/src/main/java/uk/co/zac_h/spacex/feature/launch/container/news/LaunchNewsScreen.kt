@@ -11,9 +11,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
 import uk.co.zac_h.spacex.core.common.utils.convertDate
+import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.ui.Article
 import uk.co.zac_h.spacex.feature.launch.R
 
@@ -27,14 +27,16 @@ fun LaunchNewsScreen(
         result = articles,
         state = rememberLazyListState()
     ) {
-        if (articles.itemCount == 0) item {
-            Text(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                text = stringResource(R.string.launch_news_empty),
-                textAlign = TextAlign.Center
-            )
+        if (articles.itemCount == 0) {
+            item {
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    text = stringResource(R.string.launch_news_empty),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
         items(
             count = articles.itemCount,

@@ -56,6 +56,7 @@ fun LaunchCoresScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
+
                 is FirstStageItem -> {
                     OutlinedCard(
                         modifier = Modifier

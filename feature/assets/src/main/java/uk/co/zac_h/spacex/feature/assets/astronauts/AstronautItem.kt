@@ -1,8 +1,8 @@
 package uk.co.zac_h.spacex.feature.assets.astronauts
 
+import uk.co.zac_h.spacex.core.common.utils.TextResource
 import uk.co.zac_h.spacex.core.model.Astronaut
 import uk.co.zac_h.spacex.core.model.CrewStatus
-import uk.co.zac_h.spacex.core.common.utils.TextResource
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.SpecsItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem

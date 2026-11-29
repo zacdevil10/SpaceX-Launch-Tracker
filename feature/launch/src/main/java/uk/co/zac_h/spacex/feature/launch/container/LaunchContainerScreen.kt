@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.LazyPagingItems
+import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.ui.component.PagerItem
 import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
@@ -35,7 +36,6 @@ import uk.co.zac_h.spacex.feature.launch.container.crew.LaunchCrewScreen
 import uk.co.zac_h.spacex.feature.launch.container.details.LaunchDetailsScreen
 import uk.co.zac_h.spacex.feature.launch.container.news.LaunchNewsScreen
 import uk.co.zac_h.spacex.feature.launch.container.timeline.LaunchTimelineScreen
-import uk.co.zac_h.spacex.core.model.Article
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable

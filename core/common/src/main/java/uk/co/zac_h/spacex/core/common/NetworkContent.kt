@@ -20,10 +20,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import uk.co.zac_h.spacex.core.ui.DevicePreviews
-import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
+import uk.co.zac_h.spacex.core.ui.DevicePreviews
+import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
 @Composable
 fun <T> NetworkContent(

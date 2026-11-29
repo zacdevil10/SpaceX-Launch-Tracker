@@ -73,9 +73,12 @@ internal fun TvLaunchContent(
         ) {
             when (state) {
                 is TvLaunchUiState.Loaded -> LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
+
                 TvLaunchUiState.Loading -> Message(stringResource(R.string.tv_loading))
+
                 TvLaunchUiState.NoLaunches ->
                     Message(stringResource(R.string.tv_no_launches), onRefresh)
+
                 TvLaunchUiState.Error -> Message(stringResource(R.string.tv_error), onRefresh)
             }
         }
