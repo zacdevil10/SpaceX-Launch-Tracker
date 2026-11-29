@@ -58,7 +58,7 @@ fun LaunchesScreen(
 ) {
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
     val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
-    val previous = viewModel.previousLaunchesLiveData.collectAsLazyPagingItems()
+    val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
     val searchActive by viewModel.searchActive.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
