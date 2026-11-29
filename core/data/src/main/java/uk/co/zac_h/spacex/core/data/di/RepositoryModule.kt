@@ -5,10 +5,14 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import uk.co.zac_h.spacex.core.data.AstronautRepository
 import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.core.data.NewsRepository
 import uk.co.zac_h.spacex.core.data.SpaceflightNewsRepository
+import uk.co.zac_h.spacex.core.data.StoreAstronautRepository
 import uk.co.zac_h.spacex.core.data.StoreLaunchRepository
+import uk.co.zac_h.spacex.core.data.StoreVehicleRepository
+import uk.co.zac_h.spacex.core.data.VehicleRepository
 import kotlin.time.TimeSource
 
 @Module
@@ -20,6 +24,12 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun bindNewsRepository(repository: SpaceflightNewsRepository): NewsRepository
+
+    @Binds
+    abstract fun bindVehicleRepository(repository: StoreVehicleRepository): VehicleRepository
+
+    @Binds
+    abstract fun bindAstronautRepository(repository: StoreAstronautRepository): AstronautRepository
 
     companion object {
 
