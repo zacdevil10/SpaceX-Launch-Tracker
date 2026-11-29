@@ -102,7 +102,8 @@ Alerts come from a separate Cloudflare Worker,
 [spacex-launch-alerts](https://github.com/zacdevil10/spacex-launch-alerts), which polls Launch
 Library and sends to FCM topics. The app subscribes to topics and holds no account or token on a
 server. `:core:notifications` parses the payload, drops stale and repeated alerts, applies quiet
-hours and posts the notification. The payload format is `PAYLOAD.md` in the Worker repository, and
+hours and posts the notification. Its text comes from the module's string resources through
+`AlertStrings`, so `alertText` stays plain Kotlin and its tests read `strings.xml` directly. The payload format is `PAYLOAD.md` in the Worker repository, and
 a change to it needs a matching change in both repositories.
 
 ## Flavours and Firebase config
