@@ -43,8 +43,7 @@ interface LaunchRepository {
     suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit>
 
     /** The refresh run while the app is closed; null when skipped to save calls. */
-    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
-        launchStore.refreshUpcomingInBackground()
+    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>?
 
     /** The automatic next launch refresh; null when skipped to save calls. */
     suspend fun pollNextLaunch(): ApiResult<Unit>?
@@ -76,6 +75,9 @@ internal class StoreLaunchRepository @Inject constructor(private val launchStore
 
     override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> =
         launchStore.refreshNextLaunch(force)
+
+    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
+        launchStore.refreshUpcomingInBackground()
 
     override suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
 
