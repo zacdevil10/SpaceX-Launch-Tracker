@@ -149,8 +149,16 @@ tasks CI would run for a set of files:
 ### Static analysis
 
 - detekt checks code smells and, through its ktlint rules, formatting. It only reports: nothing is
-  auto-corrected. The rules are detekt's defaults plus `config/detekt/detekt.yml`, and
-  `.editorconfig` holds the formatting settings.
+  auto-corrected. The rules are detekt's defaults plus `config/detekt/detekt.yml`.
+- The formatting style is Android Studio's with a 100 character line and no trailing commas. It is
+  written down twice, because detekt's ktlint rules do not read `.editorconfig`: in
+  `.editorconfig` for the IDE and under `ktlint` in `config/detekt/detekt.yml` for detekt. Change
+  both together.
+- detekt is the 2.0 alpha (`dev.detekt`), the only line that supports this Kotlin version. Its
+  plugin id, rule names and options differ from the 1.x documentation found in most search
+  results. Use only the plain `detekt` and `detektBaseline` tasks: they read the files under `src`
+  without compiling. The plugin also adds a task per variant and source set (`detektDevDebug`,
+  `detektMain`), which CI does not run and the baselines do not cover.
 - Each module's `detekt-baseline.xml` lists the findings that existed when detekt was added. Only
   new findings fail the build, so fix a new finding rather than adding it to a baseline. When a
   cleanup removes old findings, shrink the baseline with `./gradlew :core:data:detektBaseline`.
