@@ -1,6 +1,6 @@
 package uk.co.zac_h.feature.news.articles
 
-import uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem
+import uk.co.zac_h.spacex.core.common.ListItem
 import uk.co.zac_h.spacex.core.model.Article
 
 data class ArticleItem(
@@ -13,7 +13,7 @@ data class ArticleItem(
     /** Milliseconds since the epoch, or null if the date was missing or malformed. */
     val published: Long?,
     val updated: Long?
-) : RecyclerViewItem {
+) : ListItem {
 
     constructor(article: Article) : this(
         id = article.id,
