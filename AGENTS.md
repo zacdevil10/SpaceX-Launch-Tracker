@@ -177,5 +177,9 @@ formatting, back stack handling) rather than in composables, and add tests besid
 - User-visible text goes in the `strings.xml` of the module that shows it, read with
   `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample
   text and the countdown and date formats built in plain Kotlin stay inline.
+- Every countdown to T-0 is formatted from `LaunchCountdown.between` in `:core:model`, so phone, TV
+  and Wear agree on the numbers and on when it ends. Each form factor keeps its own display format
+  but never splits the time itself. The Wear complication is the exception: the system counts it
+  down.
 - Comments explain why, in full sentences, and public classes get a short KDoc. Match the style of
   the file being edited.
