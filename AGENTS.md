@@ -220,6 +220,9 @@ time: see `LaunchesViewModelTest`.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
+- User-visible text goes in the `strings.xml` of the module that shows it, read with
+  `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample
+  text and the countdown and date formats built in plain Kotlin stay inline.
 - Every countdown to T-0 is formatted from `LaunchCountdown.between` in `:core:model`, so phone, TV
   and Wear agree on the numbers and on when it ends. Each form factor keeps its own display format
   but never splits the time itself. The Wear complication is the exception: the system counts it

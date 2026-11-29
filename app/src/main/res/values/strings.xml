@@ -1,4 +1,17 @@
 <resources>
     <string name="app_name">SpaceX</string>
 
+    <!-- Navigation -->
+    <string name="nav_launches">Launches</string>
+    <string name="nav_news">News</string>
+    <string name="nav_assets">Assets</string>
+    <string name="nav_more">More</string>
+    <string name="nav_company">Company</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_open_menu_description">Open navigation menu</string>
+
+    <!-- Empty detail pane on wide windows -->
+    <string name="pane_select_launch">Select a launch</string>
+    <string name="pane_select_asset">Select an asset</string>
+
 </resources>

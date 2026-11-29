@@ -42,12 +42,12 @@ fun LaunchDetailsMission(
             type?.let {
                 LabelValue(
                     modifier = Modifier.padding(bottom = 8.dp),
-                    label = "Type:",
+                    label = stringResource(R.string.launch_mission_type_label),
                     value = it
                 )
             }
             orbit?.let {
-                LabelValue(label = "Orbit:", value = it)
+                LabelValue(label = stringResource(R.string.launch_mission_orbit_label), value = it)
             }
         }
     }
