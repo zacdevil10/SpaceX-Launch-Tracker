@@ -73,7 +73,8 @@ fun Countdown(
  */
 internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): String {
     val countdown = future?.let { LaunchCountdown.between(it, now) }
-    return if (countdown == null || countdown.reached) onFinishLabel else String.format(
+    if (countdown == null || countdown.reached) return onFinishLabel
+    return String.format(
         "T-%02d:%02d:%02d:%02d",
         countdown.days,
         countdown.hours,

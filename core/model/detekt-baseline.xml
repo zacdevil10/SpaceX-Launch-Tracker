@@ -1,0 +1,56 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:LaunchStatusTest.kt:LaunchStatusTest$(id, name = null, abbreviation = null, description = null)</ID>
+    <ID>ArgumentListWrapping:QuietHoursTest.kt:QuietHoursTest$(enabled = true, startMinutes = 13 * 60, endMinutes = 14 * 60 + 30)</ID>
+    <ID>ClassSignature:Launch.kt:CrewMember</ID>
+    <ID>ClassSignature:Launch.kt:Pad</ID>
+    <ID>EnumWrapping:Order.kt:Order</ID>
+    <ID>EnumWrapping:RocketFamily.kt:RocketFamily</ID>
+    <ID>EnumWrapping:RocketType.kt:RocketType</ID>
+    <ID>FinalNewline:RocketFamily.kt:uk.co.zac_h.spacex.core.model.RocketFamily.kt</ID>
+    <ID>FunctionSignature:LaunchStatusTest.kt:LaunchStatusTest$private fun status</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.AFTERNOON$4</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.DAY$5</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.DECADE$16</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.FISCAL_YEAR$15</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.HALF_1$12</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.HALF_2$13</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.MONTH$7</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.MORNING$3</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.QUARTER_1$8</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.QUARTER_2$9</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.QUARTER_3$10</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.QUARTER_4$11</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.WEEK$6</ID>
+    <ID>MagicNumber:NetPrecision.kt:NetPrecision.YEAR$14</ID>
+    <ID>MagicNumber:QuietHours.kt:QuietHours.Companion$60</ID>
+    <ID>MagicNumber:QuietHours.kt:QuietHours.Companion$60L</ID>
+    <ID>MagicNumber:TooManyRequestsException.kt:TooManyRequestsException$1000</ID>
+    <ID>MagicNumber:TooManyRequestsException.kt:TooManyRequestsException$999</ID>
+    <ID>MaxLineLength:Launch.kt:Launch$/** The launch window, when [net] is exact. Start and end are equal for an instantaneous window. */</ID>
+    <ID>MaxLineLength:LaunchStatusTest.kt:LaunchStatusTest$private fun status</ID>
+    <ID>MaxLineLength:QuietHoursTest.kt:QuietHoursTest$val afternoon = QuietHours(enabled = true, startMinutes = 13 * 60, endMinutes = 14 * 60 + 30)</ID>
+    <ID>NewLineAtEndOfFile:RocketFamily.kt:uk.co.zac_h.spacex.core.model.RocketFamily.kt</ID>
+    <ID>PropertyWrapping:QuietHoursTest.kt:QuietHoursTest$val afternoon = QuietHours(enabled = true, startMinutes = 13 * 60, endMinutes = 14 * 60 + 30)</ID>
+    <ID>TrailingCommaOnDeclarationSite:AlertPreferences.kt:AlertPreferences$( /** The reminder an hour before each launch with a firm time. */ val reminders: Boolean = false, /** Scrubs and moves to a new date. */ val changes: Boolean = false, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Article.kt:Article$( val id: Int, val title: String, val url: String, val imageUrl: String, val site: String, val summary: String, val published: Instant?, val updated: Instant?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Astronaut.kt:Astronaut$( val id: Int, val name: String?, val status: CrewStatus, val agency: String?, val nationalities: List&lt;String&gt;, val bio: String?, val imageUrl: String?, val firstFlight: Instant?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Company.kt:Company$( val id: Int, val name: String?, val description: String?, val administrator: String?, val foundingYear: Int?, val totalLaunchCount: Int?, val websiteUrl: String?, val wikiUrl: String?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:CrewMember$( val id: Int, val role: String?, val astronaut: Astronaut, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:FirstStage$( val id: Int, val serial: String?, val type: CoreType, val reused: Boolean, /** Flights this booster had flown, including this one. */ val totalFlights: Int?, val launcherDetails: String?, val landing: Landing?, val previousFlight: String?, /** Time since this booster's previous flight. */ val turnAroundTime: Duration?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:Landing$( val attempt: Boolean, val description: String?, /** Short landing type, such as "ASDS" or "RTLS". */ val type: String?, /** Short landing location, such as "OCISLY". */ val location: String?, val locationName: String?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:Launch$( val id: String, /** The mission name, or the launch name when there is no mission. */ val name: String, /** No earlier than: the launch time, or null if Launch Library has none. */ val net: Instant?, /** How exact [net] is. Null when Launch Library doesn't say, which is treated as exact. */ val netPrecision: NetPrecision?, /** The launch window, when [net] is exact. Start and end are equal for an instantaneous window. */ val windowStart: Instant?, val windowEnd: Instant?, /** Percent chance of weather that allows launch, or null if no forecast has been published. */ val weatherProbability: Int?, /** The forecast's concerns, such as "Cumulus Clouds, Flight Through Precipitation". */ val weatherConcerns: String?, val status: LaunchStatus, /** The rocket's configuration name, such as "Falcon 9". */ val rocket: String?, val missionPatchUrl: String?, val imageUrl: String?, val pad: Pad?, val mission: Mission?, val failReason: String?, val webcasts: List&lt;Webcast&gt;, val webcastLive: Boolean, val firstStages: List&lt;FirstStage&gt;, val crew: List&lt;CrewMember&gt;, /** Planned events relative to T-0, in order, such as prop load or MECO. */ val timeline: List&lt;TimelineEvent&gt;, /** When Launch Library last changed this launch. */ val lastUpdated: Instant?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:LaunchStatus$( val id: Int?, val name: String?, val abbreviation: String?, val description: String?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:Mission$( val name: String?, val description: String?, val type: String?, val orbit: String?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:Pad$( val name: String?, val mapImageUrl: String?, val mapUrl: String?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:TimelineEvent$( /** Short name, such as "MECO". */ val name: String, val description: String?, /** Time from T-0: negative before liftoff. */ val relativeTime: Duration, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt:Webcast$( val url: String, val title: String?, /** The kind of video, such as "Official Webcast". */ val type: String?, val description: String?, val imageUrl: String?, /** The site's own name, if Launch Library has one. */ val source: String?, /** Lower is better; Launch Library ranks duplicates of the same stream by this. */ val priority: Int?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:QuietHours.kt:QuietHours$( val enabled: Boolean = false, val startMinutes: Int = DEFAULT_START, val endMinutes: Int = DEFAULT_END, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Vehicles.kt:Launcher$( val id: Int, val serial: String?, val status: String?, val details: String?, /** The rocket configuration's full name, such as "Falcon 9 Block 5". */ val configuration: String?, val imageUrl: String?, val flights: Int?, val firstLaunch: Instant?, val lastLaunch: Instant?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Vehicles.kt:Rocket$( val id: Int, val name: String?, val fullName: String?, val type: RocketType?, val family: RocketFamily, val description: String?, val imageUrl: String?, val maxStages: Int?, val length: Double?, val diameter: Double?, val maidenFlight: LocalDate?, val launchMass: Double?, val leoCapacity: Double?, val gtoCapacity: Double?, val takeoffThrust: Double?, val consecutiveSuccessfulLaunches: Int?, val successfulLaunches: Int?, val failedLaunches: Int?, val pendingLaunches: Int?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Vehicles.kt:Spacecraft$( val id: Int, val name: String?, val serial: String?, val status: String?, val description: String?, /** The configuration's name, such as "Crew Dragon". */ val configuration: String?, val imageUrl: String?, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Vehicles.kt:SpacecraftConfiguration$( val id: Int, val name: String?, val inUse: Boolean?, val capability: String?, val history: String?, val details: String?, val maidenFlight: LocalDate?, val height: Double?, val diameter: Double?, val humanRated: Boolean?, val crewCapacity: Int?, val payloadCapacity: Int?, val flightLife: String?, val imageUrl: String?, val wikiUrl: String?, val infoUrl: String?, )</ID>
+  </CurrentIssues>
+</SmellBaseline>

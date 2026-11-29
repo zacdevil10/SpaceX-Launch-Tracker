@@ -12,6 +12,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)
+            configureLint(lint)
             defaultConfig.consumerProguardFiles("consumer-rules.pro")
 
             buildTypes.getByName("release") {
@@ -24,5 +25,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 )
             }
         }
+
+        configureDetekt()
     }
 }
