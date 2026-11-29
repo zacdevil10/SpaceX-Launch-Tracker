@@ -53,7 +53,8 @@ fun <T : Any> NetworkContent(
             .fillMaxSize()
     ) {
         when (val loadState = result.loadState.refresh) {
-            is LoadState.Loading -> LoadingIndicator()
+            // A reload keeps the items already shown, so a pull to refresh doesn't blank the list.
+            is LoadState.Loading -> if (result.itemCount > 0) content() else LoadingIndicator()
             is LoadState.Error -> NetworkError(exception = loadState.error, retry = result::retry)
             is LoadState.NotLoading -> content()
         }

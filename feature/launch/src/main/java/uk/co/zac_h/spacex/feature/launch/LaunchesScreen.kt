@@ -52,6 +52,7 @@ fun LaunchesScreen(
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
     val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunchesLiveData.collectAsLazyPagingItems()
+    val previousRefreshing by viewModel.previousRefreshing.collectAsStateWithLifecycle()
 
     val upcomingLazyListState = rememberTrackedLazyListState(viewModel.upcomingPosition) {
         viewModel.upcomingPosition = it
@@ -94,7 +95,10 @@ fun LaunchesScreen(
         onLaunchClick = { onLaunchClick(it.id) },
         scrollBehavior = scrollBehavior,
         nextLaunchUpdate = nextLaunchUpdate,
-        onRefreshNextLaunch = { viewModel.refreshNextLaunch() }
+        onRefreshNextLaunch = { viewModel.refreshNextLaunch() },
+        onPullRefreshUpcoming = { viewModel.pullToRefreshUpcoming() },
+        previousRefreshing = previousRefreshing,
+        onPullRefreshPrevious = { viewModel.pullToRefreshPrevious() }
     )
 }
 
@@ -113,7 +117,10 @@ fun LaunchListScreen(
     onLaunchClick: (LaunchItem) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
-    onRefreshNextLaunch: () -> Unit = {}
+    onRefreshNextLaunch: () -> Unit = {},
+    onPullRefreshUpcoming: () -> Unit = {},
+    previousRefreshing: Boolean = false,
+    onPullRefreshPrevious: () -> Unit = {}
 ) {
     val tabs = listOf(
         Tab(label = "Upcoming", icon = R.drawable.ic_baseline_schedule_24),
@@ -150,12 +157,15 @@ fun LaunchListScreen(
                     retry = retry,
                     onItemClick = onLaunchClick,
                     nextLaunchUpdate = nextLaunchUpdate,
-                    onRefreshNextLaunch = onRefreshNextLaunch
+                    onRefreshNextLaunch = onRefreshNextLaunch,
+                    onPullRefresh = onPullRefreshUpcoming
                 )
                 1 -> PreviousLaunchesScreen(
                     previous = previous,
                     listState = previousLazyListState,
                     selectedLaunchId = selectedLaunchId,
+                    isRefreshing = previousRefreshing,
+                    onRefresh = onPullRefreshPrevious,
                     onItemClick = onLaunchClick
                 )
             }

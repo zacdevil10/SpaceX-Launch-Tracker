@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -24,41 +26,49 @@ import uk.co.zac_h.spacex.core.ui.LaunchContainer
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchesPreviewParameterProvider
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreviousLaunchesScreen(
     modifier: Modifier = Modifier,
     previous: LazyPagingItems<LaunchItem>,
     listState: LazyListState,
     selectedLaunchId: String?,
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
     onItemClick: (LaunchItem) -> Unit
 ) {
-    NetworkVerticalListContent(
+    PullToRefreshBox(
         modifier = modifier,
-        result = previous,
-        state = listState
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh
     ) {
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-        items(
-            count = previous.itemCount,
-            key = previous.itemKey { it.id }
-        ) { index ->
-            val launch = previous[index]
+        NetworkVerticalListContent(
+            result = previous,
+            state = listState
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+            items(
+                count = previous.itemCount,
+                key = previous.itemKey { it.id }
+            ) { index ->
+                val launch = previous[index]
 
-            launch?.let {
-                LaunchContainer(
-                    patch = launch.missionPatch,
-                    missionName = launch.missionName,
-                    date = launch.launchDate,
-                    vehicle = launch.rocket,
-                    reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
-                    landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
-                        if (launch.rocket != "Falcon 9" && it == "N/A") null else it
-                    },
-                    isSelected = selectedLaunchId == launch.id
-                ) {
-                    onItemClick(launch)
+                launch?.let {
+                    LaunchContainer(
+                        patch = launch.missionPatch,
+                        missionName = launch.missionName,
+                        date = launch.launchDate,
+                        vehicle = launch.rocket,
+                        reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
+                        landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
+                            if (launch.rocket != "Falcon 9" && it == "N/A") null else it
+                        },
+                        isSelected = selectedLaunchId == launch.id
+                    ) {
+                        onItemClick(launch)
+                    }
                 }
             }
         }

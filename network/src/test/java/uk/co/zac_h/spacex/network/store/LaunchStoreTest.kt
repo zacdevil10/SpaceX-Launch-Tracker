@@ -262,6 +262,21 @@ class LaunchStoreTest {
     }
 
     @Test
+    fun `a forced refresh checks previous launches for changes within the hour`() {
+        service.previous = history
+        runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
+        now += 5.minutes.inWholeMilliseconds
+        service.previousCalls.clear()
+
+        val result = runBlocking { store.refreshPreviousLaunches(force = true, pageSize = 2) }
+
+        assertEquals(ApiResult.Success(Unit), result)
+        // One small call for changes since the newest launch seen, not the first page again.
+        assertEquals(1, service.previousCalls.size)
+        assertEquals(100, service.previousCalls.single().first)
+    }
+
+    @Test
     fun `later opens ask only for launches changed since the last sync`() {
         service.previous = history
         runBlocking { store.refreshPreviousLaunches(pageSize = 2) }

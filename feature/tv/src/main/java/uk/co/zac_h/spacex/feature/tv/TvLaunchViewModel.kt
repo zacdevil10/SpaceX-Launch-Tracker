@@ -20,7 +20,7 @@ class TvLaunchViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
-    private var manualRefreshAllowedAt = 0L
+    private var manualRefreshRunning = false
 
     init {
         // Fills an empty cache on first open; does nothing while stored launches are fresh.
@@ -50,13 +50,20 @@ class TvLaunchViewModel @Inject constructor(
         }
     }
 
-    /** The Refresh button. Ignored while refreshing or within 30 seconds of the last press. */
+    /**
+     * The Refresh button. The repository ignores it within 30 seconds of the last manual refresh,
+     * and answers with a failure, without calling, when too few calls are left this hour.
+     */
     fun refreshNow() {
-        val now = System.currentTimeMillis()
-        if (now < manualRefreshAllowedAt) return
-        manualRefreshAllowedAt = now + repository.manualRefreshCooldown.inWholeMilliseconds
+        if (manualRefreshRunning) return
+        manualRefreshRunning = true
+        val before = refresh.value
         refresh.value = ApiResult.Pending
-        viewModelScope.launch { refresh.value = repository.refreshNextLaunch(force = true) }
+        viewModelScope.launch {
+            // An ignored press puts back what was showing.
+            refresh.value = repository.manualRefreshNextLaunch() ?: before
+            manualRefreshRunning = false
+        }
     }
 }
 

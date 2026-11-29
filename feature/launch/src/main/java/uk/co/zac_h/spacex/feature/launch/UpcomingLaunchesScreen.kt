@@ -6,7 +6,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -18,6 +20,7 @@ import uk.co.zac_h.spacex.core.ui.LaunchState
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchesPreviewParameterProvider
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpcomingLaunchesScreen(
     modifier: Modifier = Modifier,
@@ -28,42 +31,48 @@ fun UpcomingLaunchesScreen(
     retry: () -> Unit,
     onItemClick: (LaunchItem) -> Unit,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
-    onRefreshNextLaunch: () -> Unit = {}
+    onRefreshNextLaunch: () -> Unit = {},
+    onPullRefresh: () -> Unit = {}
 ) {
     NetworkContent(
         modifier = modifier,
         result = upcoming,
         retry = { retry() }
     ) {
-        LazyColumn(
-            modifier = Modifier,
-            state = listState
+        PullToRefreshBox(
+            isRefreshing = nextLaunchUpdate.isPullRefreshing,
+            onRefresh = onPullRefresh
         ) {
-            item(key = "next_launch_update") {
-                NextLaunchUpdateRow(update = nextLaunchUpdate, onRefresh = onRefreshNextLaunch)
-            }
-            itemsIndexed(it) { position, launch ->
-                LaunchContainer(
-                    patch = launch.missionPatch,
-                    missionName = launch.missionName,
-                    date = launch.launchDate,
-                    vehicle = launch.rocket,
-                    reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
-                    landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
-                        if (launch.rocket != "Falcon 9" && it == "N/A") null else it
-                    },
-                    launchSite = launch.launchLocation,
-                    description = launch.description,
-                    dateUnix = launch.launchDateUnix,
-                    showCountdown = launch.exactNet,
-                    state = when {
-                        position != 0 -> LaunchState.COMPACT
-                        detailPaneVisible -> LaunchState.EXPANDED
-                        else -> LaunchState.FULL
-                    },
-                    isSelected = selectedLaunchId == launch.id
-                ) {
-                    onItemClick(launch)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = listState
+            ) {
+                item(key = "next_launch_update") {
+                    NextLaunchUpdateRow(update = nextLaunchUpdate, onRefresh = onRefreshNextLaunch)
+                }
+                itemsIndexed(it) { position, launch ->
+                    LaunchContainer(
+                        patch = launch.missionPatch,
+                        missionName = launch.missionName,
+                        date = launch.launchDate,
+                        vehicle = launch.rocket,
+                        reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
+                        landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
+                            if (launch.rocket != "Falcon 9" && it == "N/A") null else it
+                        },
+                        launchSite = launch.launchLocation,
+                        description = launch.description,
+                        dateUnix = launch.launchDateUnix,
+                        showCountdown = launch.exactNet,
+                        state = when {
+                            position != 0 -> LaunchState.COMPACT
+                            detailPaneVisible -> LaunchState.EXPANDED
+                            else -> LaunchState.FULL
+                        },
+                        isSelected = selectedLaunchId == launch.id
+                    ) {
+                        onItemClick(launch)
+                    }
                 }
             }
         }

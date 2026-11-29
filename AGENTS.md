@@ -54,6 +54,10 @@ exists to stay inside that.
 - `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs.
   A 429 surfaces as `TooManyRequestsException` inside an `ApiResult`. Don't add calls, polling or
   eager refreshes without accounting for the limit.
+- Anything the user does to refresh by hand (the refresh button, pull to refresh, the TV's Refresh)
+  goes through the `manualRefresh...` functions on `LaunchRepository`. `ManualRefreshPolicy` gives
+  them one shared 30 second cooldown and refuses when 2 or fewer calls are left in the hour. Don't
+  call a store's `force = true` refresh from a screen directly.
 - Launch Library DTOs are generated at build time from `network/openapi/launch-library-2.3.0.json`
   into `network/build/`. They are not in git, so a fresh checkout has no `...Dto` classes until
   `:network:generateLaunchLibraryModels` (part of any build) has run. The build first relaxes the

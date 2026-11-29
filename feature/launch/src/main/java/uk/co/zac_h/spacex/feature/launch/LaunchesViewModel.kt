@@ -9,6 +9,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -54,7 +56,6 @@ class LaunchesViewModel @Inject constructor(
             .cachedIn(viewModelScope)
 
     private val nextLaunchRefresh = MutableStateFlow(NextLaunchRefresh())
-    private var manualRefreshAllowedAt = 0L
 
     /** What the "Updated X ago" row above the next launch shows. */
     val nextLaunchUpdate: Flow<NextLaunchUpdate> =
@@ -62,9 +63,15 @@ class LaunchesViewModel @Inject constructor(
             NextLaunchUpdate(
                 fetchedAt = fetchedAt,
                 isRefreshing = refresh.isRefreshing,
+                isPullRefreshing = refresh.isRefreshing && refresh.pulled,
                 error = refresh.error
             )
         }
+
+    private val _previousRefreshing = MutableStateFlow(false)
+
+    /** True while a pull to refresh on previous launches is running. */
+    val previousRefreshing: StateFlow<Boolean> = _previousRefreshing.asStateFlow()
 
     init {
         getUpcoming()
@@ -83,14 +90,41 @@ class LaunchesViewModel @Inject constructor(
         }
     }
 
-    /** The refresh button. Ignored while refreshing or within 30 seconds of the last tap. */
-    fun refreshNextLaunch() {
-        val now = System.currentTimeMillis()
-        if (nextLaunchRefresh.value.isRefreshing || now < manualRefreshAllowedAt) return
-        manualRefreshAllowedAt = now + repository.manualRefreshCooldown.inWholeMilliseconds
-        nextLaunchRefresh.update { it.copy(isRefreshing = true) }
+    /** The refresh button: fetches the next launch. Ignored while a refresh is running. */
+    fun refreshNextLaunch() = manualRefresh(pulled = false) { repository.manualRefreshNextLaunch() }
+
+    /** Pull to refresh on upcoming launches: fetches them all, which covers the next launch too. */
+    fun pullToRefreshUpcoming() = manualRefresh(pulled = true) { repository.manualRefreshUpcoming() }
+
+    /**
+     * Runs a manual refresh of upcoming launches and reports it in the "Updated X ago" row. The
+     * repository decides whether it may call: null means it was ignored as too soon after the
+     * last one, which leaves the row as it was.
+     */
+    private fun manualRefresh(pulled: Boolean, refresh: suspend () -> ApiResult<Unit>?) {
+        if (nextLaunchRefresh.value.isRefreshing) return
+        nextLaunchRefresh.update { it.copy(isRefreshing = true, pulled = pulled) }
         viewModelScope.launch {
-            onNextLaunchResult(repository.refreshNextLaunch(force = true))
+            val result = refresh()
+            if (result == null) {
+                delay(IGNORED_REFRESH_MILLIS)
+                nextLaunchRefresh.update { it.copy(isRefreshing = false) }
+            } else {
+                onNextLaunchResult(result)
+            }
+        }
+    }
+
+    /**
+     * Pull to refresh on previous launches. A failure changes nothing on screen: the stored
+     * launches stay, and the list has no row to report it in.
+     */
+    fun pullToRefreshPrevious() {
+        if (_previousRefreshing.value) return
+        _previousRefreshing.value = true
+        viewModelScope.launch {
+            if (repository.manualRefreshPrevious() == null) delay(IGNORED_REFRESH_MILLIS)
+            _previousRefreshing.value = false
         }
     }
 
@@ -112,13 +146,23 @@ class LaunchesViewModel @Inject constructor(
 
 private data class NextLaunchRefresh(
     val isRefreshing: Boolean = false,
+    /** True when the running refresh was started by pulling the list down. */
+    val pulled: Boolean = false,
     val error: Throwable? = null
 )
+
+/**
+ * How long the pull indicator stays up when a pull is ignored. The indicator only retracts when
+ * it sees refreshing turn on and then off, so an ignored pull still shows it briefly.
+ */
+private const val IGNORED_REFRESH_MILLIS = 400L
 
 data class NextLaunchUpdate(
     /** When the next launch was last fetched, in milliseconds since the epoch, or null if never. */
     val fetchedAt: Long? = null,
     val isRefreshing: Boolean = false,
+    /** True while a refresh started by pulling the list down is running. */
+    val isPullRefreshing: Boolean = false,
     /** Why the last refresh failed, or null if it succeeded. */
     val error: Throwable? = null
 )
