@@ -21,10 +21,13 @@ import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.uiStateOf
 import uk.co.zac_h.spacex.core.data.LaunchRepository
 import javax.inject.Inject
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 @HiltViewModel
 class LaunchesViewModel @Inject constructor(
-    private val repository: LaunchRepository
+    private val repository: LaunchRepository,
+    private val timeSource: TimeSource
 ) : ViewModel() {
 
     /**
@@ -58,7 +61,7 @@ class LaunchesViewModel @Inject constructor(
             .cachedIn(viewModelScope)
 
     private val nextLaunchRefresh = MutableStateFlow(NextLaunchRefresh())
-    private var manualRefreshAllowedAt = 0L
+    private var manualRefreshAllowedAt: TimeMark? = null
 
     /** What the "Updated X ago" row above the next launch shows. */
     val nextLaunchUpdate: Flow<NextLaunchUpdate> =
@@ -92,9 +95,9 @@ class LaunchesViewModel @Inject constructor(
 
     /** The refresh button. Ignored while refreshing or within 30 seconds of the last tap. */
     fun refreshNextLaunch() {
-        val now = System.currentTimeMillis()
-        if (nextLaunchRefresh.value.isRefreshing || now < manualRefreshAllowedAt) return
-        manualRefreshAllowedAt = now + repository.manualRefreshCooldown.inWholeMilliseconds
+        val coolingDown = manualRefreshAllowedAt?.hasNotPassedNow() == true
+        if (nextLaunchRefresh.value.isRefreshing || coolingDown) return
+        manualRefreshAllowedAt = timeSource.markNow() + repository.manualRefreshCooldown
         nextLaunchRefresh.update { it.copy(isRefreshing = true) }
         flow { emit(repository.refreshNextLaunch(force = true)) }
             .map { NextLaunchRefresh() }
