@@ -33,6 +33,7 @@ class PreviousLaunchesMediator(
     ): MediatorResult = when (loadType) {
         // The list starts at the most recent launch, so there is never anything before it.
         LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
+
         LoadType.REFRESH -> try {
             store.refreshPreviousLaunches(pageSize = state.config.pageSize)
             MediatorResult.Success(endOfPaginationReached = false)
@@ -41,6 +42,7 @@ class PreviousLaunchesMediator(
         } catch (e: Exception) {
             MediatorResult.Error(e)
         }
+
         LoadType.APPEND -> try {
             MediatorResult.Success(
                 endOfPaginationReached = store.loadOlderPreviousLaunches(state.config.pageSize)

@@ -62,7 +62,6 @@
     <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(HttpLoggingInterceptor.Level.BODY)</ID>
     <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(environment.current().baseUrl + API_THROTTLE)</ID>
     <ID>ArgumentListWrapping:NetworkModule.kt:NetworkModule$(response.body.string())</ID>
-    <ID>ArgumentListWrapping:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$(pageSize = state.config.pageSize)</ID>
     <ID>ArgumentListWrapping:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$("""{"detail":"Request was throttled. Expected available in 120 seconds."}""")</ID>
     <ID>ArgumentListWrapping:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$(throttled("""{"detail":"Request was throttled. Expected available in 120 seconds."}"""))</ID>
     <ID>ArgumentListWrapping:RefresherTest.kt:RefresherTest$(429, body.toResponseBody())</ID>
@@ -79,8 +78,6 @@
     <ID>BinaryExpressionWrapping:LaunchStoreTest.kt:LaunchStoreTest$store = LaunchStore(service, launchDao, metadataDao, Refresher(metadataDao) { now }, callBudget) { now }</ID>
     <ID>BinaryExpressionWrapping:NetworkModule.kt:NetworkModule$environment.current().baseUrl + API_THROTTLE</ID>
     <ID>BlankLineBetweenWhenConditions:HttpExceptions.kt:when (code()) { 429 -&gt; TooManyRequestsException( RateLimitInterceptor.secondsFromThrottleMessage( runCatching { response()?.errorBody()?.string() }.getOrNull() )?.toInt() ) else -&gt; Exception(message()) }</ID>
-    <ID>BlankLineBetweenWhenConditions:ListItemsMediator.kt:ListItemsMediator$when (loadType) { LoadType.PREPEND -&gt; MediatorResult.Success(endOfPaginationReached = true) LoadType.REFRESH -&gt; when (val result = store.refresh(state.config.pageSize)) { is ApiResult.Failure -&gt; MediatorResult.Error(result.exception) else -&gt; MediatorResult.Success(endOfPaginationReached = false) } LoadType.APPEND -&gt; try { MediatorResult.Success(endOfPaginationReached = store.loadMore(state.config.pageSize)) } catch (e: CancellationException) { throw e } catch (e: Exception) { MediatorResult.Error(e.toApiException()) } }</ID>
-    <ID>BlankLineBetweenWhenConditions:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$when (loadType) { // The list starts at the most recent launch, so there is never anything before it. LoadType.PREPEND -&gt; MediatorResult.Success(endOfPaginationReached = true) LoadType.REFRESH -&gt; when (val result = store.refreshPreviousLaunches(pageSize = state.config.pageSize)) { is ApiResult.Failure -&gt; MediatorResult.Error(result.exception) else -&gt; MediatorResult.Success(endOfPaginationReached = false) } LoadType.APPEND -&gt; try { MediatorResult.Success( endOfPaginationReached = store.loadOlderPreviousLaunches(state.config.pageSize) ) } catch (e: CancellationException) { throw e } catch (e: Exception) { MediatorResult.Error(e.toApiException()) } }</ID>
     <ID>ClassSignature:ArticleResponse.kt:ArticleResponse$Launch</ID>
     <ID>ClassSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource : LocalSharedPreferences</ID>
     <ID>ClassSignature:LaunchLibraryEnvironmentInterceptor.kt:LaunchLibraryEnvironmentInterceptor : Interceptor</ID>
@@ -110,15 +107,11 @@
     <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$override suspend fun getLaunchersForConfig: LaunchLibraryPaginatedResponse&lt;LauncherDetailedDto&gt;</ID>
     <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$override suspend fun getSpacecrafts: LaunchLibraryPaginatedResponse&lt;SpacecraftNormalDto&gt;</ID>
     <ID>FunctionSignature:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$@Binds abstract fun bindsLaunchLibraryEnvironmentSource: LaunchLibraryEnvironmentSource</ID>
-    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:fun &lt;R, T&gt; ApiResult&lt;LaunchLibraryPaginatedResponse&lt;T&gt;&gt;.mapResults</ID>
-    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:internal fun &lt;R, T&gt; LaunchLibraryPaginatedResponse&lt;T&gt;.mapResponse</ID>
     <ID>FunctionSignature:LaunchStore.kt:LaunchStore$@OptIn(ExperimentalPagingApi::class) fun previousLaunches: Flow&lt;PagingData&lt;LaunchDetailedDto&gt;&gt;</ID>
     <ID>FunctionSignature:ListItemsMediator.kt:ListItemsMediator$override suspend fun initialize: InitializeAction</ID>
     <ID>FunctionSignature:ListStore.kt:ListStore$fun item: Flow&lt;T?&gt;</ID>
     <ID>FunctionSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$override suspend fun initialize: InitializeAction</ID>
     <ID>FunctionSignature:RateLimitInterceptor.kt:RateLimitInterceptor.Companion$internal fun secondsFromThrottleEndpoint: Long?</ID>
-    <ID>ImportOrdering:LaunchStoreTest.kt:import kotlinx.coroutines.flow.first import kotlinx.coroutines.runBlocking import org.junit.Assert.assertEquals import org.junit.Assert.assertFalse import org.junit.Assert.assertNull import org.junit.Before import org.junit.Test import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto import uk.co.zac_h.spacex.network.retrofit.networkJson import uk.co.zac_h.spacex.core.model.ApiResult import kotlin.time.Duration.Companion.minutes</ID>
-    <ID>ImportOrdering:Refresher.kt:import kotlinx.coroutines.flow.Flow import kotlinx.coroutines.flow.map import kotlinx.coroutines.sync.Mutex import kotlinx.coroutines.sync.withLock import retrofit2.HttpException import uk.co.zac_h.spacex.core.database.FetchMetadataDao import uk.co.zac_h.spacex.core.database.FetchMetadataEntity import uk.co.zac_h.spacex.core.model.ApiResult import uk.co.zac_h.spacex.network.toApiException as httpToApiException import java.util.concurrent.ConcurrentHashMap import javax.inject.Inject import javax.inject.Singleton import kotlin.coroutines.cancellation.CancellationException import kotlin.time.Duration</ID>
     <ID>MagicNumber:HttpExceptions.kt:429</ID>
     <ID>MagicNumber:RateLimitGate.kt:RateLimitGate$1000</ID>
     <ID>MagicNumber:RateLimitGate.kt:RateLimitGate$999</ID>
@@ -163,13 +156,11 @@
     <ID>MaxLineLength:NetworkModule.kt:NetworkModule$if (hasLogging) addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))</ID>
     <ID>MaxLineLength:NetworkModule.kt:NetworkModule$private val jsonConverterFactory = networkJson.asConverterFactory("application/json".toMediaType())</ID>
     <ID>MaxLineLength:NetworkModule.kt:NetworkModule$val request = Request.Builder().url(environment.current().baseUrl + API_THROTTLE).build()</ID>
-    <ID>MaxLineLength:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$LoadType.REFRESH</ID>
     <ID>MaxLineLength:RateLimitInterceptor.kt:RateLimitInterceptor.Companion$/** Reads N from "... Expected available in N seconds." or null if there is no such number. */</ID>
     <ID>MaxLineLength:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$server.enqueue(throttled("""{"detail":"Request was throttled. Expected available in 120 seconds."}"""))</ID>
     <ID>MaxLineLength:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$val body = """[{"your_request_limit":15,"limit_frequency_secs":3600,"current_use":15,"next_use_secs":1234,"ident":"1.2.3.4"}]"""</ID>
     <ID>MaxLineLength:Refresher.kt:Refresher$/** Records that the data under [key] is current as of now, e.g. when a wider fetch covered it. */</ID>
     <ID>MaxLineLength:Refresher.kt:Refresher$/** When the data under [key] was last fetched, in milliseconds since the epoch, or null if never. */</ID>
-    <ID>MaxLineLength:RefresherTest.kt:RefresherTest$val result = refresh { throw HttpException(Response.error&lt;Any&gt;(429, body.toResponseBody())) }</ID>
     <ID>MultiLineIfElse:NetworkModule.kt:NetworkModule$null</ID>
     <ID>NewLineAtEndOfFile:SpaceflightNewsPagingSource.kt:uk.co.zac_h.spacex.network.datasource.remote.news.SpaceflightNewsPagingSource.kt</ID>
     <ID>ParameterListWrapping:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$( limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String, isPlaceholder: Boolean, launcherConfigId: Int, mode: String )</ID>
@@ -180,7 +171,6 @@
     <ID>ParameterListWrapping:LaunchStore.kt:LaunchStore$(pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE)</ID>
     <ID>ParameterListWrapping:ListStore.kt:ListStore$(id: String)</ID>
     <ID>PropertyWrapping:LaunchLibraryResponseParsingTest.kt:LaunchLibraryResponseParsingTest$val response = parse&lt;LaunchLibraryPaginatedResponse&lt;AstronautEndpointNormalDto&gt;&gt;("astronauts")</ID>
-    <ID>PropertyWrapping:RefresherTest.kt:RefresherTest$val result = refresh { throw HttpException(Response.error&lt;Any&gt;(429, body.toResponseBody())) }</ID>
     <ID>ReturnCount:RateLimitGate.kt:RateLimitGate$fun remainingSeconds: Long?</ID>
     <ID>ReturnCount:RateLimitInterceptor.kt:RateLimitInterceptor$override fun intercept: Response</ID>
     <ID>TooGenericExceptionCaught:ListItemsMediator.kt:ListItemsMediator$e: Exception</ID>

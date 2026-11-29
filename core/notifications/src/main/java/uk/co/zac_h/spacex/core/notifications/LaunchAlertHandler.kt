@@ -1,13 +1,15 @@
 package uk.co.zac_h.spacex.core.notifications
 
 import android.util.Log
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withTimeoutOrNull
 import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.core.data.SettingsRepository
 import java.time.Instant
 import java.time.ZoneId
-import kotlin.coroutines.cancellation.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
@@ -25,8 +27,11 @@ class LaunchAlertHandler @Inject constructor(
         val alert = LaunchAlert.parse(data)
         when {
             alert == null -> Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")
+
             AlertRules.isStale(alert, now) -> Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")
+
             !store.markShown(alert.key) -> Log.i(TAG, "Dropped a repeat of ${alert.key}")
+
             else -> {
                 // Quiet hours follow the phone's clock at the moment the alert arrives.
                 val localTime = now.atZone(ZoneId.systemDefault()).toLocalTime()
@@ -40,14 +45,12 @@ class LaunchAlertHandler @Inject constructor(
         }
     }
 
-    /** A failed or slow refresh is dropped: the alert is already showing, and the list catches up later. */
+    /** A failed or slow refresh is dropped: the alert is showing, and the list catches up later. */
     private suspend fun refreshUpcoming() {
-        try {
-            withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Couldn't refresh upcoming launches after an alert", e)
+        withTimeoutOrNull(REFRESH_TIMEOUT) {
+            flow { emit(launchRepository.refreshUpcoming(force = true)) }
+                .catch { Log.w(TAG, "Couldn't refresh upcoming launches after an alert", it) }
+                .collect()
         }
     }
 

@@ -28,6 +28,7 @@ internal class ListItemsMediator(
         state: PagingState<Int, ListItemEntity>
     ): MediatorResult = when (loadType) {
         LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
+
         LoadType.REFRESH -> try {
             store.refresh(state.config.pageSize)
             MediatorResult.Success(endOfPaginationReached = false)
@@ -36,6 +37,7 @@ internal class ListItemsMediator(
         } catch (e: Exception) {
             MediatorResult.Error(e)
         }
+
         LoadType.APPEND -> try {
             MediatorResult.Success(endOfPaginationReached = store.loadMore(state.config.pageSize))
         } catch (e: CancellationException) {

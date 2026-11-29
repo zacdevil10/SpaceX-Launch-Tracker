@@ -34,8 +34,9 @@ class TvLaunchViewModel @Inject constructor(
     val uiState: Flow<TvLaunchUiState> =
         combine(repository.upcomingLaunches, refresh) { launches, refresh ->
             val next = launches.firstOrNull()
+            val isRefreshing = refresh == Refresh.RUNNING
             when {
-                next != null -> TvLaunchUiState.Loaded(next, isRefreshing = refresh == Refresh.RUNNING)
+                next != null -> TvLaunchUiState.Loaded(next, isRefreshing)
                 refresh == Refresh.FAILED -> TvLaunchUiState.Error
                 refresh == Refresh.DONE -> TvLaunchUiState.NoLaunches
                 else -> TvLaunchUiState.Loading

@@ -12,9 +12,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
+import uk.co.zac_h.spacex.core.common.PagingListContent
 import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.UiStateContent
-import uk.co.zac_h.spacex.core.common.PagingListContent
 import uk.co.zac_h.spacex.core.ui.Vehicle
 
 @OptIn(ExperimentalFoundationApi::class)

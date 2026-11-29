@@ -12,7 +12,6 @@
     <ID>ArgumentListWrapping:TvLaunchScreen.kt:(" · ")</ID>
     <ID>ArgumentListWrapping:TvLaunchScreen.kt:(launch.rocket, launch.pad?.name)</ID>
     <ID>ArgumentListWrapping:TvLaunchScreen.kt:(state.launch, state.isRefreshing, now, onRefresh)</ID>
-    <ID>ArgumentListWrapping:TvLaunchViewModel.kt:TvLaunchViewModel$(next, isRefreshing = refresh is ApiResult.Pending)</ID>
     <ID>BinaryExpressionWrapping:TvFormattingTest.kt:TvFormattingTest$86_400 + 2 * 3600 + 13 * 60 + 4</ID>
     <ID>BlankLineBetweenWhenConditions:TvFormatting.kt:when (precision) { null, NetPrecision.SECOND, NetPrecision.MINUTE, NetPrecision.HOUR -&gt; pattern("EEE d MMM, HH:mm").format(net.atZone(zone)) NetPrecision.MORNING -&gt; "${pattern("EEE d MMM").format(utc)}, morning" NetPrecision.AFTERNOON -&gt; "${pattern("EEE d MMM").format(utc)}, afternoon" NetPrecision.DAY -&gt; pattern("EEE d MMM").format(utc) NetPrecision.WEEK -&gt; "Week of ${pattern("d MMM").format(utc)}" NetPrecision.MONTH -&gt; pattern("MMMM yyyy").format(utc) NetPrecision.QUARTER_1 -&gt; "Q1 $year" NetPrecision.QUARTER_2 -&gt; "Q2 $year" NetPrecision.QUARTER_3 -&gt; "Q3 $year" NetPrecision.QUARTER_4 -&gt; "Q4 $year" NetPrecision.HALF_1 -&gt; "H1 $year" NetPrecision.HALF_2 -&gt; "H2 $year" NetPrecision.YEAR -&gt; "$year" NetPrecision.FISCAL_YEAR -&gt; "FY $year" NetPrecision.DECADE -&gt; "${year / 10 * 10}s" }</ID>
     <ID>ClassSignature:TvLaunchViewModel.kt:TvLaunchViewModel : ViewModel</ID>
@@ -27,7 +26,6 @@
     <ID>MaxLineLength:TvLaunchScreen.kt:is TvLaunchUiState.Loaded -&gt; LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)</ID>
     <ID>MaxLineLength:TvLaunchScreen.kt:listOfNotNull(launch.rocket, launch.pad?.name).joinToString(" · ").takeIf { it.isNotEmpty() }</ID>
     <ID>MaxLineLength:TvLaunchScreen.kt:private</ID>
-    <ID>MaxLineLength:TvLaunchViewModel.kt:TvLaunchViewModel$next != null -&gt; TvLaunchUiState.Loaded(next, isRefreshing = refresh is ApiResult.Pending)</ID>
     <ID>ParameterListWrapping:TvLaunchScreen.kt:(launch: Launch, isRefreshing: Boolean, now: Instant, onRefresh: () -&gt; Unit)</ID>
     <ID>TrailingCommaOnCallSite:TvLaunchScreen.kt:( id = "preview", name = "Starlink Group 10-12", net = Instant.parse("2026-11-29T04:39:00Z"), netPrecision = null, windowStart = null, windowEnd = null, weatherProbability = 90, weatherConcerns = null, status = LaunchStatus(1, "Go for Launch", "Go", null), rocket = "Falcon 9", missionPatchUrl = null, imageUrl = null, pad = Pad("Space Launch Complex 40", null, null), mission = Mission( name = "Starlink Group 10-12", description = "A batch of Starlink satellites for the low Earth orbit constellation.", type = "Communications", orbit = "LEO" ), failReason = null, webcasts = emptyList(), webcastLive = false, firstStages = emptyList(), crew = emptyList(), timeline = emptyList(), lastUpdated = null, )</ID>
     <ID>TrailingCommaOnCallSite:TvTheme.kt:( primary = Color(0xFFA8C7FA), onPrimary = Color(0xFF062E6F), background = Color(0xFF0B0F14), onBackground = Color(0xFFE2E2E9), surface = Color(0xFF0B0F14), onSurface = Color(0xFFE2E2E9), onSurfaceVariant = Color(0xFFC4C6D0), )</ID>

@@ -12,9 +12,11 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flow
 import uk.co.zac_h.spacex.core.data.LaunchRepository
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Refreshes upcoming launches in the background and sends them to the watch, so its list, tile
@@ -34,13 +36,9 @@ class WearRefreshWorker @AssistedInject constructor(
         if (!publisher.isWatchConnected()) return Result.success()
 
         // A failed fetch waits for the next period rather than retrying, to spare the rate limit.
-        try {
-            launchRepository.refreshUpcoming()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Couldn't refresh upcoming launches for the watch", e)
-        }
+        flow { emit(launchRepository.refreshUpcoming()) }
+            .catch { Log.w(TAG, "Couldn't refresh upcoming launches for the watch", it) }
+            .collect()
         // Send what's stored either way: the watch may have missed an earlier update.
         publisher.publishStored()
         return Result.success()

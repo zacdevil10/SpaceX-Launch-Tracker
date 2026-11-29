@@ -147,7 +147,9 @@ class AssetStoreTest {
             refresher = refresher
         ) { _, _ -> throw TooManyRequestsException(60) }
 
-        val failure = runCatching { runBlocking { failing.refresh(pageSize = 2) } }.exceptionOrNull()
+        val failure = runCatching {
+            runBlocking { failing.refresh(pageSize = 2) }
+        }.exceptionOrNull()
 
         assertTrue(failure is TooManyRequestsException)
         assertEquals(listOf("1", "2"), listItemDao.ids(AssetStore.LAUNCHERS))

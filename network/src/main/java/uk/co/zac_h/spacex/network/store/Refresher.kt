@@ -7,12 +7,12 @@ import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
-import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
+import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 
 /**
  * Decides when stored data needs fetching again, and records when it was fetched. Launch Library
