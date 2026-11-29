@@ -34,8 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -471,7 +471,7 @@ fun SpaceXNavHost(
     LaunchedEffect(wantPanels) {
         if (showingPanels != wantPanels) {
             showingPanels = null
-            withFrameNanos { }
+            withFrameNanos {}
             showingPanels = wantPanels
         }
     }

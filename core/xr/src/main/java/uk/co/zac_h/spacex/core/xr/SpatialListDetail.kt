@@ -33,10 +33,8 @@ object SpatialListDetail {
      * Marks a list. [sceneKey] pairs it with its details, and [detailPlaceholder] fills the detail
      * panel while nothing is selected.
      */
-    fun listPane(
-        sceneKey: Any,
-        detailPlaceholder: @Composable () -> Unit = {}
-    ): Map<String, Any> = mapOf(LIST_KEY to sceneKey, PLACEHOLDER_KEY to detailPlaceholder)
+    fun listPane(sceneKey: Any, detailPlaceholder: @Composable () -> Unit = {}): Map<String, Any> =
+        mapOf(LIST_KEY to sceneKey, PLACEHOLDER_KEY to detailPlaceholder)
 
     /** Marks a detail of the list that has the same [sceneKey]. */
     fun detailPane(sceneKey: Any): Map<String, Any> = mapOf(DETAIL_KEY to sceneKey)
@@ -47,13 +45,14 @@ object SpatialListDetail {
      * Null when the top entry is neither, or is a detail without its list.
      */
     fun <T : Any> panes(entries: List<NavEntry<T>>): SpatialListDetailPanes<T>? {
-        val top = entries.lastOrNull() ?: return null
-        val detailKey = top.metadata[DETAIL_KEY]
+        val top = entries.lastOrNull()
+        val detailKey = top?.metadata?.get(DETAIL_KEY)
         return when {
-            detailKey != null -> {
-                val list = entries.lastOrNull { it.metadata[LIST_KEY] == detailKey } ?: return null
-                SpatialListDetailPanes(list = list, detail = top)
-            }
+            top == null -> null
+
+            detailKey != null ->
+                entries.lastOrNull { it.metadata[LIST_KEY] == detailKey }
+                    ?.let { list -> SpatialListDetailPanes(list = list, detail = top) }
 
             top.metadata[LIST_KEY] != null -> SpatialListDetailPanes(list = top, detail = null)
 
