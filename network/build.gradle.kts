@@ -106,7 +106,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.logging.interceptor)
 
-    // ApiResult and TooManyRequestsException, shared with the screens
+    // TooManyRequestsException, shared with the screens
     api(project(":core:model"))
 
     //Room: the source of truth for Launch Library data
