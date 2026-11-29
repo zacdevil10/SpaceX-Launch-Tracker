@@ -42,7 +42,9 @@ fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
             offset = DpVolumeOffset(x = -RailGap, y = 0.dp, z = OrbiterDefaults.Elevation)
         )
     )
-    CompositionLocalProvider(LocalSpatialNavigationRailOrbiterProperties provides orbiterProperties) {
+    CompositionLocalProvider(
+        LocalSpatialNavigationRailOrbiterProperties provides orbiterProperties
+    ) {
         FloatingNavigationRailContent(content)
     }
 }

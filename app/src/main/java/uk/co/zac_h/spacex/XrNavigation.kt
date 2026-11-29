@@ -19,11 +19,19 @@ fun SpaceXSpatialNavigationRail(
 ) {
     FloatingNavigationRail {
         TopLevelNavigation.primaryDestinations.forEach { destination ->
-            SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
+            SpaceXNavigationRailItem(
+                destination,
+                selectedDestination,
+                navigateToTopLevelDestination
+            )
         }
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp).width(48.dp))
         TopLevelNavigation.moreDestinations.forEach { destination ->
-            SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
+            SpaceXNavigationRailItem(
+                destination,
+                selectedDestination,
+                navigateToTopLevelDestination
+            )
         }
     }
 }
