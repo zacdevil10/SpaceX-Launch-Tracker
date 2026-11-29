@@ -20,6 +20,7 @@ kotlin {
 dependencies {
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePluginApi)
+    compileOnly(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
@@ -39,6 +40,10 @@ gradlePlugin {
         register("androidTest") {
             id = libs.plugins.spacex.android.test.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidTestConventionPlugin"
+        }
+        register("kotlinJvm") {
+            id = libs.plugins.spacex.kotlin.jvm.get().pluginId
+            implementationClass = "uk.co.zac_h.spacex.buildlogic.KotlinJvmConventionPlugin"
         }
         register("androidCompose") {
             id = libs.plugins.spacex.android.compose.get().pluginId

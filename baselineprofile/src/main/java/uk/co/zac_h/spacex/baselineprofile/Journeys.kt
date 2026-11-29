@@ -19,9 +19,22 @@ private const val LAUNCH_DETAILS = "launch:details"
 
 private const val TIMEOUT_MS = 30_000L
 
-// A swipe is injected in steps of 5 ms, so this crosses half the list in 50 ms: fast enough to fling.
+private const val POLL_MS = 100L
+
+// A swipe is injected in steps of 5 ms, so this crosses half the list in 50 ms, which is fast
+// enough to fling it.
 private const val FLING_STEPS = 10
 private const val FLING_SETTLE_MS = 1_500L
+
+// A fling starts and ends this share of the list's height in from its top and bottom.
+private const val FLING_INSET_DIVISOR = 4
+
+// Gestures stay this share of the screen width away from the edges, where they would trigger
+// system navigation instead.
+private const val GESTURE_MARGIN_DIVISOR = 5
+
+// How far across the pager a swipe between the Upcoming and Past tabs travels.
+private const val PAGE_SWIPE_PERCENT = 0.8f
 
 /**
  * Waits until the upcoming launches are on screen, which is when the app is ready to use.
@@ -34,9 +47,9 @@ internal fun MacrobenchmarkScope.waitForLaunches() {
     while (SystemClock.uptimeMillis() < deadline) {
         if (device.hasObject(By.res(LAUNCH_ITEM))) return
         device.findObject(By.text("Not now"))?.click()
-        SystemClock.sleep(100)
+        SystemClock.sleep(POLL_MS)
     }
-    error("The launch list did not load within ${TIMEOUT_MS / 1000} seconds. Is the device online?")
+    error("The launch list did not load within $TIMEOUT_MS ms. Is the device online?")
 }
 
 /** Flings the upcoming launches down and back up. */
@@ -49,7 +62,7 @@ internal fun MacrobenchmarkScope.scrollPreviousLaunches() {
         pastTab.click()
     } else {
         // The tab label changed: swipe across to the second page of the pager.
-        list(UPCOMING_LIST).swipe(Direction.LEFT, 0.8f)
+        list(UPCOMING_LIST).swipe(Direction.LEFT, PAGE_SWIPE_PERCENT)
     }
     device.waitForIdle()
     flingDownAndUp(PREVIOUS_LIST)
@@ -57,7 +70,12 @@ internal fun MacrobenchmarkScope.scrollPreviousLaunches() {
 
 /** Switches back to the Upcoming tab, where every journey starts. */
 internal fun MacrobenchmarkScope.showUpcomingLaunches() {
-    device.findObject(By.text("Upcoming"))?.click() ?: list(PREVIOUS_LIST).swipe(Direction.RIGHT, 0.8f)
+    val upcomingTab = device.findObject(By.text("Upcoming"))
+    if (upcomingTab != null) {
+        upcomingTab.click()
+    } else {
+        list(PREVIOUS_LIST).swipe(Direction.RIGHT, PAGE_SWIPE_PERCENT)
+    }
     device.waitForIdle()
 }
 
@@ -95,8 +113,9 @@ private fun MacrobenchmarkScope.flingDownAndUp(tag: String) {
 private fun MacrobenchmarkScope.flingContent(target: UiObject2, direction: Direction) {
     val bounds = target.visibleBounds
     val x = bounds.centerX()
-    val top = bounds.top + bounds.height() / 4
-    val bottom = bounds.bottom - bounds.height() / 4
+    val inset = bounds.height() / FLING_INSET_DIVISOR
+    val top = bounds.top + inset
+    val bottom = bounds.bottom - inset
     when (direction) {
         Direction.DOWN -> device.swipe(x, bottom, x, top, FLING_STEPS)
         else -> device.swipe(x, top, x, bottom, FLING_STEPS)
@@ -109,7 +128,6 @@ private fun MacrobenchmarkScope.flingContent(target: UiObject2, direction: Direc
 private fun MacrobenchmarkScope.list(tag: String): UiObject2 {
     val list = device.wait(Until.findObject(By.res(tag)), TIMEOUT_MS)
         ?: error("Could not find the list tagged $tag.")
-    // Keep gestures away from the screen edges, where they would trigger system navigation.
-    list.setGestureMargin(device.displayWidth / 5)
+    list.setGestureMargin(device.displayWidth / GESTURE_MARGIN_DIVISOR)
     return list
 }

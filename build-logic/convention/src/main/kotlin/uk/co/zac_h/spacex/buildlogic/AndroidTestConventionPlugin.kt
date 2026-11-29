@@ -15,7 +15,10 @@ class AndroidTestConventionPlugin : Plugin<Project> {
 
         extensions.configure<TestExtension> {
             configureKotlinAndroid(this)
+            configureLint(lint)
             defaultConfig.targetSdk = libs.intVersion("targetSdk")
         }
+
+        configureDetekt()
     }
 }
