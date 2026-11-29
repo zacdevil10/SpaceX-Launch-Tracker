@@ -24,11 +24,10 @@ interface LaunchDao {
     @Query("SELECT * FROM launches WHERE upcoming = 0 ORDER BY net IS NULL, net DESC")
     fun previousPagingSource(): PagingSource<Int, LaunchEntity>
 
-    /** Launch time of the oldest stored previous launch: older history is fetched from there. */
-    @Query("SELECT MIN(net) FROM launches WHERE upcoming = 0")
-    suspend fun oldestPreviousNet(): Long?
-
-    /** Launch time of the oldest stored previous launch, to say how far back a search reaches. */
+    /**
+     * Launch time of the oldest stored previous launch: older history is fetched from there, and
+     * a search reaches back no further.
+     */
     @Query("SELECT MIN(net) FROM launches WHERE upcoming = 0")
     fun observeOldestPreviousNet(): Flow<Long?>
 

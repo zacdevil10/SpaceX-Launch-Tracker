@@ -6,6 +6,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.flatMap
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.database.FetchMetadataDao
@@ -194,7 +195,7 @@ class LaunchStore @Inject constructor(
      * page is fetched once and kept. Returns true when there are no older launches left.
      */
     suspend fun loadOlderPreviousLaunches(pageSize: Int): Boolean {
-        val oldest = launchDao.oldestPreviousNet()
+        val oldest = launchDao.observeOldestPreviousNet().first()
         val response = httpService.getPreviousLaunches(limit = pageSize, netLt = oldest?.toIso8601())
         launchDao.upsertAll(response.results.map { it.toPreviousEntity() })
         return response.next == null || response.results.isEmpty()
