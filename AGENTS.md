@@ -122,6 +122,11 @@ The tracked `app/google-services.json` is a placeholder that lets every variant 
 config goes in `app/src/dev/google-services.json` and `app/src/prod/google-services.json`, which
 are ignored by git. A build without them compiles but Firebase fails at runtime.
 
+The Release workflow writes `app/src/prod/google-services.json` from the
+`GOOGLE_SERVICES_PROD_JSON_BASE64` secret and fails if it is missing or is the placeholder (see
+[docs/RELEASING.md](docs/RELEASING.md)). Only `:app` applies the google-services plugin, so `:wear`
+needs no config. A module that starts using Firebase needs the plugin and its own file or secret.
+
 Never commit real Firebase config, API keys, keystores or service account keys, and never print
 them. Release signing reads `SPACEX_UPLOAD_*` from the environment or `~/.gradle/gradle.properties`
 and falls back to the debug key when they are missing.
