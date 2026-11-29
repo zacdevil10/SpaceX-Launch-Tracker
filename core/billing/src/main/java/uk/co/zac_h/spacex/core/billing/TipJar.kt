@@ -15,7 +15,10 @@ interface TipJar {
     /** One-off results of a purchase, for a thank-you or error message. */
     val events: Flow<TipEvent>
 
-    /** Loads the tips and their local prices, and finishes any tip paid for while the app was closed. */
+    /**
+     * Loads the tips and their local prices, and finishes any tip paid for while the app was
+     * closed.
+     */
     fun refresh()
 
     fun buy(activity: Activity, tip: Tip)
@@ -29,7 +32,10 @@ sealed interface TipJarState {
     /** Installed from Play, but Play Billing or the tip products can't be reached right now. */
     data object Unavailable : TipJarState
 
-    /** Not installed from Google Play (a GitHub APK or a debug build), so Play Billing can't be used. */
+    /**
+     * Not installed from Google Play (a GitHub APK or a debug build), so Play Billing can't be
+     * used.
+     */
     data object NotFromPlay : TipJarState
 }
 

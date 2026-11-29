@@ -69,7 +69,10 @@ internal class PlayTipJar(
         }
     }
 
-    /** Tips paid for but not consumed, such as a pending payment that completed while the app was closed. */
+    /**
+     * Tips paid for but not consumed, such as a pending payment that completed while the app was
+     * closed.
+     */
     private suspend fun finishUnconsumed() {
         gateway.unconsumedPurchases()
             .filter { it.status == PurchaseStatus.PURCHASED }

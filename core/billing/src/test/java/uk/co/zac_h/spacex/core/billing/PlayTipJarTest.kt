@@ -21,7 +21,8 @@ class PlayTipJarTest {
 
     private fun nextEvent(): TipEvent = runBlocking { withTimeout(1_000) { tipJar.events.first() } }
 
-    private fun noEvent() = assertNull(runBlocking { withTimeoutOrNull(100) { tipJar.events.first() } })
+    private fun noEvent() =
+        assertNull(runBlocking { withTimeoutOrNull(100) { tipJar.events.first() } })
 
     private fun emit(update: PurchaseUpdate) = runBlocking { gateway.updates.emit(update) }
 
@@ -95,7 +96,9 @@ class PlayTipJarTest {
 
     @Test
     fun `a pending tip is not consumed yet`() {
-        emit(PurchaseUpdate.Purchases(listOf(purchase("token", "tip_small", PurchaseStatus.PENDING))))
+        emit(
+            PurchaseUpdate.Purchases(listOf(purchase("token", "tip_small", PurchaseStatus.PENDING)))
+        )
 
         assertEquals(TipEvent.PENDING, nextEvent())
         assertEquals(emptyList<String>(), gateway.consumed)

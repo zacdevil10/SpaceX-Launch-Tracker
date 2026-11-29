@@ -411,7 +411,8 @@ private fun SupportSection(
     val uriHandler = LocalUriHandler.current
     Column(Modifier.padding(horizontal = 16.dp)) {
         Text(
-            text = "The app is free with no ads. If you find it useful, a tip helps cover its running costs.",
+            text = "The app is free with no ads. If you find it useful, a tip helps cover its " +
+                "running costs.",
             style = MaterialTheme.typography.bodyMedium
         )
         when (tipJar) {
@@ -428,7 +429,9 @@ private fun SupportSection(
                 }
             }
 
-            TipJarState.Unavailable -> SupportStatus(text = "Tips aren't available right now. Please try again later.")
+            TipJarState.Unavailable -> SupportStatus(
+                text = "Tips aren't available right now. Please try again later."
+            )
 
             TipJarState.NotFromPlay -> OutlinedButton(
                 onClick = { uriHandler.openUri(BUY_ME_A_COFFEE_URL) },
@@ -443,7 +446,8 @@ private fun SupportSection(
             Text(
                 text = when (tipEvent) {
                     TipEvent.THANK_YOU -> "Thank you for supporting the app!"
-                    TipEvent.PENDING -> "Your tip is pending. It will go through once the payment completes."
+                    TipEvent.PENDING ->
+                        "Your tip is pending. It will go through once the payment completes."
                     TipEvent.FAILED -> "Something went wrong, so the tip didn't go through."
                 },
                 style = MaterialTheme.typography.bodyMedium,
