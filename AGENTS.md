@@ -174,5 +174,8 @@ formatting, back stack handling) rather than in composables, and add tests besid
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
+- User-visible text goes in the `strings.xml` of the module that shows it, read with
+  `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample
+  text and the countdown and date formats built in plain Kotlin stay inline.
 - Comments explain why, in full sentences, and public classes get a short KDoc. Match the style of
   the file being edited.

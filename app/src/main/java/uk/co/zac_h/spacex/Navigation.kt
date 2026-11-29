@@ -1,6 +1,7 @@
 package uk.co.zac_h.spacex
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,8 +37,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import uk.co.zac_h.spacex.R as AppR
 import uk.co.zac_h.spacex.core.common.R
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -128,7 +131,7 @@ private fun ColumnScope.SpaceXNavDrawerItems(
     TopLevelNavigation.primaryDestinations.forEach { destination ->
         SpaceXNavDrawerItem(
             selected = selectedDestination == destination,
-            label = destination.label,
+            label = stringResource(destination.label),
             icon = destination.icon,
             navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) }
         )
@@ -138,14 +141,14 @@ private fun ColumnScope.SpaceXNavDrawerItems(
         modifier = Modifier
             .align(Alignment.Start)
             .padding(horizontal = 16.dp),
-        text = TopLevelNavigation.More.label,
+        text = stringResource(TopLevelNavigation.More.label),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     TopLevelNavigation.moreDestinations.forEach { destination ->
         SpaceXNavDrawerItem(
             selected = selectedDestination == destination,
-            label = destination.label,
+            label = stringResource(destination.label),
             icon = destination.icon,
             navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) }
         )
@@ -171,7 +174,7 @@ fun SpaceXBottomNavigationBar(
                     navigateToTopLevelDestination(it)
                 },
                 label = {
-                    Text(text = it.label)
+                    Text(text = stringResource(it.label))
                 },
                 icon = {
                     // The label names the item, so the icon is decorative.
@@ -211,7 +214,7 @@ fun SpaceXNavigationRail(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Menu,
-                        contentDescription = "Open navigation menu"
+                        contentDescription = stringResource(AppR.string.nav_open_menu_description)
                     )
                 }
             )
@@ -245,7 +248,7 @@ private fun SpaceXNavigationRailItem(
     NavigationRailItem(
         selected = selectedDestination == destination,
         onClick = { navigateToTopLevelDestination(destination) },
-        label = { Text(text = destination.label) },
+        label = { Text(text = stringResource(destination.label)) },
         icon = {
             // The label names the item, so the icon is decorative.
             Icon(painter = painterResource(destination.icon), contentDescription = null)
@@ -306,43 +309,43 @@ private fun PermanentNavigationDrawerContentPreview() {
 enum class TopLevelNavigation(
     val key: NavKey?,
     @DrawableRes val icon: Int,
-    val label: String,
+    @StringRes val label: Int,
     val placement: Placement
 ) {
     Launches(
         key = LaunchesKey,
         icon = R.drawable.ic_calendar_plus,
-        label = "Launches",
+        label = AppR.string.nav_launches,
         placement = Placement.PRIMARY
     ),
     News(
         key = NewsKey,
         icon = R.drawable.ic_newspaper,
-        label = "News",
+        label = AppR.string.nav_news,
         placement = Placement.PRIMARY
     ),
     Assets(
         key = AssetsKey,
         icon = R.drawable.ic_rocket,
-        label = "Assets",
+        label = AppR.string.nav_assets,
         placement = Placement.PRIMARY
     ),
     More(
         key = null,
         icon = R.drawable.ic_more_horiz,
-        label = "More",
+        label = AppR.string.nav_more,
         placement = Placement.MORE
     ),
     Company(
         key = CompanyKey,
         icon = R.drawable.ic_baseline_domain_24,
-        label = "Company",
+        label = AppR.string.nav_company,
         placement = Placement.SECONDARY
     ),
     Settings(
         key = SettingsKey,
         icon = R.drawable.ic_baseline_settings_24,
-        label = "Settings",
+        label = AppR.string.nav_settings,
         placement = Placement.OVERLAY
     );
 
@@ -432,7 +435,7 @@ private fun SpaceXMoreSheetContent(
         TopLevelNavigation.moreDestinations.forEach { destination ->
             SpaceXNavDrawerItem(
                 selected = destination == selectedDestination,
-                label = destination.label,
+                label = stringResource(destination.label),
                 icon = destination.icon,
                 navigateToTopLevelDestination = { onDestinationClick(destination) }
             )
