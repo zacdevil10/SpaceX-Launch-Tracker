@@ -10,3 +10,12 @@ updates:
   - dependency-name: junit:junit
     versions:
     - 4.13.1
+- package-ecosystem: github-actions
+  directory: "/"
+  schedule:
+    interval: weekly
+  target-branch: dev
+  groups:
+    actions:
+      patterns:
+      - "*"
