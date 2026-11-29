@@ -16,6 +16,6 @@ class AstronautViewModel @Inject constructor(
     private val repository: AstronautRepository
 ) : ViewModel() {
 
-    val astronautLiveData: Flow<PagingData<AstronautItem>> =
+    val astronauts: Flow<PagingData<AstronautItem>> =
         repository.astronauts().map { page -> page.map(::AstronautItem) }.cachedIn(viewModelScope)
 }
