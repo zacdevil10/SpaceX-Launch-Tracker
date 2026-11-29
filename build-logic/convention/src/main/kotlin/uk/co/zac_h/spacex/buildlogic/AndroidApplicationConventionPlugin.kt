@@ -20,6 +20,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             defaultConfig.versionName = appVersion
             defaultConfig.versionCode = versionCode(libs.intVersion("minSdk"), appVersion)
             configureReleaseSigning(this)
+            configureLint(lint)
         }
+
+        configureDetekt()
     }
 }
