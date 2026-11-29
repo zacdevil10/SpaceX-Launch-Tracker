@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:SettingsScreen.kt:(edge.set(settings.quietHours, QuietHours.minutesOf(hour, minute)))</ID>
+    <ID>ArgumentListWrapping:SettingsScreen.kt:(hour, minute)</ID>
+    <ID>ArgumentListWrapping:SettingsScreen.kt:(settings.quietHours, QuietHours.minutesOf(hour, minute))</ID>
+    <ID>BinaryExpressionWrapping:SettingsViewModel.kt:SettingsUiState$alerts.changes &amp;&amp; notificationAccess.appAllowed &amp;&amp; notificationAccess.changesChannelOn</ID>
+    <ID>BinaryExpressionWrapping:SettingsViewModel.kt:SettingsUiState$alerts.reminders &amp;&amp; notificationAccess.appAllowed &amp;&amp; notificationAccess.remindersChannelOn</ID>
+    <ID>ClassSignature:CompanyViewModel.kt:CompanyViewModel : ViewModel</ID>
+    <ID>FinalNewline:CompanyScreen.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyScreen.kt</ID>
+    <ID>FinalNewline:CompanyViewModel.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyViewModel.kt</ID>
+    <ID>FunctionSignature:AlertsPromptScreen.kt:@Composable fun AlertsPromptScreen</ID>
+    <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyContent</ID>
+    <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyDetails</ID>
+    <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyScreen</ID>
+    <ID>FunctionSignature:SettingsScreen.kt:@Composable fun SettingsChoiceRow</ID>
+    <ID>FunctionSignature:SettingsScreen.kt:@Composable private fun SettingsValueRow</ID>
+    <ID>FunctionSignature:SettingsScreen.kt:private fun formatTime: String</ID>
+    <ID>ImportOrdering:CompanyScreen.kt:import androidx.compose.foundation.Image import androidx.compose.foundation.background import androidx.compose.foundation.layout.Column import androidx.compose.foundation.layout.Spacer import androidx.compose.foundation.layout.fillMaxSize import androidx.compose.foundation.layout.fillMaxWidth import androidx.compose.foundation.layout.height import androidx.compose.foundation.layout.padding import androidx.compose.foundation.layout.widthIn import androidx.compose.foundation.rememberScrollState import androidx.compose.foundation.verticalScroll import androidx.compose.material3.Button import androidx.compose.material3.Icon import androidx.compose.material3.MaterialTheme import androidx.compose.material3.Text import androidx.compose.runtime.Composable import androidx.compose.runtime.getValue import androidx.compose.ui.Alignment import androidx.compose.ui.Modifier import androidx.compose.ui.graphics.ColorFilter import androidx.compose.ui.platform.LocalUriHandler import androidx.compose.ui.res.painterResource import androidx.compose.ui.res.stringResource import androidx.compose.ui.unit.dp import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel import androidx.lifecycle.compose.collectAsStateWithLifecycle import uk.co.zac_h.spacex.core.common.NetworkContent import uk.co.zac_h.spacex.core.model.Company import uk.co.zac_h.spacex.core.ui.DevicePreviews import uk.co.zac_h.spacex.core.ui.LabelValue import uk.co.zac_h.spacex.core.ui.SpaceXTheme import uk.co.zac_h.spacex.feature.settings.R import uk.co.zac_h.spacex.core.model.ApiResult</ID>
+    <ID>ImportOrdering:CompanyViewModel.kt:import androidx.lifecycle.ViewModel import androidx.lifecycle.viewModelScope import dagger.hilt.android.lifecycle.HiltViewModel import kotlinx.coroutines.flow.Flow import kotlinx.coroutines.flow.MutableStateFlow import kotlinx.coroutines.launch import uk.co.zac_h.spacex.core.data.CompanyRepository import uk.co.zac_h.spacex.core.model.Company import uk.co.zac_h.spacex.core.model.ApiResult import uk.co.zac_h.spacex.core.data.withRefresh import javax.inject.Inject</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:onChangeQuietHours(edge.set(settings.quietHours, QuietHours.minutesOf(hour, minute)))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:private</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:text = "Notifications are off for this app in Android settings, so alerts can't be shown."</ID>
+    <ID>MaxLineLength:SettingsViewModel.kt:SettingsUiState$get() = alerts.changes &amp;&amp; notificationAccess.appAllowed &amp;&amp; notificationAccess.changesChannelOn</ID>
+    <ID>MaxLineLength:SettingsViewModel.kt:SettingsUiState$get() = alerts.reminders &amp;&amp; notificationAccess.appAllowed &amp;&amp; notificationAccess.remindersChannelOn</ID>
+    <ID>NewLineAtEndOfFile:CompanyScreen.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyScreen.kt</ID>
+    <ID>NewLineAtEndOfFile:CompanyViewModel.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyViewModel.kt</ID>
+    <ID>ParameterListWrapping:SettingsScreen.kt:(time: LocalTime, is24Hour: Boolean, locale: Locale = Locale.getDefault())</ID>
+    <ID>TooManyFunctions:SettingsScreen.kt:uk.co.zac_h.spacex.feature.settings.SettingsScreen.kt</ID>
+    <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( Modifier .fillMaxWidth() .clickable(role = Role.Button, onClick = onClick) .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( Modifier .fillMaxWidth() .selectable( selected = selected, role = Role.RadioButton, onClick = onClick, ) .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( Modifier .fillMaxWidth() .toggleable( value = checked, role = Role.Switch, onValueChange = onCheckedChange, ) .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( selected = selected, onClick = null, )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( selected = selected, role = Role.RadioButton, onClick = onClick, )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( value = checked, role = Role.Switch, onValueChange = onCheckedChange, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:AlertsPromptScreen.kt:( onAnswer: (turnOn: Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:AlertsPromptScreen.kt:( onTurnOn: () -&gt; Unit, onNotNow: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( edge: QuietHoursEdge, initial: LocalTime, is24Hour: Boolean, onConfirm: (hour: Int, minute: Int) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( text: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( text: String, selected: Boolean, onClick: () -&gt; Unit, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( text: String, value: String, onClick: () -&gt; Unit, )</ID>
+  </CurrentIssues>
+</SmellBaseline>

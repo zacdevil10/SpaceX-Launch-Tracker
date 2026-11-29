@@ -1,0 +1,61 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BinaryExpressionWrapping:DynamicAsyncImage.kt:isError.not() &amp;&amp; !isLocalInspection</ID>
+    <ID>BlankLineBetweenWhenConditions:Theme.kt:when { dynamicColor &amp;&amp; Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S -&gt; { val context = LocalContext.current if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context) } darkTheme -&gt; DarkColors else -&gt; LightColors }</ID>
+    <ID>ClassSignature:TabRow.kt:Tab</ID>
+    <ID>EnumWrapping:Launch.kt:LaunchState</ID>
+    <ID>FinalNewline:Article.kt:uk.co.zac_h.spacex.core.ui.Article.kt</ID>
+    <ID>FinalNewline:Astronaut.kt:uk.co.zac_h.spacex.core.ui.Astronaut.kt</ID>
+    <ID>FinalNewline:Banner.kt:uk.co.zac_h.spacex.core.ui.Banner.kt</ID>
+    <ID>FinalNewline:Countdown.kt:uk.co.zac_h.spacex.core.ui.Countdown.kt</ID>
+    <ID>FinalNewline:LabelValue.kt:uk.co.zac_h.spacex.core.ui.LabelValue.kt</ID>
+    <ID>FinalNewline:Previews.kt:uk.co.zac_h.spacex.core.ui.Previews.kt</ID>
+    <ID>FinalNewline:TopBarUtils.kt:uk.co.zac_h.spacex.core.ui.component.TopBarUtils.kt</ID>
+    <ID>FinalNewline:Vehicle.kt:uk.co.zac_h.spacex.core.ui.Vehicle.kt</ID>
+    <ID>FunctionSignature:Astronaut.kt:@DynamicThemePreviews @ComponentPreviews @Composable fun AstronautCollapsedPreview</ID>
+    <ID>FunctionSignature:Astronaut.kt:@DynamicThemePreviews @ComponentPreviews @Composable fun AstronautDualPanePreview</ID>
+    <ID>FunctionSignature:Astronaut.kt:@DynamicThemePreviews @ComponentPreviews @Composable fun AstronautExpandedPreview</ID>
+    <ID>FunctionSignature:Countdown.kt:@Composable fun Countdown</ID>
+    <ID>FunctionSignature:FilterRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun FilterRow</ID>
+    <ID>FunctionSignature:LabelValue.kt:@Composable fun LabelValue</ID>
+    <ID>FunctionSignature:Launch.kt:@DynamicThemePreviews @ComponentPreviews @Composable fun ExpandedLaunchPreview</ID>
+    <ID>FunctionSignature:Launch.kt:@DynamicThemePreviews @ComponentPreviews @Composable fun FullLaunchPreview</ID>
+    <ID>FunctionSignature:Navigation.kt:@Composable fun SpaceXNavDrawerHeader</ID>
+    <ID>FunctionSignature:Pane.kt:@Composable fun Pane</ID>
+    <ID>FunctionSignature:Pane.kt:@Composable fun PanePlaceholder</ID>
+    <ID>FunctionSignature:TopBarUtils.kt:private fun ColorScheme.applyTonalElevation: Color</ID>
+    <ID>FunctionSignature:Vehicle.kt:@DynamicThemePreviews @ComponentPreviews @Composable fun VehiclePreview</ID>
+    <ID>ImportOrdering:Astronaut.kt:import androidx.compose.animation.AnimatedVisibility import androidx.compose.animation.animateColorAsState import androidx.compose.animation.core.LinearEasing import androidx.compose.animation.core.animateFloatAsState import androidx.compose.animation.core.tween import androidx.compose.foundation.ExperimentalFoundationApi import androidx.compose.foundation.basicMarquee import androidx.compose.foundation.layout.Column import androidx.compose.foundation.layout.Row import androidx.compose.foundation.layout.Spacer import androidx.compose.foundation.layout.fillMaxHeight import androidx.compose.foundation.layout.fillMaxSize import androidx.compose.foundation.layout.fillMaxWidth import androidx.compose.foundation.layout.height import androidx.compose.foundation.layout.padding import androidx.compose.material.icons.Icons import androidx.compose.material.icons.filled.KeyboardArrowDown import androidx.compose.material.icons.outlined.Person import androidx.compose.material3.CardDefaults import androidx.compose.material3.ElevatedCard import androidx.compose.material3.ExperimentalMaterial3Api import androidx.compose.material3.Icon import androidx.compose.material3.MaterialTheme import androidx.compose.material3.Text import androidx.compose.runtime.Composable import androidx.compose.runtime.getValue import androidx.compose.ui.Alignment import androidx.compose.ui.Modifier import androidx.compose.ui.draw.clip import androidx.compose.ui.draw.rotate import androidx.compose.ui.layout.ContentScale import androidx.compose.ui.tooling.preview.PreviewParameter import androidx.compose.ui.tooling.preview.datasource.LoremIpsum import androidx.compose.ui.text.style.TextOverflow import androidx.compose.ui.unit.dp import uk.co.zac_h.spacex.core.ui.component.DynamicAsyncImage</ID>
+    <ID>MagicNumber:TopBarUtils.kt:0.01f</ID>
+    <ID>MaxLineLength:DynamicAsyncImage.kt:LayoutSizeResolver$/** Resolves to the Image's size once it has been laid out, ignoring intrinsic measurement passes. */</ID>
+    <ID>MaxLineLength:DynamicAsyncImage.kt:contentScale = if (isError.not() &amp;&amp; !isLocalInspection) contentScale else placeholderScale</ID>
+    <ID>MultiLineIfElse:Countdown.kt:String.format( "T-%02d:%02d:%02d:%02d", remaining.toCountdownDays(), remaining.toCountdownHours(), remaining.toCountdownMinutes(), remaining.toCountdownSeconds() )</ID>
+    <ID>MultiLineIfElse:Countdown.kt:onFinishLabel</ID>
+    <ID>MultiLineIfElse:Launch.kt:Countdown( modifier = Modifier.padding(bottom = 8.dp), future = dateUnix, onFinishLabel = "Watch Live" )</ID>
+    <ID>MultiLineIfElse:Launch.kt:Spacer(modifier = Modifier)</ID>
+    <ID>MultiLineIfElse:Launch.kt:Text( text = stringResource(id = R.string.reused), maxLines = 1, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary )</ID>
+    <ID>MultiLineIfElse:Launch.kt:launchSite?.let { LabelValue( modifier = Modifier .padding(top = 8.dp), label = stringResource(id = R.string.launch_site_label), value = it ) }</ID>
+    <ID>MultiLineIfElse:TopAppBar.kt:IconButton(onClick = { navigationIconAction() }) { Icon( imageVector = navigationIcon, contentDescription = navigationIconContentDescription ) }</ID>
+    <ID>NewLineAtEndOfFile:Article.kt:uk.co.zac_h.spacex.core.ui.Article.kt</ID>
+    <ID>NewLineAtEndOfFile:Astronaut.kt:uk.co.zac_h.spacex.core.ui.Astronaut.kt</ID>
+    <ID>NewLineAtEndOfFile:Banner.kt:uk.co.zac_h.spacex.core.ui.Banner.kt</ID>
+    <ID>NewLineAtEndOfFile:Countdown.kt:uk.co.zac_h.spacex.core.ui.Countdown.kt</ID>
+    <ID>NewLineAtEndOfFile:LabelValue.kt:uk.co.zac_h.spacex.core.ui.LabelValue.kt</ID>
+    <ID>NewLineAtEndOfFile:Previews.kt:uk.co.zac_h.spacex.core.ui.Previews.kt</ID>
+    <ID>NewLineAtEndOfFile:TopBarUtils.kt:uk.co.zac_h.spacex.core.ui.component.TopBarUtils.kt</ID>
+    <ID>NewLineAtEndOfFile:Vehicle.kt:uk.co.zac_h.spacex.core.ui.Vehicle.kt</ID>
+    <ID>TrailingCommaOnCallSite:DynamicAsyncImage.kt:( model = request, onState = { state -&gt; isLoading = state is AsyncImagePainter.State.Loading isSuccess = state is AsyncImagePainter.State.Success isError = state is AsyncImagePainter.State.Error }, contentScale = contentScale, )</ID>
+    <ID>TrailingCommaOnCallSite:DynamicAsyncImage.kt:( modifier = Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.tertiary, )</ID>
+    <ID>TrailingCommaOnCallSite:DynamicAsyncImage.kt:( modifier = modifier, )</ID>
+    <ID>TrailingCommaOnCallSite:Launch.kt:( modifier = modifier .fillMaxWidth() .height(IntrinsicSize.Min), )</ID>
+    <ID>TrailingCommaOnCallSite:TabRow.kt:( modifier = modifier, scrollableTabs = scrollableTabs, selectedTabIndex = pagerState.currentPage, containerColor = tabRowContainerColor, tabs = { tabs.mapIndexed { index, tab -&gt; SpaceXAutoAdjustTab( pagerState = pagerState, tabPosition = index, tab = tab, setScrollableTab = { scrollableTabs = true } ) } }, )</ID>
+    <ID>TrailingCommaOnCallSite:TabRow.kt:( modifier = modifier, selected = pagerState.currentPage == tabPosition, onClick = { coroutineScope.launch { pagerState.animateScrollToPage(tabPosition) } }, selectedContentColor = MaterialTheme.colorScheme.primary, unselectedContentColor = MaterialTheme.colorScheme.inverseSurface, icon = { tab.icon?.let { Icon( painter = painterResource(id = it), contentDescription = "" ) } }, text = { Text(text = tab.label) }, )</ID>
+    <ID>TrailingCommaOnCallSite:TabRow.kt:( modifier = modifier, selected = pagerState.currentPage == tabPosition, onClick = { coroutineScope.launch { pagerState.animateScrollToPage(tabPosition) } }, selectedContentColor = MaterialTheme.colorScheme.primary, unselectedContentColor = MaterialTheme.colorScheme.inverseSurface, text = { Text( text = tab.label, onTextLayout = { textLayoutResult -&gt; if (textLayoutResult.hasVisualOverflow) setScrollableTab() }, maxLines = 1 ) }, )</ID>
+    <ID>TrailingCommaOnCallSite:Theme.kt:( primary = md_theme_dark_primary, onPrimary = md_theme_dark_onPrimary, primaryContainer = md_theme_dark_primaryContainer, onPrimaryContainer = md_theme_dark_onPrimaryContainer, secondary = md_theme_dark_secondary, onSecondary = md_theme_dark_onSecondary, secondaryContainer = md_theme_dark_secondaryContainer, onSecondaryContainer = md_theme_dark_onSecondaryContainer, tertiary = md_theme_dark_tertiary, onTertiary = md_theme_dark_onTertiary, tertiaryContainer = md_theme_dark_tertiaryContainer, onTertiaryContainer = md_theme_dark_onTertiaryContainer, error = md_theme_dark_error, onError = md_theme_dark_onError, errorContainer = md_theme_dark_errorContainer, onErrorContainer = md_theme_dark_onErrorContainer, outline = md_theme_dark_outline, background = md_theme_dark_background, onBackground = md_theme_dark_onBackground, surface = md_theme_dark_surface, onSurface = md_theme_dark_onSurface, surfaceVariant = md_theme_dark_surfaceVariant, onSurfaceVariant = md_theme_dark_onSurfaceVariant, inverseSurface = md_theme_dark_inverseSurface, inverseOnSurface = md_theme_dark_inverseOnSurface, inversePrimary = md_theme_dark_inversePrimary, surfaceTint = md_theme_dark_surfaceTint, outlineVariant = md_theme_dark_outlineVariant, scrim = md_theme_dark_scrim, )</ID>
+    <ID>TrailingCommaOnCallSite:Theme.kt:( primary = md_theme_light_primary, onPrimary = md_theme_light_onPrimary, primaryContainer = md_theme_light_primaryContainer, onPrimaryContainer = md_theme_light_onPrimaryContainer, secondary = md_theme_light_secondary, onSecondary = md_theme_light_onSecondary, secondaryContainer = md_theme_light_secondaryContainer, onSecondaryContainer = md_theme_light_onSecondaryContainer, tertiary = md_theme_light_tertiary, onTertiary = md_theme_light_onTertiary, tertiaryContainer = md_theme_light_tertiaryContainer, onTertiaryContainer = md_theme_light_onTertiaryContainer, error = md_theme_light_error, onError = md_theme_light_onError, errorContainer = md_theme_light_errorContainer, onErrorContainer = md_theme_light_onErrorContainer, outline = md_theme_light_outline, background = md_theme_light_background, onBackground = md_theme_light_onBackground, surface = md_theme_light_surface, onSurface = md_theme_light_onSurface, surfaceVariant = md_theme_light_surfaceVariant, onSurfaceVariant = md_theme_light_onSurfaceVariant, inverseSurface = md_theme_light_inverseSurface, inverseOnSurface = md_theme_light_inverseOnSurface, inversePrimary = md_theme_light_inversePrimary, surfaceTint = md_theme_light_surfaceTint, outlineVariant = md_theme_light_outlineVariant, scrim = md_theme_light_scrim, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:( modifier: Modifier = Modifier, pagerState: PagerState, tabs: List&lt;Tab&gt;, scrollBehavior: TopAppBarScrollBehavior? = null, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:( modifier: Modifier = Modifier, scrollableTabs: Boolean = false, selectedTabIndex: Int, containerColor: Color, tabs: @Composable () -&gt; Unit, )</ID>
+  </CurrentIssues>
+</SmellBaseline>
