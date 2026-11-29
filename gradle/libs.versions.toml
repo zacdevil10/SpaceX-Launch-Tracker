@@ -150,6 +150,7 @@ spacex-android-wear-application = { id = "spacex.android.wear.application" }
 spacex-android-library = { id = "spacex.android.library" }
 spacex-android-compose = { id = "spacex.android.compose" }
 spacex-hilt = { id = "spacex.hilt" }
+spacex-kotlin-jvm = { id = "spacex.kotlin.jvm" }
 
 [bundles]
 

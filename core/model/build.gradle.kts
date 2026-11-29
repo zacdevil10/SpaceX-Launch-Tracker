@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // App-owned models shared by every form factor. Pure Kotlin: no Android or Compose, so phone, Wear,
 // TV and XR code can all depend on it.
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.spacex.kotlin.jvm)
 }
 
 java {
