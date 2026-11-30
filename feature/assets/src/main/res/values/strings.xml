@@ -20,16 +20,15 @@
 
     <!-- Rocket Filter -->
     <string name="rocket_filter_family_label">Family:</string>
-    <string name="rocket_filter_falcon_chip_label">Falcon</string>
-    <string name="rocket_filter_starship_chip_label">Starship</string>
+    <string name="rocket_filter_falcon_chip_label" translatable="false">Falcon</string>
+    <string name="rocket_filter_starship_chip_label" translatable="false">Starship</string>
     <string name="rocket_filter_type_label">Type:</string>
-    <string name="rocket_filter_falcon_1_chip_label">Falcon 1</string>
-    <string name="rocket_filter_falcon_9_chip_label">Falcon 9</string>
-    <string name="rocket_filter_falcon_heavy_chip_label">Falcon Heavy</string>
+    <string name="rocket_filter_falcon_1_chip_label" translatable="false">Falcon 1</string>
+    <string name="rocket_filter_falcon_9_chip_label" translatable="false">Falcon 9</string>
+    <string name="rocket_filter_falcon_heavy_chip_label" translatable="false">Falcon Heavy</string>
     <string name="rocket_filter_order_label">Order:</string>
     <string name="rocket_filter_ascending_chip_label">Ascending</string>
     <string name="rocket_filter_descending_chip_label">Descending</string>
-    <string name="rocket_filter_reset_button_label">Reset</string>
 
     <!-- Second Stage Details -->
     <string name="second_stage_details_active_label">Active</string>
@@ -55,5 +54,19 @@
     <string name="mass_tonne">%1$d T</string>
     <string name="mass_kg">%1$s kg</string>
     <string name="thrust_kn">%1$s kN</string>
+
+    <!-- Assets tabs -->
+    <string name="assets_tab_astronauts">Astronauts</string>
+    <string name="assets_tab_rockets">Rockets</string>
+    <string name="assets_tab_second_stage">Second stage</string>
+    <string name="assets_tab_core">Core</string>
+    <string name="assets_tab_capsules">Capsules</string>
+
+    <string name="assets_filter_and_sort">Filter and sort</string>
+    <string name="asset_details_not_found">This item is no longer available</string>
+
+    <!-- Astronaut Details -->
+    <string name="astronaut_details_status_label">Status</string>
+    <string name="astronaut_details_first_flight_label">First flight</string>
 
 </resources>

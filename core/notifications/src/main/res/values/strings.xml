@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Notification channels, as listed in the app's system notification settings -->
+    <string name="alert_channel_reminders_name">Launch reminders</string>
+    <string name="alert_channel_reminders_description">An hour before each launch</string>
+    <string name="alert_channel_changes_name">Launch changes</string>
+    <string name="alert_channel_changes_description">When a launch is scrubbed or moves to a new date</string>
+    <string name="alert_channel_quiet_name">Quiet hours</string>
+    <string name="alert_channel_quiet_description">Alerts that arrive during your quiet hours, shown silently</string>
+
+    <!-- Alerts. %1$s is the mission name, for example USSF-380 -->
+    <string name="alert_reminder_title">%1$s launches in an hour</string>
+    <!-- %1$s is the rocket, %2$s the time of day -->
+    <string name="alert_reminder_body">%1$s lifts off at %2$s</string>
+    <string name="alert_scrub_title">%1$s scrubbed</string>
+    <!-- %1$s is when, for example "tomorrow at 04:15" -->
+    <string name="alert_scrub_body">Next attempt %1$s</string>
+    <string name="alert_new_date_title">%1$s has a new date</string>
+    <!-- %1$s is the new time and %2$s the old one, each for example "Mon 7 Dec at 18:00" -->
+    <string name="alert_new_date_body">Now %1$s, was %2$s</string>
+
+    <!-- When a launch is, inside an alert. %1$s is the time of day, %2$s for a date such as Mon 7 Dec -->
+    <string name="alert_when_today">today at %1$s</string>
+    <string name="alert_when_tomorrow">tomorrow at %1$s</string>
+    <string name="alert_when_date">%1$s at %2$s</string>
+
+</resources>
