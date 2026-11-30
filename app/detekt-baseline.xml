@@ -48,6 +48,5 @@
     <ID>TrailingCommaOnCallSite:TopLevelBackStackTest.kt:TopLevelBackStackTest$( Tab.HOME to mutableListOf("home"), Tab.NEWS to mutableListOf("news"), Tab.MORE to mutableListOf("more"), )</ID>
     <ID>TrailingCommaOnDeclarationSite:DeepLinks.kt:DeepLink$( val destination: TopLevelNavigation, val backStack: List&lt;NavKey&gt;, )</ID>
     <ID>TrailingCommaOnDeclarationSite:MainActivity.kt:ThemeSettings$( val darkTheme: Boolean, val settingsUiState: SettingsUiState, )</ID>
-    <ID>TrailingCommaOnDeclarationSite:TopLevelBackStack.kt:TopLevelBackStack$( val startRoute: R, private val stacks: Map&lt;R, MutableList&lt;T&gt;&gt;, private val currentRoute: MutableState&lt;R&gt;, )</ID>
   </CurrentIssues>
 </SmellBaseline>
