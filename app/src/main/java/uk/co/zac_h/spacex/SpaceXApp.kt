@@ -282,7 +282,13 @@ fun rememberTopLevelBackStack(): TopLevelBackStack<TopLevelNavigation, NavKey> {
                 TopLevelNavigation.Assets to assets,
                 TopLevelNavigation.Company to company
             ),
-            currentRoute = currentRoute
+            currentRoute = currentRoute,
+            // Settings opens over a destination rather than having a back stack of its own.
+            isOverlay = { key ->
+                TopLevelNavigation.entries.any {
+                    it.placement == TopLevelNavigation.Placement.OVERLAY && it.key == key
+                }
+            }
         )
     }
 }
