@@ -122,6 +122,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(project(":core:testing"))
+    // The Play Store screenshots hand sample lists to screens that page.
+    testImplementation(libs.androidx.compose.paging)
 
     //Debug tools menu (debug builds only)
     debugImplementation(libs.androidx.compose.hilt.viewmodel)

@@ -249,6 +249,11 @@ have no screenshot tests.
   comment in the version catalog), or every test fails with `NoSuchMethodError`.
 - For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
   module's other unit tests too.
+- Play Store screenshots are separate: each form factor's `PlayStoreScreenshots` class (`:app`,
+  `:feature:tv`, `:wear`) draws whole screens at Play's sizes with the sample launches in
+  `PlayStoreSamples`. They only run with `-PplayStoreScreenshots`, which the Release workflow
+  passes and keeps the images as an artifact. They are never uploaded to Play automatically. See
+  [docs/RELEASING.md](docs/RELEASING.md#play-store-screenshots).
 
 ## Baseline profile
 
