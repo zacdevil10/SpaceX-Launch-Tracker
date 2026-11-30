@@ -69,7 +69,7 @@ fun LaunchDetailsScreen(
                     .padding(horizontal = 16.dp)
                     .padding(top = 16.dp),
                 future = launch.launchDateUnix,
-                onFinishLabel = "Watch Live"
+                onFinishLabel = stringResource(R.string.launch_countdown_finished_label)
             )
         }
         if (isFullscreen) LaunchContainer(
@@ -239,13 +239,13 @@ internal fun createEvent(context: Context, launch: LaunchItem) {
         )
         putExtra(
             CalendarContract.Events.TITLE,
-            "${launch.missionName} - SpaceX"
+            context.getString(R.string.launch_calendar_event_title, launch.missionName)
         )
     }
     try {
         context.startActivity(calendarIntent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No supported calendar apps found.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, R.string.launch_calendar_no_app, Toast.LENGTH_SHORT).show()
     }
 }
 

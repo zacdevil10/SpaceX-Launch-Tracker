@@ -8,10 +8,13 @@ The [Release workflow](../.github/workflows/release.yml) runs on every push to `
 
 1. It reads `appVersion` from `gradle/libs.versions.toml`. If a `vX.Y.Z` tag for it already
    exists, it stops there, so a merge that doesn't bump the version publishes nothing.
-2. It builds the signed bundles: `:app:bundleProdRelease` (phone, and later TV) and
+2. It writes the real `app/src/prod/google-services.json` from the
+   `GOOGLE_SERVICES_PROD_JSON_BASE64` secret, and stops before building if the secret is missing or
+   holds the placeholder, so a release never ships without working Firebase.
+3. It builds the signed bundles: `:app:bundleProdRelease` (phone, and later TV) and
    `:wear:bundleRelease` (Wear OS), plus the phone APK.
-3. It uploads both bundles in one release to the Play **internal testing** track.
-4. It tags the commit `vX.Y.Z` and publishes a GitHub release with the phone APK and both bundles.
+4. It uploads both bundles in one release to the Play **internal testing** track.
+5. It tags the commit `vX.Y.Z` and publishes a GitHub release with the phone APK and both bundles.
 
 From internal testing, promote the release in Play Console (Test and release → Internal testing →
 Promote release). The phone bundle goes to Production, and the Wear bundle to the Wear OS
@@ -70,7 +73,34 @@ gh secret set PLAY_SERVICE_ACCOUNT_JSON -R "$REPO" --env play-store < play-servi
 
 Then delete the downloaded JSON key from your machine.
 
-### 4. Turn on Wear OS in Play Console
+### 4. Add the prod Firebase config
+
+The tracked `app/google-services.json` is a placeholder with no Firebase project. A build that uses
+it compiles, but alerts, Crashlytics and Analytics fail at runtime. The workflow writes the real
+file to `app/src/prod/google-services.json` from a base64 secret. Only the phone app (which also
+holds TV) uses Firebase, so the Wear app needs no file.
+
+From the repository root, with the real file in place (download it from Firebase console → Project
+settings → Your apps → `uk.co.zac_h.spacex` if you don't have it):
+
+```sh
+base64 -i app/src/prod/google-services.json | gh secret set GOOGLE_SERVICES_PROD_JSON_BASE64 -R "$REPO" --env play-store
+```
+
+This pipes the file straight into the secret, so it never appears in the terminal. Run it again
+whenever the Firebase config changes (a new API key, or an app added to the project). To check the
+secret exists without seeing its value:
+
+```sh
+gh secret list -R "$REPO" --env play-store
+```
+
+The Release run's "Restore the prod Firebase config" step comes before the build and the Play
+upload. It logs the Firebase project id it found, and fails with an error if the secret is missing,
+isn't base64 JSON, or is the placeholder, so a bad secret stops the release before anything is
+published.
+
+### 5. Turn on Wear OS in Play Console
 
 Wear OS bundles are only accepted once the form factor is on: Play Console → Test and release →
 Advanced settings → Form factors → add **Wear OS**.
