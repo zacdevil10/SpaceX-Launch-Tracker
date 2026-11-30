@@ -14,7 +14,7 @@ Usage:
   affected_tasks.py FILE...             the given repo-relative paths
 
 Prints detekt=, assemble=, shrink=, lint=, test= and screenshot= lines, and appends them to
-$GITHUB_OUTPUT when it is set. screenshot= lists modules rather than tasks.
+$GITHUB_OUTPUT when it is set. screenshot= lists task templates: see SCREENSHOT_MARKER.
 """
 import os
 import re
@@ -46,13 +46,13 @@ KINDS = (
     ("spacex.android.application", dict(
         app=True, assemble=["assembleDevDebug", "assembleProdDebug"],
         shrink=["minifyProdReleaseWithR8"],
-        lint=["lintDevDebug"], test=["testDevDebugUnitTest"])),
+        lint=["lintDevDebug"], test=["testDevDebugUnitTest"], variant="DevDebug")),
     ("spacex.android.wear.application", dict(
         app=True, assemble=["assembleDebug"], shrink=["minifyReleaseWithR8"],
-        lint=["lintDebug"], test=["testDebugUnitTest"])),
+        lint=["lintDebug"], test=["testDebugUnitTest"], variant="Debug")),
     ("spacex.android.library", dict(
         app=False, assemble=["assembleDebug"], shrink=[], lint=["lintDebug"],
-        test=["testDebugUnitTest"])),
+        test=["testDebugUnitTest"], variant="Debug")),
     ("spacex.kotlin.jvm", dict(
         app=False, assemble=["assemble"], shrink=[], lint=["lint"], test=["test"])),
     # A device test module, such as the baseline profile journeys. CI has no device to run it on,
@@ -65,7 +65,8 @@ KINDS = (
 
 # A module that applies this plugin gets screenshot tests generated from its previews. CI runs them
 # through Roborazzi's record, verify or compare task instead of the plain unit test task, which runs
-# the same tests, so screenshot= lists the modules and the workflow picks the task.
+# the same tests. screenshot= lists one task per module with % in place of the action, such as
+# :app:%RoborazziDevDebug, and the workflow fills in record, verify or compare.
 SCREENSHOT_MARKER = "spacex.android.screenshot"
 
 
@@ -161,7 +162,7 @@ def tasks_for(affected, modules):
         out["shrink"] += [f"{module}:{t}" for t in kind["shrink"]]
         out["lint"] += [f"{module}:{t}" for t in kind["lint"]]
         if kind.get("screenshot"):
-            out["screenshot"].append(module)
+            out["screenshot"].append(f"{module}:%Roborazzi{kind['variant']}")
         elif (ROOT / module_dir(module) / "src" / "test").is_dir():
             out["test"] += [f"{module}:{t}" for t in kind["test"]]
     return out

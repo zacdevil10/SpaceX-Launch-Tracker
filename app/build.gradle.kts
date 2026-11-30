@@ -3,6 +3,7 @@ import com.android.build.api.variant.ResValue
 plugins {
     alias(libs.plugins.spacex.android.application)
     alias(libs.plugins.spacex.android.compose)
+    alias(libs.plugins.spacex.android.screenshot)
     alias(libs.plugins.spacex.hilt)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)

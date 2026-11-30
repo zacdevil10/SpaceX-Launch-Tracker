@@ -219,16 +219,21 @@ the system clock, so tests can move time: see `LaunchesViewModelTest`.
 
 ### Screenshot tests
 
-Modules that apply `spacex.android.screenshot` (`:core:ui`, `:core:common`, `:feature:launch`) get
-a screenshot test for every `@Preview`, private ones included. Roborazzi generates the tests into
-`build/` and Robolectric renders them on the JVM, at the device size and theme each preview
-names, so a module needs no test code. To cover a new screen, add a preview.
+Every module with Compose UI except `:feature:widget` (Glance, which has no previews) applies
+`spacex.android.screenshot` and gets a screenshot test for every `@Preview`, private ones
+included. Roborazzi generates the tests into `build/` and Robolectric renders them on the JVM, at
+the device size and theme each preview names, so a module needs no test code. To cover a new screen, add a preview.
 
 ```sh
 ./gradlew :feature:launch:recordRoborazziDebug   # writes build/outputs/roborazzi/*.png
 ./gradlew :feature:launch:compareRoborazziDebug  # *_compare.png for each difference, no failure
 ./gradlew :feature:launch:verifyRoborazziDebug   # fails on a difference, as CI does
 ```
+
+`:app` has flavours, so its tasks are `recordRoborazziDevDebug` and so on. Its
+`src/test/resources/robolectric.properties` swaps the real `App` for a plain `Application`, so the
+tests don't start Hilt or Firebase. The Wear tile and complication previews are not composables and
+have no screenshot tests.
 
 - Screenshots are never committed, so old ones never pile up in git history. Each push to `dev`
   records every module and uploads them as the `screenshots-dev` artifact, kept 30 days. A pull
