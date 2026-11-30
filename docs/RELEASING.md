@@ -13,12 +13,16 @@ The [Release workflow](../.github/workflows/release.yml) runs on every push to `
    holds the placeholder, so a release never ships without working Firebase.
 3. It builds the signed bundles: `:app:bundleProdRelease` (phone, and later TV) and
    `:wear:bundleRelease` (Wear OS), plus the phone APK.
-4. It uploads both bundles in one release to the Play **internal testing** track.
-5. It tags the commit `vX.Y.Z` and publishes a GitHub release with the phone APK and both bundles.
+4. It uploads the phone bundle (which also holds the TV app) to the Play track named by
+   `PLAY_TRACK` at the top of the workflow, and the Wear bundle to the Wear OS track of the same
+   name (`wear:alpha` for `alpha`). Play only accepts Wear OS bundles on the Wear OS tracks. Both
+   releases use the notes in `distribution/whatsnew`.
+5. It tags the commit `vX.Y.Z` and publishes a GitHub release with the phone APK and both bundles,
+   marked as a pre-release unless `PLAY_TRACK` is `production`.
 
-From internal testing, promote the release in Play Console (Test and release → Internal testing →
-Promote release). The phone bundle goes to Production, and the Wear bundle to the Wear OS
-Production track.
+`PLAY_TRACK` is `alpha` (closed testing). From there, promote the release in Play Console (Test and
+release → Closed testing → Promote release). Promote the phone release to Production, and the Wear
+release to the Wear OS Production track.
 
 Version codes come from `appVersion` and each app's minSdk (see `VersionCode.kt`), so 2.0.1 is
 260020001 on the phone and 300020001 on the watch. They never collide, and each release needs a
@@ -26,7 +30,10 @@ higher `appVersion` than the last.
 
 ## To cut a release
 
-1. On `dev`, bump `appVersion` in `gradle/libs.versions.toml`.
+1. On `dev`, bump `appVersion` in `gradle/libs.versions.toml`, and replace the release notes in
+   `distribution/whatsnew/whatsnew-en-GB` (500 characters at most, shown in Play as "What's new").
+   Each file there is named `whatsnew-<language>` and must match a language of the Play listing.
+   To release to another track, change `PLAY_TRACK` in the workflow.
 2. Open a PR from `dev` to `master` and merge it.
 3. Check the Release run in the Actions tab, then promote in Play Console.
 
@@ -104,6 +111,12 @@ published.
 
 Wear OS bundles are only accepted once the form factor is on: Play Console → Test and release →
 Advanced settings → Form factors → add **Wear OS**.
+
+### 6. Set up the testing track
+
+For a release to `alpha`, the Closed testing track needs testers (an email list or Google Group)
+for both phone and Wear OS, or the release has nobody to go to. Play Console → Test and release →
+Testing → Closed testing, then the Wear OS track under the form factor selector.
 
 ## Signing release builds locally
 
