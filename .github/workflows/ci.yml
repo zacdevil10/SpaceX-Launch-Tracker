@@ -99,17 +99,17 @@ jobs:
         if: github.event_name == 'pull_request' && steps.affected.outputs.screenshot != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          MODULES: ${{ steps.affected.outputs.screenshot }}
-        run: .github/scripts/screenshot_baseline.sh HEAD^1 $MODULES
+          SCREENSHOT_TASKS: ${{ steps.affected.outputs.screenshot }}
+        run: .github/scripts/screenshot_baseline.sh HEAD^1 $SCREENSHOT_TASKS
 
       - name: Check screenshots
         id: screenshots
         if: github.event_name == 'pull_request' && steps.affected.outputs.screenshot != ''
         env:
-          MODULES: ${{ steps.affected.outputs.screenshot }}
+          SCREENSHOT_TASKS: ${{ steps.affected.outputs.screenshot }}
           # compare reports differences without failing, verify fails on them.
-          TASK: ${{ contains(github.event.pull_request.labels.*.name, 'ui-change') && 'compareRoborazziDebug' || 'verifyRoborazziDebug' }}
-        run: ./gradlew $(for m in $MODULES; do echo "$m:$TASK"; done)
+          ACTION: ${{ contains(github.event.pull_request.labels.*.name, 'ui-change') && 'compare' || 'verify' }}
+        run: ./gradlew $(for t in $SCREENSHOT_TASKS; do echo "${t/\%/$ACTION}"; done)
 
       - name: List changed screenshots
         if: always() && steps.screenshots.outcome != 'skipped'
@@ -131,8 +131,8 @@ jobs:
       - name: Record screenshots
         if: github.event_name != 'pull_request' && steps.affected.outputs.screenshot != ''
         env:
-          MODULES: ${{ steps.affected.outputs.screenshot }}
-        run: ./gradlew $(for m in $MODULES; do echo "$m:recordRoborazziDebug"; done)
+          SCREENSHOT_TASKS: ${{ steps.affected.outputs.screenshot }}
+        run: ./gradlew $(for t in $SCREENSHOT_TASKS; do echo "${t/\%/record}"; done)
 
       # Each push to dev replaces the reference, and older sets expire, so out-of-date screenshots
       # never pile up.

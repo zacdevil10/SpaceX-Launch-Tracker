@@ -1,6 +1,6 @@
 package uk.co.zac_h.spacex.buildlogic
 
-import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.dsl.CommonExtension
 import io.github.takahirom.roborazzi.RoborazziExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -9,12 +9,13 @@ import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 
 /**
- * Screenshot tests for every `@Preview` in an Android library module, private previews included.
- * Apply it after the library and Compose plugins.
+ * Screenshot tests for every `@Preview` in an Android module, private previews included. Apply it
+ * after the application or library plugin and the Compose plugin.
  *
  * Roborazzi generates one Robolectric test per preview into `build/`, so a module needs no test
  * code of its own. `recordRoborazziDebug` writes the images to `build/outputs/roborazzi`, and
- * `verifyRoborazziDebug` and `compareRoborazziDebug` check against images already there. The
+ * `verifyRoborazziDebug` and `compareRoborazziDebug` check against images already there. In `:app`
+ * the tasks carry its flavour too, as in `recordRoborazziDevDebug`. The
  * images are never committed: CI keeps the latest set from `dev` as an artifact and puts it in
  * place before comparing (see `.github/workflows/ci.yml`).
  */
@@ -22,7 +23,7 @@ class AndroidScreenshotConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("io.github.takahirom.roborazzi")
 
-        val android = extensions.getByType<LibraryExtension>()
+        val android = extensions.getByType<CommonExtension>()
         android.testOptions.unitTests.isIncludeAndroidResources = true
         android.sourceSets.getByName("test").kotlin.srcDir(rootDir.resolve(TESTER_SOURCES))
 

@@ -7,13 +7,14 @@
 # Artifacts expire after 30 days, so when there is none the screenshots are recorded from the
 # pull request's base commit instead, for the modules that had screenshot tests there.
 #
-# Usage: screenshot_baseline.sh BASE_COMMIT MODULE...
+# Usage: screenshot_baseline.sh BASE_COMMIT TASK...
+# Each TASK is a template from affected_tasks.py's screenshot= line, such as :app:%RoborazziDevDebug.
 # Needs GH_TOKEN with actions: read, and GITHUB_REPOSITORY.
 set -euo pipefail
 
 base=$1
 shift
-modules=("$@")
+templates=("$@")
 marker="libs.plugins.spacex.android.screenshot)"
 
 artifact_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=screenshots-dev&per_page=30" \
@@ -32,11 +33,14 @@ worktree="$RUNNER_TEMP/base"
 git worktree add --detach "$worktree" "$base"
 
 tasks=()
-for module in "${modules[@]}"; do
+dirs=()
+for template in "${templates[@]}"; do
+  module=${template%:\%*}
   dir=${module#:}
   dir=${dir//://}
+  dirs+=("$dir")
   if grep -qF "$marker" "$worktree/$dir/build.gradle.kts" 2>/dev/null; then
-    tasks+=("$module:recordRoborazziDebug")
+    tasks+=("${template/\%/record}")
   else
     echo "$module has no screenshot tests at $base, so every screenshot in it counts as new."
   fi
@@ -44,9 +48,7 @@ done
 
 if [ ${#tasks[@]} -gt 0 ]; then
   ./gradlew -p "$worktree" "${tasks[@]}"
-  for module in "${modules[@]}"; do
-    dir=${module#:}
-    dir=${dir//://}
+  for dir in "${dirs[@]}"; do
     if [ -d "$worktree/$dir/build/outputs/roborazzi" ]; then
       mkdir -p "$dir/build/outputs"
       cp -R "$worktree/$dir/build/outputs/roborazzi" "$dir/build/outputs/"

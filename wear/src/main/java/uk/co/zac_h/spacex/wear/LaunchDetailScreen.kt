@@ -81,7 +81,7 @@ private fun Detail(label: String, value: String) {
 @Preview(device = WearDevices.LARGE_ROUND, showSystemUi = true)
 @Composable
 private fun LaunchDetailPreview() {
-    MaterialTheme {
+    WearPreviewScaffold {
         LaunchDetailScreen(launch = previewLaunches.first(), nowEpochMillis = 1_795_900_000_000)
     }
 }
