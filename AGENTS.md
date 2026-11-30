@@ -273,6 +273,10 @@ regenerating it and running the benchmarks.
   `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
+- Every push to `dev` builds the `devDebug` APK and sends it to testers through Firebase App
+  Distribution in the dev Firebase project (`.github/workflows/app-distribution.yml`). Its keys are
+  secrets in the `app-distribution` environment, listed in
+  [docs/RELEASING.md](docs/RELEASING.md#test-builds-on-firebase-app-distribution).
 - CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
   unit tests, each as its own job running side by side after a `plan` job works out the tasks. Each
   job uploads its reports as `reports-<job>`, and the `CI result` check sums them up. Only pushes to

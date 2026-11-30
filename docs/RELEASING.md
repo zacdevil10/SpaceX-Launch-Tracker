@@ -120,6 +120,73 @@ For a release to `alpha`, the Closed testing track needs testers (an email list 
 for both phone and Wear OS, or the release has nobody to go to. Play Console → Test and release →
 Testing → Closed testing, then the Wear OS track under the form factor selector.
 
+## Test builds on Firebase App Distribution
+
+The [App Distribution workflow](../.github/workflows/app-distribution.yml) runs on every push to
+`dev`, so each merged pull request reaches testers without a release. It builds the phone app's
+`devDebug` APK (which also holds the TV screen) and uploads it to App Distribution in the dev
+Firebase project (`spacex-launch-tracker-dev`), for the tester groups in `FIREBASE_TESTER_GROUPS`
+(`testers` when the variable isn't set). The release notes list the commits in the push. The dev
+flavour subscribes to the staging alert topics, so testers never get real alerts.
+
+The Wear app isn't distributed: it has the same application id as the phone app, and the dev
+Firebase project has one Android app for it. Testers install the watch app from the Play testing
+track.
+
+A debug build has the same application id as the Play build but a different signing key, so a
+tester who has the Play version installed has to uninstall it first.
+
+### One-time setup
+
+The keys live in an `app-distribution` environment that only `dev` can use. Run these from the
+repository root with the GitHub CLI.
+
+1. Create the environment, limited to dev:
+
+   ```sh
+   REPO=zacdevil10/SpaceX-Launch-Tracker
+   gh api -X PUT "repos/$REPO/environments/app-distribution" \
+     -F 'deployment_branch_policy[protected_branches]=false' \
+     -F 'deployment_branch_policy[custom_branch_policies]=true'
+   gh api -X POST "repos/$REPO/environments/app-distribution/deployment-branch-policies" -f name=dev
+   ```
+
+2. Add the dev Firebase config. The workflow reads the Firebase app id from it, so there is no
+   separate app id secret.
+
+   ```sh
+   base64 -i app/src/dev/google-services.json | gh secret set GOOGLE_SERVICES_DEV_JSON_BASE64 -R "$REPO" --env app-distribution
+   ```
+
+3. Add a debug keystore, so every build is signed with the same key and installs as an update over
+   the last one. Your own debug keystore works, and lets builds from Android Studio update the
+   distributed ones too. Its passwords are the standard `android` ones, so it needs no other
+   secret.
+
+   ```sh
+   base64 -i ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 -R "$REPO" --env app-distribution
+   ```
+
+4. Add a service account that can upload. In Google Cloud console for the
+   `spacex-launch-tracker-dev` project, open IAM & Admin → Service accounts, create one, and grant
+   it the **Firebase App Distribution Admin** role. Create a JSON key for it, then:
+
+   ```sh
+   gh secret set FIREBASE_APP_DISTRIBUTION_SERVICE_ACCOUNT_JSON -R "$REPO" --env app-distribution < app-distribution-key.json
+   ```
+
+   Then delete the downloaded key.
+
+5. In Firebase console for the dev project, open App Distribution, accept its terms, and under
+   Testers & Groups create a group with the alias `testers` and add the testers. To send to other
+   groups, set their aliases, comma-separated:
+
+   ```sh
+   gh variable set FIREBASE_TESTER_GROUPS -R "$REPO" --env app-distribution --body "testers"
+   ```
+
+To send a build without a push, run the workflow from the Actions tab with `dev` selected.
+
 ## Signing release builds locally
 
 Release builds are signed with the debug key unless the upload key is configured, so
