@@ -46,7 +46,7 @@ detekt = "2.0.0-alpha.6"
 roborazzi = "1.79.0"
 # Must match the version Roborazzi was built against: 0.10 changed ComposablePreview, and
 # Roborazzi 1.79.0 then fails every test with NoSuchMethodError.
-composable-preview-scanner = "0.9.1"
+composable-preview-scanner = "0.9.3"
 robolectric = "4.18.1"
 
 # The app version. Each app's versionCode is built from its minSdk and this:
