@@ -45,6 +45,7 @@ import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerHeader
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem
+import uk.co.zac_h.spacex.core.xr.SpaceToggle
 import uk.co.zac_h.spacex.R as AppR
 
 @Composable
@@ -190,7 +191,8 @@ fun SpaceXNavigationRail(
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {},
-    contentType: ContentType
+    contentType: ContentType,
+    showSpaceToggle: Boolean = false
 ) {
     NavigationRail(
         modifier = Modifier
@@ -218,6 +220,8 @@ fun SpaceXNavigationRail(
                     )
                 }
             )
+            // On a headset, moves the app into Full Space, where the rail floats beside it.
+            if (showSpaceToggle) SpaceToggle()
         }
         Column(
             modifier = Modifier
@@ -240,7 +244,7 @@ fun SpaceXNavigationRail(
 }
 
 @Composable
-private fun SpaceXNavigationRailItem(
+internal fun SpaceXNavigationRailItem(
     destination: TopLevelNavigation,
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit

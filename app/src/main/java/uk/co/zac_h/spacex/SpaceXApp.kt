@@ -50,6 +50,8 @@ import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
+import uk.co.zac_h.spacex.core.xr.isSpatialUiEnabled
+import uk.co.zac_h.spacex.core.xr.isXrDevice
 import uk.co.zac_h.spacex.debug.DebugTools
 import uk.co.zac_h.spacex.feature.assets.AssetsScreen
 import uk.co.zac_h.spacex.feature.assets.vehicles.AssetDetailScreen
@@ -205,7 +207,18 @@ fun SpaceXAppContent(
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {}
 ) {
-    val showNavigationRail = navigationType == NavigationType.NAVIGATION_RAIL
+    // In Full Space on a headset the rail floats beside the panel in an orbiter, whatever the
+    // panel's width, so the panel shows neither its own rail nor the bottom bar.
+    val spatialUi = isSpatialUiEnabled()
+    val showNavigationRail = navigationType == NavigationType.NAVIGATION_RAIL && !spatialUi
+    val showBottomBar = navigationType == NavigationType.BOTTOM_NAVIGATION && !spatialUi
+
+    if (spatialUi) {
+        SpaceXSpatialNavigationRail(
+            selectedDestination = selectedDestination,
+            navigateToTopLevelDestination = navigateToTopLevelDestination
+        )
+    }
 
     Row(
         modifier = modifier
@@ -221,7 +234,8 @@ fun SpaceXAppContent(
                     selectedDestination = selectedDestination,
                     navigateToTopLevelDestination = navigateToTopLevelDestination,
                     onDrawerClicked = onDrawerClicked,
-                    contentType = contentType
+                    contentType = contentType,
+                    showSpaceToggle = isXrDevice()
                 )
                 if (contentType == ContentType.SINGLE_PANE) VerticalDivider()
             }
@@ -230,7 +244,7 @@ fun SpaceXAppContent(
             modifier = Modifier
                 .fillMaxSize(),
             bottomBar = {
-                AnimatedVisibility(visible = navigationType == NavigationType.BOTTOM_NAVIGATION) {
+                AnimatedVisibility(visible = showBottomBar) {
                     SpaceXBottomNavigationBar(
                         selectedDestination = topLevelBackStack.topLevelRoute,
                         navigateToTopLevelDestination = navigateToTopLevelDestination

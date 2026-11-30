@@ -7,6 +7,10 @@ androidx-hilt-work = "1.4.0"
 androidx-work = "2.12.0"
 androidx-glance = "1.1.1"
 tv-material = "1.1.0"
+# Compose for XR, and Material components that move into spatial UI on a headset.
+# xr-compose is the version xr-compose-material3 is built against.
+xr-compose = "1.0.0-beta02"
+xr-compose-material3 = "1.0.0-alpha18"
 compose = "2026.11.01"
 coil = "3.6.3"
 core = "1.19.1"
@@ -79,6 +83,8 @@ androidx-compose-materialWindow = { module = "androidx.compose.material3:materia
 androidx-compose-material3-adaptive-navigation3 = { group = "androidx.compose.material3.adaptive", name = "adaptive-navigation3" }
 androidx-compose-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-xr-compose = { module = "androidx.xr.compose:compose", version.ref = "xr-compose" }
+androidx-xr-compose-material3 = { module = "androidx.xr.compose.material3:material3", version.ref = "xr-compose-material3" }
 androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 androidx-compose-ui-toolingpreview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }

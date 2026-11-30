@@ -95,6 +95,8 @@ dependencies {
     implementation(project(":network"))
     implementation(project(":core:wearsync"))
     implementation(project(":core:notifications"))
+    // Spatial UI on Android XR headsets
+    implementation(project(":core:xr"))
 
     // Sends upcoming launches to the watch app over the Wear Data Layer
     implementation(libs.play.services.wearable)
