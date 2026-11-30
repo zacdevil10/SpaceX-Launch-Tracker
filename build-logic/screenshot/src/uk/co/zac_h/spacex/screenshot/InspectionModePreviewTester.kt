@@ -14,12 +14,38 @@ import com.github.takahirom.roborazzi.RoborazziComposeInspectionModeOption
  * from the network and progress indicators spin, so a screenshot would depend on the network and
  * on timing. The convention plugin adds this file to the test sources of every module that has
  * screenshot tests, so the modules need no test code of their own.
+ *
+ * It also skips previews declared in other modules. The scan covers every package under the
+ * module's namespace, and `:app`'s namespace is the parent of every other module's, so without
+ * this `:app` would record each library's previews again.
  */
 @OptIn(ExperimentalRoborazziApi::class)
-class InspectionModePreviewTester :
-    ComposePreviewTester<AndroidPreviewJUnit4TestParameter> by AndroidComposePreviewTester(
+class InspectionModePreviewTester(
+    private val default: AndroidComposePreviewTester = AndroidComposePreviewTester(
         InspectionModeCapturer
     )
+) : ComposePreviewTester<AndroidPreviewJUnit4TestParameter> by default {
+    override fun testParameters(): List<AndroidPreviewJUnit4TestParameter> =
+        default.testParameters().filter { isDeclaredInThisModule(it.preview.declaringClass) }
+}
+
+/**
+ * Every module reaches the test classpath as a jar, but only the module under test has its jar in
+ * the same build directory as this tester's compiled class.
+ */
+private fun isDeclaredInThisModule(className: String): Boolean {
+    val moduleBuildDir = classLocation(InspectionModePreviewTester::class.java.name)
+        ?.substringBefore("/build/", missingDelimiterValue = "")
+        ?.takeIf { it.isNotEmpty() }
+        ?: return true
+    return classLocation(className)?.startsWith("$moduleBuildDir/build/") ?: true
+}
+
+private fun classLocation(className: String): String? = InspectionModePreviewTester::class.java
+    .classLoader
+    ?.getResource("${className.replace('.', '/')}.class")
+    ?.path
+    ?.removePrefix("file:")
 
 @OptIn(ExperimentalRoborazziApi::class)
 private object InspectionModeCapturer : AndroidComposePreviewTester.Capturer {

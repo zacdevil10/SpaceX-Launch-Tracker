@@ -4,6 +4,7 @@
 plugins {
     alias(libs.plugins.spacex.android.wear.application)
     alias(libs.plugins.spacex.android.compose)
+    alias(libs.plugins.spacex.android.screenshot)
 }
 
 android {

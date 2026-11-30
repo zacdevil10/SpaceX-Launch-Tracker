@@ -29,6 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -246,45 +248,56 @@ private fun rememberSecondTicker(): Instant {
     return now
 }
 
+/** Every state the TV screen can show, for previews and screenshot tests. */
+private class TvLaunchUiStateProvider : PreviewParameterProvider<TvLaunchUiState> {
+    override val values = sequenceOf(
+        TvLaunchUiState.Loaded(previewLaunch, isRefreshing = false),
+        TvLaunchUiState.Loaded(previewLaunch, isRefreshing = true),
+        TvLaunchUiState.Loading,
+        TvLaunchUiState.NoLaunches,
+        TvLaunchUiState.Error
+    )
+}
+
 @Preview(device = "id:tv_1080p")
 @Composable
-private fun TvLaunchPreview() {
-    val now = Instant.parse("2026-11-28T14:58:48Z")
+private fun TvLaunchPreview(
+    @PreviewParameter(TvLaunchUiStateProvider::class) state: TvLaunchUiState
+) {
     TvTheme {
         TvLaunchContent(
-            state = TvLaunchUiState.Loaded(
-                launch = Launch(
-                    id = "preview",
-                    name = "Starlink Group 10-12",
-                    net = Instant.parse("2026-11-29T04:39:00Z"),
-                    netPrecision = null,
-                    windowStart = null,
-                    windowEnd = null,
-                    weatherProbability = 90,
-                    weatherConcerns = null,
-                    status = LaunchStatus(1, "Go for Launch", "Go", null),
-                    rocket = "Falcon 9",
-                    missionPatchUrl = null,
-                    imageUrl = null,
-                    pad = Pad("Space Launch Complex 40", null, null),
-                    mission = Mission(
-                        name = "Starlink Group 10-12",
-                        description = "A batch of Starlink satellites for the low Earth orbit constellation.",
-                        type = "Communications",
-                        orbit = "LEO"
-                    ),
-                    failReason = null,
-                    webcasts = emptyList(),
-                    webcastLive = false,
-                    firstStages = emptyList(),
-                    crew = emptyList(),
-                    timeline = emptyList(),
-                    lastUpdated = null,
-                ),
-                isRefreshing = false
-            ),
+            state = state,
             onRefresh = {},
-            now = now
+            now = Instant.parse("2026-11-28T14:58:48Z")
         )
     }
 }
+
+private val previewLaunch = Launch(
+    id = "preview",
+    name = "Starlink Group 10-12",
+    net = Instant.parse("2026-11-29T04:39:00Z"),
+    netPrecision = null,
+    windowStart = null,
+    windowEnd = null,
+    weatherProbability = 90,
+    weatherConcerns = null,
+    status = LaunchStatus(1, "Go for Launch", "Go", null),
+    rocket = "Falcon 9",
+    missionPatchUrl = null,
+    imageUrl = null,
+    pad = Pad("Space Launch Complex 40", null, null),
+    mission = Mission(
+        name = "Starlink Group 10-12",
+        description = "A batch of Starlink satellites for the low Earth orbit constellation.",
+        type = "Communications",
+        orbit = "LEO"
+    ),
+    failReason = null,
+    webcasts = emptyList(),
+    webcastLive = false,
+    firstStages = emptyList(),
+    crew = emptyList(),
+    timeline = emptyList(),
+    lastUpdated = null
+)
