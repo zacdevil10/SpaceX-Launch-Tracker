@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -12,7 +13,7 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.common.pagingFooter
 import uk.co.zac_h.spacex.core.common.utils.convertDate
@@ -83,9 +84,14 @@ private fun ArticlesContentPreview() {
             updated = null
         )
     }
+    // LazyPagingItems shows the first page straight away only when it can read it from a
+    // SharedFlow's replay cache. From a plain flow it starts empty and loading, and a screenshot
+    // taken on the first frame shows only the progress bar.
+    val pagingData = MutableStateFlow(PagingData.from(articles))
     SpaceXTheme {
-        ArticlesContent(
-            articles = flowOf(PagingData.from(articles)).collectAsLazyPagingItems()
-        )
+        // The app shows the list on its scaffold's background, which the preview has to supply.
+        Surface {
+            ArticlesContent(articles = pagingData.collectAsLazyPagingItems())
+        }
     }
 }
