@@ -1,9 +1,8 @@
 name: Release
 
 # Every push to master (a dev -> master merge) whose appVersion has no vX.Y.Z tag yet builds the
-# signed phone and Wear bundles, uploads them to the Play testing track named by PLAY_TRACK (the
-# phone bundle, which also holds TV, to that track, and the Wear bundle to the matching Wear OS
-# track), then tags the commit and publishes a GitHub release with the phone APK. Promote to
+# signed phone and Wear bundles, uploads them to Play (the phone bundle, which also holds TV, to
+# PLAY_TRACK, and the Wear bundle to the Wear OS track PLAY_WEAR_TRACK), then tags the commit and publishes a GitHub release with the phone APK. Promote to
 # production in Play Console. A push that doesn't bump appVersion in gradle/libs.versions.toml
 # builds nothing.
 #
@@ -21,8 +20,12 @@ concurrency:
 
 env:
   # The Play track to release to: internal, alpha (closed testing), beta (open testing) or
-  # production. The Wear bundle goes to the Wear OS track of the same name (wear:alpha).
+  # production.
   PLAY_TRACK: alpha
+  # The Wear OS track for the Wear bundle. Play names the Wear OS closed testing track wear:Alpha,
+  # with a capital A, so set this alongside PLAY_TRACK: wear:internal, wear:Alpha, wear:beta or
+  # wear:production.
+  PLAY_WEAR_TRACK: wear:Alpha
 
 jobs:
   version:
@@ -169,14 +172,14 @@ jobs:
           status: completed
           whatsNewDirectory: distribution/whatsnew
 
-      - name: Upload the Wear bundle to Play (wear:${{ env.PLAY_TRACK }})
+      - name: Upload the Wear bundle to Play (${{ env.PLAY_WEAR_TRACK }})
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: uk.co.zac_h.spacex
           releaseFiles: release/spacex-${{ env.VERSION }}-wear.aab
           releaseName: ${{ env.VERSION }}
-          track: wear:${{ env.PLAY_TRACK }}
+          track: ${{ env.PLAY_WEAR_TRACK }}
           status: completed
           whatsNewDirectory: distribution/whatsnew
 
