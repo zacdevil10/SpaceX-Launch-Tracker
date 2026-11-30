@@ -244,7 +244,7 @@ have no screenshot tests.
   request downloads it as the reference (`.github/scripts/screenshot_baseline.sh`), or records the
   base commit when it has expired.
 - A changed or new screenshot fails the pull request. Check the before, after and diff images in
-  the run's reports artifact, and add the `ui-change` label when the change is intended: CI then
+  the run's reports-tests artifact, and add the `ui-change` label when the change is intended: CI then
   compares without failing.
 - To compare locally, record on `dev` first, then switch branch and run compare or verify. Mac and
   Linux can render text slightly differently, so only compare images made on the same machine.
@@ -277,11 +277,15 @@ regenerating it and running the benchmarks.
   title becomes the commit, so write it as a plain sentence about what changes for the user or the
   developer ("Add quiet hours for launch alerts").
 - `master` is the release branch. A `dev` to `master` merge that bumps `appVersion` in
-  `gradle/libs.versions.toml` builds, uploads to Play internal testing and tags `vX.Y.Z`. See
+  `gradle/libs.versions.toml` builds, uploads to the Play testing tracks set at the top of
+  `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
 - CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
-  unit tests. On a pull request it only runs the modules the change reaches, worked out by
+  unit tests, each as its own job running side by side after a `plan` job works out the tasks. Each
+  job uploads its reports as `reports-<job>`, and the `CI result` check sums them up. Only pushes to
+  `dev` save the Gradle cache, which pull requests read, so they don't download every dependency
+  from Maven Central again. On a pull request it only runs the modules the change reaches, worked out by
   `.github/scripts/affected_tasks.py` from `settings.gradle.kts` and each module's
   `build.gradle.kts`. A change outside every module (the version catalog, `build-logic/`,
   `config/detekt/`, `.editorconfig`, root build files, the workflow) runs everything, except the
