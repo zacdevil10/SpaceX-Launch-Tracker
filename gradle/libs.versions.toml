@@ -55,7 +55,7 @@ robolectric = "4.18.1"
 
 # The app version. Each app's versionCode is built from its minSdk and this:
 # minSdk, major (3 digits), minor (2), patch (2). 2.0.0 is 260020000 on phone and TV, 300020000 on Wear.
-appVersion = "2.0.0"
+appVersion = "2.0.1"
 
 minSdk = "26"
 # Wear OS 3 and later. Higher than minSdk, so watch version codes never collide with phone ones.
