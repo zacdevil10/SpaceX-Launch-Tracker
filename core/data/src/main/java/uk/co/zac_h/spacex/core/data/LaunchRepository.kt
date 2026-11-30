@@ -9,6 +9,7 @@ import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.network.store.Freshness
 import uk.co.zac_h.spacex.network.store.LaunchStore
+import java.time.Instant
 import javax.inject.Inject
 import kotlin.time.Duration
 
@@ -26,6 +27,16 @@ interface LaunchRepository {
 
     /** Previous launches, newest first, fetching only older pages and changes as needed. */
     fun previousLaunches(): Flow<PagingData<Launch>>
+
+    /**
+     * Stored launches matching [query]: upcoming first, then previous, most recent first. Reads
+     * only the database, so it costs no Launch Library calls and finds only launches the device
+     * already holds. A blank query matches nothing.
+     */
+    fun searchLaunches(query: String): Flow<PagingData<Launch>>
+
+    /** Launch time of the oldest stored previous launch: a search reaches back no further. */
+    val oldestStoredLaunch: Flow<Instant?>
 
     /** When upcoming launches were last fetched, in milliseconds since the epoch. */
     val upcomingFetchedAt: Flow<Long?>
@@ -63,6 +74,12 @@ internal class StoreLaunchRepository @Inject constructor(private val launchStore
 
     override fun previousLaunches(): Flow<PagingData<Launch>> =
         launchStore.previousLaunches().map { page -> page.map { it.toLaunch() } }
+
+    override fun searchLaunches(query: String): Flow<PagingData<Launch>> =
+        launchStore.searchLaunches(query).map { page -> page.map { it.toLaunch() } }
+
+    override val oldestStoredLaunch: Flow<Instant?> =
+        launchStore.oldestPreviousNet.map { it?.let(Instant::ofEpochMilli) }
 
     override val upcomingFetchedAt: Flow<Long?> = launchStore.upcomingFetchedAt
 

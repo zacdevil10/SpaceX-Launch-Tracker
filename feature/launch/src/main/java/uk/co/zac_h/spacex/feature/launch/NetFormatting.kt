@@ -74,8 +74,13 @@ internal fun formatWindow(start: Long, end: Long, zone: ZoneId = ZoneId.systemDe
     return "${format.format(from)} - ${format.format(to)}"
 }
 
+/** The month a search of stored launches reaches back to, such as "March 2024", in [zone]. */
+internal fun formatSearchCoverage(oldest: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
+    FULL_MONTH.format(oldest.atZone(zone))
+
 private val EXACT = DateTimeFormatter.ofPattern("dd MMM yy - HH:mm", Locale.ENGLISH)
 private val DAY = DateTimeFormatter.ofPattern("dd MMM yy", Locale.ENGLISH)
 private val MONTH = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH)
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 private val DAY_TIME = DateTimeFormatter.ofPattern("dd MMM HH:mm", Locale.ENGLISH)
+private val FULL_MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)

@@ -6,10 +6,17 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,6 +76,47 @@ class LaunchesViewModel @Inject constructor(
             )
         }
 
+    private val _searchActive = MutableStateFlow(false)
+
+    /** True while the search field has taken the place of the tabs. */
+    val searchActive: StateFlow<Boolean> = _searchActive.asStateFlow()
+
+    private val _searchQuery = MutableStateFlow("")
+
+    /** The text in the search field, exactly as typed. */
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    /**
+     * Stored launches matching [searchQuery]. Search reads only the database, so typing costs no
+     * Launch Library calls; the short wait just saves querying on every keystroke.
+     */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    val searchResults: Flow<PagingData<LaunchItem>> = _searchQuery
+        .debounce(SEARCH_DEBOUNCE_MILLIS)
+        .map { it.trim() }
+        .distinctUntilChanged()
+        .flatMapLatest { query -> repository.searchLaunches(query) }
+        .map { page -> page.map { LaunchItem(it) } }
+        .cachedIn(viewModelScope)
+
+    /** How far back stored launches go, such as "March 2024", or null when none are stored. */
+    val searchCoverage: Flow<String?> =
+        repository.oldestStoredLaunch.map { oldest -> oldest?.let { formatSearchCoverage(it) } }
+
+    fun openSearch() {
+        _searchActive.value = true
+    }
+
+    /** Leaves search and forgets the query, so the next search starts empty. */
+    fun closeSearch() {
+        _searchActive.value = false
+        _searchQuery.value = ""
+    }
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
     init {
         getUpcoming()
     }
@@ -125,3 +173,5 @@ data class NextLaunchUpdate(
     /** Why the last refresh failed, or null if it succeeded. */
     val error: Throwable? = null
 )
+
+private const val SEARCH_DEBOUNCE_MILLIS = 200L

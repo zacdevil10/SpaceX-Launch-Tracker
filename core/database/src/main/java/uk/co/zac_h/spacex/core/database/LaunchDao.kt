@@ -24,9 +24,37 @@ interface LaunchDao {
     @Query("SELECT * FROM launches WHERE upcoming = 0 ORDER BY net IS NULL, net DESC")
     fun previousPagingSource(): PagingSource<Int, LaunchEntity>
 
-    /** Launch time of the oldest stored previous launch: older history is fetched from there. */
+    /**
+     * Launch time of the oldest stored previous launch: older history is fetched from there, and
+     * a search reaches back no further.
+     */
     @Query("SELECT MIN(net) FROM launches WHERE upcoming = 0")
-    suspend fun oldestPreviousNet(): Long?
+    fun observeOldestPreviousNet(): Flow<Long?>
+
+    /**
+     * Stored launches whose search text holds every one of the four terms: upcoming launches
+     * first, soonest first, then previous launches, most recent first. Terms are lower case and
+     * escaped for LIKE with a backslash; an empty term matches everything.
+     */
+    @Query(
+        """
+        SELECT * FROM launches
+        WHERE search_text LIKE '%' || :term1 || '%' ESCAPE '\'
+          AND search_text LIKE '%' || :term2 || '%' ESCAPE '\'
+          AND search_text LIKE '%' || :term3 || '%' ESCAPE '\'
+          AND search_text LIKE '%' || :term4 || '%' ESCAPE '\'
+        ORDER BY upcoming DESC,
+          net IS NULL,
+          CASE WHEN upcoming = 1 THEN net END,
+          CASE WHEN upcoming = 0 THEN net END DESC
+        """
+    )
+    fun searchPagingSource(
+        term1: String,
+        term2: String,
+        term3: String,
+        term4: String
+    ): PagingSource<Int, LaunchEntity>
 
     @Query("DELETE FROM launches WHERE upcoming = 0")
     suspend fun deletePrevious()

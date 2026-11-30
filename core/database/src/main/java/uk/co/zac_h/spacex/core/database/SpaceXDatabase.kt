@@ -18,7 +18,7 @@ import androidx.room.RoomDatabase
         DocumentEntity::class,
         FetchMetadataEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class SpaceXDatabase : RoomDatabase() {

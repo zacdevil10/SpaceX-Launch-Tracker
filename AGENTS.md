@@ -58,6 +58,10 @@ exists to stay inside that.
 - `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs.
   A 429 surfaces as `TooManyRequestsException` inside an `ApiResult`. Don't add calls, polling or
   eager refreshes without accounting for the limit.
+- Launch search reads only Room (`LaunchDao.searchPagingSource` over the `search_text` column,
+  written by `searchText()` when a launch is stored), so typing costs no calls and finds only
+  launches the device holds. A field added to `searchText()` needs a database version bump, since
+  stored rows keep their old text.
 - Launch Library DTOs are generated at build time from `network/openapi/launch-library-2.3.0.json`
   into `network/build/`. They are not in git, so a fresh checkout has no `...Dto` classes until
   `:network:generateLaunchLibraryModels` (part of any build) has run. The build first relaxes the

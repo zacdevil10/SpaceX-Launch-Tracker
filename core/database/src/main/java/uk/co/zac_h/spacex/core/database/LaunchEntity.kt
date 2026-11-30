@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
  * on this table, so a launch that completes moves between them without being fetched twice.
  *
  * [json] is the launch exactly as the API model encodes it; the other columns are copied out of it
- * so they can be queried and sorted.
+ * so they can be queried, sorted and searched.
  */
 @Entity(
     tableName = "launches",
@@ -24,5 +24,7 @@ data class LaunchEntity(
     val upcoming: Boolean,
     /** When Launch Library last changed this launch, in milliseconds since the epoch. */
     @ColumnInfo(name = "last_updated") val lastUpdated: Long?,
+    /** Lower case text the launch can be found by, such as its name, rocket and launch site. */
+    @ColumnInfo(name = "search_text", defaultValue = "") val searchText: String = "",
     val json: String
 )

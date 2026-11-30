@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.androidx.compose.lifecycle.viewmodel)
 
     implementation(libs.androidx.compose.hilt.viewmodel)
+    implementation(libs.androidx.compose.activity)
 
     implementation(libs.androidx.paging)
     implementation(libs.androidx.compose.paging)
