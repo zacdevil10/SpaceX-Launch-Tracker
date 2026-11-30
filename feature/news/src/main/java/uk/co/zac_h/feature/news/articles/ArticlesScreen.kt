@@ -38,9 +38,7 @@ private val ArticleMinWidth = 360.dp
 private const val PULL_REFRESH_TIMEOUT_MILLIS = 15_000L
 
 @Composable
-fun ArticlesScreen(
-    viewModel: ArticlesViewModel = hiltViewModel()
-) {
+fun ArticlesScreen(viewModel: ArticlesViewModel = hiltViewModel()) {
     ArticlesContent(articles = viewModel.articles.collectAsLazyPagingItems())
 }
 
