@@ -14,7 +14,7 @@ import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.CrewItem
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
-import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
+import uk.co.zac_h.spacex.feature.launch.preview.CrewLaunchPreviewParameterProvider
 
 @Composable
 fun LaunchCrewScreen(
@@ -54,7 +54,7 @@ fun LaunchCrewScreen(
 @ComponentPreviews
 @Composable
 fun LaunchCrewScreenPreview(
-    @PreviewParameter(LaunchPreviewParameterProvider::class) launches: LaunchItem
+    @PreviewParameter(CrewLaunchPreviewParameterProvider::class) launches: LaunchItem
 ) {
     SpaceXTheme {
         LaunchCrewScreen(

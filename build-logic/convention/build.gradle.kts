@@ -21,6 +21,7 @@ dependencies {
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePluginApi)
     compileOnly(libs.detekt.gradlePlugin)
+    compileOnly(libs.roborazzi.gradlePlugin)
 }
 
 gradlePlugin {
@@ -48,6 +49,10 @@ gradlePlugin {
         register("androidCompose") {
             id = libs.plugins.spacex.android.compose.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidComposeConventionPlugin"
+        }
+        register("androidScreenshot") {
+            id = libs.plugins.spacex.android.screenshot.get().pluginId
+            implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidScreenshotConventionPlugin"
         }
         register("hilt") {
             id = libs.plugins.spacex.hilt.get().pluginId
