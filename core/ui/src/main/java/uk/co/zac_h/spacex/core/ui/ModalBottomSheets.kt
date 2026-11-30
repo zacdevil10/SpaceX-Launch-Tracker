@@ -12,6 +12,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +44,7 @@ fun ModalFilterBottomSheet(
                     .padding(top = 8.dp),
                 onClick = { reset() }
             ) {
-                Text(text = "Reset")
+                Text(text = stringResource(R.string.filter_reset_button_label))
             }
         }
     }

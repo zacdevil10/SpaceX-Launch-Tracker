@@ -13,7 +13,8 @@ Usage:
   affected_tasks.py --diff BASE HEAD    files changed between two commits
   affected_tasks.py FILE...             the given repo-relative paths
 
-Prints detekt=, assemble=, lint= and test= lines, and appends them to $GITHUB_OUTPUT when it is set.
+Prints detekt=, assemble=, shrink=, lint=, test= and screenshot= lines, and appends them to
+$GITHUB_OUTPUT when it is set. screenshot= lists task templates: see SCREENSHOT_MARKER.
 """
 import os
 import re
@@ -39,17 +40,34 @@ IGNORED = (
 )
 
 # What CI runs for each kind of module, keyed by the plugin that marks it. The first match wins.
-# Every module also has a detekt task, added in tasks_for.
+# Every module also has a detekt task, added in tasks_for. shrink runs R8 on an app's release build,
+# so a missing keep rule or class fails the pull request instead of the release.
 KINDS = (
     ("spacex.android.application", dict(
         app=True, assemble=["assembleDevDebug", "assembleProdDebug"],
-        lint=["lintDevDebug"], test=["testDevDebugUnitTest"])),
+        shrink=["minifyProdReleaseWithR8"],
+        lint=["lintDevDebug"], test=["testDevDebugUnitTest"], variant="DevDebug")),
     ("spacex.android.wear.application", dict(
-        app=True, assemble=["assembleDebug"], lint=["lintDebug"], test=["testDebugUnitTest"])),
+        app=True, assemble=["assembleDebug"], shrink=["minifyReleaseWithR8"],
+        lint=["lintDebug"], test=["testDebugUnitTest"], variant="Debug")),
     ("spacex.android.library", dict(
-        app=False, assemble=["assembleDebug"], lint=["lintDebug"], test=["testDebugUnitTest"])),
-    ("spacex.kotlin.jvm", dict(app=False, assemble=["assemble"], lint=["lint"], test=["test"])),
+        app=False, assemble=["assembleDebug"], shrink=[], lint=["lintDebug"],
+        test=["testDebugUnitTest"], variant="Debug")),
+    ("spacex.kotlin.jvm", dict(
+        app=False, assemble=["assemble"], shrink=[], lint=["lint"], test=["test"])),
+    # A device test module, such as the baseline profile journeys. CI has no device to run it on,
+    # so it only checks that it still compiles. The app depends on it for the profile but never
+    # compiles it, hence standalone.
+    ("spacex.android.test", dict(
+        app=False, standalone=True, assemble=["compileNonMinifiedReleaseKotlin"], shrink=[],
+        lint=[], test=[])),
 )
+
+# A module that applies this plugin gets screenshot tests generated from its previews. CI runs them
+# through Roborazzi's record, verify or compare task instead of the plain unit test task, which runs
+# the same tests. screenshot= lists one task per module with % in place of the action, such as
+# :app:%RoborazziDevDebug, and the workflow fills in record, verify or compare.
+SCREENSHOT_MARKER = "spacex.android.screenshot"
 
 
 def fail(message):
@@ -79,6 +97,8 @@ def read_modules():
         unknown = deps - set(names)
         if unknown:
             fail(f"{name} depends on {sorted(unknown)}, missing from settings.gradle.kts")
+        if f"libs.plugins.{SCREENSHOT_MARKER})" in build:
+            kind = dict(kind, screenshot=True)
         modules[name] = (kind, deps)
     return modules
 
@@ -130,17 +150,20 @@ def affected_modules(files, modules):
 
 def tasks_for(affected, modules):
     reverse = dependents(modules)
-    out = {"detekt": [], "assemble": [], "lint": [], "test": []}
+    out = {"detekt": [], "assemble": [], "shrink": [], "lint": [], "test": [], "screenshot": []}
     for module in sorted(affected):
         kind, _ = modules[module]
         out["detekt"].append(f"{module}:detekt")
         # Assembling an app compiles the libraries under it, so a library is only assembled on
         # its own when no app uses it.
         in_an_app = any(modules[m][0]["app"] for m in closure({module}, reverse))
-        if kind["app"] or not in_an_app:
+        if kind["app"] or kind.get("standalone") or not in_an_app:
             out["assemble"] += [f"{module}:{t}" for t in kind["assemble"]]
+        out["shrink"] += [f"{module}:{t}" for t in kind["shrink"]]
         out["lint"] += [f"{module}:{t}" for t in kind["lint"]]
-        if (ROOT / module_dir(module) / "src" / "test").is_dir():
+        if kind.get("screenshot"):
+            out["screenshot"].append(f"{module}:%Roborazzi{kind['variant']}")
+        elif (ROOT / module_dir(module) / "src" / "test").is_dir():
             out["test"] += [f"{module}:{t}" for t in kind["test"]]
     return out
 

@@ -10,6 +10,10 @@ android {
 
 dependencies {
     api(project(":core:data"))
+    api(project(":core:notifications"))
+
+    // The real SettingsRepository runs over a DataStore in a temporary file.
+    implementation(libs.androidx.datastore.preferences)
 
     api(libs.junit)
     api(libs.kotlinx.coroutines.test)
