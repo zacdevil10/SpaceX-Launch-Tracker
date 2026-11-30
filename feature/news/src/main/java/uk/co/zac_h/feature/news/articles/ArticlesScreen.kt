@@ -8,12 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import kotlinx.coroutines.flow.flowOf
 import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.common.pagingFooter
 import uk.co.zac_h.spacex.core.common.utils.convertDate
 import uk.co.zac_h.spacex.core.ui.Article
+import uk.co.zac_h.spacex.core.ui.DevicePreviews
+import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
 private val ArticleMinWidth = 360.dp
 
@@ -21,8 +26,11 @@ private val ArticleMinWidth = 360.dp
 fun ArticlesScreen(
     viewModel: ArticlesViewModel = hiltViewModel()
 ) {
-    val articles = viewModel.articles.collectAsLazyPagingItems()
+    ArticlesContent(articles = viewModel.articles.collectAsLazyPagingItems())
+}
 
+@Composable
+internal fun ArticlesContent(articles: LazyPagingItems<ArticleItem>) {
     val articlesLazyListState = rememberLazyStaggeredGridState()
 
     NetworkContent(
@@ -56,5 +64,28 @@ fun ArticlesScreen(
                 retry = articles::retry
             )
         }
+    }
+}
+
+@DevicePreviews
+@Composable
+private fun ArticlesContentPreview() {
+    // No published dates: they are shown relative to now, which would change every day.
+    val articles = List(6) { index ->
+        ArticleItem(
+            id = index,
+            title = "Launch roundup, week ${index + 1}: Starlink, Starship and Dragon",
+            url = "https://example.com/article/$index",
+            image = "",
+            site = if (index % 2 == 0) "SpaceNews" else "Spaceflight Now",
+            summary = "",
+            published = null,
+            updated = null
+        )
+    }
+    SpaceXTheme {
+        ArticlesContent(
+            articles = flowOf(PagingData.from(articles)).collectAsLazyPagingItems()
+        )
     }
 }
