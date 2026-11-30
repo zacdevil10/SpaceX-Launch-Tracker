@@ -3,19 +3,31 @@ name: CI
 on:
   pull_request:
     branches: [dev, master]
+    # labeled and unlabeled re-run the checks when the ui-change label is added or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [dev]
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     name: Build, lint and unit tests
+    # Any other label leaves the checks alone.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'labeled' && github.event.action != 'unlabeled')
+      || github.event.label.name == 'ui-change'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    # At job level rather than workflow level, so a run skipped for another label can't cancel a
+    # run in progress.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      # Reads the screenshots-dev artifact that pull requests compare against.
+      actions: read
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -36,14 +48,14 @@ jobs:
           fi
 
       - name: Set up JDK 21
-        if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != ''
+        if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != '' || steps.affected.outputs.screenshot != ''
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: 21
 
       - name: Set up Gradle
-        if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != ''
+        if: steps.affected.outputs.assemble != '' || steps.affected.outputs.test != '' || steps.affected.outputs.screenshot != ''
         uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
       # detekt reads the sources without compiling them, so it runs first and fails fast.
@@ -79,12 +91,68 @@ jobs:
           TASKS: ${{ steps.affected.outputs.test }}
         run: ./gradlew $TASKS
 
+      # Screenshot tests are generated from each module's previews. Their images never go into git:
+      # pushes to dev record them as the screenshots-dev artifact, and pull requests compare
+      # against it. A changed or new screenshot fails the pull request until it has the ui-change
+      # label, which says the change is intended. See .github/scripts/screenshot_baseline.sh.
+      - name: Fetch reference screenshots
+        if: github.event_name == 'pull_request' && steps.affected.outputs.screenshot != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODULES: ${{ steps.affected.outputs.screenshot }}
+        run: .github/scripts/screenshot_baseline.sh HEAD^1 $MODULES
+
+      - name: Check screenshots
+        id: screenshots
+        if: github.event_name == 'pull_request' && steps.affected.outputs.screenshot != ''
+        env:
+          MODULES: ${{ steps.affected.outputs.screenshot }}
+          # compare reports differences without failing, verify fails on them.
+          TASK: ${{ contains(github.event.pull_request.labels.*.name, 'ui-change') && 'compareRoborazziDebug' || 'verifyRoborazziDebug' }}
+        run: ./gradlew $(for m in $MODULES; do echo "$m:$TASK"; done)
+
+      - name: List changed screenshots
+        if: always() && steps.screenshots.outcome != 'skipped'
+        run: |
+          changed=$(find . -path '*/build/outputs/roborazzi/*' -name '*_compare.png' | sort)
+          {
+            echo "### Screenshots"
+            echo
+            if [ -z "$changed" ]; then
+              echo "No screenshot changed."
+            else
+              echo "These screenshots differ from dev or are new. The before, after and diff images"
+              echo "are in the reports artifact. Add the \`ui-change\` label if the change is intended."
+              echo
+              echo "$changed" | sed -e 's|^\./||' -e 's|_compare\.png$||' -e 's|^|- |'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record screenshots
+        if: github.event_name != 'pull_request' && steps.affected.outputs.screenshot != ''
+        env:
+          MODULES: ${{ steps.affected.outputs.screenshot }}
+        run: ./gradlew $(for m in $MODULES; do echo "$m:recordRoborazziDebug"; done)
+
+      # Each push to dev replaces the reference, and older sets expire, so out-of-date screenshots
+      # never pile up.
+      - name: Upload reference screenshots
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && steps.affected.outputs.screenshot != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screenshots-dev
+          path: '**/build/outputs/roborazzi/**/*.png'
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Upload detekt, lint and test reports
-        if: always() && (steps.affected.outputs.assemble != '' || steps.affected.outputs.test != '')
+        if: always() && (steps.affected.outputs.assemble != '' || steps.affected.outputs.test != '' || steps.affected.outputs.screenshot != '')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reports
           path: |
             **/build/reports/
             **/build/test-results/
+            **/build/outputs/roborazzi/**/*_actual.png
+            **/build/outputs/roborazzi/**/*_compare.png
           if-no-files-found: ignore

@@ -213,6 +213,38 @@ ViewModel test needs to fake is an interface in `:core:data` with its implementa
 `RepositoryModule`. ViewModels that measure time take a `kotlin.time.TimeSource` rather than reading
 the system clock, so tests can move time: see `LaunchesViewModelTest`.
 
+### Screenshot tests
+
+Modules that apply `spacex.android.screenshot` (`:core:ui`, `:core:common`, `:feature:launch`) get
+a screenshot test for every `@Preview`, private ones included. Roborazzi generates the tests into
+`build/` and Robolectric renders them on the JVM, at the device size and theme each preview
+names, so a module needs no test code. To cover a new screen, add a preview.
+
+```sh
+./gradlew :feature:launch:recordRoborazziDebug   # writes build/outputs/roborazzi/*.png
+./gradlew :feature:launch:compareRoborazziDebug  # *_compare.png for each difference, no failure
+./gradlew :feature:launch:verifyRoborazziDebug   # fails on a difference, as CI does
+```
+
+- Screenshots are never committed, so old ones never pile up in git history. Each push to `dev`
+  records every module and uploads them as the `screenshots-dev` artifact, kept 30 days. A pull
+  request downloads it as the reference (`.github/scripts/screenshot_baseline.sh`), or records the
+  base commit when it has expired.
+- A changed or new screenshot fails the pull request. Check the before, after and diff images in
+  the run's reports artifact, and add the `ui-change` label when the change is intended: CI then
+  compares without failing.
+- To compare locally, record on `dev` first, then switch branch and run compare or verify. Mac and
+  Linux can render text slightly differently, so only compare images made on the same machine.
+- Previews must draw the same thing every run. A clock or animation that never stops keeps a test
+  from going idle, so skip it under `LocalInspectionMode`, as `Countdown` does. Roborazzi doesn't
+  set inspection mode itself, so the tests run through `InspectionModePreviewTester`
+  (`build-logic/screenshot/src`), and images show their placeholder rather than loading from the
+  network. A preview that draws nothing, such as a list with no items, fails its test.
+- `composable-preview-scanner` must stay at the version Roborazzi was built against (see the
+  comment in the version catalog), or every test fails with `NoSuchMethodError`.
+- For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
+  module's other unit tests too.
+
 ## Baseline profile
 
 `:app` ships a baseline profile, committed under `app/src/main/generated/baselineProfiles/`. It is
@@ -245,7 +277,7 @@ regenerating it and running the benchmarks.
   (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library`,
   `spacex.android.test` or `spacex.kotlin.jvm`). CI only runs detekt on and compiles a
   `spacex.android.test` module, since it has no device to run it on. A module is only unit tested
-  in CI when it has a `src/test` directory.
+  in CI when it has a `src/test` directory or applies `spacex.android.screenshot`.
 - Dependabot opens pull requests against `dev`: Gradle dependencies daily, and GitHub Actions
   weekly as one grouped pull request.
 - Workflows pin every action to a full commit SHA with the version in a trailing comment
@@ -254,9 +286,9 @@ regenerating it and running the benchmarks.
 ## Conventions
 
 - New modules apply the convention plugins (`spacex.android.library`, `spacex.android.test`,
-  `spacex.kotlin.jvm`, `spacex.android.compose`, `spacex.hilt`) instead of configuring Android,
-  Kotlin, Compose or Hilt by hand. SDK levels and every dependency version belong in the version
-  catalog.
+  `spacex.kotlin.jvm`, `spacex.android.compose`, `spacex.android.screenshot`, `spacex.hilt`)
+  instead of configuring Android, Kotlin, Compose or Hilt by hand. SDK levels and every
+  dependency version belong in the version catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
 - R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
   own resources. Reach another module's resource through that module's `R`, with an import alias
