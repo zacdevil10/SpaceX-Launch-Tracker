@@ -20,9 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.DynamicThemePreviews
+import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -33,6 +35,7 @@ fun SpaceXAppBar(
     isFullscreen: Boolean = true,
     navigationIcon: ImageVector,
     navigationIconAction: () -> Unit,
+    navigationIconContentDescription: String = stringResource(R.string.navigate_up_description),
     scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
     val heightOffsetLimit = with(LocalDensity.current) { -64.dp.toPx() }
@@ -61,7 +64,7 @@ fun SpaceXAppBar(
             if (isFullscreen) IconButton(onClick = { navigationIconAction() }) {
                 Icon(
                     imageVector = navigationIcon,
-                    contentDescription = ""
+                    contentDescription = navigationIconContentDescription
                 )
             }
         },
@@ -80,7 +83,8 @@ fun SpaceXAppBarPreview() {
         SpaceXAppBar(
             label = "App Bar",
             navigationIcon = Icons.Filled.Menu,
-            navigationIconAction = {}
+            navigationIconAction = {},
+            navigationIconContentDescription = "Menu"
         )
     }
 }

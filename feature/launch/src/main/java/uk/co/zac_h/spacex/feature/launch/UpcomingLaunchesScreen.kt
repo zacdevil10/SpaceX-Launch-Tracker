@@ -9,25 +9,27 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import uk.co.zac_h.spacex.core.common.ContentType
 import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LaunchContainer
 import uk.co.zac_h.spacex.core.ui.LaunchState
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchesPreviewParameterProvider
-import uk.co.zac_h.spacex.network.ApiResult
 
 @Composable
 fun UpcomingLaunchesScreen(
     modifier: Modifier = Modifier,
     upcoming: ApiResult<List<LaunchItem>>,
-    contentType: ContentType,
+    detailPaneVisible: Boolean,
     listState: LazyListState,
-    openedLaunch: LaunchItem?,
+    selectedLaunchId: String?,
     retry: () -> Unit,
-    onItemClick: (LaunchItem) -> Unit
+    onItemClick: (LaunchItem) -> Unit,
+    nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
+    onRefreshNextLaunch: () -> Unit = {}
 ) {
     NetworkContent(
         modifier = modifier,
@@ -35,11 +37,15 @@ fun UpcomingLaunchesScreen(
         retry = { retry() }
     ) {
         LazyColumn(
-            modifier = Modifier,
+            modifier = Modifier.testTag(LaunchTestTags.UPCOMING_LIST),
             state = listState
         ) {
+            item(key = "next_launch_update") {
+                NextLaunchUpdateRow(update = nextLaunchUpdate, onRefresh = onRefreshNextLaunch)
+            }
             itemsIndexed(it) { position, launch ->
                 LaunchContainer(
+                    modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                     patch = launch.missionPatch,
                     missionName = launch.missionName,
                     date = launch.launchDate,
@@ -51,16 +57,13 @@ fun UpcomingLaunchesScreen(
                     launchSite = launch.launchLocation,
                     description = launch.description,
                     dateUnix = launch.launchDateUnix,
-                    state = when (contentType) {
-                        ContentType.SINGLE_PANE -> {
-                            if (position == 0) LaunchState.FULL else LaunchState.COMPACT
-                        }
-
-                        ContentType.DUAL_PANE -> {
-                            if (position == 0) LaunchState.EXPANDED else LaunchState.COMPACT
-                        }
+                    showCountdown = launch.exactNet,
+                    state = when {
+                        position != 0 -> LaunchState.COMPACT
+                        detailPaneVisible -> LaunchState.EXPANDED
+                        else -> LaunchState.FULL
                     },
-                    isSelected = openedLaunch?.id == launch.id && contentType == ContentType.DUAL_PANE
+                    isSelected = selectedLaunchId == launch.id
                 ) {
                     onItemClick(launch)
                 }
@@ -79,9 +82,9 @@ fun UpcomingLaunchesScreenPreview(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background),
             upcoming = ApiResult.Success(launchList),
-            contentType = ContentType.SINGLE_PANE,
+            detailPaneVisible = false,
             listState = rememberLazyListState(),
-            openedLaunch = null,
+            selectedLaunchId = null,
             retry = {},
             onItemClick = {}
         )
@@ -97,9 +100,9 @@ fun UpcomingLaunchesPendingScreenPreview() {
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
             upcoming = ApiResult.Pending,
-            contentType = ContentType.SINGLE_PANE,
+            detailPaneVisible = false,
             listState = rememberLazyListState(),
-            openedLaunch = null,
+            selectedLaunchId = null,
             retry = {},
             onItemClick = {}
         )
@@ -115,9 +118,9 @@ fun UpcomingLaunchesFailureScreenPreview() {
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
             upcoming = ApiResult.Failure(Exception()),
-            contentType = ContentType.SINGLE_PANE,
+            detailPaneVisible = false,
             listState = rememberLazyListState(),
-            openedLaunch = null,
+            selectedLaunchId = null,
             retry = {},
             onItemClick = {}
         )

@@ -5,8 +5,17 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- One bundle for phones and TVs: neither a touchscreen nor leanback is required. -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+
     <application
         android:name=".App"
+        android:banner="@drawable/tv_banner"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -23,7 +32,10 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
+            <!-- App links: /launch/{id} and /launches, the links DeepLinks parses. Android 12 and
+                 later only opens them in the app once the site's /.well-known/assetlinks.json
+                 lists the key the app is signed with. See docs/RELEASING.md. -->
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
@@ -31,6 +43,7 @@
 
                 <data
                     android:host="spacex.zac-h.co.uk"
+                    android:pathPrefix="/launch"
                     android:scheme="https" />
             </intent-filter>
 
@@ -38,8 +51,31 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
 
-            <tools:validation testUrl="https://spacex.zac-h.co.uk" />
+            <tools:validation testUrl="https://spacex.zac-h.co.uk/launches" />
         </activity>
+
+        <activity
+            android:name=".tv.TvActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SpaceX">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- WorkManager is set up in App, with Hilt's worker factory. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>

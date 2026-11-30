@@ -1,0 +1,68 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$((alert.net.toEpochMilli() - now.toEpochMilli()).coerceAtLeast(1))</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(1)</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH)</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(CHANNEL_REMINDERS, NotificationManagerCompat.IMPORTANCE_HIGH)</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(alert.type)</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(context, if (quiet) CHANNEL_QUIET else channelFor(alert.type))</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(id)</ID>
+    <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)</ID>
+    <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$("all-t1h", "all-changes")</ID>
+    <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$(AlertPreferences(true, true), "")</ID>
+    <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$(setOf("all-t1h", "all-changes"), AlertTopics.wanted(AlertPreferences(true, true), ""))</ID>
+    <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$(true, true)</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(Decision.ASK, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = false, currentVersion = 2))</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(Decision.ASK, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 2))</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(Decision.ASK, AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = false))</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(Decision.NONE, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 1))</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(Decision.SKIP_AND_RECORD, AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = true))</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = 1, isUpdatedInstall = false, currentVersion = 2)</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 1)</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 2)</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = null, isUpdatedInstall = false)</ID>
+    <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = null, isUpdatedInstall = true)</ID>
+    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(REFRESH_TIMEOUT)</ID>
+    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
+    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
+    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(alert, now)</ID>
+    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(force = true)</ID>
+    <ID>BinaryExpressionWrapping:AlertNotifier.kt:AlertNotifier$manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE</ID>
+    <ID>BlankLineBetweenWhenConditions:LaunchAlertHandler.kt:LaunchAlertHandler$when { alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}") AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}") !store.markShown(alert.key) -&gt; Log.i(TAG, "Dropped a repeat of ${alert.key}") else -&gt; { // Quiet hours follow the phone's clock at the moment the alert arrives. val localTime = now.atZone(ZoneId.systemDefault()).toLocalTime() val quiet = settingsRepository.quietHoursFlow.first().isQuietAt(localTime) notifier.show(alert, now, quiet) // After a scrub or new date, fetch the new time so the launch list, and the watch // through WearLaunchPublisher, match the alert. FCM gives a high-priority message // about 20 seconds, so this gives up rather than hold the process. if (alert.type.isChange) { withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) } } } }</ID>
+    <ID>ClassSignature:AlertNotifier.kt:AlertNotifier</ID>
+    <ID>FunctionLiteral:LaunchAlertHandler.kt:LaunchAlertHandler$&lt;anonymous&gt;</ID>
+    <ID>FunctionSignature:AlertsPrompt.kt:AlertsPrompt$fun decide: Decision</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$.</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH)</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_REMINDERS, NotificationManagerCompat.IMPORTANCE_HIGH)</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$setTimeoutAfter((alert.net.toEpochMilli() - now.toEpochMilli()).coerceAtLeast(1))</ID>
+    <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$val</ID>
+    <ID>MaxLineLength:AlertTopicsTest.kt:AlertTopicsTest$assertEquals(setOf("all-t1h", "all-changes"), AlertTopics.wanted(AlertPreferences(true, true), ""))</ID>
+    <ID>MaxLineLength:AlertsPrompt.kt:AlertsPrompt$fun</ID>
+    <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.ASK, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = false, currentVersion = 2))</ID>
+    <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.ASK, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 2))</ID>
+    <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.ASK, AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = false))</ID>
+    <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.NONE, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 1))</ID>
+    <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.SKIP_AND_RECORD, AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = true))</ID>
+    <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
+    <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
+    <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }</ID>
+    <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_EVENT</ID>
+    <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_REMINDER</ID>
+    <ID>ParameterListWrapping:AlertsPrompt.kt:AlertsPrompt$(answeredVersion: Int?, isUpdatedInstall: Boolean, currentVersion: Int = VERSION)</ID>
+    <ID>ReturnCount:LaunchAlert.kt:LaunchAlert.Companion$fun parse: LaunchAlert?</ID>
+    <ID>TooGenericExceptionCaught:TopicSubscriptionManager.kt:TopicSubscriptionManager$e: Exception</ID>
+    <ID>TrailingCommaOnCallSite:AlertRulesTest.kt:AlertRulesTest$( type = type, launchId = "b0d27def-0a88-44c3-a947-1fd5b8503e2c", name = "Falcon 9 Block 5 | USSF-380", net = net, oldNet = if (type.isChange) net.minusSeconds(86_400) else null, sentAt = net.minusSeconds(3_600), )</ID>
+    <ID>TrailingCommaOnCallSite:LaunchAlert.kt:LaunchAlert.Companion$( type = type, launchId = launchId, name = name, net = net, oldNet = if (type.isChange) oldNet else null, sentAt = sentAt, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:AlertsPrompt.kt:AlertsPrompt$Decision</ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchAlert.kt:LaunchAlert$( val type: AlertType, val launchId: String, /** As Launch Library gives it, for example `Falcon 9 Block 5 | USSF-380`. */ val name: String, val net: Instant, /** The launch time before a scrub or new date; null for a reminder. */ val oldNet: Instant?, val sentAt: Instant, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchAlertHandler.kt:LaunchAlertHandler$( private val store: AlertStore, private val notifier: AlertNotifier, private val launchRepository: LaunchRepository, private val settingsRepository: SettingsRepository, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationAccess.kt:NotificationAccessState$( /** Notifications are on for the app, and on Android 13+ the permission is granted. */ val appAllowed: Boolean = true, val remindersChannelOn: Boolean = true, val changesChannelOn: Boolean = true, )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TopicSubscriptionManager.kt:TopicSubscriptionManager$( private val settings: SettingsRepository, private val store: AlertStore, private val messaging: TopicMessaging, @param:AlertTopicPrefix private val prefix: String, )</ID>
+  </CurrentIssues>
+</SmellBaseline>

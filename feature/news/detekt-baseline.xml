@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassSignature:ArticlesViewModel.kt:ArticlesViewModel : ViewModel</ID>
+    <ID>FinalNewline:ArticleItem.kt:uk.co.zac_h.feature.news.articles.ArticleItem.kt</ID>
+    <ID>FinalNewline:ArticlesViewModel.kt:uk.co.zac_h.feature.news.articles.ArticlesViewModel.kt</ID>
+    <ID>FunctionSignature:ArticlesScreen.kt:@Composable fun ArticlesScreen</ID>
+    <ID>NewLineAtEndOfFile:ArticleItem.kt:uk.co.zac_h.feature.news.articles.ArticleItem.kt</ID>
+    <ID>NewLineAtEndOfFile:ArticlesViewModel.kt:uk.co.zac_h.feature.news.articles.ArticlesViewModel.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>

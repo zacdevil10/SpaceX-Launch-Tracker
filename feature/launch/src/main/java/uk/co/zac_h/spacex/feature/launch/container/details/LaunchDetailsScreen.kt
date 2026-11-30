@@ -44,6 +44,7 @@ import uk.co.zac_h.spacex.core.ui.component.DynamicAsyncImage
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
+import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,14 +62,14 @@ fun LaunchDetailsScreen(
             .padding(bottom = 16.dp)
     ) {
         if (isFullscreen && (launch.webcastLive
-                    || (launch.launchDateUnix?.minus(System.currentTimeMillis()) ?: 0) > 0)
+                    || (launch.exactNet && (launch.launchDateUnix?.minus(System.currentTimeMillis()) ?: 0) > 0))
         ) {
             Countdown(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(top = 16.dp),
                 future = launch.launchDateUnix,
-                onFinishLabel = "Watch Live"
+                onFinishLabel = stringResource(R.string.launch_countdown_finished_label)
             )
         }
         if (isFullscreen) LaunchContainer(
@@ -82,12 +83,18 @@ fun LaunchDetailsScreen(
                 if (launch.rocket != "Falcon 9" && it == "N/A") null else it
             }
         )
-        if (!launch.holdReason.isNullOrEmpty()) {
-            LaunchDetailsHold(
+        if (launch.upcoming && (launch.windowStart != null
+                    || launch.weatherProbability != null
+                    || launch.weatherConcerns != null)
+        ) {
+            LaunchDetailsWindow(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(top = 16.dp),
-                description = launch.holdReason
+                windowStart = launch.windowStart,
+                windowEnd = launch.windowEnd,
+                weatherProbability = launch.weatherProbability,
+                weatherConcerns = launch.weatherConcerns
             )
         }
         if (!launch.description.isNullOrEmpty()
@@ -137,7 +144,8 @@ fun LaunchDetailsScreen(
             }
         }
 
-        if (launch.upcoming && !launch.webcastLive) {
+        // A calendar event needs a real time, not a placeholder for a month or quarter.
+        if (launch.upcoming && launch.exactNet && !launch.webcastLive) {
             OutlinedButton(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -149,7 +157,7 @@ fun LaunchDetailsScreen(
             ) {
                 Icon(
                     modifier = Modifier.padding(end = 4.dp),
-                    painter = painterResource(id = R.drawable.ic_calendar_plus),
+                    painter = painterResource(id = UiR.drawable.ic_calendar_plus),
                     contentDescription = "",
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -231,13 +239,13 @@ internal fun createEvent(context: Context, launch: LaunchItem) {
         )
         putExtra(
             CalendarContract.Events.TITLE,
-            "${launch.missionName} - SpaceX"
+            context.getString(R.string.launch_calendar_event_title, launch.missionName)
         )
     }
     try {
         context.startActivity(calendarIntent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No supported calendar apps found.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, R.string.launch_calendar_no_app, Toast.LENGTH_SHORT).show()
     }
 }
 

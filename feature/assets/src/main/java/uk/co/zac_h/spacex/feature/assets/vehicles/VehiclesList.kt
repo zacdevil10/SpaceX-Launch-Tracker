@@ -8,25 +8,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import uk.co.zac_h.spacex.core.common.ContentType
 import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
 import uk.co.zac_h.spacex.core.ui.Vehicle
-import uk.co.zac_h.spacex.feature.assets.R
-import uk.co.zac_h.spacex.network.ApiResult
+import uk.co.zac_h.spacex.core.model.ApiResult
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VehiclesList(
     modifier: Modifier = Modifier,
     vehicles: ApiResult<List<VehicleItem>>,
-    contentType: ContentType,
     state: LazyListState,
-    openedAsset: VehicleItem?,
+    selectedId: String?,
     retry: () -> Unit,
     navigate: (VehicleItem) -> Unit,
     filter: @Composable () -> Unit = {}
@@ -44,25 +41,12 @@ fun VehiclesList(
                 items = list,
                 key = { it.id }
             ) { vehicle ->
-                Vehicle(
-                    modifier = Modifier
-                        .animateItemPlacement()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    image = vehicle.imageUrl,
-                    title = vehicle.title,
-                    buttonText = stringResource(R.string.vehicle_list_item_specs_button_label),
-                    isSelected = openedAsset?.id == vehicle.id && contentType == ContentType.DUAL_PANE,
-                    navigate = {
-                        navigate(vehicle)
-                    }
-                ) {
-                    vehicle.description?.let {
-                        Text(
-                            text = it,
-                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp)
-                        )
-                    }
-                }
+                VehicleCard(
+                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                    vehicle = vehicle,
+                    isSelected = selectedId == vehicle.id.toString(),
+                    navigate = navigate
+                )
             }
         }
         filter()
@@ -73,9 +57,8 @@ fun VehiclesList(
 fun <T : VehicleItem> VehiclePaginatedList(
     modifier: Modifier = Modifier,
     vehicles: LazyPagingItems<T>,
-    contentType: ContentType,
     state: LazyListState,
-    openedAsset: VehicleItem?,
+    selectedId: String?,
     navigate: (VehicleItem) -> Unit
 ) {
     NetworkVerticalListContent(
@@ -90,25 +73,40 @@ fun <T : VehicleItem> VehiclePaginatedList(
             val vehicle = vehicles[index]
 
             vehicle?.let {
-                Vehicle(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    image = vehicle.imageUrl,
-                    title = vehicle.title,
-                    buttonText = stringResource(R.string.vehicle_list_item_specs_button_label),
-                    isSelected = openedAsset?.id == vehicle.id && contentType == ContentType.DUAL_PANE,
-                    navigate = {
-                        navigate(vehicle)
-                    }
-                ) {
-                    vehicle.description?.let {
-                        Text(
-                            text = it,
-                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp)
-                        )
-                    }
-                }
+                VehicleCard(
+                    vehicle = vehicle,
+                    isSelected = selectedId == vehicle.id.toString(),
+                    navigate = navigate
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun VehicleCard(
+    modifier: Modifier = Modifier,
+    vehicle: VehicleItem,
+    isSelected: Boolean,
+    navigate: (VehicleItem) -> Unit
+) {
+    Vehicle(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        image = vehicle.imageUrl,
+        title = vehicle.title,
+        isSelected = isSelected,
+        navigate = {
+            navigate(vehicle)
+        }
+    ) {
+        vehicle.description?.let {
+            // A short summary: tapping the card opens the full description and specs.
+            Text(
+                text = it,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

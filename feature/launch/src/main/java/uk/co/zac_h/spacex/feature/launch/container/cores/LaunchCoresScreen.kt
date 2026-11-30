@@ -6,28 +6,31 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import uk.co.zac_h.spacex.core.common.Header
-import uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem
+import uk.co.zac_h.spacex.core.common.ListItem
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LabelValue
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.FirstStageItem
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
+import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
 
 @Composable
 fun LaunchCoresScreen(
     modifier: Modifier = Modifier,
-    cores: List<RecyclerViewItem>
+    cores: List<ListItem>
 ) {
     LazyColumn(
         modifier = modifier,
@@ -53,6 +56,7 @@ fun LaunchCoresScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
+
                 is FirstStageItem -> {
                     OutlinedCard(
                         modifier = Modifier
@@ -66,7 +70,7 @@ fun LaunchCoresScreen(
                                 text = it.serial,
                                 style = MaterialTheme.typography.headlineMedium
                             )
-                            Divider(
+                            HorizontalDivider(
                                 modifier = Modifier
                                     .padding(top = 8.dp)
                             )
@@ -88,7 +92,7 @@ fun LaunchCoresScreen(
                                     LabelValue(
                                         modifier = Modifier
                                             .padding(top = 8.dp),
-                                        label = "Landing Location",
+                                        label = stringResource(R.string.core_landing_location),
                                         value = location
                                     )
                                 }
@@ -96,7 +100,7 @@ fun LaunchCoresScreen(
                                     LabelValue(
                                         modifier = Modifier
                                             .padding(top = 8.dp),
-                                        label = "Landing Type",
+                                        label = stringResource(R.string.core_landing_type),
                                         value = it.landingType
                                     )
                                 }
@@ -105,7 +109,7 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = "Previous Flight",
+                                    label = stringResource(R.string.core_previous_flight),
                                     value = previousFlight.replace(" | ", "\n")
                                 )
                             }
@@ -113,15 +117,19 @@ fun LaunchCoresScreen(
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = "Turn Around Time",
-                                    value = "$days days"
+                                    label = stringResource(R.string.core_turnaround),
+                                    value = pluralStringResource(
+                                        R.plurals.core_turnaround_days,
+                                        days,
+                                        days
+                                    )
                                 )
                             }
                             it.totalFlights?.let { flights ->
                                 LabelValue(
                                     modifier = Modifier
                                         .padding(top = 8.dp),
-                                    label = "Total Flights",
+                                    label = stringResource(R.string.core_total_flights),
                                     value = flights.toString()
                                 )
                             }

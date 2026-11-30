@@ -2,13 +2,15 @@ package uk.co.zac_h.spacex.feature.launch.container
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -20,24 +22,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.LazyPagingItems
+import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.ui.component.PagerItem
 import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.toTabs
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
+import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.container.cores.LaunchCoresScreen
 import uk.co.zac_h.spacex.feature.launch.container.crew.LaunchCrewScreen
 import uk.co.zac_h.spacex.feature.launch.container.details.LaunchDetailsScreen
 import uk.co.zac_h.spacex.feature.launch.container.news.LaunchNewsScreen
-import uk.co.zac_h.spacex.network.dto.news.ArticleResponse
+import uk.co.zac_h.spacex.feature.launch.container.timeline.LaunchTimelineScreen
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun LaunchContainerScreen(
     modifier: Modifier = Modifier,
     launch: LaunchItem,
-    articles: LazyPagingItems<ArticleResponse>,
+    articles: LazyPagingItems<Article>,
     isFullscreen: Boolean = true,
     navigateUp: () -> Unit = {}
 ) {
@@ -46,14 +51,14 @@ fun LaunchContainerScreen(
     var expanded by rememberSaveable { mutableIntStateOf(-1) }
 
     val screens = listOfNotNull(
-        PagerItem("Details") {
+        PagerItem(stringResource(R.string.launch_tab_details)) {
             LaunchDetailsScreen(launch = launch, isFullscreen = isFullscreen)
         },
-        PagerItem("First stage") {
+        PagerItem(stringResource(R.string.launch_tab_first_stage)) {
             LaunchCoresScreen(cores = launch.cores)
         },
         if (!launch.crew.isNullOrEmpty()) {
-            PagerItem("Crew") {
+            PagerItem(stringResource(R.string.launch_tab_crew)) {
                 LaunchCrewScreen(
                     crew = launch.crew,
                     expandedPosition = expanded,
@@ -61,7 +66,12 @@ fun LaunchContainerScreen(
                 )
             }
         } else null,
-        PagerItem("News") {
+        if (launch.timeline.isNotEmpty()) {
+            PagerItem(stringResource(R.string.launch_tab_timeline)) {
+                LaunchTimelineScreen(timeline = launch.timeline)
+            }
+        } else null,
+        PagerItem(stringResource(R.string.launch_tab_news)) {
             LaunchNewsScreen(articles = articles)
         }
     )
@@ -76,24 +86,25 @@ fun LaunchContainerScreen(
             Column {
                 if (isFullscreen) SpaceXAppBar(
                     label = launch.missionName,
-                    navigationIcon = Icons.Filled.ArrowBack,
+                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
                     navigationIconAction = { navigateUp() },
                     scrollBehavior = scrollBehavior
                 )
                 SpaceXTabLayout(
                     pagerState = pagerState,
                     tabs = screens.toTabs(),
-                    scrollBehavior = scrollBehavior
+                    scrollBehavior = scrollBehavior,
                 )
             }
-        }
+        },
+        contentWindowInsets = WindowInsets.ime
     ) { padding ->
         HorizontalPager(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxHeight(),
             state = pagerState,
-            beyondBoundsPageCount = 1,
+            beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
             key = { screens[it].label }
         ) { page ->

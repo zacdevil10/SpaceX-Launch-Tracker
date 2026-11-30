@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -18,7 +19,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.MutableStateFlow
-import uk.co.zac_h.spacex.core.common.ContentType
 import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LaunchContainer
@@ -29,13 +29,12 @@ import uk.co.zac_h.spacex.feature.launch.preview.LaunchesPreviewParameterProvide
 fun PreviousLaunchesScreen(
     modifier: Modifier = Modifier,
     previous: LazyPagingItems<LaunchItem>,
-    contentType: ContentType,
     listState: LazyListState,
-    openedLaunch: LaunchItem?,
+    selectedLaunchId: String?,
     onItemClick: (LaunchItem) -> Unit
 ) {
     NetworkVerticalListContent(
-        modifier = modifier,
+        modifier = modifier.testTag(LaunchTestTags.PREVIOUS_LIST),
         result = previous,
         state = listState
     ) {
@@ -50,6 +49,7 @@ fun PreviousLaunchesScreen(
 
             launch?.let {
                 LaunchContainer(
+                    modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                     patch = launch.missionPatch,
                     missionName = launch.missionName,
                     date = launch.launchDate,
@@ -58,7 +58,7 @@ fun PreviousLaunchesScreen(
                     landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
                         if (launch.rocket != "Falcon 9" && it == "N/A") null else it
                     },
-                    isSelected = openedLaunch?.id == launch.id && contentType == ContentType.DUAL_PANE
+                    isSelected = selectedLaunchId == launch.id
                 ) {
                     onItemClick(launch)
                 }
@@ -78,9 +78,8 @@ fun PreviousLaunchesScreenPreview(
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
             previous = MutableStateFlow(PagingData.from(launchList)).collectAsLazyPagingItems(),
-            contentType = ContentType.SINGLE_PANE,
             listState = rememberLazyListState(),
-            openedLaunch = null
+            selectedLaunchId = null
         ) {
 
         }
@@ -105,9 +104,8 @@ fun PreviousLaunchesPendingScreenPreview(
                     )
                 )
             ).collectAsLazyPagingItems(),
-            contentType = ContentType.SINGLE_PANE,
             listState = rememberLazyListState(),
-            openedLaunch = null
+            selectedLaunchId = null
         ) {
 
         }
@@ -132,9 +130,8 @@ fun PreviousLaunchesErrorScreenPreview(
                     )
                 )
             ).collectAsLazyPagingItems(),
-            contentType = ContentType.SINGLE_PANE,
             listState = rememberLazyListState(),
-            openedLaunch = null
+            selectedLaunchId = null
         ) {
 
         }

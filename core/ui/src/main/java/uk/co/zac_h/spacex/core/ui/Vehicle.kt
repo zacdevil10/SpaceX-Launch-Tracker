@@ -6,10 +6,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,7 +33,6 @@ fun Vehicle(
     image: String? = null,
     title: String? = null,
     status: String? = null,
-    buttonText: String? = null,
     isSelected: Boolean = false,
     navigate: () -> Unit,
     content: @Composable (() -> Unit)? = null
@@ -80,16 +79,8 @@ fun Vehicle(
                 Text(text = status.orEmpty(), modifier = Modifier.align(Alignment.CenterVertically))
             }
             content?.invoke()
-            Button(
-                onClick = {
-                    navigate()
-                },
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(top = 8.dp, end = 16.dp, bottom = 8.dp)
-            ) {
-                Text(text = buttonText.orEmpty())
-            }
+            // The whole card is the button: tapping it opens the details.
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -106,7 +97,6 @@ fun VehiclePreview(
             image = "",
             title = "Falcon 1",
             status = "Status",
-            buttonText = "Specs",
             navigate = {}
         ) {
             Text(

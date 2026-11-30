@@ -20,9 +20,11 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import kotlinx.coroutines.delay
+import uk.co.zac_h.spacex.core.model.LaunchCountdown
 
 @Composable
 fun Countdown(
@@ -30,22 +32,22 @@ fun Countdown(
     future: Long?,
     onFinishLabel: String
 ) {
-    val diff = future?.minus(System.currentTimeMillis()) ?: 0
+    // Read the clock on every tick, rather than counting seconds down, so the label can't drift
+    // from the real time and follows [future] when a launch moves.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val isPreview = LocalInspectionMode.current
 
-    var remaining by remember { mutableLongStateOf(diff) }
-
-    LaunchedEffect(remaining) {
-        delay(1000L)
-        remaining -= 1000L
+    LaunchedEffect(Unit) {
+        // Previews and screenshot tests draw one frame, and a clock that never stops would keep
+        // a screenshot test from ever going idle.
+        while (!isPreview) {
+            // Wake just after the next whole second.
+            delay(1000L - System.currentTimeMillis() % 1000L)
+            now = System.currentTimeMillis()
+        }
     }
 
-    val label = if (remaining > 0) String.format(
-        "T-%02d:%02d:%02d:%02d",
-        remaining.toCountdownDays(),
-        remaining.toCountdownHours(),
-        remaining.toCountdownMinutes(),
-        remaining.toCountdownSeconds()
-    ) else onFinishLabel
+    val label = countdownLabel(future, now, onFinishLabel)
 
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         for (i in label.indices) {
@@ -67,6 +69,22 @@ fun Countdown(
             }
         }
     }
+}
+
+/**
+ * The phone's countdown text: "T-01:02:13:04" as days, hours, minutes and seconds, or [onFinishLabel]
+ * from T-0 onwards or when there is no launch time.
+ */
+internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): String {
+    val countdown = future?.let { LaunchCountdown.between(it, now) }
+    if (countdown == null || countdown.reached) return onFinishLabel
+    return String.format(
+        "T-%02d:%02d:%02d:%02d",
+        countdown.days,
+        countdown.hours,
+        countdown.minutes,
+        countdown.seconds
+    )
 }
 
 @DynamicThemePreviews

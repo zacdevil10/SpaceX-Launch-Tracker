@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SpaceX</string>
+    <string name="next_launch_label">Next launch</string>
+    <string name="upcoming_label">Upcoming</string>
+    <string name="waiting_for_phone">Open SpaceX on your phone to sync launches</string>
+    <string name="no_upcoming_launches">No upcoming launches</string>
+    <string name="launch_not_found">This launch is no longer upcoming</string>
+    <string name="time_tbd">Time to be confirmed</string>
+    <string name="time_label">Time</string>
+    <string name="status_label">Status</string>
+    <string name="rocket_label">Rocket</string>
+    <string name="pad_label">Pad</string>
+    <string name="webcast_live">Webcast live on your phone</string>
+    <string name="tile_label">Next launch</string>
+    <string name="complication_label">Launch countdown</string>
+    <string name="complication_title">T-</string>
+    <string name="complication_tbd">TBD</string>
+    <string name="complication_description">Countdown to %1$s</string>
+</resources>

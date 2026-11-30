@@ -1,0 +1,197 @@
+name: Release
+
+# Every push to master (a dev -> master merge) whose appVersion has no vX.Y.Z tag yet builds the
+# signed phone and Wear bundles, uploads them to the Play testing track named by PLAY_TRACK (the
+# phone bundle, which also holds TV, to that track, and the Wear bundle to the matching Wear OS
+# track), then tags the commit and publishes a GitHub release with the phone APK. Promote to
+# production in Play Console. A push that doesn't bump appVersion in gradle/libs.versions.toml
+# builds nothing.
+#
+# The signing key, Play service account and prod google-services.json come from secrets in the
+# play-store environment, which only master can deploy to. docs/RELEASING.md lists the secrets and how to set them.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # The Play track to release to: internal, alpha (closed testing), beta (open testing) or
+  # production. The Wear bundle goes to the Wear OS track of the same name (wear:alpha).
+  PLAY_TRACK: alpha
+
+jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Read appVersion and look for its tag
+        id: version
+        run: |
+          version=$(sed -n 's/^appVersion *= *"\(.*\)"/\1/p' gradle/libs.versions.toml)
+          if [ -z "$version" ]; then
+            echo "::error::No appVersion in gradle/libs.versions.toml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::notice::v$version is already tagged, so there is nothing to release. Bump appVersion to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    name: Build and publish v${{ needs.version.outputs.version }}
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: play-store
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        with:
+          cache-read-only: true
+
+      - name: Restore the upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::PLAY_UPLOAD_KEYSTORE_BASE64 is not set in the play-store environment"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "SPACEX_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      # The tracked app/google-services.json is a placeholder with no project, so a build that uses
+      # it compiles but Firebase (alerts, Crashlytics, Analytics) fails at runtime. The prod flavour
+      # reads app/src/prod/google-services.json first, which is git-ignored, so it comes from a
+      # secret here. Only :app applies the google-services plugin, so Wear needs no file.
+      - name: Restore the prod Firebase config
+        env:
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_PROD_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_BASE64" ]; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 is not set in the play-store environment, so the build would use the placeholder google-services.json and Firebase would not work. See docs/RELEASING.md."
+            exit 1
+          fi
+          file=app/src/prod/google-services.json
+          mkdir -p "$(dirname "$file")"
+          if ! echo "$GOOGLE_SERVICES_BASE64" | base64 --decode > "$file" 2>/dev/null; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 is not valid base64. Set it again with the command in docs/RELEASING.md."
+            exit 1
+          fi
+          if ! jq -e . "$file" >/dev/null 2>&1; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 does not decode to JSON. Set it again with the command in docs/RELEASING.md."
+            exit 1
+          fi
+          project_id=$(jq -r '.project_info.project_id // ""' "$file")
+          api_key=$(jq -r '[.client[]? | select(.client_info.android_client_info.package_name == "uk.co.zac_h.spacex") | .api_key[]?.current_key // empty] | first // ""' "$file")
+          if [ -z "$project_id" ] || [ -z "$api_key" ]; then
+            echo "::error::GOOGLE_SERVICES_PROD_JSON_BASE64 is the placeholder, or has no API key for uk.co.zac_h.spacex. Use the google-services.json downloaded from the Firebase console."
+            exit 1
+          fi
+          echo "Using Firebase project $project_id"
+
+      - name: Build signed bundles and APK
+        env:
+          SPACEX_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          SPACEX_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          SPACEX_UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew :app:bundleProdRelease :wear:bundleRelease :app:assembleProdRelease
+
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp app/build/outputs/bundle/prodRelease/*.aab "release/spacex-$VERSION-phone.aab"
+          cp wear/build/outputs/bundle/release/*.aab "release/spacex-$VERSION-wear.aab"
+          cp app/build/outputs/apk/prod/release/*.apk "release/spacex-$VERSION.apk"
+          ls -l release
+
+      - name: Check the bundles aren't debug-signed
+        run: |
+          for f in release/*.aab; do
+            out=$(jarsigner -verify -verbose -certs "$f")
+            if ! grep -q "jar verified" <<<"$out"; then
+              echo "::error::$f is not signed"
+              exit 1
+            fi
+            if grep -q "CN=Android Debug" <<<"$out"; then
+              echo "::error::$f is signed with the debug key. Check the PLAY_UPLOAD_* secrets."
+              exit 1
+            fi
+          done
+
+      # Kept before the Play upload, so the bundles are still there if an upload fails.
+      - name: Keep the bundles
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-${{ env.VERSION }}
+          path: release/
+
+      # Play only takes Wear OS bundles on the dedicated Wear OS tracks, so the two bundles go up
+      # separately. The release notes come from distribution/whatsnew, one file per listing language.
+      - name: Upload the phone and TV bundle to Play (${{ env.PLAY_TRACK }})
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: uk.co.zac_h.spacex
+          releaseFiles: release/spacex-${{ env.VERSION }}-phone.aab
+          releaseName: ${{ env.VERSION }}
+          track: ${{ env.PLAY_TRACK }}
+          status: completed
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Upload the Wear bundle to Play (wear:${{ env.PLAY_TRACK }})
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: uk.co.zac_h.spacex
+          releaseFiles: release/spacex-${{ env.VERSION }}-wear.aab
+          releaseName: ${{ env.VERSION }}
+          track: wear:${{ env.PLAY_TRACK }}
+          status: completed
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Tag and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A release to a testing track is marked as a pre-release on GitHub.
+        run: |
+          prerelease=()
+          if [ "$PLAY_TRACK" != production ]; then
+            prerelease=(--prerelease)
+          fi
+          gh release create "v$VERSION" release/* \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --notes-file distribution/whatsnew/whatsnew-en-GB \
+            --generate-notes \
+            "${prerelease[@]}"
