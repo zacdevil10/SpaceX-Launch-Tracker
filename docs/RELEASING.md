@@ -14,8 +14,10 @@ The [Release workflow](../.github/workflows/release.yml) runs on every push to `
 3. It builds the signed bundles: `:app:bundleProdRelease` (phone, and later TV) and
    `:wear:bundleRelease` (Wear OS), plus the phone APK.
 4. It uploads the phone bundle (which also holds the TV app) to the Play track named by
-   `PLAY_TRACK` at the top of the workflow, and the Wear bundle to the Wear OS track of the same
-   name (`wear:alpha` for `alpha`). Play only accepts Wear OS bundles on the Wear OS tracks. Both
+   `PLAY_TRACK` at the top of the workflow, and the Wear bundle to the Wear OS track named by
+   `PLAY_WEAR_TRACK`. Play only accepts Wear OS bundles on the Wear OS tracks, and their names
+   don't all match the phone ones: the app's tracks are `production`, `beta`, `alpha`, `internal`,
+   `wear:production`, `wear:beta`, `wear:Alpha` (capital A) and `wear:internal`. Both
    releases use the notes in `distribution/whatsnew`.
 5. It tags the commit `vX.Y.Z` and publishes a GitHub release with the phone APK and both bundles,
    marked as a pre-release unless `PLAY_TRACK` is `production`.
@@ -33,7 +35,7 @@ higher `appVersion` than the last.
 1. On `dev`, bump `appVersion` in `gradle/libs.versions.toml`, and replace the release notes in
    `distribution/whatsnew/whatsnew-en-GB` (500 characters at most, shown in Play as "What's new").
    Each file there is named `whatsnew-<language>` and must match a language of the Play listing.
-   To release to another track, change `PLAY_TRACK` in the workflow.
+   To release to another track, change `PLAY_TRACK` and `PLAY_WEAR_TRACK` in the workflow.
 2. Open a PR from `dev` to `master` and merge it.
 3. Check the Release run in the Actions tab, then promote in Play Console.
 
