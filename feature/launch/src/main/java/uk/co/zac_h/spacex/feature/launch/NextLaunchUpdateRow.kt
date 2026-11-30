@@ -18,12 +18,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
+import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import java.util.concurrent.TimeUnit
 
 /** "Updated 3 min ago" with a refresh button, shown above the next launch card. */
@@ -33,9 +34,11 @@ fun NextLaunchUpdateRow(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Ticks so the age stays current while the screen is open.
+    // Ticks so the age stays current while the screen is open. Previews and screenshot tests draw
+    // one frame, and a clock that never stops would keep a screenshot test from going idle.
+    val isPreview = LocalInspectionMode.current
     val now by produceState(System.currentTimeMillis()) {
-        while (true) {
+        while (!isPreview) {
             delay(15_000)
             value = System.currentTimeMillis()
         }
