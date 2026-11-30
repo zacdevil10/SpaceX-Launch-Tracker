@@ -11,12 +11,13 @@ import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * A [LaunchRepository] a test fills in by hand. Set the stored launches and what each refresh
  * returns, then read back which refreshes were asked for.
  */
+// Every function here is one LaunchRepository requires, so the count follows the interface.
+@Suppress("TooManyFunctions")
 class FakeLaunchRepository : LaunchRepository {
 
     /** The stored upcoming launches. */
@@ -28,7 +29,11 @@ class FakeLaunchRepository : LaunchRepository {
     override val upcomingFetchedAt = MutableStateFlow<Long?>(null)
     override val nextLaunchFetchedAt = MutableStateFlow<Long?>(null)
 
-    override var manualRefreshCooldown: Duration = 30.seconds
+    /**
+     * True makes the repository ignore manual refreshes, as it does within 30 seconds of the last
+     * one: they return null and are not counted as calls.
+     */
+    var manualRefreshCoolingDown = false
 
     var refreshUpcomingResult: ApiResult<Unit> = ApiResult.Success(Unit)
     var refreshNextLaunchResult: ApiResult<Unit> = ApiResult.Success(Unit)
@@ -40,6 +45,8 @@ class FakeLaunchRepository : LaunchRepository {
     /** The `force` argument of each call, in order. */
     val refreshUpcomingCalls = mutableListOf<Boolean>()
     val refreshNextLaunchCalls = mutableListOf<Boolean>()
+    var manualRefreshPreviousCount = 0
+        private set
     var pollCount = 0
         private set
 
@@ -70,6 +77,21 @@ class FakeLaunchRepository : LaunchRepository {
         refreshNextLaunchCalls += force
         held?.await()
         return refreshNextLaunchResult
+    }
+
+    /** A manual refresh of the next launch is recorded as a forced [refreshNextLaunch]. */
+    override suspend fun manualRefreshNextLaunch(): ApiResult<Unit>? =
+        if (manualRefreshCoolingDown) null else refreshNextLaunch(force = true)
+
+    /** A manual refresh of upcoming launches is recorded as a forced [refreshUpcoming]. */
+    override suspend fun manualRefreshUpcoming(): ApiResult<Unit>? =
+        if (manualRefreshCoolingDown) null else refreshUpcoming(force = true)
+
+    override suspend fun manualRefreshPrevious(): ApiResult<Unit>? {
+        if (manualRefreshCoolingDown) return null
+        manualRefreshPreviousCount++
+        held?.await()
+        return ApiResult.Success(Unit)
     }
 
     /** The background refresh is recorded as an unforced [refreshUpcoming]. */

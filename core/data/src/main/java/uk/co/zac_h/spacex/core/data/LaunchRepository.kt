@@ -7,8 +7,9 @@ import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.mapper.toLaunch
 import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
-import uk.co.zac_h.spacex.network.store.Freshness
+import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import uk.co.zac_h.spacex.network.store.LaunchStore
+import uk.co.zac_h.spacex.network.store.ManualRefreshPolicy
 import javax.inject.Inject
 import kotlin.time.Duration
 
@@ -33,14 +34,27 @@ interface LaunchRepository {
     /** When the next launch was last fetched, in milliseconds since the epoch. */
     val nextLaunchFetchedAt: Flow<Long?>
 
-    /** How long a manual refresh of the next launch is ignored after the last one. */
-    val manualRefreshCooldown: Duration
-
     /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
     suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit>
 
     /** Fetches the next launch if it is more than a minute old, or if [force]. */
     suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit>
+
+    /**
+     * The refresh button: fetches the next launch now. Returns null when ignored because another
+     * manual refresh ran within the last 30 seconds, and a [TooManyRequestsException] failure,
+     * without calling, when too few calls are left this hour.
+     */
+    suspend fun manualRefreshNextLaunch(): ApiResult<Unit>?
+
+    /** Pull to refresh on upcoming launches: fetches them all now, under the same rules. */
+    suspend fun manualRefreshUpcoming(): ApiResult<Unit>?
+
+    /**
+     * Pull to refresh on previous launches: asks now for the ones that changed since the last
+     * sync, under the same rules. The paged list updates from the database.
+     */
+    suspend fun manualRefreshPrevious(): ApiResult<Unit>?
 
     /** The refresh run while the app is closed; null when skipped to save calls. */
     suspend fun refreshUpcomingInBackground(): ApiResult<Unit>?
@@ -53,8 +67,10 @@ interface LaunchRepository {
 }
 
 /** [LaunchRepository] over the Room cache that [LaunchStore] keeps current. */
-internal class StoreLaunchRepository @Inject constructor(private val launchStore: LaunchStore) :
-    LaunchRepository {
+internal class StoreLaunchRepository @Inject constructor(
+    private val launchStore: LaunchStore,
+    private val manualRefreshPolicy: ManualRefreshPolicy
+) : LaunchRepository {
 
     override val upcomingLaunches: Flow<List<Launch>> =
         launchStore.upcomingLaunches.map { launches -> launches.map { it.toLaunch() } }
@@ -68,13 +84,30 @@ internal class StoreLaunchRepository @Inject constructor(private val launchStore
 
     override val nextLaunchFetchedAt: Flow<Long?> = launchStore.nextLaunchFetchedAt
 
-    override val manualRefreshCooldown: Duration = Freshness.MANUAL_REFRESH_COOLDOWN
-
     override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> =
         launchStore.refreshUpcoming(force)
 
     override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> =
         launchStore.refreshNextLaunch(force)
+
+    override suspend fun manualRefreshNextLaunch(): ApiResult<Unit>? =
+        manualRefresh { launchStore.refreshNextLaunch(force = true) }
+
+    override suspend fun manualRefreshUpcoming(): ApiResult<Unit>? =
+        manualRefresh { launchStore.refreshUpcoming(force = true) }
+
+    override suspend fun manualRefreshPrevious(): ApiResult<Unit>? =
+        manualRefresh { launchStore.refreshPreviousLaunches(force = true) }
+
+    private suspend fun manualRefresh(refresh: suspend () -> ApiResult<Unit>): ApiResult<Unit>? =
+        when (val decision = manualRefreshPolicy.request()) {
+            ManualRefreshPolicy.Decision.Allowed -> refresh()
+
+            ManualRefreshPolicy.Decision.CoolingDown -> null
+
+            is ManualRefreshPolicy.Decision.LowBudget ->
+                ApiResult.Failure(TooManyRequestsException(decision.waitSeconds))
+        }
 
     override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
         launchStore.refreshUpcomingInBackground()

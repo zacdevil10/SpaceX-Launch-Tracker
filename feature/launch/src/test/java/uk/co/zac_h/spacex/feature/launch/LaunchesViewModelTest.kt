@@ -25,7 +25,8 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The refresh rules that keep the launches screen inside Launch Library's 15 calls an hour: when
- * it polls, when the refresh button is ignored, and what is shown while a refresh runs or fails.
+ * it polls, and what is shown while a refresh runs, fails or is ignored by the repository, which
+ * owns the cooldown between manual refreshes.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LaunchesViewModelTest {
@@ -37,7 +38,7 @@ class LaunchesViewModelTest {
     private val launch = testLaunch()
     private val offline = IllegalStateException("offline")
 
-    private fun viewModel() = LaunchesViewModel(repository, mainDispatcherRule.timeSource)
+    private fun viewModel() = LaunchesViewModel(repository)
 
     // Upcoming launches
 
@@ -243,57 +244,20 @@ class LaunchesViewModelTest {
     }
 
     @Test
-    fun `a second tap within the cooldown is ignored`() = runTest {
+    fun `a tap the repository ignores as too soon changes nothing`() = runTest {
         val viewModel = viewModel()
+        repository.manualRefreshCoolingDown = true
 
         viewModel.refreshNextLaunch()
-        advanceTimeBy(30.seconds - 1.milliseconds)
-        viewModel.refreshNextLaunch()
+        advanceTimeBy(1.seconds)
+        runCurrent()
 
-        assertEquals(1, repository.refreshNextLaunchCalls.size)
+        assertEquals(emptyList<Boolean>(), repository.refreshNextLaunchCalls)
+        assertEquals(NextLaunchUpdate(), viewModel.nextLaunchUpdate.first())
     }
 
     @Test
-    fun `a tap after the cooldown refreshes again`() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.refreshNextLaunch()
-        advanceTimeBy(30.seconds)
-        viewModel.refreshNextLaunch()
-
-        assertEquals(2, repository.refreshNextLaunchCalls.size)
-    }
-
-    @Test
-    fun `the cooldown comes from the repository`() = runTest {
-        repository.manualRefreshCooldown = 2.minutes
-        val viewModel = viewModel()
-
-        viewModel.refreshNextLaunch()
-        advanceTimeBy(1.minutes)
-        viewModel.refreshNextLaunch()
-        assertEquals(1, repository.refreshNextLaunchCalls.size)
-
-        advanceTimeBy(1.minutes)
-        viewModel.refreshNextLaunch()
-        assertEquals(2, repository.refreshNextLaunchCalls.size)
-    }
-
-    @Test
-    fun `an ignored tap does not restart the cooldown`() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.refreshNextLaunch()
-        advanceTimeBy(20.seconds)
-        viewModel.refreshNextLaunch()
-        advanceTimeBy(10.seconds)
-        viewModel.refreshNextLaunch()
-
-        assertEquals(2, repository.refreshNextLaunchCalls.size)
-    }
-
-    @Test
-    fun `a tap is ignored while a refresh is still running, even after the cooldown`() = runTest {
+    fun `a tap is ignored while a refresh is still running`() = runTest {
         val viewModel = viewModel()
         repository.holdRefreshes()
 
@@ -332,6 +296,60 @@ class LaunchesViewModelTest {
             NextLaunchUpdate(isRefreshing = false, error = offline),
             viewModel.nextLaunchUpdate.first()
         )
+    }
+
+    // Pull to refresh
+
+    @Test
+    fun `pulling the upcoming list refreshes them all and shows as a pull`() = runTest {
+        val viewModel = viewModel()
+        repository.holdRefreshes()
+
+        viewModel.pullToRefreshUpcoming()
+        assertEquals(listOf(false, true), repository.refreshUpcomingCalls)
+        assertTrue(viewModel.nextLaunchUpdate.first().isPullRefreshing)
+
+        repository.finishRefreshes()
+        assertEquals(NextLaunchUpdate(isRefreshing = false), viewModel.nextLaunchUpdate.first())
+    }
+
+    @Test
+    fun `the refresh button does not show as a pull`() = runTest {
+        val viewModel = viewModel()
+        repository.holdRefreshes()
+
+        viewModel.refreshNextLaunch()
+
+        val update = viewModel.nextLaunchUpdate.first()
+        assertTrue(update.isRefreshing)
+        assertFalse(update.isPullRefreshing)
+    }
+
+    @Test
+    fun `pulling the previous list shows refreshing until it finishes`() = runTest {
+        val viewModel = viewModel()
+        repository.holdRefreshes()
+
+        viewModel.pullToRefreshPrevious()
+        assertEquals(1, repository.manualRefreshPreviousCount)
+        assertTrue(viewModel.previousRefreshing.value)
+
+        repository.finishRefreshes()
+        assertFalse(viewModel.previousRefreshing.value)
+    }
+
+    @Test
+    fun `an ignored pull on the previous list stops refreshing after a moment`() = runTest {
+        val viewModel = viewModel()
+        repository.manualRefreshCoolingDown = true
+
+        viewModel.pullToRefreshPrevious()
+        assertTrue(viewModel.previousRefreshing.value)
+
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        assertFalse(viewModel.previousRefreshing.value)
+        assertEquals(0, repository.manualRefreshPreviousCount)
     }
 
     @Test

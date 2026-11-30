@@ -32,6 +32,20 @@ class CallBudget @Inject constructor(private val clock: Clock) : Interceptor {
         return (LIMIT - calls.size).coerceAtLeast(0)
     }
 
+    /**
+     * How long until at least [wanted] calls are left, in milliseconds, or null when that many are
+     * left now. Calls leave the count an hour after they were made, oldest first.
+     */
+    @Synchronized
+    fun millisUntilRemaining(wanted: Int): Long? {
+        val excess = wanted.coerceAtMost(LIMIT) - remaining()
+        if (excess <= 0) return null
+        // remaining() has just dropped expired calls, so the first [excess] are the ones to wait
+        // out.
+        val freesAt = calls.elementAt(excess - 1) + WINDOW_MILLIS
+        return (freesAt - clock.now()).coerceAtLeast(1)
+    }
+
     /** Whether an automatic refresh may spend a call without touching the reserve for screens. */
     fun allowsAutomaticRefresh(): Boolean = remaining() > RESERVED_FOR_SCREENS
 
