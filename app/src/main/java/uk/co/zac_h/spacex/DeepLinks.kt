@@ -1,6 +1,7 @@
 package uk.co.zac_h.spacex
 
 import androidx.navigation3.runtime.NavKey
+import uk.co.zac_h.spacex.core.model.LaunchLinks
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.UUID
@@ -12,18 +13,19 @@ import java.util.UUID
  * there.
  *
  * Links:
- * - `https://spacex.zac-h.co.uk/launch/{id}` opens a launch. Launch alerts use it.
+ * - `https://spacex.zac-h.co.uk/launch/{id}` opens a launch. Launch alerts and shared launches
+ *   use it.
  * - `https://spacex.zac-h.co.uk/launches` opens the launch list.
  */
 object DeepLinks {
-    const val HOST = "spacex.zac-h.co.uk"
-    private const val SCHEME = "https"
+    const val HOST = LaunchLinks.HOST
+    private const val SCHEME = LaunchLinks.SCHEME
 
-    /** The link that opens the launch with [launchId]. */
-    fun launch(launchId: String): String = "$SCHEME://$HOST/launch/$launchId"
+    /** The link that opens the launch with [launchId], built by [LaunchLinks]. */
+    fun launch(launchId: String): String = LaunchLinks.launch(launchId)
 
     /** The link that opens the launch list. */
-    val launches: String = "$SCHEME://$HOST/launches"
+    val launches: String = LaunchLinks.launches
 
     /** Parses [link], or returns null when it isn't one of this app's links. */
     fun parse(link: String?): DeepLink? {

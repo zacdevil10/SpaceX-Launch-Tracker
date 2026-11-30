@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import uk.co.zac_h.spacex.core.model.LaunchLinks
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -147,7 +148,7 @@ class AlertNotifier @Inject constructor(
         const val CHANNEL_QUIET = "launch_quiet"
 
         /** The app's deep link for a launch. The app's DeepLinks parses it. */
-        fun launchLink(launchId: String): String = "https://spacex.zac-h.co.uk/launch/$launchId"
+        fun launchLink(launchId: String): String = LaunchLinks.launch(launchId)
 
         fun channelFor(type: AlertType): String =
             if (type == AlertType.REMINDER) CHANNEL_REMINDERS else CHANNEL_CHANGES
