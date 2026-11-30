@@ -161,4 +161,56 @@ class TopLevelBackStackTest {
         backStack.navigateTo(Tab.HOME, emptyList())
         assertEquals(listOf("home"), backStack.backStack)
     }
+
+    private val withOverlay = TopLevelBackStack(
+        startRoute = Tab.HOME,
+        stacks = stacks,
+        currentRoute = current,
+        isOverlay = { it == "settings" }
+    )
+
+    @Test
+    fun `selecting the destination under an overlay closes the overlay`() {
+        withOverlay.add("settings")
+
+        withOverlay.selectTopLevel(Tab.HOME)
+
+        assertEquals(Tab.HOME, withOverlay.topLevelRoute)
+        assertEquals(listOf("home"), withOverlay.backStack)
+    }
+
+    @Test
+    fun `selecting another destination from an overlay closes the overlay`() {
+        withOverlay.add("settings")
+
+        withOverlay.selectTopLevel(Tab.NEWS)
+
+        assertEquals(listOf("home", "news"), withOverlay.backStack)
+
+        withOverlay.selectTopLevel(Tab.HOME)
+
+        assertEquals(listOf("home"), withOverlay.backStack)
+    }
+
+    @Test
+    fun `closing an overlay also closes what it opened and keeps what was under it`() {
+        withOverlay.selectTopLevel(Tab.NEWS)
+        withOverlay.add("article")
+        withOverlay.add("settings")
+        withOverlay.add("debug")
+
+        withOverlay.selectTopLevel(Tab.MORE)
+        withOverlay.selectTopLevel(Tab.NEWS)
+
+        assertEquals(listOf("home", "news", "article"), withOverlay.backStack)
+    }
+
+    @Test
+    fun `a deep link closes an overlay open over another destination`() {
+        withOverlay.add("settings")
+
+        withOverlay.navigateTo(Tab.NEWS, listOf("article"))
+
+        assertEquals(listOf("home", "news", "article"), withOverlay.backStack)
+    }
 }
