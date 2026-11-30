@@ -14,6 +14,11 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
 
+    // Navigation 3 entries, for showing a list and its detail in separate panels
+    implementation(libs.androidx.navigation3.runtime)
+
+    testImplementation(libs.junit)
+
     implementation(libs.androidx.xr.compose)
     implementation(libs.androidx.xr.compose.material3)
 }

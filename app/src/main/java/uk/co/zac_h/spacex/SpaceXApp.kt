@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +52,9 @@ import kotlinx.coroutines.launch
 import uk.co.zac_h.feature.news.NewsScreen
 import uk.co.zac_h.spacex.core.ui.component.Pane
 import uk.co.zac_h.spacex.core.ui.component.PanePlaceholder
+import uk.co.zac_h.spacex.core.xr.SpatialListDetail
+import uk.co.zac_h.spacex.core.xr.SpatialListDetailPanels
+import uk.co.zac_h.spacex.core.xr.SpatialListDetailPanes
 import uk.co.zac_h.spacex.core.xr.isSpatialUiEnabled
 import uk.co.zac_h.spacex.core.xr.isXrDevice
 import uk.co.zac_h.spacex.debug.DebugTools
@@ -213,7 +218,9 @@ fun SpaceXAppContent(
     val showNavigationRail = navigationType == NavigationType.NAVIGATION_RAIL && !spatialUi
     val showBottomBar = navigationType == NavigationType.BOTTOM_NAVIGATION && !spatialUi
 
-    if (spatialUi) {
+    // The navigation host places the rail: beside this panel, or beside the list panel when a
+    // list and its detail have panels of their own and this one has stepped aside.
+    val spatialRail: @Composable () -> Unit = {
         SpaceXSpatialNavigationRail(
             selectedDestination = selectedDestination,
             navigateToTopLevelDestination = navigateToTopLevelDestination
@@ -267,7 +274,9 @@ fun SpaceXAppContent(
                     .padding(it)
                     .consumeWindowInsets(it),
                 topLevelBackStack = topLevelBackStack,
-                contentType = contentType
+                contentType = contentType,
+                spatialUi = spatialUi,
+                spatialRail = spatialRail
             )
         }
     }
@@ -312,12 +321,16 @@ fun rememberTopLevelBackStack(): TopLevelBackStack<TopLevelNavigation, NavKey> {
 fun SpaceXNavHost(
     modifier: Modifier = Modifier,
     topLevelBackStack: TopLevelBackStack<TopLevelNavigation, NavKey>,
-    contentType: ContentType
+    contentType: ContentType,
+    spatialUi: Boolean = false,
+    spatialRail: @Composable () -> Unit = {}
 ) {
     // Entries are created once per back stack change, so they read the window's content type
-    // through state rather than capturing it.
+    // through state rather than capturing it. In Full Space on a headset a list and its detail
+    // always show together, in panels of their own, whatever the window's width.
     val currentContentType by rememberUpdatedState(contentType)
-    fun isTablet() = currentContentType == ContentType.DUAL_PANE
+    val currentSpatialUi by rememberUpdatedState(spatialUi)
+    fun isTablet() = currentContentType == ContentType.DUAL_PANE || currentSpatialUi
 
     // Panes are drawn as cards with their own margins, so the scaffold adds no gap between them.
     // Launches and Assets each have their own scene key, so a list from another destination lower
@@ -343,7 +356,11 @@ fun SpaceXNavHost(
                         PanePlaceholder(label = stringResource(R.string.pane_select_launch))
                     }
                 }
-            )
+            ) + SpatialListDetail.listPane(sceneKey = LaunchesKey) {
+                Pane(isTablet = true) {
+                    PanePlaceholder(label = stringResource(R.string.pane_select_launch))
+                }
+            }
         ) {
             Pane(isTablet = isTablet()) {
                 LaunchesScreen(
@@ -359,7 +376,8 @@ fun SpaceXNavHost(
             }
         }
         entry<LaunchDetailKey>(
-            metadata = ListDetailSceneStrategy.detailPane(sceneKey = LaunchesKey)
+            metadata = ListDetailSceneStrategy.detailPane(sceneKey = LaunchesKey) +
+                SpatialListDetail.detailPane(sceneKey = LaunchesKey)
         ) { key ->
             Pane(isTablet = isTablet()) {
                 LaunchDetailScreen(
@@ -382,7 +400,11 @@ fun SpaceXNavHost(
                         PanePlaceholder(label = stringResource(R.string.pane_select_asset))
                     }
                 }
-            )
+            ) + SpatialListDetail.listPane(sceneKey = AssetsKey) {
+                Pane(isTablet = true) {
+                    PanePlaceholder(label = stringResource(R.string.pane_select_asset))
+                }
+            }
         ) {
             val selected = topLevelBackStack.backStack.lastOrNull() as? VehicleDetailKey
             Pane(isTablet = isTablet()) {
@@ -403,7 +425,8 @@ fun SpaceXNavHost(
             }
         }
         entry<VehicleDetailKey>(
-            metadata = ListDetailSceneStrategy.detailPane(sceneKey = AssetsKey)
+            metadata = ListDetailSceneStrategy.detailPane(sceneKey = AssetsKey) +
+                SpatialListDetail.detailPane(sceneKey = AssetsKey)
         ) { key ->
             Pane(isTablet = isTablet()) {
                 AssetDetailScreen(
@@ -458,10 +481,62 @@ fun SpaceXNavHost(
     val entries = entriesByRoute.getValue(startRoute) +
         if (currentRoute != startRoute) entriesByRoute.getValue(currentRoute) else emptyList()
 
-    NavDisplay(
-        entries = entries,
-        modifier = modifier,
-        sceneStrategies = listOf(listDetailStrategy),
+    // In Full Space on a headset a list, alone or with a detail open, is shown as two floating
+    // panels in place of this one. They take the place of the NavDisplay rather than being a
+    // scene inside it, because each panel is a composition of its own.
+    val spatialPanes = if (spatialUi) SpatialListDetail.panes(entries) else null
+
+    // Beside this panel whenever the list panel isn't there to carry it.
+    if (spatialUi && spatialPanes == null) spatialRail()
+
+    SpatialPanelsOrNavDisplay(
+        spatialPanes = spatialPanes,
+        spatialRail = spatialRail,
+        // NavDisplay handles back when it's showing. With the panels, back closes the detail, or
+        // returns from another destination's list to the start destination.
+        canGoBack = spatialPanes?.detail != null || currentRoute != startRoute,
         onBack = { topLevelBackStack.removeLast() }
-    )
+    ) {
+        NavDisplay(
+            entries = entries,
+            modifier = modifier,
+            sceneStrategies = listOf(listDetailStrategy),
+            onBack = { topLevelBackStack.removeLast() }
+        )
+    }
+}
+
+/**
+ * Shows [spatialPanes] as floating panels when there are some, and [navDisplay] when there are
+ * none.
+ *
+ * The panels and the NavDisplay can show the same entry, and an entry must have left one before
+ * it's set up in the other, or its saved state key is in use twice and the app crashes. Removing
+ * one and adding the other in a single pass doesn't guarantee that order, so a switch between
+ * them leaves one frame with neither.
+ */
+@Composable
+private fun SpatialPanelsOrNavDisplay(
+    spatialPanes: SpatialListDetailPanes<NavKey>?,
+    spatialRail: @Composable () -> Unit,
+    canGoBack: Boolean,
+    onBack: () -> Unit,
+    navDisplay: @Composable () -> Unit
+) {
+    val wantPanels = spatialPanes != null
+    var showingPanels by remember { mutableStateOf<Boolean?>(wantPanels) }
+    LaunchedEffect(wantPanels) {
+        if (showingPanels != wantPanels) {
+            showingPanels = null
+            withFrameNanos {}
+            showingPanels = wantPanels
+        }
+    }
+
+    if (showingPanels == true && spatialPanes != null) {
+        SpatialListDetailPanels(panes = spatialPanes, chrome = spatialRail)
+        BackHandler(enabled = canGoBack, onBack = onBack)
+    } else if (showingPanels == false && spatialPanes == null) {
+        navDisplay()
+    }
 }

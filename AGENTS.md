@@ -107,7 +107,10 @@ Other form factors:
   Kotlin (`NextLaunchWidgetState`), with tests.
 - **Android XR**: a headset runs the phone app, in the same APK. In Home Space it is a large
   window with the expanded layout, plus a button on the rail that enters Full Space. In Full Space
-  (`isSpatialUiEnabled()` from `:core:xr`) the rail floats beside the panel in an orbiter. The app
+  (`isSpatialUiEnabled()` from `:core:xr`) the rail floats beside the panel in an orbiter, and
+  Launches and Assets show the list and the selected item as two floating panels
+  (`SpatialListDetailPanels`), drawn in place of `NavDisplay` because an entry can't move into a
+  spatial panel's composition and back. The app
   can move between the two while running, so spatial UI is always a runtime check, never a build
   variant. Scripted input (adb, keyboard) can't reach orbiters or spatial panels on the emulator,
   so spatial UI needs a manual click test.
