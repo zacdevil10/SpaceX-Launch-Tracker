@@ -351,7 +351,9 @@ fun SpaceXNavHost(
                     }
                 }
             ) + SpatialListDetail.listPane(sceneKey = LaunchesKey) {
-                Pane(isTablet = true) { PanePlaceholder(label = stringResource(R.string.pane_select_launch)) }
+                Pane(isTablet = true) {
+                    PanePlaceholder(label = stringResource(R.string.pane_select_launch))
+                }
             }
         ) {
             Pane(isTablet = isTablet()) {
@@ -393,7 +395,9 @@ fun SpaceXNavHost(
                     }
                 }
             ) + SpatialListDetail.listPane(sceneKey = AssetsKey) {
-                Pane(isTablet = true) { PanePlaceholder(label = stringResource(R.string.pane_select_asset)) }
+                Pane(isTablet = true) {
+                    PanePlaceholder(label = stringResource(R.string.pane_select_asset))
+                }
             }
         ) {
             val selected = topLevelBackStack.backStack.lastOrNull() as? VehicleDetailKey
