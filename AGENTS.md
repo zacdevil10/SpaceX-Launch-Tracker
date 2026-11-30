@@ -269,7 +269,8 @@ regenerating it and running the benchmarks.
   title becomes the commit, so write it as a plain sentence about what changes for the user or the
   developer ("Add quiet hours for launch alerts").
 - `master` is the release branch. A `dev` to `master` merge that bumps `appVersion` in
-  `gradle/libs.versions.toml` builds, uploads to Play internal testing and tags `vX.Y.Z`. See
+  `gradle/libs.versions.toml` builds, uploads to the Play testing tracks set at the top of
+  `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
 - CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
