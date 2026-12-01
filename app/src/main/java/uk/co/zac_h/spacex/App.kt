@@ -7,10 +7,12 @@ import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import uk.co.zac_h.spacex.background.UpcomingRefreshWorker
+import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.core.notifications.AlertNotifier
 import uk.co.zac_h.spacex.core.notifications.TopicSubscriptionManager
+import uk.co.zac_h.spacex.feature.widget.NextLaunchWidgetUpdater
 import uk.co.zac_h.spacex.wearsync.WearLaunchPublisher
-import uk.co.zac_h.spacex.wearsync.WearRefreshWorker
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -18,6 +20,9 @@ class App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var wearLaunchPublisher: WearLaunchPublisher
+
+    @Inject
+    lateinit var launchRepository: LaunchRepository
 
     @Inject
     lateinit var alertNotifier: AlertNotifier
@@ -37,7 +42,8 @@ class App : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         wearLaunchPublisher.start(appScope)
-        WearRefreshWorker.schedule(this)
+        NextLaunchWidgetUpdater.start(this, launchRepository, appScope)
+        UpcomingRefreshWorker.schedule(this)
         alertNotifier.createChannels()
         topicSubscriptionManager.start(appScope)
     }

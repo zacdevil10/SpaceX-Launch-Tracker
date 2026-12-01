@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -22,18 +22,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.LazyPagingItems
+import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.ui.component.PagerItem
 import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.toTabs
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
+import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.container.cores.LaunchCoresScreen
 import uk.co.zac_h.spacex.feature.launch.container.crew.LaunchCrewScreen
 import uk.co.zac_h.spacex.feature.launch.container.details.LaunchDetailsScreen
 import uk.co.zac_h.spacex.feature.launch.container.news.LaunchNewsScreen
 import uk.co.zac_h.spacex.feature.launch.container.timeline.LaunchTimelineScreen
-import uk.co.zac_h.spacex.core.model.Article
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -49,14 +51,14 @@ fun LaunchContainerScreen(
     var expanded by rememberSaveable { mutableIntStateOf(-1) }
 
     val screens = listOfNotNull(
-        PagerItem("Details") {
+        PagerItem(stringResource(R.string.launch_tab_details)) {
             LaunchDetailsScreen(launch = launch, isFullscreen = isFullscreen)
         },
-        PagerItem("First stage") {
+        PagerItem(stringResource(R.string.launch_tab_first_stage)) {
             LaunchCoresScreen(cores = launch.cores)
         },
         if (!launch.crew.isNullOrEmpty()) {
-            PagerItem("Crew") {
+            PagerItem(stringResource(R.string.launch_tab_crew)) {
                 LaunchCrewScreen(
                     crew = launch.crew,
                     expandedPosition = expanded,
@@ -65,11 +67,11 @@ fun LaunchContainerScreen(
             }
         } else null,
         if (launch.timeline.isNotEmpty()) {
-            PagerItem("Timeline") {
+            PagerItem(stringResource(R.string.launch_tab_timeline)) {
                 LaunchTimelineScreen(timeline = launch.timeline)
             }
         } else null,
-        PagerItem("News") {
+        PagerItem(stringResource(R.string.launch_tab_news)) {
             LaunchNewsScreen(articles = articles)
         }
     )

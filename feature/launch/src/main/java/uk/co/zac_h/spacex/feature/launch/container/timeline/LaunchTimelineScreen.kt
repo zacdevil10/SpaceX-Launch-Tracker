@@ -21,7 +21,7 @@ import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.TimelineItem
-import uk.co.zac_h.spacex.feature.launch.preview.LaunchPreviewParameterProvider
+import uk.co.zac_h.spacex.feature.launch.preview.TimelineLaunchPreviewParameterProvider
 
 /** A launch's countdown and flight events in order, such as "T-38:00  GO for Prop Load". */
 @Composable
@@ -64,7 +64,7 @@ fun LaunchTimelineScreen(
 @DevicePreviews
 @Composable
 fun LaunchTimelineScreenPreview(
-    @PreviewParameter(LaunchPreviewParameterProvider::class) launch: LaunchItem
+    @PreviewParameter(TimelineLaunchPreviewParameterProvider::class) launch: LaunchItem
 ) {
     SpaceXTheme {
         LaunchTimelineScreen(timeline = launch.timeline)

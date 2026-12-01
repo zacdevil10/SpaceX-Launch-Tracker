@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.spacex.android.library)
     alias(libs.plugins.spacex.android.compose)
+    alias(libs.plugins.spacex.android.screenshot)
     alias(libs.plugins.spacex.hilt)
 }
 
@@ -18,4 +19,6 @@ dependencies {
     // What Android allows the alert switches to show
     implementation(project(":core:notifications"))
     implementation(libs.androidx.compose.activity)
+
+    testImplementation(project(":core:testing"))
 }

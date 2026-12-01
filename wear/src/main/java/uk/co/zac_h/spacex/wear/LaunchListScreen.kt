@@ -155,7 +155,7 @@ internal val previewLaunches = listOf(
 @Preview(device = WearDevices.LARGE_ROUND, showSystemUi = true)
 @Composable
 private fun LaunchListPreview() {
-    MaterialTheme {
+    WearPreviewScaffold {
         LaunchListScreen(
             uiState = WearLaunchesUiState.Loaded(previewLaunches),
             nowEpochMillis = 1_795_900_000_000,
@@ -167,7 +167,7 @@ private fun LaunchListPreview() {
 @Preview(device = WearDevices.SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun WaitingPreview() {
-    MaterialTheme {
+    WearPreviewScaffold {
         LaunchListScreen(WearLaunchesUiState.WaitingForPhone, 0, onLaunchClick = {})
     }
 }

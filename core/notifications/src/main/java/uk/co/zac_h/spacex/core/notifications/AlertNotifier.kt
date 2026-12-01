@@ -29,24 +29,25 @@ class AlertNotifier @Inject constructor(
 ) {
 
     private val manager = NotificationManagerCompat.from(context)
+    private val strings = ResourceAlertStrings(context)
 
     /** Creates the channels, so they show in system settings before the first alert. */
     fun createChannels() {
         manager.createNotificationChannelsCompat(
             listOf(
                 NotificationChannelCompat.Builder(CHANNEL_REMINDERS, NotificationManagerCompat.IMPORTANCE_HIGH)
-                    .setName("Launch reminders")
-                    .setDescription("An hour before each launch")
+                    .setName(context.getString(R.string.alert_channel_reminders_name))
+                    .setDescription(context.getString(R.string.alert_channel_reminders_description))
                     .build(),
                 NotificationChannelCompat.Builder(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH)
-                    .setName("Launch changes")
-                    .setDescription("When a launch is scrubbed or moves to a new date")
+                    .setName(context.getString(R.string.alert_channel_changes_name))
+                    .setDescription(context.getString(R.string.alert_channel_changes_description))
                     .build(),
                 // Low importance: shows in the shade with no sound, vibration or heads-up.
                 NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)
-                    .setName("Quiet hours")
-                    .setDescription("Alerts that arrive during your quiet hours, shown silently")
-                    .build(),
+                    .setName(context.getString(R.string.alert_channel_quiet_name))
+                    .setDescription(context.getString(R.string.alert_channel_quiet_description))
+                    .build()
             )
         )
     }
@@ -62,10 +63,11 @@ class AlertNotifier @Inject constructor(
 
         val text = alertText(
             alert = alert,
+            strings = strings,
             zone = ZoneId.systemDefault(),
             is24Hour = DateFormat.is24HourFormat(context),
             locale = Locale.getDefault(),
-            now = now,
+            now = now
         )
 
         val notification = NotificationCompat.Builder(context, if (quiet) CHANNEL_QUIET else channelFor(alert.type))

@@ -12,6 +12,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import uk.co.zac_h.spacex.network.API_THROTTLE
+import uk.co.zac_h.spacex.network.BuildConfig
 import uk.co.zac_h.spacex.network.CELESTRAK_BASE_URL
 import uk.co.zac_h.spacex.network.LaunchLibraryEnvironment
 import uk.co.zac_h.spacex.network.LaunchLibraryEnvironmentSource
@@ -84,7 +85,10 @@ object NetworkModule {
         readTimeout(1.minutes)
         connectTimeout(1.minutes)
         configure()
-        if (hasLogging) addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+        // Whole response bodies in logcat are only for debugging, so release builds never log them.
+        if (hasLogging && BuildConfig.DEBUG) {
+            addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+        }
     }.build()
 }
 

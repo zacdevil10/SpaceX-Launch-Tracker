@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import kotlinx.coroutines.delay
@@ -34,9 +35,12 @@ fun Countdown(
     // Read the clock on every tick, rather than counting seconds down, so the label can't drift
     // from the real time and follows [future] when a launch moves.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val isPreview = LocalInspectionMode.current
 
     LaunchedEffect(Unit) {
-        while (true) {
+        // Previews and screenshot tests draw one frame, and a clock that never stops would keep
+        // a screenshot test from ever going idle.
+        while (!isPreview) {
             // Wake just after the next whole second.
             delay(1000L - System.currentTimeMillis() % 1000L)
             now = System.currentTimeMillis()
