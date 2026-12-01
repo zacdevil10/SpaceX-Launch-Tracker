@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.testing.FakeLaunchRepository
 import uk.co.zac_h.spacex.core.testing.MainDispatcherRule
 import uk.co.zac_h.spacex.core.testing.testLaunch
@@ -28,7 +27,7 @@ class TvLaunchViewModelTest {
     private val repository = FakeLaunchRepository()
     private val next = testLaunch(id = "next")
     private val later = testLaunch(id = "later")
-    private val offline = ApiResult.Failure(IllegalStateException("offline"))
+    private val offline = IllegalStateException("offline")
 
     private fun viewModel() = TvLaunchViewModel(repository, mainDispatcherRule.timeSource)
 
@@ -51,7 +50,7 @@ class TvLaunchViewModelTest {
 
     @Test
     fun `nothing stored after a failed refresh is an error`() = runTest {
-        repository.refreshUpcomingResult = offline
+        repository.refreshUpcomingFailure = offline
 
         assertEquals(TvLaunchUiState.Error, viewModel().uiState.first())
     }
@@ -74,7 +73,7 @@ class TvLaunchViewModelTest {
     @Test
     fun `a stored launch is still shown after a refresh fails`() = runTest {
         repository.upcomingLaunches.value = listOf(next)
-        repository.refreshUpcomingResult = offline
+        repository.refreshUpcomingFailure = offline
 
         assertEquals(
             TvLaunchUiState.Loaded(next, isRefreshing = false),
@@ -133,13 +132,13 @@ class TvLaunchViewModelTest {
     @Test
     fun `a failed poll with nothing stored is an error, and a skipped poll leaves it`() = runTest {
         val viewModel = viewModel()
-        repository.pollResult = offline
+        repository.pollFailure = offline
 
         val polling = launch { viewModel.keepNextLaunchFresh() }
         runCurrent()
         assertEquals(TvLaunchUiState.Error, viewModel.uiState.first())
 
-        repository.pollResult = null
+        repository.pollSkipped = true
         advanceTimeBy(10.minutes)
         runCurrent()
         assertEquals(2, repository.pollCount)
@@ -184,7 +183,7 @@ class TvLaunchViewModelTest {
     @Test
     fun `a failed manual refresh with nothing stored is an error`() = runTest {
         val viewModel = viewModel()
-        repository.refreshNextLaunchResult = offline
+        repository.refreshNextLaunchFailure = offline
 
         viewModel.refreshNow()
 

@@ -9,13 +9,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.common.ListPosition
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.uiStateOf
 import uk.co.zac_h.spacex.core.data.LaunchRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
 import javax.inject.Inject
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -35,19 +39,19 @@ class LaunchesViewModel @Inject constructor(
     var upcomingPosition: ListPosition = ListPosition()
     var previousPosition: ListPosition = ListPosition()
 
-    private val upcomingRefresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
+    private val upcomingRefresh = MutableStateFlow<UiState<Unit>>(UiState.Loading)
 
     /**
      * Upcoming launches from the database. Stored launches are shown even while a refresh is
      * running or after it failed; an error is shown only when there is nothing stored.
      */
-    val upcomingLaunches: Flow<ApiResult<List<LaunchItem>>> =
+    val upcomingLaunches: Flow<UiState<List<LaunchItem>>> =
         combine(repository.upcomingLaunches, upcomingRefresh) { launches, refresh ->
             when {
-                launches.isNotEmpty() -> ApiResult.Success(launches.map(::LaunchItem))
-                refresh is ApiResult.Failure -> refresh
-                refresh is ApiResult.Success -> ApiResult.Success(emptyList())
-                else -> ApiResult.Pending
+                launches.isNotEmpty() -> UiState.Success(launches.map(::LaunchItem))
+                refresh is UiState.Error -> refresh
+                refresh is UiState.Success -> UiState.Success(emptyList())
+                else -> UiState.Loading
             }
         }
 
@@ -81,7 +85,10 @@ class LaunchesViewModel @Inject constructor(
      */
     suspend fun keepNextLaunchFresh() {
         while (true) {
-            repository.pollNextLaunch()?.let(::onNextLaunchResult)
+            // A poll skipped to save calls leaves the row as it is.
+            flow { emit(if (repository.pollNextLaunch()) NextLaunchRefresh() else null) }
+                .catch { emit(NextLaunchRefresh(error = it)) }
+                .collect { result -> result?.let { nextLaunchRefresh.value = it } }
             delay(repository.nextLaunchPollInterval())
         }
     }
@@ -92,24 +99,18 @@ class LaunchesViewModel @Inject constructor(
         if (nextLaunchRefresh.value.isRefreshing || coolingDown) return
         manualRefreshAllowedAt = timeSource.markNow() + repository.manualRefreshCooldown
         nextLaunchRefresh.update { it.copy(isRefreshing = true) }
-        viewModelScope.launch {
-            onNextLaunchResult(repository.refreshNextLaunch(force = true))
-        }
-    }
-
-    private fun onNextLaunchResult(result: ApiResult<Unit>) {
-        nextLaunchRefresh.value = NextLaunchRefresh(
-            isRefreshing = false,
-            error = (result as? ApiResult.Failure)?.exception
-        )
+        flow { emit(repository.refreshNextLaunch(force = true)) }
+            .map { NextLaunchRefresh() }
+            .catch { emit(NextLaunchRefresh(error = it)) }
+            .onEach { nextLaunchRefresh.value = it }
+            .launchIn(viewModelScope)
     }
 
     /** Refreshes upcoming launches if they are out of date, or always when [force]. */
     fun getUpcoming(force: Boolean = false) {
-        upcomingRefresh.value = ApiResult.Pending
-        viewModelScope.launch {
-            upcomingRefresh.value = repository.refreshUpcoming(force)
-        }
+        uiStateOf { repository.refreshUpcoming(force) }
+            .onEach { upcomingRefresh.value = it }
+            .launchIn(viewModelScope)
     }
 }
 

@@ -27,8 +27,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.isScrollingUp
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.ui.FilterRow
 import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
@@ -48,7 +48,7 @@ fun <F> FilterableVehiclesScreen(
     onItemClick: (VehicleItem) -> Unit,
     filterContent: @Composable (filter: F) -> Unit
 ) {
-    val vehicles by viewModel.vehicles.collectAsStateWithLifecycle(ApiResult.Pending)
+    val vehicles by viewModel.vehicles.collectAsStateWithLifecycle(UiState.Loading)
     val filter by viewModel.filter.collectAsStateWithLifecycle()
 
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -77,7 +77,7 @@ fun <F> FilterableVehiclesScreen(
 @Composable
 fun FilterableVehiclesContent(
     modifier: Modifier = Modifier,
-    vehicles: ApiResult<List<VehicleItem>>,
+    vehicles: UiState<List<VehicleItem>>,
     state: LazyListState,
     retry: () -> Unit,
     showBottomSheet: Boolean,
@@ -91,7 +91,7 @@ fun FilterableVehiclesContent(
     Scaffold(
         floatingActionButton = {
             AnimatedVisibility(
-                visible = state.isScrollingUp() && vehicles is ApiResult.Success,
+                visible = state.isScrollingUp() && vehicles is UiState.Success,
                 enter = scaleIn(),
                 exit = scaleOut()
             ) {

@@ -25,13 +25,10 @@
     <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 2)</ID>
     <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = null, isUpdatedInstall = false)</ID>
     <ID>ArgumentListWrapping:AlertsPromptTest.kt:AlertsPromptTest$(answeredVersion = null, isUpdatedInstall = true)</ID>
-    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(REFRESH_TIMEOUT)</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(alert, now)</ID>
-    <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(force = true)</ID>
     <ID>BinaryExpressionWrapping:AlertNotifier.kt:AlertNotifier$manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE</ID>
-    <ID>BlankLineBetweenWhenConditions:LaunchAlertHandler.kt:LaunchAlertHandler$when { alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}") AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}") !store.markShown(alert.key) -&gt; Log.i(TAG, "Dropped a repeat of ${alert.key}") else -&gt; { // Quiet hours follow the phone's clock at the moment the alert arrives. val localTime = now.atZone(ZoneId.systemDefault()).toLocalTime() val quiet = settingsRepository.quietHoursFlow.first().isQuietAt(localTime) notifier.show(alert, now, quiet) // After a scrub or new date, fetch the new time so the launch list, and the watch // through WearLaunchPublisher, match the alert. FCM gives a high-priority message // about 20 seconds, so this gives up rather than hold the process. if (alert.type.isChange) { withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) } } } }</ID>
     <ID>ClassSignature:AlertNotifier.kt:AlertNotifier</ID>
     <ID>FunctionLiteral:LaunchAlertHandler.kt:LaunchAlertHandler$&lt;anonymous&gt;</ID>
     <ID>FunctionSignature:AlertsPrompt.kt:AlertsPrompt$fun decide: Decision</ID>
@@ -51,7 +48,6 @@
     <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.SKIP_AND_RECORD, AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = true))</ID>
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
-    <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }</ID>
     <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_EVENT</ID>
     <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_REMINDER</ID>
     <ID>ParameterListWrapping:AlertsPrompt.kt:AlertsPrompt$(answeredVersion: Int?, isUpdatedInstall: Boolean, currentVersion: Int = VERSION)</ID>

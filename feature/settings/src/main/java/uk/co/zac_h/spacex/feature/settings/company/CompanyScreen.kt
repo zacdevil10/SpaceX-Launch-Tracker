@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import uk.co.zac_h.spacex.core.common.NetworkContent
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.UiStateContent
 import uk.co.zac_h.spacex.core.model.Company
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LabelValue
@@ -39,10 +39,10 @@ import uk.co.zac_h.spacex.core.ui.R as UiR
 fun CompanyScreen(
     viewModel: CompanyViewModel = hiltViewModel()
 ) {
-    val company by viewModel.company.collectAsStateWithLifecycle(ApiResult.Pending)
+    val company by viewModel.company.collectAsStateWithLifecycle(UiState.Loading)
 
     CompanyContent(
-        result = company,
+        state = company,
         retry = viewModel::getCompany
     )
 }
@@ -50,7 +50,7 @@ fun CompanyScreen(
 @Composable
 fun CompanyContent(
     modifier: Modifier = Modifier,
-    result: ApiResult<Company>,
+    state: UiState<Company>,
     retry: () -> Unit
 ) {
     Column(
@@ -66,7 +66,7 @@ fun CompanyContent(
             modifier = Modifier
                 .widthIn(max = 400.dp)
                 .fillMaxWidth(),
-            result = result,
+            state = state,
             retry = retry
         )
     }
@@ -75,13 +75,13 @@ fun CompanyContent(
 @Composable
 fun CompanyDetails(
     modifier: Modifier = Modifier,
-    result: ApiResult<Company>,
+    state: UiState<Company>,
     retry: () -> Unit
 ) {
     val uriHandler = LocalUriHandler.current
-    NetworkContent(
+    UiStateContent(
         modifier = modifier,
-        result = result,
+        state = state,
         retry = retry
     ) { company ->
         Spacer(modifier = Modifier.height(64.dp))
@@ -149,7 +149,7 @@ fun CompanyContentPreview() {
     SpaceXTheme {
         CompanyContent(
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            result = ApiResult.Success(
+            state = UiState.Success(
                 Company(
                     id = 0,
                     name = "SpaceX",

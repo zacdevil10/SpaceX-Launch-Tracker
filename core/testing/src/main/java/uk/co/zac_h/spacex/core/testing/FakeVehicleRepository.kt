@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.VehicleRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launcher
 import uk.co.zac_h.spacex.core.model.Rocket
 import uk.co.zac_h.spacex.core.model.Spacecraft
@@ -26,7 +25,8 @@ class FakeVehicleRepository : VehicleRepository {
     val storedLaunchers = MutableStateFlow<List<Launcher>>(emptyList())
     val storedSpacecraft = MutableStateFlow<List<Spacecraft>>(emptyList())
 
-    var refreshAgencyResult: ApiResult<Unit> = ApiResult.Success(Unit)
+    /** What [refreshAgency] throws, as the real repository does on a failed fetch, or null. */
+    var refreshAgencyFailure: Throwable? = null
 
     /** The `force` argument of each call, in order. */
     val refreshAgencyCalls = mutableListOf<Boolean>()
@@ -43,10 +43,10 @@ class FakeVehicleRepository : VehicleRepository {
         held = null
     }
 
-    override suspend fun refreshAgency(force: Boolean): ApiResult<Unit> {
+    override suspend fun refreshAgency(force: Boolean) {
         refreshAgencyCalls += force
         held?.await()
-        return refreshAgencyResult
+        refreshAgencyFailure?.let { throw it }
     }
 
     override fun launchers(): Flow<PagingData<Launcher>> = flowOf(PagingData.empty())

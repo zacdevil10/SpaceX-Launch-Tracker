@@ -3,6 +3,7 @@ package uk.co.zac_h.spacex.feature.assets.vehicles.rockets
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.filter.FilterOrder
 import uk.co.zac_h.spacex.core.common.filter.RocketFamilyFilter
 import uk.co.zac_h.spacex.core.common.filter.RocketTypeFilter
@@ -10,7 +11,6 @@ import uk.co.zac_h.spacex.core.common.filter.toFilter
 import uk.co.zac_h.spacex.core.common.utils.filterAll
 import uk.co.zac_h.spacex.core.common.utils.sortedBy
 import uk.co.zac_h.spacex.core.data.VehicleRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.model.RocketFamily
 import uk.co.zac_h.spacex.core.model.RocketType
@@ -22,7 +22,7 @@ import javax.inject.Inject
 class RocketViewModel @Inject constructor(repository: VehicleRepository) :
     AgencyVehiclesViewModel<RocketsFilterState>(repository, RocketsFilterState()) {
 
-    override val vehicles: Flow<ApiResult<List<VehicleItem>>> =
+    override val vehicles: Flow<UiState<List<VehicleItem>>> =
         repository.rockets
             .map { rockets -> rockets?.map(::RocketItem) }
             .filtered { rockets, filter ->

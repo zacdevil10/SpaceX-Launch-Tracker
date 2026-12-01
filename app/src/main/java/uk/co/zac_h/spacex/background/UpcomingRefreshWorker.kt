@@ -1,6 +1,7 @@
 package uk.co.zac_h.spacex.background
 
 import android.content.Context
+import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -11,6 +12,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flow
 import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.feature.widget.NextLaunchWidgetUpdater
 import uk.co.zac_h.spacex.wearsync.WearLaunchPublisher
@@ -40,7 +44,9 @@ class UpcomingRefreshWorker @AssistedInject constructor(
 
         // A failed or skipped fetch waits for the next period rather than retrying, to spare the
         // rate limit.
-        launchRepository.refreshUpcomingInBackground()
+        flow { emit(launchRepository.refreshUpcomingInBackground()) }
+            .catch { Log.w(TAG, "Couldn't refresh upcoming launches in the background", it) }
+            .collect()
 
         // Show what's stored either way: the watch may have missed an earlier update, and the
         // widget's countdown moves on even when the data hasn't.
@@ -50,6 +56,8 @@ class UpcomingRefreshWorker @AssistedInject constructor(
     }
 
     companion object {
+        private const val TAG = "UpcomingRefreshWorker"
+
         private const val WORK_NAME = "upcoming-refresh"
 
         /** The name this work had when it only served the watch. Its class no longer exists. */

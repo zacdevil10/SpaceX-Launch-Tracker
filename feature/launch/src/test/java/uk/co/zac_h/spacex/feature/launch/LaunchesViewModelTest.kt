@@ -14,7 +14,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.testing.FakeLaunchRepository
 import uk.co.zac_h.spacex.core.testing.MainDispatcherRule
 import uk.co.zac_h.spacex.core.testing.testLaunch
@@ -66,7 +66,7 @@ class LaunchesViewModelTest {
         val viewModel = viewModel()
 
         assertEquals(
-            ApiResult.Success(listOf(LaunchItem(launch))),
+            UiState.Success(listOf(LaunchItem(launch))),
             viewModel.upcomingLaunches.first()
         )
     }
@@ -74,12 +74,12 @@ class LaunchesViewModelTest {
     @Test
     fun `stored launches are shown after a refresh fails`() = runTest {
         repository.upcomingLaunches.value = listOf(launch)
-        repository.refreshUpcomingResult = ApiResult.Failure(offline)
+        repository.refreshUpcomingFailure = offline
 
         val viewModel = viewModel()
 
         assertEquals(
-            ApiResult.Success(listOf(LaunchItem(launch))),
+            UiState.Success(listOf(LaunchItem(launch))),
             viewModel.upcomingLaunches.first()
         )
     }
@@ -90,39 +90,39 @@ class LaunchesViewModelTest {
 
         val viewModel = viewModel()
 
-        assertEquals(ApiResult.Pending, viewModel.upcomingLaunches.first())
+        assertEquals(UiState.Loading, viewModel.upcomingLaunches.first())
     }
 
     @Test
     fun `a failed refresh is an error only when nothing is stored`() = runTest {
-        repository.refreshUpcomingResult = ApiResult.Failure(offline)
+        repository.refreshUpcomingFailure = offline
 
         val viewModel = viewModel()
 
-        assertEquals(ApiResult.Failure(offline), viewModel.upcomingLaunches.first())
+        assertEquals(UiState.Error(offline), viewModel.upcomingLaunches.first())
     }
 
     @Test
     fun `a refresh that finds no launches shows an empty list`() = runTest {
         val viewModel = viewModel()
 
-        assertEquals(ApiResult.Success(emptyList<LaunchItem>()), viewModel.upcomingLaunches.first())
+        assertEquals(UiState.Success(emptyList<LaunchItem>()), viewModel.upcomingLaunches.first())
     }
 
     @Test
     fun `retrying goes back to pending, and launches appear once they are stored`() = runTest {
-        repository.refreshUpcomingResult = ApiResult.Failure(offline)
+        repository.refreshUpcomingFailure = offline
         val viewModel = viewModel()
 
         viewModel.upcomingLaunches.test {
-            assertEquals(ApiResult.Failure(offline), awaitItem())
+            assertEquals(UiState.Error(offline), awaitItem())
 
             repository.holdRefreshes()
             viewModel.getUpcoming()
-            assertEquals(ApiResult.Pending, awaitItem())
+            assertEquals(UiState.Loading, awaitItem())
 
             repository.upcomingLaunches.value = listOf(launch)
-            assertEquals(ApiResult.Success(listOf(LaunchItem(launch))), awaitItem())
+            assertEquals(UiState.Success(listOf(LaunchItem(launch))), awaitItem())
         }
     }
 
@@ -200,13 +200,13 @@ class LaunchesViewModelTest {
     @Test
     fun `a failed poll shows its error and the next good poll clears it`() = runTest {
         val viewModel = viewModel()
-        repository.pollResult = ApiResult.Failure(offline)
+        repository.pollFailure = offline
 
         val polling = launch { viewModel.keepNextLaunchFresh() }
         runCurrent()
         assertSame(offline, viewModel.nextLaunchUpdate.first().error)
 
-        repository.pollResult = ApiResult.Success(Unit)
+        repository.pollFailure = null
         advanceTimeBy(10.minutes)
         runCurrent()
         assertNull(viewModel.nextLaunchUpdate.first().error)
@@ -217,12 +217,12 @@ class LaunchesViewModelTest {
     @Test
     fun `a skipped poll leaves the last result showing`() = runTest {
         val viewModel = viewModel()
-        repository.pollResult = ApiResult.Failure(offline)
+        repository.pollFailure = offline
 
         val polling = launch { viewModel.keepNextLaunchFresh() }
         runCurrent()
 
-        repository.pollResult = null
+        repository.pollSkipped = true
         advanceTimeBy(10.minutes)
         runCurrent()
         assertEquals(2, repository.pollCount)
@@ -324,7 +324,7 @@ class LaunchesViewModelTest {
     @Test
     fun `a failed manual refresh shows its error`() = runTest {
         val viewModel = viewModel()
-        repository.refreshNextLaunchResult = ApiResult.Failure(offline)
+        repository.refreshNextLaunchFailure = offline
 
         viewModel.refreshNextLaunch()
 

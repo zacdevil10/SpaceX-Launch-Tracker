@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.LaunchRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -30,11 +29,13 @@ class FakeLaunchRepository : LaunchRepository {
 
     override var manualRefreshCooldown: Duration = 30.seconds
 
-    var refreshUpcomingResult: ApiResult<Unit> = ApiResult.Success(Unit)
-    var refreshNextLaunchResult: ApiResult<Unit> = ApiResult.Success(Unit)
+    /** What each refresh throws, as the real repository does when a fetch fails; null succeeds. */
+    var refreshUpcomingFailure: Throwable? = null
+    var refreshNextLaunchFailure: Throwable? = null
+    var pollFailure: Throwable? = null
 
-    /** What the next poll returns; null is a poll skipped to save calls. */
-    var pollResult: ApiResult<Unit>? = ApiResult.Success(Unit)
+    /** True makes the next poll one skipped to save calls. */
+    var pollSkipped: Boolean = false
     var pollInterval: Duration = 10.minutes
 
     /** The `force` argument of each call, in order. */
@@ -60,24 +61,29 @@ class FakeLaunchRepository : LaunchRepository {
 
     override fun previousLaunches(): Flow<PagingData<Launch>> = flowOf(PagingData.empty())
 
-    override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> {
+    override suspend fun refreshUpcoming(force: Boolean) {
         refreshUpcomingCalls += force
         held?.await()
-        return refreshUpcomingResult
+        refreshUpcomingFailure?.let { throw it }
     }
 
-    override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> {
+    override suspend fun refreshNextLaunch(force: Boolean) {
         refreshNextLaunchCalls += force
         held?.await()
-        return refreshNextLaunchResult
+        refreshNextLaunchFailure?.let { throw it }
     }
 
     /** The background refresh is recorded as an unforced [refreshUpcoming]. */
-    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? = refreshUpcoming(false)
+    override suspend fun refreshUpcomingInBackground(): Boolean {
+        refreshUpcoming(false)
+        return true
+    }
 
-    override suspend fun pollNextLaunch(): ApiResult<Unit>? {
+    override suspend fun pollNextLaunch(): Boolean {
         pollCount++
-        return pollResult
+        if (pollSkipped) return false
+        pollFailure?.let { throw it }
+        return true
     }
 
     override suspend fun nextLaunchPollInterval(): Duration = pollInterval

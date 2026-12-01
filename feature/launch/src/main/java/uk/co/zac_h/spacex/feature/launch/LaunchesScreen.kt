@@ -29,8 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.rememberTrackedLazyListState
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabLayout
 import uk.co.zac_h.spacex.core.ui.component.SpaceXTabRowDefaults
 import uk.co.zac_h.spacex.core.ui.component.Tab
@@ -52,7 +52,7 @@ fun LaunchesScreen(
     onLaunchClick: (launchId: String) -> Unit,
     viewModel: LaunchesViewModel = hiltViewModel()
 ) {
-    val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
+    val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(UiState.Loading)
     val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
 
@@ -65,7 +65,7 @@ fun LaunchesScreen(
 
     // Tells the system the app is ready to use once the upcoming launches are showing, which is
     // what "time to full display" measures in the startup benchmark and in Play's vitals.
-    ReportDrawnWhen { upcoming is ApiResult.Success }
+    ReportDrawnWhen { upcoming is UiState.Success }
 
     val scrollBehavior = SpaceXTabRowDefaults.pinnedScrollBehavior()
 
@@ -111,7 +111,7 @@ fun LaunchListScreen(
     modifier: Modifier = Modifier,
     pagerState: PagerState,
     detailPaneVisible: Boolean,
-    upcoming: ApiResult<List<LaunchItem>>,
+    upcoming: UiState<List<LaunchItem>>,
     previous: LazyPagingItems<LaunchItem>,
     upcomingLazyListState: LazyListState,
     previousLazyListState: LazyListState,
