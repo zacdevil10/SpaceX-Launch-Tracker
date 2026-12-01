@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.spacex.android.library)
     alias(libs.plugins.spacex.android.compose)
+    alias(libs.plugins.spacex.android.screenshot)
     alias(libs.plugins.spacex.hilt)
 }
 
@@ -18,6 +19,9 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
+
+    // Reports when the launch list is drawn, for startup timing
+    implementation(libs.androidx.compose.activity)
 
     implementation(libs.androidx.viewmodel)
     implementation(libs.androidx.compose.lifecycle.viewmodel)

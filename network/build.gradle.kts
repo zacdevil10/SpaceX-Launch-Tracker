@@ -88,6 +88,11 @@ tasks.named("preBuild") {
 android {
     namespace = "uk.co.zac_h.spacex.network"
 
+    buildFeatures {
+        // BuildConfig.DEBUG, so HTTP logging is only added to debug builds.
+        buildConfig = true
+    }
+
     sourceSets {
         getByName("main") {
             kotlin.directories.add(launchLibraryGeneratedSources)

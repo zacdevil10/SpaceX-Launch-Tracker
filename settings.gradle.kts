@@ -18,11 +18,13 @@ dependencyResolutionManagement {
 rootProject.name = "SpaceX"
 include(":app")
 include(":wear")
+include(":baselineprofile")
 include(":feature:launch")
 include(":feature:news")
 include(":feature:assets")
 include(":feature:settings")
 include(":feature:tv")
+include(":feature:widget")
 include(":core:ui")
 include(":core:common")
 include(":core:database")

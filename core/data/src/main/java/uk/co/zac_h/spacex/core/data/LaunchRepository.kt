@@ -48,6 +48,12 @@ interface LaunchRepository {
     suspend fun refreshNextLaunch(force: Boolean = false)
 
     /**
+     * The refresh run while the app is closed. Returns false when skipped to save calls, and
+     * throws when the fetch fails.
+     */
+    suspend fun refreshUpcomingInBackground(): Boolean
+
+    /**
      * The automatic next launch refresh. Returns false when skipped to save calls, and throws
      * when the fetch fails.
      */
@@ -78,6 +84,9 @@ internal class StoreLaunchRepository @Inject constructor(private val launchStore
     override suspend fun refreshUpcoming(force: Boolean) = launchStore.refreshUpcoming(force)
 
     override suspend fun refreshNextLaunch(force: Boolean) = launchStore.refreshNextLaunch(force)
+
+    override suspend fun refreshUpcomingInBackground(): Boolean =
+        launchStore.refreshUpcomingInBackground()
 
     override suspend fun pollNextLaunch(): Boolean = launchStore.pollNextLaunch()
 

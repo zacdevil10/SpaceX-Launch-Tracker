@@ -99,6 +99,17 @@ class LaunchStore @Inject constructor(
         return true
     }
 
+    /**
+     * The refresh run while the app is closed, for the watch and the home screen widget: fetches
+     * upcoming launches when they are out of date, unless that would eat into the calls kept for
+     * opening screens. Returns false when skipped for the budget, and throws when the fetch fails.
+     */
+    suspend fun refreshUpcomingInBackground(): Boolean {
+        if (!callBudget.allowsAutomaticRefresh()) return false
+        refreshUpcoming()
+        return true
+    }
+
     /** How long to wait before the next [pollNextLaunch]: shorter close to the next launch. */
     suspend fun nextLaunchPollInterval(): Duration {
         val net = launchDao.getUpcoming().mapNotNull { it.net }.minOrNull()

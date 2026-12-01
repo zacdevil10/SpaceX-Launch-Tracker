@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
@@ -192,6 +193,26 @@ class LaunchStoreTest {
         repeat(CallBudget.LIMIT - CallBudget.RESERVED_FOR_SCREENS) { callBudget.record() }
 
         assertFalse(runBlocking { store.pollNextLaunch() })
+        assertEquals(emptyList<Pair<Int, String?>>(), service.upcomingCalls)
+    }
+
+    @Test
+    fun `the background refresh fetches upcoming launches once they are out of date`() {
+        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
+
+        assertTrue(runBlocking { store.refreshUpcomingInBackground() })
+        now += 5.minutes.inWholeMilliseconds
+        runBlocking { store.refreshUpcomingInBackground() }
+
+        assertEquals(1, service.upcomingCalls.size)
+    }
+
+    @Test
+    fun `the background refresh stops before using the calls kept for screens`() {
+        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
+        repeat(CallBudget.LIMIT - CallBudget.RESERVED_FOR_SCREENS) { callBudget.record() }
+
+        assertFalse(runBlocking { store.refreshUpcomingInBackground() })
         assertEquals(emptyList<Pair<Int, String?>>(), service.upcomingCalls)
     }
 

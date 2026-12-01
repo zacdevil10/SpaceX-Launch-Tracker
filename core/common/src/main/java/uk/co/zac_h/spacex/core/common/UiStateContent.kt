@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -134,7 +135,7 @@ internal fun NetworkError(
                 modifier = Modifier.align(Alignment.Center),
                 onClick = retry
             ) {
-                Text(text = "Retry")
+                Text(text = stringResource(R.string.retry_button_label))
             }
         }
     }
@@ -154,7 +155,7 @@ internal fun PagingError(
                 .padding(16.dp),
             onClick = retry
         ) {
-            Text(text = "Retry")
+            Text(text = stringResource(R.string.retry_button_label))
         }
     }
 }

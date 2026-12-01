@@ -73,6 +73,12 @@ class FakeLaunchRepository : LaunchRepository {
         refreshNextLaunchFailure?.let { throw it }
     }
 
+    /** The background refresh is recorded as an unforced [refreshUpcoming]. */
+    override suspend fun refreshUpcomingInBackground(): Boolean {
+        refreshUpcoming(false)
+        return true
+    }
+
     override suspend fun pollNextLaunch(): Boolean {
         pollCount++
         if (pollSkipped) return false

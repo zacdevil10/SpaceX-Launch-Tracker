@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -33,7 +34,7 @@ fun PreviousLaunchesScreen(
     onItemClick: (LaunchItem) -> Unit
 ) {
     PagingListContent(
-        modifier = modifier,
+        modifier = modifier.testTag(LaunchTestTags.PREVIOUS_LIST),
         result = previous,
         state = listState
     ) {
@@ -48,6 +49,7 @@ fun PreviousLaunchesScreen(
 
             launch?.let {
                 LaunchContainer(
+                    modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                     patch = launch.missionPatch,
                     missionName = launch.missionName,
                     date = launch.launchDate,

@@ -13,18 +13,20 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 
 | Module | Kind | What it holds |
 | --- | --- | --- |
-| `:app` | Android app | Phone, tablet and TV entry points, the Navigation 3 host, deep links, Wear publishing, the debug tools menu |
+| `:app` | Android app | Phone, tablet and TV entry points, the Navigation 3 host, deep links, Wear publishing, the background refresh, the debug tools menu |
 | `:wear` | Wear OS app | Launch list and detail, the next-launch tile, the countdown complication |
+| `:baselineprofile` | Device test | Baseline profile journeys and startup and scrolling benchmarks for `:app` |
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
 | `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
+| `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
 | `:core:common` | Android library | Shared screen helpers: filters, `UiState` and `UiStateContent`, date and string utilities |
 | `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
 | `:core:database` | Android library | Room database, entities and DAOs |
-| `:core:testing` | Android library | Unit test helpers: `MainDispatcherRule`, fake repositories, model fixtures. Test dependency only |
+| `:core:testing` | Android library | Unit test helpers: `MainDispatcherRule`, fakes, model fixtures. Test dependency only |
 | `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
 | `:core:model` | Kotlin JVM | App-owned models. No Android, no Compose |
 | `:core:wearsync` | Kotlin JVM | Paths and payload format the phone sends the watch |
@@ -97,7 +99,13 @@ Other form factors:
 - **TV**: `TvActivity` in `:app` (launched by `LEANBACK_LAUNCHER`) shows `TvLaunchScreen` from
   `:feature:tv`. It ships in the phone bundle, so the manifest requires neither touch nor leanback.
 - **Wear OS**: `:wear` is its own APK with the same application id, so Play shows one listing.
-  `WearLaunchPublisher` and `WearRefreshWorker` in `:app` keep the watch supplied.
+  `WearLaunchPublisher` and `UpcomingRefreshWorker` in `:app` keep the watch supplied.
+- **Home screen widget**: `NextLaunchWidget` in `:feature:widget` shows the next launch from Room
+  and never calls Launch Library. Its only request is for the launch's image, its background when
+  there is one, which Coil caches. `UpcomingRefreshWorker` refreshes the data every 2 hours while a
+  widget is placed or a watch is connected, and `NextLaunchWidgetUpdater` redraws the widget when
+  the stored launch changes or its countdown text is due to. What it shows is decided in plain
+  Kotlin (`NextLaunchWidgetState`), with tests.
 - **Android XR**: there is no XR module on `dev` yet. A headset runs the phone app as a large
   window, so it gets the expanded layout.
 
@@ -107,7 +115,8 @@ Alerts come from a separate Cloudflare Worker,
 [spacex-launch-alerts](https://github.com/zacdevil10/spacex-launch-alerts), which polls Launch
 Library and sends to FCM topics. The app subscribes to topics and holds no account or token on a
 server. `:core:notifications` parses the payload, drops stale and repeated alerts, applies quiet
-hours and posts the notification. The payload format is `PAYLOAD.md` in the Worker repository, and
+hours and posts the notification. Its text comes from the module's string resources through
+`AlertStrings`, so `alertText` stays plain Kotlin and its tests read `strings.xml` directly. The payload format is `PAYLOAD.md` in the Worker repository, and
 a change to it needs a matching change in both repositories.
 
 ## Flavours and Firebase config
@@ -122,6 +131,11 @@ The tracked `app/google-services.json` is a placeholder that lets every variant 
 config goes in `app/src/dev/google-services.json` and `app/src/prod/google-services.json`, which
 are ignored by git. A build without them compiles but Firebase fails at runtime.
 
+The Release workflow writes `app/src/prod/google-services.json` from the
+`GOOGLE_SERVICES_PROD_JSON_BASE64` secret and fails if it is missing or is the placeholder (see
+[docs/RELEASING.md](docs/RELEASING.md)). Only `:app` applies the google-services plugin, so `:wear`
+needs no config. A module that starts using Firebase needs the plugin and its own file or secret.
+
 Never commit real Firebase config, API keys, keystores or service account keys, and never print
 them. Release signing reads `SPACEX_UPLOAD_*` from the environment or `~/.gradle/gradle.properties`
 and falls back to the debug key when they are missing.
@@ -132,7 +146,7 @@ so keep the two `DebugTools` objects in step.
 
 ## Build, lint and test
 
-JDK 17. The configuration cache is on.
+JDK 21. The configuration cache is on.
 
 ```sh
 ./gradlew :app:assembleDevDebug            # phone and TV, dev flavour
@@ -146,6 +160,19 @@ JDK 17. The configuration cache is on.
 ./gradlew :core:data:testDebugUnitTest     # Android libraries
 ./gradlew :core:model:test                 # Kotlin JVM modules
 ```
+
+Release builds of `:app` and `:wear` are shrunk with R8 (`isMinifyEnabled` and `isShrinkResources`),
+which debug builds never run, so code can work in debug and break in release. To run R8 alone:
+
+```sh
+./gradlew :app:minifyProdReleaseWithR8 :wear:minifyReleaseWithR8
+```
+
+Most libraries ship their own keep rules. Add a rule only for something of ours that is found by
+name or reflection at runtime, and put it where the code lives: a library's `consumer-rules.pro`
+(as `:network` does for its DTOs), or `app/proguard-rules.pro` and `wear/proguard-rules.pro` for
+the apps. `:core:model` and `:core:wearsync` are plain JVM modules and can't carry rules, so
+rules for their classes go in the apps' files.
 
 Every module runs Android lint and detekt, both set up by the convention plugins. To get the exact
 tasks CI would run for a set of files:
@@ -178,15 +205,68 @@ tasks CI would run for a set of files:
   lint task with `-Dlint.baselines.continue=true`.
 
 Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
-network. There are no instrumented tests. Put logic worth testing in plain Kotlin (mappers, rules,
-formatting, back stack handling) rather than in composables, and add tests beside it.
+network. The only tests that need a device are the baseline profile journeys and benchmarks in
+`:baselineprofile`, which nothing runs automatically. Put logic worth testing in plain Kotlin
+(mappers, rules, formatting, back stack handling) rather than in composables, and add tests beside
+it.
 
 ViewModel tests use `kotlinx-coroutines-test` and Turbine with the helpers in `:core:testing`:
-`MainDispatcherRule` stands in for the main dispatcher, and `FakeLaunchRepository` and
-`FakeNewsRepository` stand in for the data layer. A repository a ViewModel test needs to fake is an
-interface in `:core:data` with its implementation bound in `RepositoryModule`. ViewModels that
-measure time take a `kotlin.time.TimeSource` rather than reading the system clock, so tests can move
-time: see `LaunchesViewModelTest`.
+`MainDispatcherRule` stands in for the main dispatcher, the `Fake...Repository` classes stand in for
+the data layer, and `FakeNotificationAccess` for what Android allows. Settings tests use the real
+`SettingsRepository` over a temporary DataStore file, from `testSettingsRepository`. A repository a
+ViewModel test needs to fake is an interface in `:core:data` with its implementation bound in
+`RepositoryModule`. ViewModels that measure time take a `kotlin.time.TimeSource` rather than reading
+the system clock, so tests can move time: see `LaunchesViewModelTest`.
+
+### Screenshot tests
+
+Every module with Compose UI except `:feature:widget` (Glance, which has no previews) applies
+`spacex.android.screenshot` and gets a screenshot test for every `@Preview`, private ones
+included. Roborazzi generates the tests into `build/` and Robolectric renders them on the JVM, at
+the device size and theme each preview names, so a module needs no test code. To cover a new screen, add a preview.
+
+```sh
+./gradlew :feature:launch:recordRoborazziDebug   # writes build/outputs/roborazzi/*.png
+./gradlew :feature:launch:compareRoborazziDebug  # *_compare.png for each difference, no failure
+./gradlew :feature:launch:verifyRoborazziDebug   # fails on a difference, as CI does
+```
+
+`:app` has flavours, so its tasks are `recordRoborazziDevDebug` and so on. Its
+`src/test/resources/robolectric.properties` swaps the real `App` for a plain `Application`, so the
+tests don't start Hilt or Firebase. The Wear tile and complication previews are not composables and
+have no screenshot tests.
+
+- Screenshots are never committed, so old ones never pile up in git history. Each push to `dev`
+  records every module and uploads them as the `screenshots-dev` artifact, kept 30 days. A pull
+  request downloads it as the reference (`.github/scripts/screenshot_baseline.sh`), or records the
+  base commit when it has expired.
+- A changed or new screenshot fails the pull request. Check the before, after and diff images in
+  the run's reports-tests artifact, and add the `ui-change` label when the change is intended: CI then
+  compares without failing.
+- To compare locally, record on `dev` first, then switch branch and run compare or verify. Mac and
+  Linux can render text slightly differently, so only compare images made on the same machine.
+- Previews must draw the same thing every run. A clock or animation that never stops keeps a test
+  from going idle, so skip it under `LocalInspectionMode`, as `Countdown` does. Roborazzi doesn't
+  set inspection mode itself, so the tests run through `InspectionModePreviewTester`
+  (`build-logic/screenshot/src`), and images show their placeholder rather than loading from the
+  network. A preview that draws nothing, such as a list with no items, fails its test.
+- `composable-preview-scanner` must stay at the version Roborazzi was built against (see the
+  comment in the version catalog), or every test fails with `NoSuchMethodError`.
+- For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
+  module's other unit tests too.
+
+## Baseline profile
+
+`:app` ships a baseline profile, committed under `app/src/main/generated/baselineProfiles/`. It is
+recorded by the journeys in `:baselineprofile` with `./gradlew :app:generateBaselineProfile`, which
+needs an emulator or device. [docs/BASELINE_PROFILE.md](docs/BASELINE_PROFILE.md) covers
+regenerating it and running the benchmarks.
+
+- The journeys find screens by test tag. `LaunchTestTags` in `:feature:launch` and the constants in
+  `baselineprofile/.../Journeys.kt` must stay the same.
+- The `nonMinifiedRelease` and `benchmarkRelease` build types of `:app` come from the baseline
+  profile plugin. They are release builds that call the Launch Library development server
+  (`launch_library_development_server`), and they are never published.
 
 ## CI and branching
 
@@ -194,17 +274,28 @@ time: see `LaunchesViewModelTest`.
   title becomes the commit, so write it as a plain sentence about what changes for the user or the
   developer ("Add quiet hours for launch alerts").
 - `master` is the release branch. A `dev` to `master` merge that bumps `appVersion` in
-  `gradle/libs.versions.toml` builds, uploads to Play internal testing and tags `vX.Y.Z`. See
+  `gradle/libs.versions.toml` builds, uploads to the Play testing tracks set at the top of
+  `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
-- CI (`.github/workflows/ci.yml`) runs detekt, assembles, lints and unit tests. On a pull request it only runs
-  the modules the change reaches, worked out by `.github/scripts/affected_tasks.py` from
-  `settings.gradle.kts` and each module's `build.gradle.kts`. A change outside every module (the
-  version catalog, `build-logic/`, `config/detekt/`, `.editorconfig`, root build files, the workflow)
-  runs everything, except the documentation and metadata paths in the script's `IGNORED` list.
+- Every push to `dev` builds the `devDebug` APK and sends it to testers through Firebase App
+  Distribution in the dev Firebase project (`.github/workflows/app-distribution.yml`). Its keys are
+  secrets in the `app-distribution` environment, listed in
+  [docs/RELEASING.md](docs/RELEASING.md#test-builds-on-firebase-app-distribution).
+- CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
+  unit tests, each as its own job running side by side after a `plan` job works out the tasks. Each
+  job uploads its reports as `reports-<job>`, and the `CI result` check sums them up. Only pushes to
+  `dev` save the Gradle cache, which pull requests read, so they don't download every dependency
+  from Maven Central again. On a pull request it only runs the modules the change reaches, worked out by
+  `.github/scripts/affected_tasks.py` from `settings.gradle.kts` and each module's
+  `build.gradle.kts`. A change outside every module (the version catalog, `build-logic/`,
+  `config/detekt/`, `.editorconfig`, root build files, the workflow) runs everything, except the
+  documentation and metadata paths in the script's `IGNORED` list.
 - A new module needs an `include` in `settings.gradle.kts` and one of the plugins the script knows
-  (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library` or
-  `spacex.kotlin.jvm`). A module is only unit tested in CI when it has a `src/test` directory.
+  (`spacex.android.application`, `spacex.android.wear.application`, `spacex.android.library`,
+  `spacex.android.test` or `spacex.kotlin.jvm`). CI only runs detekt on and compiles a
+  `spacex.android.test` module, since it has no device to run it on. A module is only unit tested
+  in CI when it has a `src/test` directory or applies `spacex.android.screenshot`.
 - Dependabot opens pull requests against `dev`: Gradle dependencies daily, and GitHub Actions
   weekly as one grouped pull request.
 - Workflows pin every action to a full commit SHA with the version in a trailing comment
@@ -212,9 +303,10 @@ time: see `LaunchesViewModelTest`.
 
 ## Conventions
 
-- New modules apply the convention plugins (`spacex.android.library`, `spacex.kotlin.jvm`,
-  `spacex.android.compose`, `spacex.hilt`) instead of configuring Android, Kotlin, Compose or Hilt
-  by hand. SDK levels and every dependency version belong in the version catalog.
+- New modules apply the convention plugins (`spacex.android.library`, `spacex.android.test`,
+  `spacex.kotlin.jvm`, `spacex.android.compose`, `spacex.android.screenshot`, `spacex.hilt`)
+  instead of configuring Android, Kotlin, Compose or Hilt by hand. SDK levels and every
+  dependency version belong in the version catalog.
 - Hilt uses KSP, and ViewModels are `@HiltViewModel`.
 - R classes are non-transitive (`android.nonTransitiveRClass=true`): a module's `R` holds only its
   own resources. Reach another module's resource through that module's `R`, with an import alias
@@ -225,9 +317,13 @@ time: see `LaunchesViewModelTest`.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
+- User-visible text goes in the `strings.xml` of the module that shows it, read with
+  `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample
+  text and the countdown and date formats built in plain Kotlin stay inline.
 - Every countdown to T-0 is formatted from `LaunchCountdown.between` in `:core:model`, so phone, TV
   and Wear agree on the numbers and on when it ends. Each form factor keeps its own display format
   but never splits the time itself. The Wear complication is the exception: the system counts it
-  down.
+  down. The widget is the same within a day of launch, where a system `Chronometer` ticks the
+  seconds, and uses `LaunchCountdown` for "T-2d 4h" before that.
 - Comments explain why, in full sentences, and public classes get a short KDoc. Match the style of
   the file being edited.

@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
 import uk.co.zac_h.spacex.core.common.UiState
@@ -31,7 +32,8 @@ import uk.co.zac_h.spacex.core.common.isScrollingUp
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.ui.FilterRow
 import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
-import uk.co.zac_h.spacex.core.ui.R
+import uk.co.zac_h.spacex.feature.assets.R
+import uk.co.zac_h.spacex.core.ui.R as CoreUiR
 
 /**
  * A list of agency vehicles with a button that opens a filter and sort sheet. The screen for each
@@ -96,8 +98,8 @@ fun FilterableVehiclesContent(
                 FloatingActionButton(
                     content = {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_sort_black_24dp),
-                            contentDescription = "Filter and sort"
+                            painter = painterResource(id = CoreUiR.drawable.ic_sort_black_24dp),
+                            contentDescription = stringResource(R.string.assets_filter_and_sort)
                         )
                     },
                     onClick = {
@@ -133,16 +135,18 @@ fun FilterableVehiclesContent(
 /** The ascending or descending choice that every vehicle filter sheet ends with. */
 @Composable
 fun OrderFilterRow(order: Order, setOrder: (Order) -> Unit) {
-    FilterRow(label = "Order:") {
+    FilterRow(label = stringResource(R.string.rocket_filter_order_label)) {
         FilterChip(
             selected = order == Order.ASCENDING,
             onClick = { setOrder(Order.ASCENDING) },
-            label = { Text(text = "Ascending") }
+            label = { Text(text = stringResource(R.string.rocket_filter_ascending_chip_label)) }
         )
         FilterChip(
             selected = order == Order.DESCENDING,
             onClick = { setOrder(Order.DESCENDING) },
-            label = { Text(text = "Descending") }
+            label = {
+                Text(text = stringResource(R.string.rocket_filter_descending_chip_label))
+            }
         )
     }
 }

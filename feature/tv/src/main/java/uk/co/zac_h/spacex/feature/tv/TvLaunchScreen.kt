@@ -25,9 +25,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -72,9 +75,13 @@ internal fun TvLaunchContent(
         ) {
             when (state) {
                 is TvLaunchUiState.Loaded -> LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
-                TvLaunchUiState.Loading -> Message("Loading the next launch…")
-                TvLaunchUiState.NoLaunches -> Message("No upcoming launches", onRefresh)
-                TvLaunchUiState.Error -> Message("Couldn't load the next launch", onRefresh)
+
+                TvLaunchUiState.Loading -> Message(stringResource(R.string.tv_loading))
+
+                TvLaunchUiState.NoLaunches ->
+                    Message(stringResource(R.string.tv_no_launches), onRefresh)
+
+                TvLaunchUiState.Error -> Message(stringResource(R.string.tv_error), onRefresh)
             }
         }
     }
@@ -118,7 +125,7 @@ private fun LaunchDetails(launch: Launch, isRefreshing: Boolean, now: Instant, o
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "NEXT LAUNCH",
+                text = stringResource(R.string.tv_next_launch_label),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -151,15 +158,16 @@ private fun LaunchDetails(launch: Launch, isRefreshing: Boolean, now: Instant, o
                 )
             }
             Text(
-                text = net?.let { launchTime(it, launch.netPrecision) } ?: "Date to be confirmed",
+                text = net?.let { launchTime(it, launch.netPrecision) }
+                    ?: stringResource(R.string.tv_date_tbc),
                 style = MaterialTheme.typography.headlineSmall
             )
 
             Spacer(Modifier.height(16.dp))
             val facts = listOfNotNull(
                 launch.status.name,
-                launch.weatherProbability?.let { "$it% weather go" },
-                "Webcast live".takeIf { launch.webcastLive }
+                launch.weatherProbability?.let { stringResource(R.string.tv_weather_go, it) },
+                stringResource(R.string.tv_webcast_live).takeIf { launch.webcastLive }
             )
             if (facts.isNotEmpty()) {
                 Text(
@@ -195,14 +203,22 @@ private fun Message(text: String, onRefresh: (() -> Unit)? = null) {
         Text(text = text, style = MaterialTheme.typography.headlineSmall)
         onRefresh?.let {
             Spacer(Modifier.height(24.dp))
-            RefreshButton(isRefreshing = false, onRefresh = it, label = "Try again")
+            RefreshButton(
+                isRefreshing = false,
+                onRefresh = it,
+                label = stringResource(R.string.tv_try_again)
+            )
         }
     }
 }
 
 /** The screen's one focusable control, focused on open so the D-pad's centre button works. */
 @Composable
-private fun RefreshButton(isRefreshing: Boolean, onRefresh: () -> Unit, label: String = "Refresh") {
+private fun RefreshButton(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    label: String = stringResource(R.string.tv_refresh)
+) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -211,7 +227,7 @@ private fun RefreshButton(isRefreshing: Boolean, onRefresh: () -> Unit, label: S
         }
         if (isRefreshing) {
             Text(
-                text = "Updating…",
+                text = stringResource(R.string.tv_updating),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp)
@@ -232,45 +248,56 @@ private fun rememberSecondTicker(): Instant {
     return now
 }
 
+/** Every state the TV screen can show, for previews and screenshot tests. */
+private class TvLaunchUiStateProvider : PreviewParameterProvider<TvLaunchUiState> {
+    override val values = sequenceOf(
+        TvLaunchUiState.Loaded(previewLaunch, isRefreshing = false),
+        TvLaunchUiState.Loaded(previewLaunch, isRefreshing = true),
+        TvLaunchUiState.Loading,
+        TvLaunchUiState.NoLaunches,
+        TvLaunchUiState.Error
+    )
+}
+
 @Preview(device = "id:tv_1080p")
 @Composable
-private fun TvLaunchPreview() {
-    val now = Instant.parse("2026-11-28T14:58:48Z")
+private fun TvLaunchPreview(
+    @PreviewParameter(TvLaunchUiStateProvider::class) state: TvLaunchUiState
+) {
     TvTheme {
         TvLaunchContent(
-            state = TvLaunchUiState.Loaded(
-                launch = Launch(
-                    id = "preview",
-                    name = "Starlink Group 10-12",
-                    net = Instant.parse("2026-11-29T04:39:00Z"),
-                    netPrecision = null,
-                    windowStart = null,
-                    windowEnd = null,
-                    weatherProbability = 90,
-                    weatherConcerns = null,
-                    status = LaunchStatus(1, "Go for Launch", "Go", null),
-                    rocket = "Falcon 9",
-                    missionPatchUrl = null,
-                    imageUrl = null,
-                    pad = Pad("Space Launch Complex 40", null, null),
-                    mission = Mission(
-                        name = "Starlink Group 10-12",
-                        description = "A batch of Starlink satellites for the low Earth orbit constellation.",
-                        type = "Communications",
-                        orbit = "LEO"
-                    ),
-                    failReason = null,
-                    webcasts = emptyList(),
-                    webcastLive = false,
-                    firstStages = emptyList(),
-                    crew = emptyList(),
-                    timeline = emptyList(),
-                    lastUpdated = null,
-                ),
-                isRefreshing = false
-            ),
+            state = state,
             onRefresh = {},
-            now = now
+            now = Instant.parse("2026-11-28T14:58:48Z")
         )
     }
 }
+
+private val previewLaunch = Launch(
+    id = "preview",
+    name = "Starlink Group 10-12",
+    net = Instant.parse("2026-11-29T04:39:00Z"),
+    netPrecision = null,
+    windowStart = null,
+    windowEnd = null,
+    weatherProbability = 90,
+    weatherConcerns = null,
+    status = LaunchStatus(1, "Go for Launch", "Go", null),
+    rocket = "Falcon 9",
+    missionPatchUrl = null,
+    imageUrl = null,
+    pad = Pad("Space Launch Complex 40", null, null),
+    mission = Mission(
+        name = "Starlink Group 10-12",
+        description = "A batch of Starlink satellites for the low Earth orbit constellation.",
+        type = "Communications",
+        orbit = "LEO"
+    ),
+    failReason = null,
+    webcasts = emptyList(),
+    webcastLive = false,
+    firstStages = emptyList(),
+    crew = emptyList(),
+    timeline = emptyList(),
+    lastUpdated = null
+)

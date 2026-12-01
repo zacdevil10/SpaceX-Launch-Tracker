@@ -11,22 +11,6 @@
     <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(context, if (quiet) CHANNEL_QUIET else channelFor(alert.type))</ID>
     <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(id)</ID>
     <ID>ArgumentListWrapping:AlertNotifier.kt:AlertNotifier$(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)</ID>
-    <ID>ArgumentListWrapping:AlertText.kt:(alert.net)</ID>
-    <ID>ArgumentListWrapping:AlertText.kt:(alert.oldNet ?: alert.net)</ID>
-    <ID>ArgumentListWrapping:AlertText.kt:AlertTimeFormat$(if (is24Hour) "HH:mm" else "h:mm a", locale)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$("2026-11-28T12:00:00Z")</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$("2026-11-28T20:00:00Z")</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(3_600)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(60)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(AlertType.NEW_DATE, later, net)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(AlertType.REMINDER)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(AlertType.SCRUB, net, net)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(AlertType.SCRUB, next, net)</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(alert(AlertType.NEW_DATE, later, net), london, true, Locale.UK, Instant.parse("2026-11-28T12:00:00Z"))</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(alert(AlertType.REMINDER), london, true, Locale.UK, net.minusSeconds(3_600))</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(alert(AlertType.REMINDER), newYork, false, Locale.US, net.minusSeconds(3_600))</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(alert(AlertType.SCRUB, net, net), newYork, true, Locale.US, Instant.parse("2026-11-28T20:00:00Z"))</ID>
-    <ID>ArgumentListWrapping:AlertTextTest.kt:AlertTextTest$(alert(AlertType.SCRUB, next, net), london, true, Locale.UK, net.minusSeconds(60))</ID>
     <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$("all-t1h", "all-changes")</ID>
     <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$(AlertPreferences(true, true), "")</ID>
     <ID>ArgumentListWrapping:AlertTopicsTest.kt:AlertTopicsTest$(setOf("all-t1h", "all-changes"), AlertTopics.wanted(AlertPreferences(true, true), ""))</ID>
@@ -44,15 +28,10 @@
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
     <ID>ArgumentListWrapping:LaunchAlertHandler.kt:LaunchAlertHandler$(alert, now)</ID>
-    <ID>ArgumentListWrapping:NotificationAccess.kt:NotificationAccess$(id)</ID>
     <ID>BinaryExpressionWrapping:AlertNotifier.kt:AlertNotifier$manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE</ID>
-    <ID>BinaryExpressionWrapping:AlertText.kt:alert.oldNet ?: alert.net</ID>
-    <ID>BinaryExpressionWrapping:NotificationAccess.kt:NotificationAccess$manager.getNotificationChannelCompat(id)?.importance != NotificationManagerCompat.IMPORTANCE_NONE</ID>
     <ID>ClassSignature:AlertNotifier.kt:AlertNotifier</ID>
-    <ID>ClassSignature:NotificationAccess.kt:NotificationAccess</ID>
     <ID>FunctionLiteral:LaunchAlertHandler.kt:LaunchAlertHandler$&lt;anonymous&gt;</ID>
     <ID>FunctionSignature:AlertsPrompt.kt:AlertsPrompt$fun decide: Decision</ID>
-    <ID>FunctionSignature:NotificationAccess.kt:NotificationAccess$fun needsPermission: Boolean</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$.</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH)</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)</ID>
@@ -60,13 +39,6 @@
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$setTimeoutAfter((alert.net.toEpochMilli() - now.toEpochMilli()).coerceAtLeast(1))</ID>
     <ID>MaxLineLength:AlertNotifier.kt:AlertNotifier$val</ID>
-    <ID>MaxLineLength:AlertText.kt:AlertTimeFormat$private val timeFormat = DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale)</ID>
-    <ID>MaxLineLength:AlertText.kt:body = "Now ${format.dateTime(alert.net)}, was ${format.dateTime(alert.oldNet ?: alert.net)}"</ID>
-    <ID>MaxLineLength:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.NEW_DATE, later, net), london, true, Locale.UK, Instant.parse("2026-11-28T12:00:00Z"))</ID>
-    <ID>MaxLineLength:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.REMINDER), london, true, Locale.UK, net.minusSeconds(3_600))</ID>
-    <ID>MaxLineLength:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.REMINDER), newYork, false, Locale.US, net.minusSeconds(3_600))</ID>
-    <ID>MaxLineLength:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.SCRUB, net, net), newYork, true, Locale.US, Instant.parse("2026-11-28T20:00:00Z"))</ID>
-    <ID>MaxLineLength:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.SCRUB, next, net), london, true, Locale.UK, net.minusSeconds(60))</ID>
     <ID>MaxLineLength:AlertTopicsTest.kt:AlertTopicsTest$assertEquals(setOf("all-t1h", "all-changes"), AlertTopics.wanted(AlertPreferences(true, true), ""))</ID>
     <ID>MaxLineLength:AlertsPrompt.kt:AlertsPrompt$fun</ID>
     <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.ASK, AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = false, currentVersion = 2))</ID>
@@ -76,27 +48,13 @@
     <ID>MaxLineLength:AlertsPromptTest.kt:AlertsPromptTest$assertEquals(Decision.SKIP_AND_RECORD, AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = true))</ID>
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$AlertRules.isStale(alert, now) -&gt; Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")</ID>
     <ID>MaxLineLength:LaunchAlertHandler.kt:LaunchAlertHandler$alert == null -&gt; Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")</ID>
-    <ID>MaxLineLength:NotificationAccess.kt:NotificationAccess$manager.getNotificationChannelCompat(id)?.importance != NotificationManagerCompat.IMPORTANCE_NONE</ID>
     <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_EVENT</ID>
     <ID>MultiLineIfElse:AlertNotifier.kt:AlertNotifier$NotificationCompat.CATEGORY_REMINDER</ID>
     <ID>ParameterListWrapping:AlertsPrompt.kt:AlertsPrompt$(answeredVersion: Int?, isUpdatedInstall: Boolean, currentVersion: Int = VERSION)</ID>
-    <ID>PropertyWrapping:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.NEW_DATE, later, net), london, true, Locale.UK, Instant.parse("2026-11-28T12:00:00Z"))</ID>
-    <ID>PropertyWrapping:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.REMINDER), london, true, Locale.UK, net.minusSeconds(3_600))</ID>
-    <ID>PropertyWrapping:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.REMINDER), newYork, false, Locale.US, net.minusSeconds(3_600))</ID>
-    <ID>PropertyWrapping:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.SCRUB, net, net), newYork, true, Locale.US, Instant.parse("2026-11-28T20:00:00Z"))</ID>
-    <ID>PropertyWrapping:AlertTextTest.kt:AlertTextTest$val text = alertText(alert(AlertType.SCRUB, next, net), london, true, Locale.UK, net.minusSeconds(60))</ID>
     <ID>ReturnCount:LaunchAlert.kt:LaunchAlert.Companion$fun parse: LaunchAlert?</ID>
     <ID>TooGenericExceptionCaught:TopicSubscriptionManager.kt:TopicSubscriptionManager$e: Exception</ID>
-    <ID>TrailingCommaOnCallSite:AlertNotifier.kt:AlertNotifier$( NotificationChannelCompat.Builder(CHANNEL_REMINDERS, NotificationManagerCompat.IMPORTANCE_HIGH) .setName("Launch reminders") .setDescription("An hour before each launch") .build(), NotificationChannelCompat.Builder(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH) .setName("Launch changes") .setDescription("When a launch is scrubbed or moves to a new date") .build(), // Low importance: shows in the shade with no sound, vibration or heads-up. NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW) .setName("Quiet hours") .setDescription("Alerts that arrive during your quiet hours, shown silently") .build(), )</ID>
-    <ID>TrailingCommaOnCallSite:AlertNotifier.kt:AlertNotifier$( alert = alert, zone = ZoneId.systemDefault(), is24Hour = DateFormat.is24HourFormat(context), locale = Locale.getDefault(), now = now, )</ID>
     <ID>TrailingCommaOnCallSite:AlertRulesTest.kt:AlertRulesTest$( type = type, launchId = "b0d27def-0a88-44c3-a947-1fd5b8503e2c", name = "Falcon 9 Block 5 | USSF-380", net = net, oldNet = if (type.isChange) net.minusSeconds(86_400) else null, sentAt = net.minusSeconds(3_600), )</ID>
-    <ID>TrailingCommaOnCallSite:AlertText.kt:( title = "${alert.mission} has a new date", body = "Now ${format.dateTime(alert.net)}, was ${format.dateTime(alert.oldNet ?: alert.net)}", )</ID>
-    <ID>TrailingCommaOnCallSite:AlertText.kt:( title = "${alert.mission} launches in an hour", body = "${alert.rocket ?: alert.mission} lifts off at ${format.time(alert.net)}", )</ID>
-    <ID>TrailingCommaOnCallSite:AlertText.kt:( title = "${alert.mission} scrubbed", body = "Next attempt ${format.dateTime(alert.net)}", )</ID>
     <ID>TrailingCommaOnCallSite:LaunchAlert.kt:LaunchAlert.Companion$( type = type, launchId = launchId, name = name, net = net, oldNet = if (type.isChange) oldNet else null, sentAt = sentAt, )</ID>
-    <ID>TrailingCommaOnCallSite:NotificationAccess.kt:NotificationAccess$( appAllowed = canPost(), remindersChannelOn = isChannelOn(AlertNotifier.CHANNEL_REMINDERS), changesChannelOn = isChannelOn(AlertNotifier.CHANNEL_CHANGES), )</ID>
-    <ID>TrailingCommaOnDeclarationSite:AlertText.kt:( alert: LaunchAlert, zone: ZoneId, is24Hour: Boolean, locale: Locale, now: Instant, )</ID>
-    <ID>TrailingCommaOnDeclarationSite:AlertText.kt:AlertTimeFormat$( private val zone: ZoneId, is24Hour: Boolean, locale: Locale, now: Instant, )</ID>
     <ID>TrailingCommaOnDeclarationSite:AlertsPrompt.kt:AlertsPrompt$Decision</ID>
     <ID>TrailingCommaOnDeclarationSite:LaunchAlert.kt:LaunchAlert$( val type: AlertType, val launchId: String, /** As Launch Library gives it, for example `Falcon 9 Block 5 | USSF-380`. */ val name: String, val net: Instant, /** The launch time before a scrub or new date; null for a reminder. */ val oldNet: Instant?, val sentAt: Instant, )</ID>
     <ID>TrailingCommaOnDeclarationSite:LaunchAlertHandler.kt:LaunchAlertHandler$( private val store: AlertStore, private val notifier: AlertNotifier, private val launchRepository: LaunchRepository, private val settingsRepository: SettingsRepository, )</ID>
