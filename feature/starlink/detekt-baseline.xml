@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:CountryLookup.kt:Polygon$longitude &lt; minLon || longitude &gt; maxLon || latitude &lt; minLat || latitude &gt; maxLat</ID>
+    <ID>LoopWithTooManyJumpStatements:GlobeCamera.kt:GlobeCamera$for</ID>
+    <ID>MagicNumber:GlobeCamera.kt:GlobeCamera$3</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.012f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.016f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.035f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.3f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.62f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.75f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.85f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.8f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$0.95f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$2.6f</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$3</ID>
+    <ID>MagicNumber:GlobeRenderer.kt:GlobeRenderer$3f</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Inclined43$42.0</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Inclined43$44.0</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Inclined53$52.5</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Inclined53$53.5</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Inclined70$69.0</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Inclined70$71.0</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Polar$96.5</ID>
+    <ID>MagicNumber:SatelliteList.kt:Shell.Polar$98.5</ID>
+    <ID>TooManyFunctions:GlobeRenderer.kt:GlobeRenderer : Renderer</ID>
+    <ID>TooManyFunctions:StarlinkScreen.kt:uk.co.zac_h.spacex.feature.starlink.StarlinkScreen.kt</ID>
+    <ID>TooManyFunctions:StarlinkViewModel.kt:StarlinkViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

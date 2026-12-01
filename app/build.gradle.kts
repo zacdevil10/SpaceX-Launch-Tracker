@@ -86,6 +86,8 @@ dependencies {
     implementation(project(":feature:news"))
     implementation(project(":feature:assets"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:starlink"))
+    implementation(project(":feature:starlink:xr"))
     implementation(project(":feature:tv"))
     implementation(project(":feature:widget"))
 

@@ -20,6 +20,8 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
 | `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:starlink` | Android library | Starlink screen: OpenGL globe, satellite list, country lookup, 2D ground-track map |
+| `:feature:starlink:xr` | Android library | The Starlink globe as 3D content on Android XR (Compose for XR and SceneCore) |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
@@ -29,6 +31,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:core:testing` | Android library | Unit test helpers: `MainDispatcherRule`, fakes, model fixtures. Test dependency only |
 | `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
 | `:core:model` | Kotlin JVM | App-owned models. No Android, no Compose |
+| `:core:orbit` | Kotlin JVM | Orbit maths: SGP4, frames, ground tracks. No Android |
 | `:core:wearsync` | Kotlin JVM | Paths and payload format the phone sends the watch |
 | `:network` | Android library | Retrofit services, generated Launch Library DTOs, the stores that keep Room up to date |
 
@@ -38,7 +41,11 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
   repositories in `:core:data` as `:core:model` types.
 - Only `:core:data` and `:app` see `:network`. Generated DTOs (`...Dto`) stop at the mappers in
   `:core:data`.
-- `:core:model` and `:core:wearsync` stay pure Kotlin so every form factor can use them and their
+- Two exceptions, both for Starlink. `:feature:starlink` reads `StarlinkStore` from `:network`
+  directly, because it predates the repositories; move it behind `:core:data` rather than copy the
+  pattern. `:feature:starlink:xr` depends on `:feature:starlink`, so that everything needing
+  `androidx.xr` stays out of the form-factor-neutral module.
+- `:core:model`, `:core:orbit` and `:core:wearsync` stay pure Kotlin so every form factor can use them and their
   tests run on the JVM.
 - `:feature:tv` uses the TV Material theme (`TvTheme`), never `SpaceXTheme` from `:core:ui`.
 - `:wear` depends only on `:core:wearsync` (and `:core:model` through it). The watch makes no
@@ -64,6 +71,9 @@ exists to stay inside that.
   schema so every property except `id` is nullable, because the API returns nulls the schema
   forbids. The Retrofit service is hand-written.
 - Settings live in a Preferences DataStore behind `SettingsRepository`.
+- Starlink orbits come from CelesTrak (`celestrak.org`), which allows one download per group per IP
+  every two hours and blocks IPs that keep asking. `StarlinkStore` fetches at most once a day and
+  honours the 403 back-off. Never retry it, loop on it or fetch it from a script or test.
 
 ## Navigation and layout
 
@@ -101,8 +111,12 @@ Other form factors:
   widget is placed or a watch is connected, and `NextLaunchWidgetUpdater` redraws the widget when
   the stored launch changes or its countdown text is due to. What it shows is decided in plain
   Kotlin (`NextLaunchWidgetState`), with tests.
-- **Android XR**: there is no XR module on `dev` yet. A headset runs the phone app as a large
-  window, so it gets the expanded layout.
+- **Android XR**: a headset runs the phone app as a large window, so it gets the expanded layout.
+  The one spatial screen is Starlink: `AdaptiveStarlinkScreen` in `:feature:starlink:xr` is the
+  normal screen everywhere, adds a "View in 3D" button in Home Space, and in Full Space shows a
+  `Subspace` with a list panel beside a globe built from SceneCore custom meshes. That `Subspace`
+  hides the app's main panel while it is showing. `androidx.xr` dependencies belong in XR-only
+  modules, never in a shared feature module.
 
 ## Launch alerts
 

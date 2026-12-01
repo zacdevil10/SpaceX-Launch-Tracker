@@ -336,6 +336,12 @@ enum class TopLevelNavigation(
         label = AppR.string.nav_more,
         placement = Placement.MORE
     ),
+    Starlink(
+        key = StarlinkKey,
+        icon = R.drawable.ic_satellite_orbit,
+        label = AppR.string.nav_starlink,
+        placement = Placement.SECONDARY
+    ),
     Company(
         key = CompanyKey,
         icon = R.drawable.ic_baseline_domain_24,
