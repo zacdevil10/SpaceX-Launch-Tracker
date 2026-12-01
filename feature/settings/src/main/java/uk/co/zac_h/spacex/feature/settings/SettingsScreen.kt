@@ -9,7 +9,6 @@ import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -427,7 +426,9 @@ private fun SupportSection(tipJar: TipJarState, tipEvent: TipEvent?, onTip: (Tip
             style = MaterialTheme.typography.bodyMedium
         )
         when (tipJar) {
-            TipJarState.Loading -> SupportStatus(text = stringResource(R.string.settings_tips_loading))
+            TipJarState.Loading -> SupportStatus(
+                text = stringResource(R.string.settings_tips_loading)
+            )
 
             is TipJarState.Ready -> tipJar.tips.forEach { tip ->
                 OutlinedButton(
