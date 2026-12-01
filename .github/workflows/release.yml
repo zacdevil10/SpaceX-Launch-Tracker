@@ -8,6 +8,11 @@ name: Release
 #
 # The signing key, Play service account and prod google-services.json come from secrets in the
 # play-store environment, which only master can deploy to. docs/RELEASING.md lists the secrets and how to set them.
+#
+# Alongside the release, the screenshots job renders the Play Store screenshots for phone, both
+# tablet sizes, TV and Wear OS and keeps them as the play-store-screenshots-X.Y.Z artifact. They are
+# never uploaded to Play: download them from the run and upload them in Play Console by hand. Run
+# the workflow by hand (Run workflow in the Actions tab) to make a fresh set from any branch.
 
 on:
   push:
@@ -54,6 +59,46 @@ jobs:
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
+
+  screenshots:
+    name: Play Store screenshots
+    needs: version
+    # Every release, and every run started by hand, even when there's nothing to release.
+    if: needs.version.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Needs no secrets, so it doesn't use the play-store environment and can run on any branch.
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      # Robolectric draws each screen on the JVM at the sizes Play takes, with sample launches.
+      # See docs/RELEASING.md.
+      - name: Render the screenshots
+        run: >-
+          ./gradlew :app:testProdDebugUnitTest :feature:tv:testDebugUnitTest
+          :wear:testDebugUnitTest -PplayStoreScreenshots
+
+      - name: Keep the screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-store-screenshots-${{ needs.version.outputs.version }}
+          path: build/play-store-screenshots/
+          if-no-files-found: error
+          retention-days: 90
 
   release:
     name: Build and publish v${{ needs.version.outputs.version }}
