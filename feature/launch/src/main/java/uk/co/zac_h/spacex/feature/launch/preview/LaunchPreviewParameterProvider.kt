@@ -512,3 +512,18 @@ class LaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
             )
         )
 }
+
+/**
+ * The sample launches that have crew. Most launches have none, and a crew list preview of one of
+ * those draws nothing, which a screenshot test can't capture.
+ */
+class CrewLaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
+    override val values: Sequence<LaunchItem>
+        get() = LaunchPreviewParameterProvider().values.filter { !it.crew.isNullOrEmpty() }
+}
+
+/** The sample launches that have a timeline, for the same reason as the crew provider above. */
+class TimelineLaunchPreviewParameterProvider : PreviewParameterProvider<LaunchItem> {
+    override val values: Sequence<LaunchItem>
+        get() = LaunchPreviewParameterProvider().values.filter { it.timeline.isNotEmpty() }
+}

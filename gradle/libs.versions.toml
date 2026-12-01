@@ -5,6 +5,7 @@ androidx-navigationevent = "1.2.0"
 androidx-hilt-lifecycle-viewmodel-compose = "1.4.0"
 androidx-hilt-work = "1.4.0"
 androidx-work = "2.12.0"
+androidx-glance = "1.1.1"
 tv-material = "1.1.0"
 compose = "2026.11.01"
 coil = "3.6.3"
@@ -36,11 +37,22 @@ kotlinx-coroutines-play-services = "1.11.0"
 kotlinx-coroutines-test = "1.11.0"
 turbine = "1.2.1"
 wear-tooling-preview = "1.0.0"
+# Macrobenchmark and the baseline profile Gradle plugin share one version.
+benchmark = "1.5.0"
+profileinstaller = "1.4.1"
+uiautomator = "2.4.1"
+androidx-test-ext-junit = "1.3.0"
 detekt = "2.0.0-alpha.6"
+# Screenshot tests generated from @Preview functions, rendered on the JVM by Robolectric.
+roborazzi = "1.79.0"
+# Must match the version Roborazzi was built against: 0.10 changed ComposablePreview, and
+# Roborazzi 1.79.0 then fails every test with NoSuchMethodError.
+composable-preview-scanner = "0.9.1"
+robolectric = "4.18.1"
 
 # The app version. Each app's versionCode is built from its minSdk and this:
 # minSdk, major (3 digits), minor (2), patch (2). 2.0.0 is 260020000 on phone and TV, 300020000 on Wear.
-appVersion = "2.0.0"
+appVersion = "2.0.2"
 
 minSdk = "26"
 # Wear OS 3 and later. Higher than minSdk, so watch version codes never collide with phone ones.
@@ -87,6 +99,8 @@ coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "androidx-hilt-work" }
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidx-hilt-work" }
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "androidx-glance" }
+androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "androidx-glance" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 
@@ -131,6 +145,7 @@ kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-cor
 android-gradleApi = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
 kotlin-gradlePluginApi = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-api", version.ref = "kotlin" }
 detekt-gradlePlugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+roborazzi-gradlePlugin = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 
 # Static analysis
 # detekt's wrapper around the ktlint formatting rules, added to every module as a detekt plugin.
@@ -141,10 +156,25 @@ junit = { module = "junit:junit", version.ref = "junit" }
 play-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "play-billing" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines-test" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+roborazzi-compose-preview-scanner-support = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
+composable-preview-scanner = { module = "io.github.sergio-sastre.ComposablePreviewScanner:android", version.ref = "composable-preview-scanner" }
+
+# Baseline profile and benchmarks
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
+androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext-junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 # Not applied: AGP 9 compiles Kotlin itself. Declared at the root to pin KGP to our Kotlin version.
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
@@ -156,12 +186,15 @@ google-services = { id = "com.google.gms.google-services", version.ref = "google
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }
 openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
 # Convention plugins, defined in build-logic
 spacex-android-application = { id = "spacex.android.application" }
 spacex-android-wear-application = { id = "spacex.android.wear.application" }
 spacex-android-library = { id = "spacex.android.library" }
+spacex-android-test = { id = "spacex.android.test" }
 spacex-android-compose = { id = "spacex.android.compose" }
+spacex-android-screenshot = { id = "spacex.android.screenshot" }
 spacex-hilt = { id = "spacex.hilt" }
 spacex-kotlin-jvm = { id = "spacex.kotlin.jvm" }
 

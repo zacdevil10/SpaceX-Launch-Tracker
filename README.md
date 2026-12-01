@@ -84,7 +84,7 @@ or from the [latest release](https://github.com/zacdevil10/SpaceX-Launch-Tracker
 
 ## Building
 
-The app needs JDK 17.
+The app needs JDK 21.
 
 ```sh
 ./gradlew :app:assembleDevDebug   # phone, tablet and TV

@@ -39,8 +39,13 @@ sealed interface TipJarState {
     data object NotFromPlay : TipJarState
 }
 
-/** A tip, with its price already formatted in the user's currency by Play. */
-data class Tip(val id: String, val name: String, val price: String)
+/**
+ * A tip, with its price already formatted in the user's currency by Play. The screen names it from
+ * its [size], so the text lives with the screen's other strings.
+ */
+data class Tip(val id: String, val size: TipSize, val price: String)
+
+enum class TipSize { SMALL, MEDIUM, LARGE }
 
 enum class TipEvent {
     THANK_YOU,
@@ -51,9 +56,9 @@ enum class TipEvent {
     FAILED
 }
 
-/** Product ids of the tips, as set up in Play Console, with the name shown for each. */
+/** Product ids of the tips, as set up in Play Console, with the size of each. */
 internal val TIP_PRODUCTS = linkedMapOf(
-    "tip_small" to "Small tip",
-    "tip_medium" to "Medium tip",
-    "tip_large" to "Large tip"
+    "tip_small" to TipSize.SMALL,
+    "tip_medium" to TipSize.MEDIUM,
+    "tip_large" to TipSize.LARGE
 )

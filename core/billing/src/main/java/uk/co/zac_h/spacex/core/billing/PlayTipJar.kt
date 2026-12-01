@@ -56,7 +56,7 @@ internal class PlayTipJar(private val gateway: BillingGateway, scope: CoroutineS
             _state.value = products
                 ?.sortedBy { it.priceMicros }
                 ?.mapNotNull { product ->
-                    TIP_PRODUCTS[product.id]?.let { name -> Tip(product.id, name, product.price) }
+                    TIP_PRODUCTS[product.id]?.let { size -> Tip(product.id, size, product.price) }
                 }
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { TipJarState.Ready(it) }

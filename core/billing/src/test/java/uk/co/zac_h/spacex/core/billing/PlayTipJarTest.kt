@@ -27,7 +27,7 @@ class PlayTipJarTest {
     private fun emit(update: PurchaseUpdate) = runBlocking { gateway.updates.emit(update) }
 
     @Test
-    fun `refresh lists the tips cheapest first with their names`() {
+    fun `refresh lists the tips cheapest first with their sizes`() {
         gateway.products = listOf(
             TipProduct("tip_large", "£9.99", 9_990_000),
             TipProduct("tip_small", "£1.99", 1_990_000),
@@ -40,9 +40,9 @@ class PlayTipJarTest {
         assertEquals(
             TipJarState.Ready(
                 listOf(
-                    Tip("tip_small", "Small tip", "£1.99"),
-                    Tip("tip_medium", "Medium tip", "£4.99"),
-                    Tip("tip_large", "Large tip", "£9.99")
+                    Tip("tip_small", TipSize.SMALL, "£1.99"),
+                    Tip("tip_medium", TipSize.MEDIUM, "£4.99"),
+                    Tip("tip_large", TipSize.LARGE, "£9.99")
                 )
             ),
             tipJar.state.value

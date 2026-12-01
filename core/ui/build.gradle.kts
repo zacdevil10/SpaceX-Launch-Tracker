@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.spacex.android.library)
     alias(libs.plugins.spacex.android.compose)
+    alias(libs.plugins.spacex.android.screenshot)
 }
 
 android {

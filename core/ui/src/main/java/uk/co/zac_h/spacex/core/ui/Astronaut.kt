@@ -31,9 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import uk.co.zac_h.spacex.core.ui.component.DynamicAsyncImage
 
@@ -159,7 +160,7 @@ fun Astronaut(
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .padding(top = 8.dp),
-                            label = "Status",
+                            label = stringResource(R.string.astronaut_status_label),
                             value = it
                         )
                     }
@@ -168,7 +169,7 @@ fun Astronaut(
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .padding(top = 8.dp),
-                            label = "First flight",
+                            label = stringResource(R.string.astronaut_first_flight_label),
                             value = it
                         )
                     }

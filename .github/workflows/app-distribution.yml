@@ -1,0 +1,138 @@
+name: App Distribution
+
+# Every push to dev (a merged pull request) builds the phone app's devDebug APK, which also holds
+# the TV screen, and sends it to testers through Firebase App Distribution in the dev Firebase
+# project. The dev flavour subscribes to the staging alert topics, so testers never get real
+# alerts from these builds. Only the newest push is distributed: a newer one cancels a run still
+# in progress.
+#
+# The keys come from secrets in the app-distribution environment, which only dev can deploy to.
+# docs/RELEASING.md lists them and how to set them.
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: app-distribution
+  cancel-in-progress: true
+
+jobs:
+  distribute:
+    name: Build and distribute devDebug
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: app-distribution
+    permissions:
+      contents: read
+
+    env:
+      # The Firebase CLI runs through npx, pinned so a new release can't change the upload.
+      FIREBASE_TOOLS_VERSION: 15.36.0
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Enough history to list the commits in a push for the release notes.
+          fetch-depth: 50
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # CI's pushes to dev save the Gradle cache, so this only reads it.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      # Debug builds are signed with ~/.android/debug.keystore, and a runner makes a new one every
+      # run. Android refuses an update signed with a different key, so without a fixed keystore
+      # testers would have to uninstall before every build.
+      - name: Restore the debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::DEBUG_KEYSTORE_BASE64 is not set in the app-distribution environment. See docs/RELEASING.md."
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          if ! echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore" 2>/dev/null; then
+            echo "::error::DEBUG_KEYSTORE_BASE64 is not valid base64. Set it again with the command in docs/RELEASING.md."
+            exit 1
+          fi
+
+      # The dev flavour reads app/src/dev/google-services.json, which is git-ignored. It points at
+      # the dev Firebase project, and its app id is the one App Distribution uploads to.
+      - name: Restore the dev Firebase config
+        id: firebase
+        env:
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_DEV_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_BASE64" ]; then
+            echo "::error::GOOGLE_SERVICES_DEV_JSON_BASE64 is not set in the app-distribution environment. See docs/RELEASING.md."
+            exit 1
+          fi
+          file=app/src/dev/google-services.json
+          mkdir -p "$(dirname "$file")"
+          if ! echo "$GOOGLE_SERVICES_BASE64" | base64 --decode > "$file" 2>/dev/null || ! jq -e . "$file" >/dev/null 2>&1; then
+            echo "::error::GOOGLE_SERVICES_DEV_JSON_BASE64 does not decode to JSON. Set it again with the command in docs/RELEASING.md."
+            exit 1
+          fi
+          project_id=$(jq -r '.project_info.project_id // ""' "$file")
+          app_id=$(jq -r '[.client[]? | .client_info | select(.android_client_info.package_name == "uk.co.zac_h.spacex") | .mobilesdk_app_id] | first // ""' "$file")
+          if [ -z "$project_id" ] || [ -z "$app_id" ]; then
+            echo "::error::GOOGLE_SERVICES_DEV_JSON_BASE64 is the placeholder, or has no app for uk.co.zac_h.spacex. Use the google-services.json downloaded from the dev Firebase project."
+            exit 1
+          fi
+          echo "Using Firebase project $project_id"
+          echo "app-id=$app_id" >> "$GITHUB_OUTPUT"
+
+      - name: Build the devDebug APK
+        run: ./gradlew :app:assembleDevDebug
+
+      - name: Write release notes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A push lists its own commits. A manual run, a new branch or a force push falls back to
+          # the latest commit.
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$GITHUB_SHA"
+          else
+            range="-1 $GITHUB_SHA"
+          fi
+          {
+            echo "dev @ ${GITHUB_SHA::7}, build $GITHUB_RUN_NUMBER"
+            echo
+            git log --no-merges --format='- %s' $range | head -20
+          } > release-notes.txt
+          cat release-notes.txt
+
+      - name: Upload to App Distribution
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_APP_DISTRIBUTION_SERVICE_ACCOUNT_JSON }}
+          APP_ID: ${{ steps.firebase.outputs.app-id }}
+          # Tester group aliases from Firebase console → App Distribution → Testers & Groups,
+          # comma-separated. Set the FIREBASE_TESTER_GROUPS variable to change them.
+          TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS || 'testers' }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::FIREBASE_APP_DISTRIBUTION_SERVICE_ACCOUNT_JSON is not set in the app-distribution environment. See docs/RELEASING.md."
+            exit 1
+          fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          apk=$(ls app/build/outputs/apk/dev/debug/*.apk | head -1)
+          npx --yes "firebase-tools@$FIREBASE_TOOLS_VERSION" appdistribution:distribute "$apk" \
+            --app "$APP_ID" \
+            --groups "$TESTER_GROUPS" \
+            --release-notes-file release-notes.txt
+
+      - name: Remove the service account key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-service-account.json"

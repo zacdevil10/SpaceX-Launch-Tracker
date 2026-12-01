@@ -7,13 +7,13 @@ plugins {
 group = "uk.co.zac_h.spacex.buildlogic"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+        jvmTarget.set(JvmTarget.JVM_21)
     }
 }
 
@@ -21,6 +21,7 @@ dependencies {
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePluginApi)
     compileOnly(libs.detekt.gradlePlugin)
+    compileOnly(libs.roborazzi.gradlePlugin)
 }
 
 gradlePlugin {
@@ -37,6 +38,10 @@ gradlePlugin {
             id = libs.plugins.spacex.android.library.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidLibraryConventionPlugin"
         }
+        register("androidTest") {
+            id = libs.plugins.spacex.android.test.get().pluginId
+            implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidTestConventionPlugin"
+        }
         register("kotlinJvm") {
             id = libs.plugins.spacex.kotlin.jvm.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.KotlinJvmConventionPlugin"
@@ -44,6 +49,10 @@ gradlePlugin {
         register("androidCompose") {
             id = libs.plugins.spacex.android.compose.get().pluginId
             implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidComposeConventionPlugin"
+        }
+        register("androidScreenshot") {
+            id = libs.plugins.spacex.android.screenshot.get().pluginId
+            implementationClass = "uk.co.zac_h.spacex.buildlogic.AndroidScreenshotConventionPlugin"
         }
         register("hilt") {
             id = libs.plugins.spacex.hilt.get().pluginId
