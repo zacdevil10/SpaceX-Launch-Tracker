@@ -41,7 +41,7 @@ benchmark = "1.5.0"
 profileinstaller = "1.4.1"
 uiautomator = "2.4.1"
 androidx-test-ext-junit = "1.3.0"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 # Screenshot tests generated from @Preview functions, rendered on the JVM by Robolectric.
 roborazzi = "1.79.0"
 # Must match the version Roborazzi was built against: 0.10 changed ComposablePreview, and
