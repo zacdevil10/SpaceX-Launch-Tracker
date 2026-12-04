@@ -19,13 +19,14 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
-| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours, tips) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
 | `:core:common` | Android library | Shared screen helpers: filters, `NetworkContent`, date and string utilities |
 | `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
 | `:core:database` | Android library | Room database, entities and DAOs |
+| `:core:billing` | Android library | The tip jar: Play Billing behind the `TipJar` interface |
 | `:core:testing` | Android library | Unit test helpers: `MainDispatcherRule`, fakes, model fixtures. Test dependency only |
 | `:core:notifications` | Android library | Launch alerts: FCM service, topics, rules, notification posting |
 | `:core:model` | Kotlin JVM | App-owned models. No Android, no Compose |
@@ -113,6 +114,17 @@ server. `:core:notifications` parses the payload, drops stale and repeated alert
 hours and posts the notification. Its text comes from the module's string resources through
 `AlertStrings`, so `alertText` stays plain Kotlin and its tests read `strings.xml` directly. The payload format is `PAYLOAD.md` in the Worker repository, and
 a change to it needs a matching change in both repositories.
+
+## Tips
+
+Settings has a "Support the App" section backed by `:core:billing`. `TipJar` is the only type the
+rest of the app sees. `PlayTipJar` sells three consumable one-time products (`tip_small`,
+`tip_medium`, `tip_large`, which must exist in Play Console) and consumes each purchase so it can
+be bought again. Tips unlock nothing, so there is no entitlement to store or check. An install that
+did not come from Google Play gets `NotFromPlayTipJar`, and the section links to Buy Me a Coffee
+instead. `BillingGateway` wraps `BillingClient` so `PlayTipJarTest` can run on the JVM with a fake.
+A `Tip` carries a `TipSize` rather than a name, and Settings names it from its own strings.
+`FakeTipJar` in `:core:testing` stands in for the tip jar in ViewModel tests.
 
 ## Flavours and Firebase config
 

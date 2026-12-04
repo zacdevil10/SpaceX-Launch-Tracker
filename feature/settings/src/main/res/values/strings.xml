@@ -42,6 +42,21 @@
     <string name="settings_dialog_ok">OK</string>
     <string name="settings_dialog_cancel">Cancel</string>
 
+    <!-- Support the App -->
+    <string name="settings_support_title">Support the App</string>
+    <string name="settings_support_description">The app is free with no ads. If you find it useful, a tip helps cover its running costs.</string>
+    <string name="settings_tips_loading">Loading tips…</string>
+    <string name="settings_tips_unavailable">Tips aren\'t available right now. Please try again later.</string>
+    <string name="settings_tip_small">Small tip</string>
+    <string name="settings_tip_medium">Medium tip</string>
+    <string name="settings_tip_large">Large tip</string>
+    <!-- A tip button: the tip's name, then its price as Play formats it, such as "Small tip · £1.99" -->
+    <string name="settings_tip_button">%1$s · %2$s</string>
+    <string name="settings_buy_me_a_coffee">Buy me a coffee</string>
+    <string name="settings_tip_thank_you">Thank you for supporting the app!</string>
+    <string name="settings_tip_pending">Your tip is pending. It will go through once the payment completes.</string>
+    <string name="settings_tip_failed">Something went wrong, so the tip didn\'t go through.</string>
+
     <!-- First-launch alerts prompt -->
     <string name="alerts_prompt_title">Get launch alerts?</string>
     <string name="alerts_prompt_message">A reminder an hour before each launch, and a heads-up when one is scrubbed or moved. You can change this at any time in Settings.</string>

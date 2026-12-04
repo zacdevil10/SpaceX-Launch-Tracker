@@ -1,6 +1,9 @@
 package uk.co.zac_h.spacex.feature.settings
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -42,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -51,6 +56,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uk.co.zac_h.spacex.core.billing.Tip
+import uk.co.zac_h.spacex.core.billing.TipEvent
+import uk.co.zac_h.spacex.core.billing.TipJarState
+import uk.co.zac_h.spacex.core.billing.TipSize
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.model.QuietHours
@@ -74,6 +83,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
+    val tipJar by viewModel.tipJarState.collectAsStateWithLifecycle()
+    val tipEvent by viewModel.tipEvent.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // The user may have changed notifications in system settings while away.
@@ -102,6 +113,9 @@ fun SettingsScreen(
         modifier = modifier,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
         onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
+        tipJar = tipJar,
+        tipEvent = tipEvent,
+        onTip = { tip -> context.findActivity()?.let { viewModel.tip(it, tip) } },
         showAllowNotifications = permissionRefused && !settings.notificationAccess.appAllowed,
         onChangeAlert = { alert, on ->
             if (on && viewModel.needsNotificationPermission &&
@@ -149,7 +163,10 @@ fun SettingsScreen(
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
     /** Opens the debug tools. Null, and the row hidden, in release builds. */
     onOpenDebugTools: (() -> Unit)? = null,
-    supportDynamicColor: Boolean = supportsDynamicTheming()
+    supportDynamicColor: Boolean = supportsDynamicTheming(),
+    tipJar: TipJarState = TipJarState.Loading,
+    tipEvent: TipEvent? = null,
+    onTip: (Tip) -> Unit = {}
 ) {
     // Which end of quiet hours the time picker is open for, if any.
     var editingEdge by rememberSaveable { mutableStateOf<QuietHoursEdge?>(null) }
@@ -253,6 +270,8 @@ fun SettingsScreen(
                     onClick = { onChangeDarkThemeConfig(DarkThemeConfig.DARK) }
                 )
             }
+            SettingsSectionTitle(text = stringResource(R.string.settings_support_title))
+            SupportSection(tipJar = tipJar, tipEvent = tipEvent, onTip = onTip)
             onOpenDebugTools?.let {
                 SettingsSectionTitle(text = stringResource(R.string.settings_developer_title))
                 DebugToolsRow(onClick = it)
@@ -397,6 +416,97 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
     }
 }
 
+/** Tips through Google Play, or the Buy Me a Coffee link for installs from elsewhere. */
+@Composable
+private fun SupportSection(tipJar: TipJarState, tipEvent: TipEvent?, onTip: (Tip) -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        Text(
+            text = stringResource(R.string.settings_support_description),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        when (tipJar) {
+            TipJarState.Loading -> SupportStatus(
+                text = stringResource(R.string.settings_tips_loading)
+            )
+
+            is TipJarState.Ready -> tipJar.tips.forEach { tip ->
+                OutlinedButton(
+                    onClick = { onTip(tip) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.settings_tip_button,
+                            stringResource(tip.size.label),
+                            tip.price
+                        )
+                    )
+                }
+            }
+
+            TipJarState.Unavailable -> SupportStatus(
+                text = stringResource(R.string.settings_tips_unavailable)
+            )
+
+            TipJarState.NotFromPlay -> OutlinedButton(
+                onClick = { uriHandler.openUri(BUY_ME_A_COFFEE_URL) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            ) {
+                Text(stringResource(R.string.settings_buy_me_a_coffee))
+            }
+        }
+        if (tipEvent != null) {
+            Text(
+                text = stringResource(
+                    when (tipEvent) {
+                        TipEvent.THANK_YOU -> R.string.settings_tip_thank_you
+                        TipEvent.PENDING -> R.string.settings_tip_pending
+                        TipEvent.FAILED -> R.string.settings_tip_failed
+                    }
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (tipEvent == TipEvent.FAILED) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SupportStatus(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp)
+    )
+}
+
+@get:StringRes
+private val TipSize.label: Int
+    get() = when (this) {
+        TipSize.SMALL -> R.string.settings_tip_small
+        TipSize.MEDIUM -> R.string.settings_tip_medium
+        TipSize.LARGE -> R.string.settings_tip_large
+    }
+
+private const val BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/spacexlaunch"
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 /** Opens the debug tools screen. Debug builds only. */
 @Composable
 private fun DebugToolsRow(onClick: () -> Unit) {
@@ -474,7 +584,14 @@ private fun SettingsScreenPreview() {
             navigateUp = {},
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
-            supportDynamicColor = true
+            supportDynamicColor = true,
+            tipJar = TipJarState.Ready(
+                listOf(
+                    Tip("tip_small", TipSize.SMALL, "£1.99"),
+                    Tip("tip_medium", TipSize.MEDIUM, "£4.99"),
+                    Tip("tip_large", TipSize.LARGE, "£9.99")
+                )
+            )
         )
     }
 }

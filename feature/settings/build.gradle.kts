@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
+    implementation(project(":core:billing"))
     // What Android allows the alert switches to show
     implementation(project(":core:notifications"))
     implementation(libs.androidx.compose.activity)

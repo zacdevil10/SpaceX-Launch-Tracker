@@ -8,17 +8,23 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import uk.co.zac_h.spacex.core.billing.Tip
+import uk.co.zac_h.spacex.core.billing.TipEvent
+import uk.co.zac_h.spacex.core.billing.TipJarState
+import uk.co.zac_h.spacex.core.billing.TipSize
 import uk.co.zac_h.spacex.core.data.SettingsRepository
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.model.QuietHours
 import uk.co.zac_h.spacex.core.notifications.NotificationAccessState
 import uk.co.zac_h.spacex.core.testing.FakeNotificationAccess
+import uk.co.zac_h.spacex.core.testing.FakeTipJar
 import uk.co.zac_h.spacex.core.testing.MainDispatcherRule
 import uk.co.zac_h.spacex.core.testing.testSettingsRepository
 
@@ -39,7 +45,9 @@ class SettingsViewModelTest {
         repository = testSettingsRepository(temporaryFolder.root, mainDispatcherRule.dispatcher)
     }
 
-    private fun viewModel() = SettingsViewModel(repository, access)
+    private val tipJar = FakeTipJar()
+
+    private fun viewModel() = SettingsViewModel(repository, tipJar, access)
 
     /** Stands in for the screen: the state only follows the settings while it is collected. */
     private fun TestScope.observe(viewModel: SettingsViewModel) {
@@ -156,5 +164,29 @@ class SettingsViewModelTest {
 
         access.needsPermission = false
         assertFalse(viewModel.needsNotificationPermission)
+    }
+
+    @Test
+    fun `opening Settings loads the tips and shows what the tip jar reports`() {
+        val viewModel = viewModel()
+        assertEquals(1, tipJar.refreshes)
+        assertEquals(TipJarState.Loading, viewModel.tipJarState.value)
+
+        val ready = TipJarState.Ready(listOf(Tip("tip_small", TipSize.SMALL, "£1.99")))
+        tipJar.state.value = ready
+
+        assertEquals(ready, viewModel.tipJarState.value)
+    }
+
+    @Test
+    fun `the result of a tip is shown until the next one`() = runTest {
+        val viewModel = viewModel()
+        assertNull(viewModel.tipEvent.value)
+
+        tipJar.emit(TipEvent.PENDING)
+        assertEquals(TipEvent.PENDING, viewModel.tipEvent.value)
+
+        tipJar.emit(TipEvent.THANK_YOU)
+        assertEquals(TipEvent.THANK_YOU, viewModel.tipEvent.value)
     }
 }
