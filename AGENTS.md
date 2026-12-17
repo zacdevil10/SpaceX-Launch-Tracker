@@ -1,6 +1,9 @@
-# SpaceX Launch Tracker: guide for AI agents
+# Max-Q: guide for AI agents
 
-An unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). One codebase ships a phone
+Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
+called SpaceX Launch Tracker. The repository, application id, modules and class names
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
+icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
 and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
 Kotlin and Jetpack Compose, with Hilt for injection.
 
@@ -278,6 +281,10 @@ regenerating it and running the benchmarks.
   `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
+- Every push to `dev` builds the `devDebug` APK and sends it to testers through Firebase App
+  Distribution in the dev Firebase project (`.github/workflows/app-distribution.yml`). Its keys are
+  secrets in the `app-distribution` environment, listed in
+  [docs/RELEASING.md](docs/RELEASING.md#test-builds-on-firebase-app-distribution).
 - CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
   unit tests, each as its own job running side by side after a `plan` job works out the tasks. Each
   job uploads its reports as `reports-<job>`, and the `CI result` check sums them up. Only pushes to
