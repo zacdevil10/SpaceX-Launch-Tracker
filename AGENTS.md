@@ -1,6 +1,9 @@
-# SpaceX Launch Tracker: guide for AI agents
+# Max-Q: guide for AI agents
 
-An unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). One codebase ships a phone
+Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
+called SpaceX Launch Tracker. The repository, application id, modules and class names
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
+icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
 and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
 Kotlin and Jetpack Compose, with Hilt for injection.
 
