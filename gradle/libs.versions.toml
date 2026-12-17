@@ -24,7 +24,7 @@ room = "2.8.5"
 lifecycle = "2.11.1"
 retrofit = "3.0.0"
 datastore-preferences = "1.3.0"
-openapi-generator = "7.27.0"
+openapi-generator = "7.28.0"
 junit = "4.13.2"
 wear-compose = "1.7.2"
 play-services-wearable = "20.0.1"
@@ -51,7 +51,7 @@ robolectric = "4.18.1"
 
 # The app version. Each app's versionCode is built from its minSdk and this:
 # minSdk, major (3 digits), minor (2), patch (2). 2.0.0 is 260020000 on phone and TV, 300020000 on Wear.
-appVersion = "2.0.2"
+appVersion = "2.1.0"
 
 minSdk = "26"
 # Wear OS 3 and later. Higher than minSdk, so watch version codes never collide with phone ones.
