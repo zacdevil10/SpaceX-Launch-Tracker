@@ -2,8 +2,11 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ClassSignature:DocumentEntity.kt:DocumentEntity</ID>
-    <ID>ClassSignature:ListItemEntity.kt:ListItemEntity</ID>
+    <ID>ClassSignature:DocumentEntity.kt:DocumentEntity$ </ID>
+    <ID>ClassSignature:DocumentEntity.kt:DocumentEntity$@</ID>
+    <ID>ClassSignature:DocumentEntity.kt:DocumentEntity$val</ID>
+    <ID>ClassSignature:ListItemEntity.kt:ListItemEntity$ </ID>
+    <ID>ClassSignature:ListItemEntity.kt:ListItemEntity$val</ID>
     <ID>MaxLineLength:LaunchDao.kt:LaunchDao$/** Replaces every stored previous launch with [launches], e.g. after too long away to catch up. */</ID>
   </CurrentIssues>
 </SmellBaseline>

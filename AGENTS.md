@@ -259,8 +259,9 @@ have no screenshot tests.
   set inspection mode itself, so the tests run through `InspectionModePreviewTester`
   (`build-logic/screenshot/src`), and images show their placeholder rather than loading from the
   network. A preview that draws nothing, such as a list with no items, fails its test.
-- `composable-preview-scanner` must stay at the version Roborazzi was built against (see the
-  comment in the version catalog), or every test fails with `NoSuchMethodError`.
+- `composable-preview-scanner` must stay on the minor version Roborazzi was built against: 0.11 for
+  Roborazzi 1.82, which refuses to configure with anything below 0.10. Dependabot ignores newer
+  minor versions, so move its rule in `.github/dependabot.yml` along with Roborazzi.
 - For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
   module's other unit tests too.
 - Play Store screenshots are separate: each form factor's `PlayStoreScreenshots` class (`:app`,
