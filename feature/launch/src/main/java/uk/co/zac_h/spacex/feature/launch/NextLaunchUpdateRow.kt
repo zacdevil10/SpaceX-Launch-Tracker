@@ -108,7 +108,8 @@ private fun updatedText(fetchedAt: Long?, now: Long): String {
 private fun NextLaunchUpdateRowPreview() {
     SpaceXTheme {
         NextLaunchUpdateRow(
-            update = NextLaunchUpdate(fetchedAt = System.currentTimeMillis() - 180_000),
+            // Old enough for the row to show: it stays hidden for the first ten minutes.
+            update = NextLaunchUpdate(fetchedAt = System.currentTimeMillis() - 900_000),
             onRefresh = {}
         )
     }
