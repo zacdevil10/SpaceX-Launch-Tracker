@@ -21,7 +21,8 @@ class LaunchStoreTest {
 
     /** Real upcoming launches captured from Launch Library (src/test/resources). */
     private val fixture: List<LaunchDetailedDto> by lazy {
-        val text = checkNotNull(javaClass.classLoader?.getResource("launchlibrary/upcoming.json")).readText()
+        val resource = javaClass.classLoader?.getResource("launchlibrary/upcoming.json")
+        val text = checkNotNull(resource).readText()
         networkJson.decodeFromString<LaunchLibraryPaginatedResponse<LaunchDetailedDto>>(text).results
     }
 
@@ -128,7 +129,8 @@ class LaunchStoreTest {
 
     @Test
     fun `stores net and last updated as queryable columns`() {
-        val launch = launch("a", "2026-12-01T10:00:00Z").copy(lastUpdated = "2026-11-20T08:30:00.123456Z")
+        val launch = launch("a", "2026-12-01T10:00:00Z")
+            .copy(lastUpdated = "2026-11-20T08:30:00.123456Z")
 
         val entity = launch.toEntity(upcoming = true)
 
@@ -294,7 +296,8 @@ class LaunchStoreTest {
 
         assertEquals(listOf(Triple(100, null, "2026-11-20T10:00:00Z")), service.previousCalls)
         assertEquals(listOf("p0", "p1", "p2", "p3", "p4"), launchDao.previousIds())
-        val p3 = networkJson.decodeFromString(LaunchDetailedDto.serializer(), launchDao.rows.value.getValue("p3").json)
+        val p3Json = launchDao.rows.value.getValue("p3").json
+        val p3 = networkJson.decodeFromString(LaunchDetailedDto.serializer(), p3Json)
         assertEquals("Corrected", p3.name)
     }
 

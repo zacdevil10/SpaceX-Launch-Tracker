@@ -191,7 +191,8 @@ class LaunchStore @Inject constructor(
      */
     suspend fun loadOlderPreviousLaunches(pageSize: Int): Boolean {
         val oldest = launchDao.oldestPreviousNet()
-        val response = httpService.getPreviousLaunches(limit = pageSize, netLt = oldest?.toIso8601())
+        val response =
+            httpService.getPreviousLaunches(limit = pageSize, netLt = oldest?.toIso8601())
         launchDao.upsertAll(response.results.map { it.toPreviousEntity() })
         return response.next == null || response.results.isEmpty()
     }
