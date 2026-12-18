@@ -50,7 +50,7 @@ fun Countdown(
     Row(
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
     ) {
         for (i in label.indices) {
             AnimatedContent(
@@ -59,7 +59,7 @@ fun Countdown(
                     (slideInVertically { it } + fadeIn())
                         .togetherWith(slideOutVertically { -it } + fadeOut())
                         .using(SizeTransform(clip = false))
-                },
+                }
             ) {
                 Text(
                     text = it.toString(),
