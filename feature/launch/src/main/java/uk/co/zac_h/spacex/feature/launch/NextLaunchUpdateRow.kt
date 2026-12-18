@@ -49,7 +49,8 @@ fun NextLaunchUpdateRow(
     val throttled = update.error as? TooManyRequestsException
 
     AnimatedVisibility(
-        visible = update.fetchedAt != null && (now - update.fetchedAt) > 10.minutes.inWholeMilliseconds
+        visible = update.fetchedAt != null &&
+            (now - update.fetchedAt) > 10.minutes.inWholeMilliseconds
     ) {
         Row(
             modifier = modifier
@@ -77,7 +78,9 @@ fun NextLaunchUpdateRow(
                     IconButton(onClick = onRefresh) {
                         Icon(
                             imageVector = Icons.Filled.Refresh,
-                            contentDescription = stringResource(R.string.launches_refresh_description)
+                            contentDescription = stringResource(
+                                R.string.launches_refresh_description
+                            )
                         )
                     }
                 }
