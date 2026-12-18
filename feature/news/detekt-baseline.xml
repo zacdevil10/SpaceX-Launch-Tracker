@@ -2,10 +2,12 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ClassSignature:ArticlesViewModel.kt:ArticlesViewModel : ViewModel</ID>
-    <ID>FinalNewline:ArticleItem.kt:uk.co.zac_h.feature.news.articles.ArticleItem.kt</ID>
-    <ID>FinalNewline:ArticlesViewModel.kt:uk.co.zac_h.feature.news.articles.ArticlesViewModel.kt</ID>
-    <ID>FunctionSignature:ArticlesScreen.kt:@Composable fun ArticlesScreen</ID>
+    <ID>ClassSignature:ArticlesViewModel.kt:ArticlesViewModel$ </ID>
+    <ID>ClassSignature:ArticlesViewModel.kt:ArticlesViewModel$private</ID>
+    <ID>FinalNewline:ArticleItem.kt:ArticleItem$}</ID>
+    <ID>FinalNewline:ArticlesViewModel.kt:ArticlesViewModel$}</ID>
+    <ID>FunctionSignature:ArticlesScreen.kt: </ID>
+    <ID>FunctionSignature:ArticlesScreen.kt:viewModel</ID>
     <ID>NewLineAtEndOfFile:ArticleItem.kt:uk.co.zac_h.feature.news.articles.ArticleItem.kt</ID>
     <ID>NewLineAtEndOfFile:ArticlesViewModel.kt:uk.co.zac_h.feature.news.articles.ArticlesViewModel.kt</ID>
   </CurrentIssues>
