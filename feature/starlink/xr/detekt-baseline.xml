@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$0.38f</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$0.9f</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$0x4DD0E1FF</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$0xFF</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$12</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$16</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$24</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$3</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$4</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:GlobeGeometry$8</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:MeshData$16</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:MeshData$24</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:MeshData$3</ID>
+    <ID>MagicNumber:GlobeGeometry.kt:MeshData$8</ID>
+    <ID>TooGenericExceptionCaught:SpatialGlobe.kt:e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>
