@@ -7,15 +7,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.data.CompanyRepository
-import uk.co.zac_h.spacex.core.model.Company
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.data.withRefresh
+import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.model.Company
 import javax.inject.Inject
 
 @HiltViewModel
-class CompanyViewModel @Inject constructor(
-    private val repository: CompanyRepository
-) : ViewModel() {
+class CompanyViewModel @Inject constructor(private val repository: CompanyRepository) :
+    ViewModel() {
 
     private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
 
