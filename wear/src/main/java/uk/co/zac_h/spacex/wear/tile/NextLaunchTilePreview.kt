@@ -6,8 +6,7 @@ import androidx.wear.tiles.tooling.preview.TilePreviewData
 import androidx.wear.tiles.tooling.preview.TilePreviewHelper
 import androidx.wear.tooling.preview.devices.WearDevices
 import uk.co.zac_h.spacex.core.wearsync.WearLaunch
-import java.time.LocalDate
-import java.time.LocalTime
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
@@ -17,7 +16,7 @@ import java.time.ZoneId
 internal fun sampleLaunch(zone: ZoneId = ZoneId.systemDefault()) = WearLaunch(
     id = "preview",
     name = "Starlink Group 10-12",
-    netEpochMillis = LocalDate.of(2026, 11, 29).atTime(LocalTime.of(4, 39))
+    netEpochMillis = LocalDateTime.parse("2026-11-29T04:39")
         .atZone(zone).toInstant().toEpochMilli(),
     rocket = "Falcon 9"
 )
