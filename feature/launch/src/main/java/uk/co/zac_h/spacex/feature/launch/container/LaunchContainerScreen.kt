@@ -65,12 +65,16 @@ fun LaunchContainerScreen(
                     setExpandedPosition = { expanded = it }
                 )
             }
-        } else null,
+        } else {
+            null
+        },
         if (launch.timeline.isNotEmpty()) {
             PagerItem(stringResource(R.string.launch_tab_timeline)) {
                 LaunchTimelineScreen(timeline = launch.timeline)
             }
-        } else null,
+        } else {
+            null
+        },
         PagerItem(stringResource(R.string.launch_tab_news)) {
             LaunchNewsScreen(articles = articles)
         }
@@ -84,16 +88,18 @@ fun LaunchContainerScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             Column {
-                if (isFullscreen) SpaceXAppBar(
-                    label = launch.missionName,
-                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                    navigationIconAction = { navigateUp() },
-                    scrollBehavior = scrollBehavior
-                )
+                if (isFullscreen) {
+                    SpaceXAppBar(
+                        label = launch.missionName,
+                        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                        navigationIconAction = { navigateUp() },
+                        scrollBehavior = scrollBehavior
+                    )
+                }
                 SpaceXTabLayout(
                     pagerState = pagerState,
                     tabs = screens.toTabs(),
-                    scrollBehavior = scrollBehavior,
+                    scrollBehavior = scrollBehavior
                 )
             }
         },

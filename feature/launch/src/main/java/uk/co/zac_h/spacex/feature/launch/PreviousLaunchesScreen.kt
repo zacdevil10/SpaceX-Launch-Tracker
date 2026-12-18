@@ -54,7 +54,8 @@ fun PreviousLaunchesScreen(
                     missionName = launch.missionName,
                     date = launch.launchDate,
                     vehicle = launch.rocket,
-                    reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
+                    reused = launch.rocket == "Falcon 9" &&
+                        launch.firstStage?.firstOrNull()?.reused ?: false,
                     landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
                         if (launch.rocket != "Falcon 9" && it == "N/A") null else it
                     },
@@ -80,9 +81,7 @@ fun PreviousLaunchesScreenPreview(
             previous = MutableStateFlow(PagingData.from(launchList)).collectAsLazyPagingItems(),
             listState = rememberLazyListState(),
             selectedLaunchId = null
-        ) {
-
-        }
+        ) {}
     }
 }
 
@@ -106,9 +105,7 @@ fun PreviousLaunchesPendingScreenPreview(
             ).collectAsLazyPagingItems(),
             listState = rememberLazyListState(),
             selectedLaunchId = null
-        ) {
-
-        }
+        ) {}
     }
 }
 
@@ -124,7 +121,7 @@ fun PreviousLaunchesErrorScreenPreview(
             previous = MutableStateFlow<PagingData<LaunchItem>>(
                 PagingData.empty(
                     sourceLoadStates = LoadStates(
-                        refresh = LoadState.Error(Exception()),
+                        refresh = LoadState.Error(Exception("Preview")),
                         prepend = LoadState.Loading,
                         append = LoadState.Loading
                     )
@@ -132,8 +129,6 @@ fun PreviousLaunchesErrorScreenPreview(
             ).collectAsLazyPagingItems(),
             listState = rememberLazyListState(),
             selectedLaunchId = null
-        ) {
-
-        }
+        ) {}
     }
 }

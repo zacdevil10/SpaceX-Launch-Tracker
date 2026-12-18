@@ -25,10 +25,7 @@ import uk.co.zac_h.spacex.feature.launch.R
 import uk.co.zac_h.spacex.feature.launch.VideoItem
 
 @Composable
-fun LaunchDetailsVideo(
-    modifier: Modifier = Modifier,
-    videoItem: VideoItem
-) {
+fun LaunchDetailsVideo(modifier: Modifier = Modifier, videoItem: VideoItem) {
     val uriHandler = LocalUriHandler.current
 
     OutlinedCard(
@@ -61,7 +58,8 @@ fun LaunchDetailsVideo(
                     .padding(top = 8.dp, end = 16.dp, bottom = 8.dp),
                 onClick = {
                     uriHandler.openUri(videoItem.url)
-                }) {
+                }
+            ) {
                 Text(
                     text = videoItem.source?.let {
                         stringResource(
@@ -81,8 +79,11 @@ fun LaunchDetailsVideoPreview() {
     SpaceXTheme {
         LaunchDetailsVideo(
             videoItem = VideoItem(
-                title = "Watch live: SpaceX Falcon Heavy launches secretive X-37B military spaceplane",
-                description = "Watch live coverage as SpaceX launches a Falcon Heavy rocket carrying the U.S. military's secretive X-37B spaceplane. Liftoff from historic launch pad 39A at...",
+                title = "Watch live: SpaceX Falcon Heavy launches secretive X-37B military " +
+                    "spaceplane",
+                description = "Watch live coverage as SpaceX launches a Falcon Heavy rocket " +
+                    "carrying the U.S. military's secretive X-37B spaceplane. Liftoff from " +
+                    "historic launch pad 39A at...",
                 imageUrl = null,
                 url = "https://www.youtube.com/watch?v=wnfddhDuWDE",
                 source = "Youtube"

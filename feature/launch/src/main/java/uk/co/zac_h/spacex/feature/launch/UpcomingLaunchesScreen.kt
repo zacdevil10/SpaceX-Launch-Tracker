@@ -50,7 +50,8 @@ fun UpcomingLaunchesScreen(
                     missionName = launch.missionName,
                     date = launch.launchDate,
                     vehicle = launch.rocket,
-                    reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
+                    reused = launch.rocket == "Falcon 9" &&
+                        launch.firstStage?.firstOrNull()?.reused ?: false,
                     landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
                         if (launch.rocket != "Falcon 9" && it == "N/A") null else it
                     },
@@ -117,7 +118,7 @@ fun UpcomingLaunchesFailureScreenPreview() {
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
-            upcoming = ApiResult.Failure(Exception()),
+            upcoming = ApiResult.Failure(Exception("Preview")),
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,

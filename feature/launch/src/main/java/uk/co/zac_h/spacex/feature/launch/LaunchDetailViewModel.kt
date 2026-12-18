@@ -30,7 +30,8 @@ class LaunchDetailViewModel @AssistedInject constructor(
 
     val uiState: StateFlow<LaunchDetailUiState> = launchRepository.launch(launchId)
         .map { launch ->
-            launch?.let { LaunchDetailUiState.Loaded(LaunchItem(it)) } ?: LaunchDetailUiState.NotFound
+            launch?.let { LaunchDetailUiState.Loaded(LaunchItem(it)) }
+                ?: LaunchDetailUiState.NotFound
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LaunchDetailUiState.Loading)
 

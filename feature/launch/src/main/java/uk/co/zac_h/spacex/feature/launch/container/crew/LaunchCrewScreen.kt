@@ -30,16 +30,16 @@ fun LaunchCrewScreen(
         itemsIndexed(
             crew,
             key = { _, crew -> crew.id }
-        ) { index, it ->
+        ) { index, member ->
             Astronaut(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                image = it.image,
-                role = it.role,
-                title = it.name,
-                agency = it.agency,
-                status = it.status.status,
-                firstFlight = it.firstFlight,
-                description = it.bio,
+                image = member.image,
+                role = member.role,
+                title = member.name,
+                agency = member.agency,
+                status = member.status.status,
+                firstFlight = member.firstFlight,
+                description = member.bio,
                 expanded = expandedPosition == index
             ) {
                 setExpandedPosition(

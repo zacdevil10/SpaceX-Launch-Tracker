@@ -53,7 +53,8 @@ fun LaunchesScreen(
     viewModel: LaunchesViewModel = hiltViewModel()
 ) {
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
-    val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
+    val nextLaunchUpdate by viewModel.nextLaunchUpdate
+        .collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
 
     val upcomingLazyListState = rememberTrackedLazyListState(viewModel.upcomingPosition) {
@@ -165,6 +166,7 @@ fun LaunchListScreen(
                     nextLaunchUpdate = nextLaunchUpdate,
                     onRefreshNextLaunch = onRefreshNextLaunch
                 )
+
                 1 -> PreviousLaunchesScreen(
                     previous = previous,
                     listState = previousLazyListState,

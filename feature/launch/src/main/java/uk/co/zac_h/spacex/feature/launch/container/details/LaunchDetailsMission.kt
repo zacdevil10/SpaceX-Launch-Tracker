@@ -55,9 +55,7 @@ fun LaunchDetailsMission(
 
 @ComponentPreviews
 @Composable
-fun LaunchDetailsMissionPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun LaunchDetailsMissionPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         LaunchDetailsMission(
             description = text.split("\n\n").first(),
