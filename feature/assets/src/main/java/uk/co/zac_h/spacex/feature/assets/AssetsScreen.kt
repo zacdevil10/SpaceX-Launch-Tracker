@@ -62,7 +62,9 @@ fun AssetsScreen(
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             viewModel.selectedPage = page
-            if (currentSelectedType != null && currentSelectedType?.page != page) currentOnCloseDetail()
+            if (currentSelectedType != null && currentSelectedType?.page != page) {
+                currentOnCloseDetail()
+            }
         }
     }
 
