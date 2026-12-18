@@ -16,7 +16,9 @@ import uk.co.zac_h.spacex.wearsync.WearLaunchPublisher
 import javax.inject.Inject
 
 @HiltAndroidApp
-class App : Application(), Configuration.Provider {
+class App :
+    Application(),
+    Configuration.Provider {
 
     @Inject
     lateinit var wearLaunchPublisher: WearLaunchPublisher

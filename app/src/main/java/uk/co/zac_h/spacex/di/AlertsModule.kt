@@ -15,5 +15,6 @@ object AlertsModule {
     /** Dev builds subscribe to the staging Worker's topics, so they never get real alerts. */
     @Provides
     @AlertTopicPrefix
-    fun alertTopicPrefix(): String = if (BuildConfig.STAGING_ALERTS) AlertTopics.STAGING_PREFIX else ""
+    fun alertTopicPrefix(): String =
+        if (BuildConfig.STAGING_ALERTS) AlertTopics.STAGING_PREFIX else ""
 }
