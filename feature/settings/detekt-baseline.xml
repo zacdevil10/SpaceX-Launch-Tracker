@@ -17,11 +17,8 @@
     <ID>FinalNewline:CompanyViewModel.kt:CompanyViewModel$}</ID>
     <ID>FinalNewline:CompanyViewModel.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyViewModel.kt</ID>
     <ID>FunctionSignature:CompanyScreen.kt: </ID>
-    <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyContent</ID>
-    <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyDetails</ID>
     <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyScreen</ID>
     <ID>FunctionSignature:CompanyScreen.kt:modifier</ID>
-    <ID>FunctionSignature:CompanyScreen.kt:result</ID>
     <ID>FunctionSignature:CompanyScreen.kt:retry</ID>
     <ID>FunctionSignature:CompanyScreen.kt:viewModel</ID>
     <ID>FunctionSignature:SettingsScreen.kt:@Composable fun SettingsChoiceRow</ID>

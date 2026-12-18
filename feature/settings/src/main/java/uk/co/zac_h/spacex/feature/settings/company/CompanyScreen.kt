@@ -48,11 +48,7 @@ fun CompanyScreen(
 }
 
 @Composable
-fun CompanyContent(
-    modifier: Modifier = Modifier,
-    state: UiState<Company>,
-    retry: () -> Unit
-) {
+fun CompanyContent(modifier: Modifier = Modifier, state: UiState<Company>, retry: () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -73,11 +69,7 @@ fun CompanyContent(
 }
 
 @Composable
-fun CompanyDetails(
-    modifier: Modifier = Modifier,
-    state: UiState<Company>,
-    retry: () -> Unit
-) {
+fun CompanyDetails(modifier: Modifier = Modifier, state: UiState<Company>, retry: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     UiStateContent(
         modifier = modifier,
