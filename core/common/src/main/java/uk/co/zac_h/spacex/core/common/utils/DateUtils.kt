@@ -25,14 +25,14 @@ private const val DAYS_SHOWN_WITHOUT_YEAR = 7
 fun String.formatDate(): String {
     val date = SimpleDateFormat(
         "yyyy-MM-dd'T'HH:mm:ss'Z'",
-        Locale.ENGLISH
+        Locale.ENGLISH,
     ).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }.parse(this) ?: return this
 
     return SimpleDateFormat(
         "dd MMM yy - HH:mm",
-        Locale.ENGLISH
+        Locale.ENGLISH,
     ).apply {
         timeZone = TimeZone.getDefault()
     }.format(date)
@@ -41,14 +41,14 @@ fun String.formatDate(): String {
 fun String.formatCrewDate(): String {
     val date = SimpleDateFormat(
         "yyyy-MM-dd'T'HH:mm:ss",
-        Locale.ENGLISH
+        Locale.ENGLISH,
     ).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }.parse(this) ?: return this
 
     return SimpleDateFormat(
         "dd MMM yy",
-        Locale.ENGLISH
+        Locale.ENGLISH,
     ).apply {
         timeZone = TimeZone.getDefault()
     }.format(date)
@@ -56,21 +56,21 @@ fun String.formatCrewDate(): String {
 
 fun String.toMillis(): Long? = SimpleDateFormat(
     "yyyy-MM-dd'T'HH:mm:ss",
-    Locale.ENGLISH
+    Locale.ENGLISH,
 ).apply {
     timeZone = TimeZone.getTimeZone("UTC")
 }.parse(this)?.time
 
 fun Long.formatDateMillisShort(tbd: Boolean = false): String = SimpleDateFormat(
     if (!tbd) "dd MMM yy - HH:mm" else "MMM yy",
-    Locale.ENGLISH
+    Locale.ENGLISH,
 ).apply {
     timeZone = TimeZone.getDefault()
 }.format(Date(this * SECOND_MILLIS))
 
 fun Long.formatDateMillisDDMMM(): String = SimpleDateFormat(
     "dd MMM",
-    Locale.ENGLISH
+    Locale.ENGLISH,
 ).apply {
     timeZone = TimeZone.getDefault()
 }.format(Date(this * SECOND_MILLIS))
@@ -107,11 +107,16 @@ fun Long.convertDate(): String {
         dateMilli,
         currentTime,
         date,
-        currentDate
+        currentDate,
     )
 }
 
-fun getString(dateMilli: Long?, currentTime: Long, date: Date, currentDate: Date): String {
+fun getString(
+    dateMilli: Long?,
+    currentTime: Long,
+    date: Date,
+    currentDate: Date,
+): String {
     if (dateMilli == null) return ""
 
     val lessThanSevenDays = SimpleDateFormat("dd MMM", Locale.ENGLISH)

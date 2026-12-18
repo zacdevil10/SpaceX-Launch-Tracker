@@ -52,8 +52,9 @@ interface VehicleRepository {
 }
 
 /** [VehicleRepository] over the Room cache that [AssetStore] keeps current. */
-internal class StoreVehicleRepository @Inject constructor(private val assetStore: AssetStore) :
-    VehicleRepository {
+internal class StoreVehicleRepository @Inject constructor(
+    private val assetStore: AssetStore,
+) : VehicleRepository {
 
     override val rockets: Flow<List<Rocket>?> = assetStore.agency.map { agency ->
         agency?.let { stored -> stored.launcherList.orEmpty().map { rocket -> rocket.toRocket() } }

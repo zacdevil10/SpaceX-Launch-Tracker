@@ -9,7 +9,7 @@ import java.time.LocalTime
 data class QuietHours(
     val enabled: Boolean = false,
     val startMinutes: Int = DEFAULT_START,
-    val endMinutes: Int = DEFAULT_END
+    val endMinutes: Int = DEFAULT_END,
 ) {
     val start: LocalTime get() = toTime(startMinutes)
     val end: LocalTime get() = toTime(endMinutes)
@@ -38,8 +38,10 @@ data class QuietHours(
         const val DEFAULT_END = 7 * MINUTES_PER_HOUR
         private const val LAST_MINUTE = 24 * MINUTES_PER_HOUR - 1
 
-        fun minutesOf(hour: Int, minute: Int): Int =
-            (hour * MINUTES_PER_HOUR + minute).coerceIn(0, LAST_MINUTE)
+        fun minutesOf(
+            hour: Int,
+            minute: Int,
+        ): Int = (hour * MINUTES_PER_HOUR + minute).coerceIn(0, LAST_MINUTE)
 
         private fun toTime(minutes: Int): LocalTime =
             LocalTime.ofSecondOfDay(minutes.coerceIn(0, LAST_MINUTE) * SECONDS_PER_MINUTE)

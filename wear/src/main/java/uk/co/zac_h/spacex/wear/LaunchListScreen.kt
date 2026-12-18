@@ -29,14 +29,14 @@ import uk.co.zac_h.spacex.core.wearsync.WearLaunch
 fun LaunchListScreen(
     uiState: WearLaunchesUiState,
     nowEpochMillis: Long,
-    onLaunchClick: (WearLaunch) -> Unit
+    onLaunchClick: (WearLaunch) -> Unit,
 ) {
     when (uiState) {
         WearLaunchesUiState.Loading -> ScreenScaffold {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 CircularProgressIndicator()
             }
@@ -57,13 +57,13 @@ fun LaunchListScreen(
 private fun LaunchList(
     launches: List<WearLaunch>,
     nowEpochMillis: Long,
-    onLaunchClick: (WearLaunch) -> Unit
+    onLaunchClick: (WearLaunch) -> Unit,
 ) {
     val listState = rememberScalingLazyListState()
     ScreenScaffold(scrollState = listState) {
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            state = listState
+            state = listState,
         ) {
             item {
                 ListHeader {
@@ -78,7 +78,11 @@ private fun LaunchList(
 }
 
 @Composable
-private fun LaunchCard(launch: WearLaunch, nowEpochMillis: Long, onClick: () -> Unit) {
+private fun LaunchCard(
+    launch: WearLaunch,
+    nowEpochMillis: Long,
+    onClick: () -> Unit,
+) {
     val net = launch.netEpochMillis
     val time: (@Composable () -> Unit)? = if (net != null) {
         { Text(text = countdown(net, nowEpochMillis)) }
@@ -96,12 +100,12 @@ private fun LaunchCard(launch: WearLaunch, nowEpochMillis: Long, onClick: () -> 
             Text(
                 text = listOfNotNull(
                     launch.rocket,
-                    net?.let { formatNet(it) } ?: stringResource(R.string.time_tbd)
+                    net?.let { formatNet(it) } ?: stringResource(R.string.time_tbd),
                 ).joinToString(" · "),
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
-        }
+        },
     )
 }
 
@@ -113,17 +117,17 @@ private fun MessageScreen(message: String) {
                 .fillMaxSize()
                 .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.next_launch_label),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -137,7 +141,7 @@ internal val previewLaunches = listOf(
         status = "Go",
         rocket = "Falcon 9",
         pad = "Space Launch Complex 40",
-        webcastLive = false
+        webcastLive = false,
     ),
     WearLaunch(
         id = "2",
@@ -146,9 +150,9 @@ internal val previewLaunches = listOf(
         status = "Go",
         rocket = "Falcon 9",
         pad = "Launch Complex 39A",
-        webcastLive = false
+        webcastLive = false,
     ),
-    WearLaunch(id = "3", name = "Starship Flight 12", status = "TBD", rocket = "Starship")
+    WearLaunch(id = "3", name = "Starship Flight 12", status = "TBD", rocket = "Starship"),
 )
 
 @Preview(device = WearDevices.SMALL_ROUND, showSystemUi = true)
@@ -159,7 +163,7 @@ private fun LaunchListPreview() {
         LaunchListScreen(
             uiState = WearLaunchesUiState.Loaded(previewLaunches),
             nowEpochMillis = 1_795_900_000_000,
-            onLaunchClick = {}
+            onLaunchClick = {},
         )
     }
 }

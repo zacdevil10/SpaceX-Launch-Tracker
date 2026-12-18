@@ -7,7 +7,7 @@ package uk.co.zac_h.spacex.core.model
  */
 class TooManyRequestsException(
     val time: Int? = null,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : Exception() {
 
     private val availableAtMillis: Long? = time?.let { clock() + it * MILLIS_PER_SECOND }

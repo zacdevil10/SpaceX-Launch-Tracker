@@ -11,5 +11,5 @@ data class Article(
     val site: String,
     val summary: String,
     val published: Instant?,
-    val updated: Instant?
+    val updated: Instant?,
 )

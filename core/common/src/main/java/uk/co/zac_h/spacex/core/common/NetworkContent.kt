@@ -30,10 +30,10 @@ fun <T> NetworkContent(
     modifier: Modifier = Modifier,
     result: ApiResult<T>,
     retry: () -> Unit,
-    content: @Composable (T) -> Unit
+    content: @Composable (T) -> Unit,
 ) {
     Column(
-        modifier = modifier
+        modifier = modifier,
     ) {
         when (result) {
             is ApiResult.Pending -> LoadingIndicator()
@@ -47,11 +47,11 @@ fun <T> NetworkContent(
 fun <T : Any> NetworkContent(
     modifier: Modifier = Modifier,
     result: LazyPagingItems<T>,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     Box(
         modifier = modifier
-            .fillMaxSize()
+            .fillMaxSize(),
     ) {
         when (val loadState = result.loadState.refresh) {
             is LoadState.Loading -> LoadingIndicator()
@@ -66,11 +66,11 @@ fun <T : Any> NetworkVerticalListContent(
     modifier: Modifier = Modifier,
     result: LazyPagingItems<T>,
     state: LazyListState,
-    content: LazyListScope.() -> Unit
+    content: LazyListScope.() -> Unit,
 ) {
     Box(
         modifier = modifier
-            .fillMaxSize()
+            .fillMaxSize(),
     ) {
         when (val loadState = result.loadState.refresh) {
             is LoadState.Loading -> LoadingIndicator()
@@ -79,7 +79,7 @@ fun <T : Any> NetworkVerticalListContent(
 
             is LoadState.NotLoading -> LazyColumn(
                 modifier = modifier,
-                state = state
+                state = state,
             ) {
                 content()
 
@@ -89,7 +89,10 @@ fun <T : Any> NetworkVerticalListContent(
     }
 }
 
-fun LazyListScope.pagingFooter(loadState: LoadState, retry: () -> Unit) {
+fun LazyListScope.pagingFooter(
+    loadState: LoadState,
+    retry: () -> Unit,
+) {
     item {
         when (loadState) {
             is LoadState.Loading -> LoadingIndicator()
@@ -99,7 +102,10 @@ fun LazyListScope.pagingFooter(loadState: LoadState, retry: () -> Unit) {
     }
 }
 
-fun LazyStaggeredGridScope.pagingFooter(loadState: LoadState, retry: () -> Unit) {
+fun LazyStaggeredGridScope.pagingFooter(
+    loadState: LoadState,
+    retry: () -> Unit,
+) {
     item {
         when (loadState) {
             is LoadState.Loading -> LoadingIndicator()
@@ -113,25 +119,28 @@ fun LazyStaggeredGridScope.pagingFooter(loadState: LoadState, retry: () -> Unit)
 internal fun LoadingIndicator() {
     LinearProgressIndicator(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
     )
 }
 
 @Composable
-internal fun NetworkError(exception: Throwable, retry: () -> Unit) {
+internal fun NetworkError(
+    exception: Throwable,
+    retry: () -> Unit,
+) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize(),
     ) {
         ApiLimitBanner(exception = exception)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .animateContentSize()
+                .animateContentSize(),
         ) {
             Button(
                 modifier = Modifier.align(Alignment.Center),
-                onClick = retry
+                onClick = retry,
             ) {
                 Text(text = stringResource(R.string.retry_button_label))
             }
@@ -143,13 +152,13 @@ internal fun NetworkError(exception: Throwable, retry: () -> Unit) {
 internal fun PagingError(retry: () -> Unit) {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
     ) {
         Button(
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(16.dp),
-            onClick = retry
+            onClick = retry,
         ) {
             Text(text = stringResource(R.string.retry_button_label))
         }

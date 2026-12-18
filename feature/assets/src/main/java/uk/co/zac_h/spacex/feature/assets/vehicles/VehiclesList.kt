@@ -26,26 +26,26 @@ fun VehiclesList(
     selectedId: String?,
     retry: () -> Unit,
     navigate: (VehicleItem) -> Unit,
-    filter: @Composable () -> Unit = {}
+    filter: @Composable () -> Unit = {},
 ) {
     NetworkContent(
         modifier = modifier,
         result = vehicles,
-        retry = { retry() }
+        retry = { retry() },
     ) { list ->
         LazyColumn(
             modifier = modifier,
-            state = state
+            state = state,
         ) {
             items(
                 items = list,
-                key = { it.id }
+                key = { it.id },
             ) { vehicle ->
                 VehicleCard(
                     modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                     vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
-                    navigate = navigate
+                    navigate = navigate,
                 )
             }
         }
@@ -59,16 +59,16 @@ fun <T : VehicleItem> VehiclePaginatedList(
     vehicles: LazyPagingItems<T>,
     state: LazyListState,
     selectedId: String?,
-    navigate: (VehicleItem) -> Unit
+    navigate: (VehicleItem) -> Unit,
 ) {
     NetworkVerticalListContent(
         modifier = modifier,
         result = vehicles,
-        state = state
+        state = state,
     ) {
         items(
             count = vehicles.itemCount,
-            key = vehicles.itemKey { it.id }
+            key = vehicles.itemKey { it.id },
         ) { index ->
             val vehicle = vehicles[index]
 
@@ -76,7 +76,7 @@ fun <T : VehicleItem> VehiclePaginatedList(
                 VehicleCard(
                     vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
-                    navigate = navigate
+                    navigate = navigate,
                 )
             }
         }
@@ -88,7 +88,7 @@ private fun VehicleCard(
     modifier: Modifier = Modifier,
     vehicle: VehicleItem,
     isSelected: Boolean,
-    navigate: (VehicleItem) -> Unit
+    navigate: (VehicleItem) -> Unit,
 ) {
     Vehicle(
         modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -97,7 +97,7 @@ private fun VehicleCard(
         isSelected = isSelected,
         navigate = {
             navigate(vehicle)
-        }
+        },
     ) {
         vehicle.description?.let {
             // A short summary: tapping the card opens the full description and specs.
@@ -105,7 +105,7 @@ private fun VehicleCard(
                 text = it,
                 modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
                 maxLines = 3,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

@@ -4,5 +4,5 @@ data class LaunchesFilter(
     val search: SearchFilter,
     val dateRange: DateRangeFilter,
     val order: FilterOrder,
-    val rocket: RocketTypeFilter
+    val rocket: RocketTypeFilter,
 )

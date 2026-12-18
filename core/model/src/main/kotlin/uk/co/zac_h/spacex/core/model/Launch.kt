@@ -39,7 +39,7 @@ data class Launch(
     /** Planned events relative to T-0, in order, such as prop load or MECO. */
     val timeline: List<TimelineEvent>,
     /** When Launch Library last changed this launch. */
-    val lastUpdated: Instant?
+    val lastUpdated: Instant?,
 ) {
     val isUpcoming: Boolean get() = status.isUpcoming
 
@@ -51,7 +51,7 @@ data class LaunchStatus(
     val id: Int?,
     val name: String?,
     val abbreviation: String?,
-    val description: String?
+    val description: String?,
 ) {
     /** Go, TBD, hold, in flight or TBC: still to happen, or happening now. */
     val isUpcoming: Boolean get() = id in UPCOMING_IDS
@@ -61,13 +61,17 @@ data class LaunchStatus(
     }
 }
 
-data class Pad(val name: String?, val mapImageUrl: String?, val mapUrl: String?)
+data class Pad(
+    val name: String?,
+    val mapImageUrl: String?,
+    val mapUrl: String?,
+)
 
 data class Mission(
     val name: String?,
     val description: String?,
     val type: String?,
-    val orbit: String?
+    val orbit: String?,
 )
 
 /** A video link for a launch, usually a YouTube or X stream. */
@@ -81,7 +85,7 @@ data class Webcast(
     /** The site's own name, if Launch Library has one. */
     val source: String?,
     /** Lower is better; Launch Library ranks duplicates of the same stream by this. */
-    val priority: Int?
+    val priority: Int?,
 )
 
 data class FirstStage(
@@ -95,7 +99,7 @@ data class FirstStage(
     val landing: Landing?,
     val previousFlight: String?,
     /** Time since this booster's previous flight. */
-    val turnAroundTime: Duration?
+    val turnAroundTime: Duration?,
 )
 
 data class Landing(
@@ -105,10 +109,14 @@ data class Landing(
     val type: String?,
     /** Short landing location, such as "OCISLY". */
     val location: String?,
-    val locationName: String?
+    val locationName: String?,
 )
 
-data class CrewMember(val id: Int, val role: String?, val astronaut: Astronaut)
+data class CrewMember(
+    val id: Int,
+    val role: String?,
+    val astronaut: Astronaut,
+)
 
 /** One step of a launch's countdown or flight, such as "MECO" at T+2:28. */
 data class TimelineEvent(
@@ -116,5 +124,5 @@ data class TimelineEvent(
     val name: String,
     val description: String?,
     /** Time from T-0: negative before liftoff. */
-    val relativeTime: Duration
+    val relativeTime: Duration,
 )

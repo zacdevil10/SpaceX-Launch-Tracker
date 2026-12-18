@@ -4,5 +4,5 @@ enum class RocketType {
     FALCON_ONE,
     FALCON_NINE,
     FALCON_HEAVY,
-    STARSHIP
+    STARSHIP,
 }

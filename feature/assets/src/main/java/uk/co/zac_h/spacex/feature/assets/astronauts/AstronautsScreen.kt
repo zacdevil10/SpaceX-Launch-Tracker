@@ -28,7 +28,7 @@ fun AstronautsScreen(
     viewModel: AstronautViewModel = hiltViewModel(),
     state: LazyListState,
     selectedId: String?,
-    onItemClick: (VehicleItem) -> Unit
+    onItemClick: (VehicleItem) -> Unit,
 ) {
     val astronauts = viewModel.astronauts.collectAsLazyPagingItems()
 
@@ -36,7 +36,7 @@ fun AstronautsScreen(
         astronauts = astronauts,
         state = state,
         selectedId = selectedId,
-        onItemClick = onItemClick
+        onItemClick = onItemClick,
     )
 }
 
@@ -46,17 +46,17 @@ fun AstronautsContent(
     astronauts: LazyPagingItems<AstronautItem>,
     state: LazyListState,
     selectedId: String?,
-    onItemClick: (VehicleItem) -> Unit
+    onItemClick: (VehicleItem) -> Unit,
 ) {
     NetworkVerticalListContent(
         modifier = modifier
             .fillMaxSize(),
         result = astronauts,
-        state = state
+        state = state,
     ) {
         items(
             count = astronauts.itemCount,
-            key = astronauts.itemKey { it.id }
+            key = astronauts.itemKey { it.id },
         ) { index ->
             val astronaut = astronauts[index]
 
@@ -69,7 +69,7 @@ fun AstronautsContent(
                     agency = astronaut.agency,
                     // Details open in their own screen or pane, like every other asset.
                     expandable = false,
-                    isSelected = selectedId == astronaut.id.toString()
+                    isSelected = selectedId == astronaut.id.toString(),
                 ) {
                     onItemClick(it)
                 }
@@ -81,7 +81,7 @@ fun AstronautsContent(
 @DevicePreviews
 @Composable
 fun AstronautContentSinglePanePreview(
-    @PreviewParameter(AstronautsPreviewParameterProvider::class) astronauts: List<AstronautItem>
+    @PreviewParameter(AstronautsPreviewParameterProvider::class) astronauts: List<AstronautItem>,
 ) {
     SpaceXTheme {
         AstronautsContent(
@@ -89,7 +89,7 @@ fun AstronautContentSinglePanePreview(
             astronauts = MutableStateFlow(PagingData.from(astronauts)).collectAsLazyPagingItems(),
             state = rememberLazyListState(),
             selectedId = null,
-            onItemClick = {}
+            onItemClick = {},
         )
     }
 }
@@ -97,7 +97,7 @@ fun AstronautContentSinglePanePreview(
 @DevicePreviews
 @Composable
 fun AstronautContentDualPanePreview(
-    @PreviewParameter(AstronautsPreviewParameterProvider::class) astronauts: List<AstronautItem>
+    @PreviewParameter(AstronautsPreviewParameterProvider::class) astronauts: List<AstronautItem>,
 ) {
     SpaceXTheme {
         AstronautsContent(
@@ -105,7 +105,7 @@ fun AstronautContentDualPanePreview(
             astronauts = MutableStateFlow(PagingData.from(astronauts)).collectAsLazyPagingItems(),
             state = rememberLazyListState(),
             selectedId = astronauts[1].id.toString(),
-            onItemClick = {}
+            onItemClick = {},
         )
     }
 }

@@ -22,6 +22,10 @@
     <ID>BlankLineBetweenWhenConditions:NetFormatting.kt: </ID>
     <ID>BlankLineBetweenWhenConditions:NextLaunchUpdateRow.kt: </ID>
     <ID>ChainWrapping:LaunchDetailsScreen.kt:||</ID>
+    <ID>ClassSignature:LaunchDetailViewModel.kt:LaunchDetailUiState.Loaded$)</ID>
+    <ID>ClassSignature:LaunchDetailViewModel.kt:LaunchDetailUiState.Loaded$val</ID>
+    <ID>ClassSignature:LaunchItem.kt:LaunchItem.Status$)</ID>
+    <ID>ClassSignature:LaunchItem.kt:LaunchItem.Status$val</ID>
     <ID>ComplexCondition:LaunchDetailsScreen.kt:isFullscreen &amp;&amp; (launch.webcastLive || (launch.exactNet &amp;&amp; (launch.launchDateUnix?.minus(System.currentTimeMillis()) ?: 0) &gt; 0))</ID>
     <ID>ComplexCondition:LaunchDetailsScreen.kt:launch.upcoming &amp;&amp; (launch.windowStart != null || launch.weatherProbability != null || launch.weatherConcerns != null)</ID>
     <ID>CyclomaticComplexMethod:LaunchCoresScreen.kt:@Composable fun LaunchCoresScreen</ID>
@@ -36,20 +40,18 @@
     <ID>FinalNewline:LaunchesPreviewParameterProvider.kt:LaunchesPreviewParameterProvider$}</ID>
     <ID>FunctionLiteral:LaunchDetailsScreen.kt:-&gt;</ID>
     <ID>FunctionLiteral:LaunchDetailsScreen.kt:description</ID>
-    <ID>FunctionSignature:LaunchCoresScreen.kt: </ID>
-    <ID>FunctionSignature:LaunchCoresScreen.kt:cores</ID>
-    <ID>FunctionSignature:LaunchCoresScreen.kt:modifier</ID>
     <ID>FunctionSignature:LaunchDetailsMission.kt: </ID>
     <ID>FunctionSignature:LaunchDetailsMission.kt:@</ID>
-    <ID>FunctionSignature:LaunchDetailsVideo.kt: </ID>
-    <ID>FunctionSignature:LaunchDetailsVideo.kt:modifier</ID>
-    <ID>FunctionSignature:LaunchDetailsVideo.kt:videoItem</ID>
-    <ID>FunctionSignature:LaunchNewsScreen.kt: </ID>
-    <ID>FunctionSignature:LaunchNewsScreen.kt:articles</ID>
-    <ID>FunctionSignature:LaunchNewsScreen.kt:modifier</ID>
-    <ID>FunctionSignature:LaunchTimelineScreen.kt: </ID>
-    <ID>FunctionSignature:LaunchTimelineScreen.kt:modifier</ID>
-    <ID>FunctionSignature:LaunchTimelineScreen.kt:timeline</ID>
+    <ID>FunctionSignature:LaunchDetailsScreen.kt:)</ID>
+    <ID>FunctionSignature:LaunchDetailsScreen.kt:context</ID>
+    <ID>FunctionSignature:LaunchDetailsScreen.kt:launch</ID>
+    <ID>FunctionSignature:NetFormatting.kt:)</ID>
+    <ID>FunctionSignature:NetFormatting.kt:end</ID>
+    <ID>FunctionSignature:NetFormatting.kt:start</ID>
+    <ID>FunctionSignature:NetFormatting.kt:zone</ID>
+    <ID>FunctionSignature:NextLaunchUpdateRow.kt:)</ID>
+    <ID>FunctionSignature:NextLaunchUpdateRow.kt:fetchedAt</ID>
+    <ID>FunctionSignature:NextLaunchUpdateRow.kt:now</ID>
     <ID>Indentation:LaunchDetailsScreen.kt: </ID>
     <ID>MagicNumber:NetFormatting.kt:10</ID>
     <ID>MaxLineLength:LaunchCoresScreen.kt:if</ID>
@@ -154,10 +156,55 @@
     <ID>SwallowedException:LaunchDetailsScreen.kt:e: ActivityNotFoundException</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:PreviousLaunchesScreen.kt:Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:UpcomingLaunchesScreen.kt:Exception()</ID>
-    <ID>TrailingCommaOnCallSite:LaunchContainerScreen.kt:,</ID>
-    <ID>TrailingCommaOnCallSite:LaunchCoresScreen.kt:,</ID>
-    <ID>TrailingCommaOnCallSite:LaunchDetailsScreen.kt:,</ID>
-    <ID>TrailingCommaOnDeclarationSite:LaunchDetailsScreen.kt:,</ID>
+    <ID>TrailingCommaOnCallSite:LaunchContainerScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchCoresScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchCrewScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchDetailScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchDetailsMission.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchDetailsScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchDetailsVideo.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchDetailsVideo.kt:)</ID>
+    <ID>TrailingCommaOnCallSite:LaunchDetailsWindow.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchItem.kt:CrewItem$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchItem.kt:FirstStageItem$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchItem.kt:LaunchItem$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchItem.kt:TimelineItem$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchItem.kt:VideoItem$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchNewsScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchPreviewParameterProvider.kt:LaunchPreviewParameterProvider$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchTimelineScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchesPreviewParameterProvider.kt:LaunchesPreviewParameterProvider$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchesScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchesViewModel.kt:LaunchesViewModel$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchesViewModelTest.kt:LaunchesViewModelTest$ </ID>
+    <ID>TrailingCommaOnCallSite:NetFormattingTest.kt:NetFormattingTest$ </ID>
+    <ID>TrailingCommaOnCallSite:NextLaunchUpdateRow.kt: </ID>
+    <ID>TrailingCommaOnCallSite:PreviousLaunchesScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:UpcomingLaunchesScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchContainerScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchCoresScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchCrewScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchDetailScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchDetailViewModel.kt:LaunchDetailViewModel$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchDetailsMission.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchDetailsScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchDetailsVideo.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchDetailsWindow.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchItem.kt:CrewItem$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchItem.kt:FirstStageItem$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchItem.kt:LaunchItem$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchItem.kt:TimelineItem$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchItem.kt:VideoItem$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchNewsScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchTimelineScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchesScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchesViewModel.kt:LaunchesViewModel$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchesViewModel.kt:NextLaunchRefresh$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchesViewModel.kt:NextLaunchUpdate$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:NetFormatting.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:NextLaunchUpdateRow.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:PreviousLaunchesScreen.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:UpcomingLaunchesScreen.kt: </ID>
     <ID>Wrapping:LaunchDetailsScreen.kt:)</ID>
     <ID>Wrapping:LaunchDetailsScreen.kt:launch</ID>
     <ID>Wrapping:LaunchDetailsScreen.kt:null</ID>

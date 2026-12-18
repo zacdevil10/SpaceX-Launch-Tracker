@@ -55,24 +55,10 @@
     <ID>BlankLineBetweenWhenConditions:HttpExceptions.kt: </ID>
     <ID>BlankLineBetweenWhenConditions:ListItemsMediator.kt:ListItemsMediator$ </ID>
     <ID>BlankLineBetweenWhenConditions:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$ </ID>
-    <ID>ClassSignature:ArticleResponse.kt:ArticleResponse.Launch$ </ID>
-    <ID>ClassSignature:ArticleResponse.kt:ArticleResponse.Launch$@</ID>
-    <ID>ClassSignature:ArticleResponse.kt:ArticleResponse.Launch$val</ID>
-    <ID>ClassSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$ </ID>
-    <ID>ClassSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$@</ID>
-    <ID>ClassSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$LocalSharedPreferences</ID>
-    <ID>ClassSignature:LaunchLibraryEnvironmentInterceptor.kt:LaunchLibraryEnvironmentInterceptor$ </ID>
-    <ID>ClassSignature:LaunchLibraryEnvironmentInterceptor.kt:LaunchLibraryEnvironmentInterceptor$Interceptor</ID>
-    <ID>ClassSignature:LaunchLibraryEnvironmentInterceptor.kt:LaunchLibraryEnvironmentInterceptor$private</ID>
-    <ID>ClassSignature:ListItemsMediator.kt:ListItemsMediator$ </ID>
-    <ID>ClassSignature:ListItemsMediator.kt:ListItemsMediator$RemoteMediator</ID>
-    <ID>ClassSignature:ListItemsMediator.kt:ListItemsMediator$private</ID>
-    <ID>ClassSignature:LocalSharedPreferences.kt:LocalSharedPreferences$ </ID>
-    <ID>ClassSignature:LocalSharedPreferences.kt:LocalSharedPreferences$context</ID>
-    <ID>ClassSignature:LocalSharedPreferences.kt:LocalSharedPreferences$preferencesType</ID>
-    <ID>ClassSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$ </ID>
-    <ID>ClassSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$RemoteMediator</ID>
-    <ID>ClassSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$private</ID>
+    <ID>ClassSignature:CallBudget.kt:CallBudget$)</ID>
+    <ID>ClassSignature:CallBudget.kt:CallBudget$private</ID>
+    <ID>ClassSignature:LaunchLibraryEnvironment.kt:LaunchLibraryEnvironment$)</ID>
+    <ID>ClassSignature:LaunchLibraryEnvironment.kt:LaunchLibraryEnvironment$val</ID>
     <ID>CommentSpacing:Constants.kt://Endpoints</ID>
     <ID>CommentSpacing:Constants.kt://Hosts</ID>
     <ID>CommentSpacing:Constants.kt://Paging</ID>
@@ -97,9 +83,15 @@
     <ID>FunctionSignature:AssetStore.kt:AssetStore$)</ID>
     <ID>FunctionSignature:AssetStore.kt:AssetStore$pageSize</ID>
     <ID>FunctionSignature:AssetStoreTest.kt:AssetStoreTest$(</ID>
+    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$)</ID>
+    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$default</ID>
+    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$key</ID>
+    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$value</ID>
     <ID>FunctionSignature:DebugSettings.kt:DebugSettings$runBlocking</ID>
     <ID>FunctionSignature:FakeDaos.kt:FakeLaunchDao$rows</ID>
-    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$rows</ID>
+    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$)</ID>
+    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$id</ID>
+    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$list</ID>
     <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$launcherConfigId</ID>
     <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$launcherConfigManufacturerName</ID>
     <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$mode</ID>
@@ -115,10 +107,34 @@
     <ID>FunctionSignature:LaunchStore.kt:LaunchStore$ </ID>
     <ID>FunctionSignature:LaunchStore.kt:LaunchStore$)</ID>
     <ID>FunctionSignature:LaunchStore.kt:LaunchStore$pageSize</ID>
+    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$ </ID>
+    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$)</ID>
+    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$id</ID>
+    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$lastUpdated</ID>
+    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$net</ID>
+    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$statusId</ID>
     <ID>FunctionSignature:ListItemsMediator.kt:ListItemsMediator$ </ID>
+    <ID>FunctionSignature:ListStore.kt:ListStore$ </ID>
+    <ID>FunctionSignature:ListStore.kt:ListStore$)</ID>
+    <ID>FunctionSignature:ListStore.kt:ListStore$force</ID>
     <ID>FunctionSignature:ListStore.kt:ListStore$listItemDao</ID>
+    <ID>FunctionSignature:ListStore.kt:ListStore$pageSize</ID>
+    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$)</ID>
+    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$default</ID>
+    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$key</ID>
+    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$value</ID>
+    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$ </ID>
+    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$)</ID>
+    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$baseUrl</ID>
+    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$client</ID>
     <ID>FunctionSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$ </ID>
     <ID>FunctionSignature:RateLimitInterceptor.kt:RateLimitInterceptor.Companion$ </ID>
+    <ID>FunctionSignature:Refresher.kt:Refresher$)</ID>
+    <ID>FunctionSignature:Refresher.kt:Refresher$key</ID>
+    <ID>FunctionSignature:Refresher.kt:Refresher$maxAge</ID>
+    <ID>FunctionSignature:RefresherTest.kt:RefresherTest$)</ID>
+    <ID>FunctionSignature:RefresherTest.kt:RefresherTest$fetch</ID>
+    <ID>FunctionSignature:RefresherTest.kt:RefresherTest$force</ID>
     <ID>ImportOrdering:LaunchStoreTest.kt:import</ID>
     <ID>ImportOrdering:Refresher.kt:import</ID>
     <ID>MagicNumber:HttpExceptions.kt:429</ID>
@@ -189,7 +205,42 @@
     <ID>TooGenericExceptionCaught:Refresher.kt:Refresher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SpaceflightNewsPagingSource.kt:SpaceflightNewsPagingSource$e: Exception</ID>
     <ID>TooManyFunctions:LaunchStore.kt:LaunchStore</ID>
-    <ID>TrailingCommaOnDeclarationSite:ArticleResponse.kt:ArticleResponse.Launch$,</ID>
+    <ID>TrailingCommaOnCallSite:AssetStore.kt:AssetStore$ </ID>
+    <ID>TrailingCommaOnCallSite:AssetStoreTest.kt:AssetStoreTest$ </ID>
+    <ID>TrailingCommaOnCallSite:DebugSettings.kt:DebugSettings$ </ID>
+    <ID>TrailingCommaOnCallSite:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$ </ID>
+    <ID>TrailingCommaOnCallSite:HttpExceptions.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchLibraryEnvironmentInterceptorTest.kt:LaunchLibraryEnvironmentInterceptorTest$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchStore.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LaunchStore.kt:LaunchStore$ </ID>
+    <ID>TrailingCommaOnCallSite:LaunchStoreTest.kt:LaunchStoreTest$ </ID>
+    <ID>TrailingCommaOnCallSite:ListStore.kt:ListStore$ </ID>
+    <ID>TrailingCommaOnCallSite:NetworkModule.kt:NetworkModule$ </ID>
+    <ID>TrailingCommaOnCallSite:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$ </ID>
+    <ID>TrailingCommaOnCallSite:RateLimitInterceptorTest.kt:RateLimitInterceptorTest$ </ID>
+    <ID>TrailingCommaOnCallSite:SpaceflightNewsPagingSource.kt:SpaceflightNewsPagingSource$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:ArticleResponse.kt:ArticleResponse$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:AssetStore.kt:AssetStore$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:DebugSettings.kt:DebugSettings$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchLibraryEnvironment.kt:LaunchLibraryEnvironment$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchLibraryEnvironmentInterceptor.kt:LaunchLibraryEnvironmentInterceptor$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchLibraryPaginatedResponse.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchLibraryPaginatedResponse.kt:LaunchLibraryPaginatedResponse$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchLibraryService.kt:LaunchLibraryService$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LaunchStore.kt:LaunchStore$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:ListItemsMediator.kt:ListItemsMediator$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:ListStore.kt:ListStore$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:LocalSharedPreferences.kt:LocalSharedPreferences$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:NetworkModule.kt:NetworkModule$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:RateLimitInterceptor.kt:RateLimitInterceptor$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:Refresher.kt:Refresher$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:SpaceflightNewsPaginatedResponse.kt:SpaceflightNewsPaginatedResponse$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:SpaceflightNewsPagingSource.kt:SpaceflightNewsPagingSource$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:SpaceflightNewsService.kt:SpaceflightNewsService$ </ID>
     <ID>Wrapping:AssetStoreTest.kt:AssetStoreTest$ </ID>
     <ID>Wrapping:LaunchStore.kt:LaunchStore$ </ID>
     <ID>Wrapping:LaunchStoreTest.kt:LaunchStoreTest$ </ID>

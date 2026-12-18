@@ -18,7 +18,10 @@ import uk.co.zac_h.spacex.core.wearsync.WearLaunch
 
 /** One launch's details, or a short note if it is no longer in the phone's upcoming list. */
 @Composable
-fun LaunchDetailScreen(launch: WearLaunch?, nowEpochMillis: Long) {
+fun LaunchDetailScreen(
+    launch: WearLaunch?,
+    nowEpochMillis: Long,
+) {
     val listState = rememberScalingLazyListState()
     ScreenScaffold(scrollState = listState) {
         ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
@@ -26,7 +29,7 @@ fun LaunchDetailScreen(launch: WearLaunch?, nowEpochMillis: Long) {
                 item {
                     Text(
                         text = stringResource(R.string.launch_not_found),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
                 return@ScalingLazyColumn
@@ -41,7 +44,7 @@ fun LaunchDetailScreen(launch: WearLaunch?, nowEpochMillis: Long) {
                     Text(
                         text = countdown(net, nowEpochMillis),
                         style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -49,7 +52,7 @@ fun LaunchDetailScreen(launch: WearLaunch?, nowEpochMillis: Long) {
                 Detail(
                     label = stringResource(R.string.time_label),
                     value = launch.netEpochMillis?.let { formatNet(it) }
-                        ?: stringResource(R.string.time_tbd)
+                        ?: stringResource(R.string.time_tbd),
                 )
             }
             launch.status?.let { item { Detail(stringResource(R.string.status_label), it) } }
@@ -59,7 +62,7 @@ fun LaunchDetailScreen(launch: WearLaunch?, nowEpochMillis: Long) {
                 item {
                     Text(
                         text = stringResource(R.string.webcast_live),
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             }
@@ -68,12 +71,15 @@ fun LaunchDetailScreen(launch: WearLaunch?, nowEpochMillis: Long) {
 }
 
 @Composable
-private fun Detail(label: String, value: String) {
+private fun Detail(
+    label: String,
+    value: String,
+) {
     Text(
         modifier = Modifier.fillMaxWidth(),
         text = "$label\n$value",
         style = MaterialTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
     )
 }
 

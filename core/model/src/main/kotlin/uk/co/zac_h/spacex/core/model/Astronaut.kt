@@ -10,5 +10,5 @@ data class Astronaut(
     val nationalities: List<String>,
     val bio: String?,
     val imageUrl: String?,
-    val firstFlight: Instant?
+    val firstFlight: Instant?,
 )

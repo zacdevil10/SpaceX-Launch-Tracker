@@ -22,7 +22,7 @@ interface NewsRepository {
 
 /** [NewsRepository] that fetches articles live, page by page. Not cached. */
 internal class SpaceflightNewsRepository @Inject constructor(
-    @SpaceflightNewsClient private val httpService: SpaceflightNewsService
+    @SpaceflightNewsClient private val httpService: SpaceflightNewsService,
 ) : NewsRepository {
 
     override fun articles(launchId: String?): Flow<PagingData<Article>> =

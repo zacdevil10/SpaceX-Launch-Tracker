@@ -74,7 +74,10 @@ class NextLaunchWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId,
+    ) {
         val repository = EntryPointAccessors
             .fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
             .launchRepository()
@@ -95,7 +98,7 @@ class NextLaunchWidget : GlanceAppWidget() {
                 NextLaunchContent(
                     state = nextLaunchWidgetState(launches, now),
                     now = now,
-                    image = image
+                    image = image,
                 )
             }
         }
@@ -135,7 +138,10 @@ private fun rememberLaunchImage(url: String?): State<Bitmap?> {
     }
 }
 
-private suspend fun loadLaunchImage(context: Context, url: String): Bitmap? {
+private suspend fun loadLaunchImage(
+    context: Context,
+    url: String,
+): Bitmap? {
     val request = ImageRequest.Builder(context)
         .data(url)
         // A widget's bitmaps travel to the launcher, which refuses large ones.
@@ -149,17 +155,24 @@ private suspend fun loadLaunchImage(context: Context, url: String): Bitmap? {
 }
 
 /** Text colours for the widget: the theme's on a plain background, white over an image. */
-private class WidgetColours(val primary: ColorProvider, val secondary: ColorProvider)
+private class WidgetColours(
+    val primary: ColorProvider,
+    val secondary: ColorProvider,
+)
 
 @Composable
-private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bitmap?) {
+private fun NextLaunchContent(
+    state: NextLaunchWidgetState,
+    now: Long,
+    image: Bitmap?,
+) {
     val context = LocalContext.current
     val colours = if (image != null) {
         WidgetColours(primary = ColorProvider(Color.White), secondary = ColorProvider(Color.White))
     } else {
         WidgetColours(
             primary = GlanceTheme.colors.onSurface,
-            secondary = GlanceTheme.colors.onSurfaceVariant
+            secondary = GlanceTheme.colors.onSurfaceVariant,
         )
     }
     val background = if (image != null) {
@@ -177,7 +190,7 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bi
             .fillMaxSize()
             .appWidgetBackground()
             .cornerRadius(20.dp)
-            .clickable(actionStartActivity(openInApp(context, link)))
+            .clickable(actionStartActivity(openInApp(context, link))),
     ) {
         // Darkens the image so white text reads on a bright one.
         if (image != null) {
@@ -188,18 +201,18 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bi
             modifier = GlanceModifier
                 .fillMaxSize()
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             when (state) {
                 NextLaunchWidgetState.NoLaunch -> {
                     Label(
                         text = context.getString(R.string.next_launch_widget_title),
-                        colours = colours
+                        colours = colours,
                     )
                     Title(
                         text = context.getString(R.string.next_launch_widget_empty),
                         maxLines = 2,
-                        colours = colours
+                        colours = colours,
                     )
                 }
 
@@ -210,7 +223,7 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bi
                     if (details) {
                         Label(
                             text = context.getString(R.string.next_launch_widget_title),
-                            colours = colours
+                            colours = colours,
                         )
                     }
                     Title(text = state.name, maxLines = 1, colours = colours)
@@ -226,7 +239,7 @@ private fun NextLaunchContent(state: NextLaunchWidgetState, now: Long, image: Bi
                         date = date,
                         showsDate = details,
                         now = now,
-                        colours = colours
+                        colours = colours,
                     )
                 }
             }
@@ -240,7 +253,7 @@ private fun Countdown(
     date: String,
     showsDate: Boolean,
     now: Long,
-    colours: WidgetColours
+    colours: WidgetColours,
 ) {
     val context = LocalContext.current
     when (countdown) {
@@ -251,7 +264,7 @@ private fun Countdown(
 
         is WidgetCountdown.Status -> Big(
             text = countdown.name ?: context.getString(R.string.next_launch_widget_liftoff),
-            colours = colours
+            colours = colours,
         )
 
         is WidgetCountdown.Ticking -> {
@@ -263,7 +276,7 @@ private fun Countdown(
                 R.id.next_launch_widget_chronometer,
                 base,
                 context.getString(R.string.next_launch_widget_countdown_format),
-                true
+                true,
             )
             views.setChronometerCountDown(R.id.next_launch_widget_chronometer, true)
             views.setTextColor(R.id.next_launch_widget_chronometer, colour)
@@ -273,37 +286,47 @@ private fun Countdown(
 }
 
 @Composable
-private fun Title(text: String, maxLines: Int, colours: WidgetColours) {
+private fun Title(
+    text: String,
+    maxLines: Int,
+    colours: WidgetColours,
+) {
     Text(
         text = text,
         maxLines = maxLines,
         style = TextStyle(
             color = colours.primary,
             fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
-        )
+            fontWeight = FontWeight.Bold,
+        ),
     )
 }
 
 @Composable
-private fun Label(text: String, colours: WidgetColours) {
+private fun Label(
+    text: String,
+    colours: WidgetColours,
+) {
     Text(
         text = text,
         maxLines = 1,
-        style = TextStyle(color = colours.secondary, fontSize = 13.sp)
+        style = TextStyle(color = colours.secondary, fontSize = 13.sp),
     )
 }
 
 @Composable
-private fun Big(text: String, colours: WidgetColours) {
+private fun Big(
+    text: String,
+    colours: WidgetColours,
+) {
     Text(
         text = text,
         maxLines = 1,
         style = TextStyle(
             color = colours.primary,
             fontSize = 22.sp,
-            fontWeight = FontWeight.Bold
-        )
+            fontWeight = FontWeight.Bold,
+        ),
     )
 }
 
@@ -313,10 +336,12 @@ private const val IMAGE_MAX_PX = 600
 private val IMAGE_SCRIM = Color.Black.copy(alpha = 0.45f)
 
 /** Opens one of the app's links in this app, whatever else on the device handles web links. */
-private fun openInApp(context: Context, link: String): Intent =
-    Intent(Intent.ACTION_VIEW, Uri.parse(link))
-        .setPackage(context.packageName)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+private fun openInApp(
+    context: Context,
+    link: String,
+): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+    .setPackage(context.packageName)
+    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
 /** How the widget, which the system creates, reaches the app's launch data. */
 @EntryPoint

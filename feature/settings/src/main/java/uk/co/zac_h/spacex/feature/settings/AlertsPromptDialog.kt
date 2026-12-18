@@ -26,11 +26,14 @@ import uk.co.zac_h.spacex.feature.settings.R as SettingsR
  * @param onAnswer called with true for Turn on, false for Not now.
  */
 @Composable
-fun AlertsPromptDialog(onAnswer: (turnOn: Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun AlertsPromptDialog(
+    onAnswer: (turnOn: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // The alerts stay on whatever the permission answer: if it's refused, Settings shows that
     // Android is blocking them and links to system settings.
     val permission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
+        ActivityResultContracts.RequestPermission(),
     ) { onAnswer(true) }
 
     AlertsPromptContent(
@@ -42,7 +45,7 @@ fun AlertsPromptDialog(onAnswer: (turnOn: Boolean) -> Unit, modifier: Modifier =
                 onAnswer(true)
             }
         },
-        onNotNow = { onAnswer(false) }
+        onNotNow = { onAnswer(false) },
     )
 }
 
@@ -50,7 +53,7 @@ fun AlertsPromptDialog(onAnswer: (turnOn: Boolean) -> Unit, modifier: Modifier =
 private fun AlertsPromptContent(
     onTurnOn: () -> Unit,
     onNotNow: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         modifier = modifier,
@@ -70,7 +73,7 @@ private fun AlertsPromptContent(
             TextButton(onClick = onNotNow) {
                 Text(stringResource(SettingsR.string.alerts_prompt_not_now))
             }
-        }
+        },
     )
 }
 

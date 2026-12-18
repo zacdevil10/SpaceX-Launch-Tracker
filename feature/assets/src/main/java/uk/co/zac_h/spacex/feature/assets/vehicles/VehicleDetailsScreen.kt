@@ -37,7 +37,7 @@ fun VehicleDetailsScreen(
     modifier: Modifier = Modifier,
     vehicle: VehicleItem,
     isFullscreen: Boolean = true,
-    navigateUp: () -> Unit = {}
+    navigateUp: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -46,16 +46,16 @@ fun VehicleDetailsScreen(
                 SpaceXAppBar(
                     label = vehicle.title.orEmpty(),
                     navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                    navigationIconAction = { navigateUp() }
+                    navigationIconAction = { navigateUp() },
                 )
             }
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
     ) { contentPadding ->
         VehicleDetailsContent(
             modifier = Modifier.padding(contentPadding),
             vehicle = vehicle,
-            isFullscreen = isFullscreen
+            isFullscreen = isFullscreen,
         )
     }
 }
@@ -64,13 +64,13 @@ fun VehicleDetailsScreen(
 private fun VehicleDetailsContent(
     modifier: Modifier = Modifier,
     vehicle: VehicleItem,
-    isFullscreen: Boolean
+    isFullscreen: Boolean,
 ) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
             if (isFullscreen) {
@@ -82,7 +82,7 @@ private fun VehicleDetailsContent(
                             .height(256.dp)
                             .fillMaxWidth()
                             .clip(CardDefaults.elevatedShape),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Crop,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
@@ -111,12 +111,12 @@ fun VehicleDetailsContentPreview() {
                 override val specs: List<SpecsItem> = listOf(
                     SpecsItem(
                         TextResource.string("Label"),
-                        TextResource.string("Value")
-                    )
+                        TextResource.string("Value"),
+                    ),
                 )
                 override val longDescription: String = "This is a long description"
             },
-            isFullscreen = true
+            isFullscreen = true,
         )
     }
 }

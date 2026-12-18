@@ -25,7 +25,7 @@ sealed interface NextLaunchWidgetState {
          * Library has no date yet. The widget shows its own text for that from its resources.
          */
         val date: String?,
-        val countdown: WidgetCountdown
+        val countdown: WidgetCountdown,
     ) : NextLaunchWidgetState
 }
 
@@ -39,16 +39,22 @@ sealed interface WidgetCountdown {
     data object None : WidgetCountdown
 
     /** More than a day away: text such as "T-2d 4h", redrawn when the hour changes. */
-    data class Label(val text: String) : WidgetCountdown
+    data class Label(
+        val text: String,
+    ) : WidgetCountdown
 
     /** Within a day: the system counts down to [netEpochMillis] every second by itself. */
-    data class Ticking(val netEpochMillis: Long) : WidgetCountdown
+    data class Ticking(
+        val netEpochMillis: Long,
+    ) : WidgetCountdown
 
     /**
      * From T-0 until the stored launches move on: the launch's status, such as "In Flight", or
      * null when Launch Library gave none.
      */
-    data class Status(val name: String?) : WidgetCountdown
+    data class Status(
+        val name: String?,
+    ) : WidgetCountdown
 }
 
 /**
@@ -58,7 +64,7 @@ sealed interface WidgetCountdown {
 fun nextLaunchWidgetState(
     launches: List<Launch>,
     nowEpochMillis: Long,
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: ZoneId = ZoneId.systemDefault(),
 ): NextLaunchWidgetState {
     val launch = launches.firstOrNull() ?: return NextLaunchWidgetState.NoLaunch
     return NextLaunchWidgetState.NextLaunch(
@@ -67,11 +73,14 @@ fun nextLaunchWidgetState(
         rocket = launch.rocket?.takeIf { it.isNotBlank() },
         site = launch.pad?.name?.takeIf { it.isNotBlank() },
         date = widgetDate(launch, zone),
-        countdown = widgetCountdown(launch, nowEpochMillis)
+        countdown = widgetCountdown(launch, nowEpochMillis),
     )
 }
 
-internal fun widgetCountdown(launch: Launch, nowEpochMillis: Long): WidgetCountdown {
+internal fun widgetCountdown(
+    launch: Launch,
+    nowEpochMillis: Long,
+): WidgetCountdown {
     val net = launch.net?.takeIf { launch.hasExactNet } ?: return WidgetCountdown.None
     val countdown = LaunchCountdown.between(net.toEpochMilli(), nowEpochMillis)
     return when {
@@ -86,7 +95,10 @@ internal fun widgetCountdown(launch: Launch, nowEpochMillis: Long): WidgetCountd
  * with new data. More than a day out that is the next change of hour in "T-2d 4h"; within a day
  * the system does the counting, so it is T-0, when the countdown gives way to the status.
  */
-fun nextRedrawDelayMillis(launches: List<Launch>, nowEpochMillis: Long): Long? {
+fun nextRedrawDelayMillis(
+    launches: List<Launch>,
+    nowEpochMillis: Long,
+): Long? {
     val net = launches.firstOrNull()?.takeIf { it.hasExactNet }?.net ?: return null
     val left = net.toEpochMilli() - nowEpochMillis
     return when {
@@ -104,7 +116,10 @@ fun nextRedrawDelayMillis(launches: List<Launch>, nowEpochMillis: Long): Long? {
  * rougher one is read in UTC, where Launch Library stores it as midnight, and marked "NET" (no
  * earlier than) so a placeholder is never read as a real date.
  */
-internal fun widgetDate(launch: Launch, zone: ZoneId): String? {
+internal fun widgetDate(
+    launch: Launch,
+    zone: ZoneId,
+): String? {
     val net = launch.net
     return when {
         net == null -> null
@@ -113,7 +128,10 @@ internal fun widgetDate(launch: Launch, zone: ZoneId): String? {
     }
 }
 
-private fun roughDate(launch: Launch, net: Instant): String {
+private fun roughDate(
+    launch: Launch,
+    net: Instant,
+): String {
     val utc = net.atZone(ZoneOffset.UTC)
     return when (launch.netPrecision) {
         NetPrecision.MORNING, NetPrecision.AFTERNOON, NetPrecision.DAY, NetPrecision.WEEK ->

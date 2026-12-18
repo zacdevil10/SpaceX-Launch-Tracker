@@ -41,19 +41,23 @@ fun CompanyScreen(viewModel: CompanyViewModel = hiltViewModel()) {
 
     CompanyContent(
         result = company,
-        retry = viewModel::getCompany
+        retry = viewModel::getCompany,
     )
 }
 
 @Composable
-fun CompanyContent(modifier: Modifier = Modifier, result: ApiResult<Company>, retry: () -> Unit) {
+fun CompanyContent(
+    modifier: Modifier = Modifier,
+    result: ApiResult<Company>,
+    retry: () -> Unit,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Full width on phones, and a readable column on wider windows.
         CompanyDetails(
@@ -61,25 +65,29 @@ fun CompanyContent(modifier: Modifier = Modifier, result: ApiResult<Company>, re
                 .widthIn(max = 400.dp)
                 .fillMaxWidth(),
             result = result,
-            retry = retry
+            retry = retry,
         )
     }
 }
 
 @Composable
-fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, retry: () -> Unit) {
+fun CompanyDetails(
+    modifier: Modifier = Modifier,
+    result: ApiResult<Company>,
+    retry: () -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
     NetworkContent(
         modifier = modifier,
         result = result,
-        retry = retry
+        retry = retry,
     ) { company ->
         Spacer(modifier = Modifier.height(64.dp))
         Image(
             modifier = Modifier.fillMaxWidth(),
             painter = painterResource(id = UiR.drawable.ic_spacex_logo),
             contentDescription = "",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
         )
         Spacer(modifier = Modifier.height(48.dp))
         company.description?.let { Text(text = it) }
@@ -88,12 +96,12 @@ fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, re
                 modifier = Modifier
                     .padding(top = 16.dp)
                     .fillMaxWidth(),
-                onClick = { uriHandler.openUri(it) }
+                onClick = { uriHandler.openUri(it) },
             ) {
                 Icon(
                     modifier = Modifier.padding(end = 8.dp),
                     painter = painterResource(id = UiR.drawable.ic_baseline_web_24),
-                    contentDescription = ""
+                    contentDescription = "",
                 )
                 Text(text = stringResource(R.string.website_label))
             }
@@ -103,12 +111,12 @@ fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, re
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                onClick = { uriHandler.openUri(it) }
+                onClick = { uriHandler.openUri(it) },
             ) {
                 Icon(
                     modifier = Modifier.padding(end = 8.dp),
                     painter = painterResource(id = UiR.drawable.ic_wikipedia),
-                    contentDescription = ""
+                    contentDescription = "",
                 )
                 Text(text = stringResource(R.string.wikipedia_label))
             }
@@ -118,7 +126,7 @@ fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, re
                 modifier = Modifier
                     .padding(top = 16.dp),
                 label = stringResource(id = R.string.founded_label),
-                value = it.toString()
+                value = it.toString(),
             )
         }
         company.administrator?.let {
@@ -126,7 +134,7 @@ fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, re
                 modifier = Modifier
                     .padding(top = 16.dp),
                 label = stringResource(id = R.string.ceo_label),
-                value = it.removePrefix("CEO: ")
+                value = it.removePrefix("CEO: "),
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -148,10 +156,10 @@ fun CompanyContentPreview() {
                     foundingYear = 2002,
                     totalLaunchCount = 800,
                     websiteUrl = "url",
-                    wikiUrl = "wiki_url"
-                )
+                    wikiUrl = "wiki_url",
+                ),
             ),
-            retry = {}
+            retry = {},
         )
     }
 }

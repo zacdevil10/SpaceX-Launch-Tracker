@@ -15,7 +15,7 @@ data class SpacecraftItem(
     override val description: String?,
     override val longDescription: String?,
     override val imageUrl: String? = null,
-    val type: String?
+    val type: String?,
 ) : VehicleItem {
 
     // The list has never shown spacecraft images, so imageUrl keeps its null default.
@@ -33,7 +33,7 @@ data class SpacecraftItem(
         status = spacecraft.status,
         description = spacecraft.description,
         longDescription = spacecraft.description,
-        type = spacecraft.configuration
+        type = spacecraft.configuration,
     )
 
     override val specs: List<SpecsItem>
@@ -41,14 +41,14 @@ data class SpacecraftItem(
             status?.let {
                 SpecsItem(
                     TextResource.string(R.string.capsule_details_status_label),
-                    TextResource.Companion.string(it.replaceFirstChar(Char::uppercase))
+                    TextResource.Companion.string(it.replaceFirstChar(Char::uppercase)),
                 )
             },
             type?.let {
                 SpecsItem(
                     TextResource.string(R.string.capsule_details_type_label),
-                    TextResource.Companion.string(it)
+                    TextResource.Companion.string(it),
                 )
-            }
+            },
         )
 }
