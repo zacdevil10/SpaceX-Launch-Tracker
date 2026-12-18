@@ -126,11 +126,11 @@ private fun LaunchDetails(
 
         // Inside the TV safe area: 5% of the width and height on each side.
         Column(
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxHeight()
                 .widthIn(max = 560.dp)
                 .padding(start = 48.dp, top = 27.dp, bottom = 27.dp),
-            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = stringResource(R.string.tv_next_launch_label),
@@ -210,9 +210,9 @@ private fun Message(
     onRefresh: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxSize(),
     ) {
         Text(text = text, style = MaterialTheme.typography.headlineSmall)
         onRefresh?.let {

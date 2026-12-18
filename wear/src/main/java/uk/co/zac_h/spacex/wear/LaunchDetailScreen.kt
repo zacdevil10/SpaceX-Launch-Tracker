@@ -24,7 +24,7 @@ fun LaunchDetailScreen(
 ) {
     val listState = rememberScalingLazyListState()
     ScreenScaffold(scrollState = listState) {
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+        ScalingLazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             if (launch == null) {
                 item {
                     Text(
@@ -76,10 +76,10 @@ private fun Detail(
     value: String,
 ) {
     Text(
-        modifier = Modifier.fillMaxWidth(),
         text = "$label\n$value",
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 

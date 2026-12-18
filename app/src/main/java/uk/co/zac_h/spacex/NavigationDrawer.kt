@@ -33,8 +33,8 @@ fun SpaceXPermanentNavigationDrawerContent(
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     PermanentDrawerSheet(
-        modifier = modifier,
         drawerContainerColor = MaterialTheme.colorScheme.inverseOnSurface,
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -42,10 +42,10 @@ fun SpaceXPermanentNavigationDrawerContent(
             SpaceXNavDrawerHeader()
 
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState()),
             ) {
                 SpaceXNavDrawerItems(
                     selectedDestination = selectedDestination,
@@ -68,10 +68,10 @@ fun SpaceXModalNavigationDrawerContent(
     // of letting back navigate the screen behind it.
     ModalDrawerSheet(
         drawerState = drawerState,
-        modifier = modifier,
         windowInsets = WindowInsets.safeDrawing.only(
             WindowInsetsSides.Vertical + WindowInsetsSides.Start,
         ),
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -81,10 +81,10 @@ fun SpaceXModalNavigationDrawerContent(
             )
 
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState()),
             ) {
                 SpaceXNavDrawerItems(
                     selectedDestination = selectedDestination,
@@ -117,12 +117,12 @@ private fun ColumnScope.SpaceXNavDrawerItems(
     }
     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     Text(
-        modifier = Modifier
-            .align(Alignment.Start)
-            .padding(horizontal = 16.dp),
         text = stringResource(TopLevelNavigation.More.label),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .align(Alignment.Start)
+            .padding(horizontal = 16.dp),
     )
     TopLevelNavigation.moreDestinations.forEach { destination ->
         SpaceXNavDrawerItem(

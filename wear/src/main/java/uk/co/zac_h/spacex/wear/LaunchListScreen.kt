@@ -34,9 +34,9 @@ fun LaunchListScreen(
     when (uiState) {
         WearLaunchesUiState.Loading -> ScreenScaffold {
             Column(
-                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize(),
             ) {
                 CircularProgressIndicator()
             }
@@ -62,8 +62,8 @@ private fun LaunchList(
     val listState = rememberScalingLazyListState()
     ScreenScaffold(scrollState = listState) {
         ScalingLazyColumn(
-            modifier = Modifier.fillMaxSize(),
             state = listState,
+            modifier = Modifier.fillMaxSize(),
         ) {
             item {
                 ListHeader {
@@ -91,7 +91,6 @@ private fun LaunchCard(
     }
     TitleCard(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
         title = {
             Text(text = launch.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
         },
@@ -106,6 +105,7 @@ private fun LaunchCard(
                 overflow = TextOverflow.Ellipsis,
             )
         },
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -113,11 +113,11 @@ private fun LaunchCard(
 private fun MessageScreen(message: String) {
     ScreenScaffold {
         Column(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.next_launch_label),

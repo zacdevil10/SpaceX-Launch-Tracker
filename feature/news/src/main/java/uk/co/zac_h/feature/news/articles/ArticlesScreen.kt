@@ -35,8 +35,8 @@ internal fun ArticlesContent(articles: LazyPagingItems<ArticleItem>) {
     val articlesLazyListState = rememberLazyStaggeredGridState()
 
     NetworkContent(
-        modifier = Modifier.fillMaxSize(),
         result = articles,
+        modifier = Modifier.fillMaxSize(),
     ) {
         LazyVerticalStaggeredGrid(
             // One column on phones, more as the window widens.

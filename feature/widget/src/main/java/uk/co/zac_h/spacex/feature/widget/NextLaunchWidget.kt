@@ -198,10 +198,10 @@ private fun NextLaunchContent(
         }
 
         Column(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = GlanceModifier
                 .fillMaxSize()
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             when (state) {
                 NextLaunchWidgetState.NoLaunch -> {

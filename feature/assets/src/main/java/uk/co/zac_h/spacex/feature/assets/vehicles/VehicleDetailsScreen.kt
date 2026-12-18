@@ -40,7 +40,6 @@ fun VehicleDetailsScreen(
     navigateUp: () -> Unit = {},
 ) {
     Scaffold(
-        modifier = modifier.fillMaxSize(),
         topBar = {
             if (isFullscreen) {
                 SpaceXAppBar(
@@ -51,11 +50,12 @@ fun VehicleDetailsScreen(
             }
         },
         contentWindowInsets = WindowInsets.ime,
+        modifier = modifier.fillMaxSize(),
     ) { contentPadding ->
         VehicleDetailsContent(
-            modifier = Modifier.padding(contentPadding),
             vehicle = vehicle,
             isFullscreen = isFullscreen,
+            modifier = Modifier.padding(contentPadding),
         )
     }
 }
@@ -67,10 +67,10 @@ private fun VehicleDetailsContent(
     isFullscreen: Boolean,
 ) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+            .fillMaxSize(),
     ) {
         item {
             if (isFullscreen) {
@@ -78,11 +78,11 @@ private fun VehicleDetailsContent(
                     AsyncImage(
                         model = it,
                         contentDescription = "",
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .height(256.dp)
                             .fillMaxWidth()
                             .clip(CardDefaults.elevatedShape),
-                        contentScale = ContentScale.Crop,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
@@ -103,7 +103,6 @@ private fun VehicleDetailsContent(
 fun VehicleDetailsContentPreview() {
     SpaceXTheme {
         VehicleDetailsContent(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             vehicle = object : VehicleItem {
                 override val id: Any = "id"
                 override val title: String = "Title"
@@ -117,6 +116,7 @@ fun VehicleDetailsContentPreview() {
                 override val longDescription: String = "This is a long description"
             },
             isFullscreen = true,
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }

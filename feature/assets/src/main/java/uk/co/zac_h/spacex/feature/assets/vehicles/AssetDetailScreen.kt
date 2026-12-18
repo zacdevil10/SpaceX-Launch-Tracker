@@ -37,8 +37,8 @@ fun AssetDetailScreen(
         VehicleDetailUiState.Loading -> Box(modifier = Modifier.fillMaxSize())
 
         VehicleDetailUiState.NotFound -> Box(
-            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize(),
         ) {
             Text(text = stringResource(R.string.asset_details_not_found))
         }

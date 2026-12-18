@@ -37,7 +37,6 @@ fun AlertsPromptDialog(
     ) { onAnswer(true) }
 
     AlertsPromptContent(
-        modifier = modifier,
         onTurnOn = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -46,6 +45,7 @@ fun AlertsPromptDialog(
             }
         },
         onNotNow = { onAnswer(false) },
+        modifier = modifier,
     )
 }
 
@@ -56,7 +56,6 @@ private fun AlertsPromptContent(
     modifier: Modifier = Modifier,
 ) {
     AlertDialog(
-        modifier = modifier,
         // Back means Not now. A tap outside does nothing, because the question is only asked
         // once and a stray tap shouldn't answer it.
         onDismissRequest = onNotNow,
@@ -74,6 +73,7 @@ private fun AlertsPromptContent(
                 Text(stringResource(SettingsR.string.alerts_prompt_not_now))
             }
         },
+        modifier = modifier,
     )
 }
 

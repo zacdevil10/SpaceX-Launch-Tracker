@@ -46,11 +46,11 @@ fun SpaceXBottomNavigationBar(
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     NavigationBar(
-        modifier = Modifier
-            .fillMaxWidth(),
         windowInsets = WindowInsets.safeDrawing.only(
             WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
         ),
+        modifier = Modifier
+            .fillMaxWidth(),
     ) {
         TopLevelNavigation.barDestinations.forEach {
             NavigationBarItem(
@@ -78,8 +78,6 @@ fun SpaceXNavigationRail(
     contentType: ContentType,
 ) {
     NavigationRail(
-        modifier = Modifier
-            .fillMaxHeight(),
         containerColor = when (contentType) {
             ContentType.SINGLE_PANE -> NavigationRailDefaults.ContainerColor
             ContentType.DUAL_PANE -> MaterialTheme.colorScheme.inverseOnSurface
@@ -88,6 +86,8 @@ fun SpaceXNavigationRail(
         windowInsets = WindowInsets.safeDrawing.only(
             WindowInsetsSides.Vertical + WindowInsetsSides.Start,
         ),
+        modifier = Modifier
+            .fillMaxHeight(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -105,10 +105,10 @@ fun SpaceXNavigationRail(
             )
         }
         Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState()),
         ) {
             // The rail has room for every destination, so it lists Company and Settings
             // themselves, under a divider, where the bottom bar has a More item that opens a sheet.
@@ -327,8 +327,8 @@ private fun SpaceXMoreSheetContent(
     onDestinationClick: (TopLevelNavigation) -> Unit,
 ) {
     Column(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     ) {
         TopLevelNavigation.moreDestinations.forEach { destination ->
             SpaceXNavDrawerItem(

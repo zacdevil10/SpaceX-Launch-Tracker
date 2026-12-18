@@ -68,10 +68,10 @@ fun SettingsGroup(
     content: @Composable () -> Unit,
 ) {
     Column(
+        verticalArrangement = Arrangement.spacedBy(RowGap),
         modifier = modifier
             .fillMaxWidth()
             .clip(GroupShape),
-        verticalArrangement = Arrangement.spacedBy(RowGap),
     ) {
         content()
     }
@@ -88,6 +88,8 @@ fun SettingsRow(
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
         modifier = modifier
             .fillMaxWidth()
             .clip(RowShape)
@@ -95,8 +97,6 @@ fun SettingsRow(
             .then(interaction)
             .heightIn(min = RowMinHeight)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
     )
 }
 

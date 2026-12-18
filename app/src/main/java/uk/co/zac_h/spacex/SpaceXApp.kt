@@ -207,18 +207,18 @@ fun SpaceXAppContent(
     onDrawerClicked: () -> Unit = {},
 ) {
     SpaceXAppFrame(
-        modifier = modifier,
         navigationType = navigationType,
         contentType = contentType,
         selectedDestination = selectedDestination,
         bottomBarDestination = topLevelBackStack.topLevelRoute,
         navigateToTopLevelDestination = navigateToTopLevelDestination,
         onDrawerClicked = onDrawerClicked,
+        modifier = modifier,
     ) { contentModifier ->
         SpaceXNavHost(
-            modifier = contentModifier,
             topLevelBackStack = topLevelBackStack,
             contentType = contentType,
+            modifier = contentModifier,
         )
     }
 }
@@ -268,8 +268,6 @@ fun SpaceXAppFrame(
             }
         }
         Scaffold(
-            modifier = Modifier
-                .fillMaxSize(),
             bottomBar = {
                 AnimatedVisibility(visible = navigationType == NavigationType.BOTTOM_NAVIGATION) {
                     SpaceXBottomNavigationBar(
@@ -288,6 +286,8 @@ fun SpaceXAppFrame(
                     WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
                 },
             ),
+            modifier = Modifier
+                .fillMaxSize(),
         ) {
             content(
                 Modifier
@@ -487,8 +487,8 @@ fun SpaceXNavHost(
 
     NavDisplay(
         entries = entries,
-        modifier = modifier,
         sceneStrategies = listOf(listDetailStrategy),
         onBack = { topLevelBackStack.removeLast() },
+        modifier = modifier,
     )
 }

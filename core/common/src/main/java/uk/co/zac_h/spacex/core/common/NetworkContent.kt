@@ -78,8 +78,8 @@ fun <T : Any> NetworkVerticalListContent(
             is LoadState.Error -> NetworkError(exception = loadState.error, retry = result::retry)
 
             is LoadState.NotLoading -> LazyColumn(
-                modifier = modifier,
                 state = state,
+                modifier = modifier,
             ) {
                 content()
 
@@ -139,8 +139,8 @@ internal fun NetworkError(
                 .animateContentSize(),
         ) {
             Button(
-                modifier = Modifier.align(Alignment.Center),
                 onClick = retry,
+                modifier = Modifier.align(Alignment.Center),
             ) {
                 Text(text = stringResource(R.string.retry_button_label))
             }
@@ -155,10 +155,10 @@ internal fun PagingError(retry: () -> Unit) {
             .fillMaxWidth(),
     ) {
         Button(
+            onClick = retry,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(16.dp),
-            onClick = retry,
         ) {
             Text(text = stringResource(R.string.retry_button_label))
         }

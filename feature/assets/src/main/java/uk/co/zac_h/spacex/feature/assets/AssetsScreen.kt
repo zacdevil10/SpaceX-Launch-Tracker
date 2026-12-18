@@ -75,7 +75,6 @@ fun AssetsScreen(
     val capsulesListState = rememberTrackedListState(viewModel, VehicleType.CAPSULE)
 
     AssetsList(
-        modifier = Modifier.fillMaxSize(),
         pagerState = pagerState,
         selectedType = selectedType,
         selectedId = selectedId,
@@ -86,6 +85,7 @@ fun AssetsScreen(
         coreListState = coreListState,
         capsulesListState = capsulesListState,
         scrollBehavior = scrollBehavior,
+        modifier = Modifier.fillMaxSize(),
     )
 }
 
@@ -123,8 +123,6 @@ fun AssetsList(
     )
 
     Scaffold(
-        modifier = modifier
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SpaceXTabLayout(
                 pagerState = pagerState,
@@ -133,15 +131,17 @@ fun AssetsList(
             )
         },
         contentWindowInsets = WindowInsets.ime,
+        modifier = modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         HorizontalPager(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
             state = pagerState,
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
             key = { tabs[it].label },
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
         ) { page ->
             val type = VehicleType.forPage(page)
             val selectedIdOnPage = selectedId.takeIf { selectedType == type }

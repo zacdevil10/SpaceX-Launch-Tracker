@@ -49,10 +49,10 @@ fun AstronautsContent(
     onItemClick: (VehicleItem) -> Unit,
 ) {
     NetworkVerticalListContent(
-        modifier = modifier
-            .fillMaxSize(),
         result = astronauts,
         state = state,
+        modifier = modifier
+            .fillMaxSize(),
     ) {
         items(
             count = astronauts.itemCount,
@@ -62,7 +62,6 @@ fun AstronautsContent(
 
             astronaut?.let {
                 Astronaut(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     image = astronaut.imageUrl,
                     role = astronaut.nationality,
                     title = astronaut.title,
@@ -70,6 +69,7 @@ fun AstronautsContent(
                     // Details open in their own screen or pane, like every other asset.
                     expandable = false,
                     isSelected = selectedId == astronaut.id.toString(),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     onItemClick(it)
                 }
@@ -85,11 +85,11 @@ fun AstronautContentSinglePanePreview(
 ) {
     SpaceXTheme {
         AstronautsContent(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             astronauts = MutableStateFlow(PagingData.from(astronauts)).collectAsLazyPagingItems(),
             state = rememberLazyListState(),
             selectedId = null,
             onItemClick = {},
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }
@@ -101,11 +101,11 @@ fun AstronautContentDualPanePreview(
 ) {
     SpaceXTheme {
         AstronautsContent(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             astronauts = MutableStateFlow(PagingData.from(astronauts)).collectAsLazyPagingItems(),
             state = rememberLazyListState(),
             selectedId = astronauts[1].id.toString(),
             onItemClick = {},
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }

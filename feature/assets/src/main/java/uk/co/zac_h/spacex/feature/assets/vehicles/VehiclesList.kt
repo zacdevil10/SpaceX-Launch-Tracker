@@ -29,23 +29,23 @@ fun VehiclesList(
     filter: @Composable () -> Unit = {},
 ) {
     NetworkContent(
-        modifier = modifier,
         result = vehicles,
         retry = { retry() },
+        modifier = modifier,
     ) { list ->
         LazyColumn(
-            modifier = modifier,
             state = state,
+            modifier = modifier,
         ) {
             items(
                 items = list,
                 key = { it.id },
             ) { vehicle ->
                 VehicleCard(
-                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                     vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
                     navigate = navigate,
+                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                 )
             }
         }
@@ -62,9 +62,9 @@ fun <T : VehicleItem> VehiclePaginatedList(
     navigate: (VehicleItem) -> Unit,
 ) {
     NetworkVerticalListContent(
-        modifier = modifier,
         result = vehicles,
         state = state,
+        modifier = modifier,
     ) {
         items(
             count = vehicles.itemCount,
@@ -91,21 +91,21 @@ private fun VehicleCard(
     navigate: (VehicleItem) -> Unit,
 ) {
     Vehicle(
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         image = vehicle.imageUrl,
         title = vehicle.title,
         isSelected = isSelected,
         navigate = {
             navigate(vehicle)
         },
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         vehicle.description?.let {
             // A short summary: tapping the card opens the full description and specs.
             Text(
                 text = it,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
             )
         }
     }

@@ -97,7 +97,6 @@ fun SettingsScreen(
     SettingsScreen(
         settings = settings,
         navigateUp = navigateUp,
-        modifier = modifier,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
         onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
         showAllowNotifications = permissionRefused && !settings.notificationAccess.appAllowed,
@@ -116,6 +115,7 @@ fun SettingsScreen(
         },
         onChangeQuietHours = { quietHours -> viewModel.updateQuietHours { quietHours } },
         onOpenDebugTools = onOpenDebugTools,
+        modifier = modifier,
     )
 }
 
@@ -170,7 +170,6 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             SettingsAppBar(
@@ -178,6 +177,7 @@ fun SettingsScreen(
                 navigateUp = navigateUp,
             )
         },
+        modifier = modifier.fillMaxSize(),
     ) { padding ->
         Column(
             modifier = Modifier
@@ -284,11 +284,11 @@ fun SettingsAppBar(
         navigationIcon = {
             FilledTonalIconButton(
                 onClick = navigateUp,
-                modifier = Modifier.padding(horizontal = 8.dp),
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
+                modifier = Modifier.padding(horizontal = 8.dp),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,

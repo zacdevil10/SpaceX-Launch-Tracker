@@ -54,20 +54,20 @@ fun CompanyContent(
     retry: () -> Unit,
 ) {
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Full width on phones, and a readable column on wider windows.
         CompanyDetails(
+            result = result,
+            retry = retry,
             modifier = Modifier
                 .widthIn(max = 400.dp)
                 .fillMaxWidth(),
-            result = result,
-            retry = retry,
         )
     }
 }
@@ -80,63 +80,63 @@ fun CompanyDetails(
 ) {
     val uriHandler = LocalUriHandler.current
     NetworkContent(
-        modifier = modifier,
         result = result,
         retry = retry,
+        modifier = modifier,
     ) { company ->
         Spacer(modifier = Modifier.height(64.dp))
         Image(
-            modifier = Modifier.fillMaxWidth(),
             painter = painterResource(id = UiR.drawable.ic_spacex_logo),
             contentDescription = "",
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(48.dp))
         company.description?.let { Text(text = it) }
         company.websiteUrl?.let {
             Button(
+                onClick = { uriHandler.openUri(it) },
                 modifier = Modifier
                     .padding(top = 16.dp)
                     .fillMaxWidth(),
-                onClick = { uriHandler.openUri(it) },
             ) {
                 Icon(
-                    modifier = Modifier.padding(end = 8.dp),
                     painter = painterResource(id = UiR.drawable.ic_baseline_web_24),
                     contentDescription = "",
+                    modifier = Modifier.padding(end = 8.dp),
                 )
                 Text(text = stringResource(R.string.website_label))
             }
         }
         company.wikiUrl?.let {
             Button(
+                onClick = { uriHandler.openUri(it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                onClick = { uriHandler.openUri(it) },
             ) {
                 Icon(
-                    modifier = Modifier.padding(end = 8.dp),
                     painter = painterResource(id = UiR.drawable.ic_wikipedia),
                     contentDescription = "",
+                    modifier = Modifier.padding(end = 8.dp),
                 )
                 Text(text = stringResource(R.string.wikipedia_label))
             }
         }
         company.foundingYear?.let {
             LabelValue(
-                modifier = Modifier
-                    .padding(top = 16.dp),
                 label = stringResource(id = R.string.founded_label),
                 value = it.toString(),
+                modifier = Modifier
+                    .padding(top = 16.dp),
             )
         }
         company.administrator?.let {
             LabelValue(
-                modifier = Modifier
-                    .padding(top = 16.dp),
                 label = stringResource(id = R.string.ceo_label),
                 value = it.removePrefix("CEO: "),
+                modifier = Modifier
+                    .padding(top = 16.dp),
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -148,7 +148,6 @@ fun CompanyDetails(
 fun CompanyContentPreview() {
     SpaceXTheme {
         CompanyContent(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             result = ApiResult.Success(
                 Company(
                     id = 0,
@@ -162,6 +161,7 @@ fun CompanyContentPreview() {
                 ),
             ),
             retry = {},
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }

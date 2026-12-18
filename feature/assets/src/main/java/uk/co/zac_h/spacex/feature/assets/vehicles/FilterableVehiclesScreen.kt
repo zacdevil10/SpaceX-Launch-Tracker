@@ -111,8 +111,6 @@ fun FilterableVehiclesContent(
         contentWindowInsets = WindowInsets.ime,
     ) { contentPadding ->
         VehiclesList(
-            modifier = modifier
-                .padding(contentPadding),
             vehicles = vehicles,
             state = state,
             selectedId = selectedId,
@@ -128,6 +126,8 @@ fun FilterableVehiclesContent(
                     )
                 }
             },
+            modifier = modifier
+                .padding(contentPadding),
         )
     }
 }
