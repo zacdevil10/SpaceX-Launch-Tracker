@@ -15,9 +15,7 @@ import javax.inject.Singleton
 
 /** The user's appearance and alert settings, kept in the "settings" preferences DataStore. */
 @Singleton
-class SettingsRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>
-) {
+class SettingsRepository @Inject constructor(private val dataStore: DataStore<Preferences>) {
 
     val darkThemeConfigFlow: Flow<DarkThemeConfig> = dataStore.data.map { preferences ->
         DarkThemeConfig.fromValue(preferences[NIGHT_MODE])
@@ -42,7 +40,7 @@ class SettingsRepository @Inject constructor(
     val alertPreferencesFlow: Flow<AlertPreferences> = dataStore.data.map { preferences ->
         AlertPreferences(
             reminders = preferences[ALERT_REMINDERS] ?: false,
-            changes = preferences[ALERT_CHANGES] ?: false,
+            changes = preferences[ALERT_CHANGES] ?: false
         )
     }
 
@@ -57,7 +55,7 @@ class SettingsRepository @Inject constructor(
         QuietHours(
             enabled = preferences[QUIET_HOURS_ENABLED] ?: false,
             startMinutes = preferences[QUIET_HOURS_START] ?: QuietHours.DEFAULT_START,
-            endMinutes = preferences[QUIET_HOURS_END] ?: QuietHours.DEFAULT_END,
+            endMinutes = preferences[QUIET_HOURS_END] ?: QuietHours.DEFAULT_END
         )
     }
 

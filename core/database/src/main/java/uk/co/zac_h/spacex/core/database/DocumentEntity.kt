@@ -5,7 +5,4 @@ import androidx.room.PrimaryKey
 
 /** A single Launch Library response stored whole, such as the SpaceX agency, by [key]. */
 @Entity(tableName = "documents")
-data class DocumentEntity(
-    @PrimaryKey val key: String,
-    val json: String
-)
+data class DocumentEntity(@PrimaryKey val key: String, val json: String)
