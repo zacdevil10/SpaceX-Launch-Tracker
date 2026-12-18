@@ -14,8 +14,8 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import uk.co.zac_h.spacex.core.common.NetworkContent
 import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
-import uk.co.zac_h.spacex.core.ui.Vehicle
 import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.ui.Vehicle
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -34,9 +34,13 @@ class TvLaunchViewModel @Inject constructor(
         combine(repository.upcomingLaunches, refresh) { launches, refresh ->
             val next = launches.firstOrNull()
             when {
-                next != null -> TvLaunchUiState.Loaded(next, isRefreshing = refresh is ApiResult.Pending)
+                next != null ->
+                    TvLaunchUiState.Loaded(next, isRefreshing = refresh is ApiResult.Pending)
+
                 refresh is ApiResult.Failure -> TvLaunchUiState.Error
+
                 refresh is ApiResult.Success -> TvLaunchUiState.NoLaunches
+
                 else -> TvLaunchUiState.Loading
             }
         }

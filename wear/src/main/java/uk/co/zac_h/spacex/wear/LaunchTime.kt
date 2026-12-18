@@ -7,6 +7,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** How long after a launch's time the tile keeps showing it before moving on to the next one. */
+private const val TILE_MOVES_ON_AFTER_MILLIS = 60_000L
+
 /**
  * A short countdown to [netEpochMillis] for a watch face sized label: "T-2d 4h", "T-3h 12m",
  * "T-45m", or "Due" once the time has passed (Launch Library keeps a slipping launch upcoming).
@@ -53,7 +56,7 @@ fun formatLaunchClock(
  */
 fun tileFreshnessMillis(launch: WearLaunch?, nowEpochMillis: Long): Long {
     val net = launch?.netEpochMillis ?: return 0
-    return if (net > nowEpochMillis) net - nowEpochMillis + 60_000 else 0
+    return if (net > nowEpochMillis) net - nowEpochMillis + TILE_MOVES_ON_AFTER_MILLIS else 0
 }
 
 /**
@@ -61,9 +64,6 @@ fun tileFreshnessMillis(launch: WearLaunch?, nowEpochMillis: Long): Long {
  * no time yet. Launch Library keeps a slipping launch upcoming after its time, so skip those
  * unless nothing else is left.
  */
-fun nextLaunch(
-    launches: List<WearLaunch>,
-    nowEpochMillis: Long
-): WearLaunch? =
+fun nextLaunch(launches: List<WearLaunch>, nowEpochMillis: Long): WearLaunch? =
     launches.firstOrNull { (it.netEpochMillis ?: Long.MAX_VALUE) > nowEpochMillis }
         ?: launches.firstOrNull()

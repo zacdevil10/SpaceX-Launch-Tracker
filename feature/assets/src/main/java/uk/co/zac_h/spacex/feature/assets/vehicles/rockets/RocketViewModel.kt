@@ -27,12 +27,10 @@ class RocketViewModel @Inject constructor(repository: VehicleRepository) :
             .map { rockets -> rockets?.map(::RocketItem) }
             .filtered { rockets, filter ->
                 rockets.filterAll(
-                    if (filter.family.isFiltered) { rocket ->
-                        rocket.family == filter.family.value
-                    } else null,
-                    if (filter.type.isFiltered) { rocket ->
-                        rocket.type in filter.type.value
-                    } else null
+                    { rocket: RocketItem -> rocket.family == filter.family.value }
+                        .takeIf { filter.family.isFiltered },
+                    { rocket: RocketItem -> rocket.type in filter.type.value }
+                        .takeIf { filter.type.isFiltered }
                 ).sortedBy(filter.order.value) { rocket -> rocket.maidenFlightMillis }
             }
 

@@ -40,8 +40,14 @@ class DeepLinksTest {
 
     @Test
     fun `the launches link opens the list`() {
-        assertEquals(DeepLink(TopLevelNavigation.Launches, emptyList()), DeepLinks.parse(DeepLinks.launches))
-        assertEquals(DeepLink(TopLevelNavigation.Launches, emptyList()), DeepLinks.parse("https://spacex.zac-h.co.uk/launches/"))
+        assertEquals(
+            DeepLink(TopLevelNavigation.Launches, emptyList()),
+            DeepLinks.parse(DeepLinks.launches)
+        )
+        assertEquals(
+            DeepLink(TopLevelNavigation.Launches, emptyList()),
+            DeepLinks.parse("https://spacex.zac-h.co.uk/launches/")
+        )
     }
 
     @Test

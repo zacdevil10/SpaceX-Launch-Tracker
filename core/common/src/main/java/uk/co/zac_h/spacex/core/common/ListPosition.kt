@@ -26,8 +26,9 @@ fun rememberTrackedLazyListState(
     val state = rememberLazyListState(initial.index, initial.offset)
     val currentOnPositionChange by rememberUpdatedState(onPositionChange)
     LaunchedEffect(state) {
-        snapshotFlow { ListPosition(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset) }
-            .collect { currentOnPositionChange(it) }
+        snapshotFlow {
+            ListPosition(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+        }.collect { currentOnPositionChange(it) }
     }
     return state
 }

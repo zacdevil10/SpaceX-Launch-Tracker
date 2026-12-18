@@ -17,7 +17,7 @@ data class NotificationAccessState(
     /** Notifications are on for the app, and on Android 13+ the permission is granted. */
     val appAllowed: Boolean = true,
     val remindersChannelOn: Boolean = true,
-    val changesChannelOn: Boolean = true,
+    val changesChannelOn: Boolean = true
 )
 
 /** What Android lets the app post. An interface so ViewModel tests can use a fake. */

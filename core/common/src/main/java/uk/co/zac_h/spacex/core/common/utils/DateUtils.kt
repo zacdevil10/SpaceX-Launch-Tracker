@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex.core.common.utils
 
+import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -9,6 +10,17 @@ import java.util.TimeZone
 private const val SECOND_MILLIS = 1000
 private const val MINUTE_MILLIS = 60 * SECOND_MILLIS
 private const val HOUR_MILLIS = 60 * MINUTE_MILLIS
+
+// A timestamp below this is taken to be in seconds: as milliseconds it would be before 2001.
+private const val SMALLEST_MILLIS_TIMESTAMP = 1_000_000_000_000L
+
+// How old an article can be and still show its age in minutes, in hours, and as "1d".
+private const val MINUTES_AGE_LIMIT = 50 * MINUTE_MILLIS
+private const val HOURS_AGE_LIMIT = 24 * HOUR_MILLIS
+private const val ONE_DAY_AGE_LIMIT = 48 * HOUR_MILLIS
+
+// Dates older than this many days are shown with their year.
+private const val DAYS_SHOWN_WITHOUT_YEAR = 7
 
 fun String.formatDate(): String {
     val date = SimpleDateFormat(
@@ -49,42 +61,38 @@ fun String.toMillis(): Long? = SimpleDateFormat(
     timeZone = TimeZone.getTimeZone("UTC")
 }.parse(this)?.time
 
-fun Long.formatDateMillisShort(tbd: Boolean = false): String =
-    SimpleDateFormat(
-        if (!tbd) "dd MMM yy - HH:mm" else "MMM yy",
-        Locale.ENGLISH
-    ).apply {
-        timeZone = TimeZone.getDefault()
-    }.format(Date(this.times(1000L)))
+fun Long.formatDateMillisShort(tbd: Boolean = false): String = SimpleDateFormat(
+    if (!tbd) "dd MMM yy - HH:mm" else "MMM yy",
+    Locale.ENGLISH
+).apply {
+    timeZone = TimeZone.getDefault()
+}.format(Date(this * SECOND_MILLIS))
 
-fun Long.formatDateMillisDDMMM(): String =
-    SimpleDateFormat(
-        "dd MMM",
-        Locale.ENGLISH
-    ).apply {
-        timeZone = TimeZone.getDefault()
-    }.format(Date(this.times(1000L)))
+fun Long.formatDateMillisDDMMM(): String = SimpleDateFormat(
+    "dd MMM",
+    Locale.ENGLISH
+).apply {
+    timeZone = TimeZone.getDefault()
+}.format(Date(this * SECOND_MILLIS))
 
-fun Long.formatDateMillisYYYY(): Int =
-    SimpleDateFormat("yyyy", Locale.ENGLISH).apply {
-        timeZone = TimeZone.getDefault()
-    }.format(Date(this.times(1000L))).toInt()
+fun Long.formatDateMillisYYYY(): Int = SimpleDateFormat("yyyy", Locale.ENGLISH).apply {
+    timeZone = TimeZone.getDefault()
+}.format(Date(this * SECOND_MILLIS)).toInt()
 
-fun String.dateStringToMillis(): Long? =
-    try {
-        SimpleDateFormat("EEE MMM dd HH:mm:ss ZZZZZ yyyy", Locale.ENGLISH).parse(this)?.time
-    } catch (e: Exception) {
-        0
-    }
+fun String.dateStringToMillis(): Long? = try {
+    SimpleDateFormat("EEE MMM dd HH:mm:ss ZZZZZ yyyy", Locale.ENGLISH).parse(this)?.time
+} catch (_: ParseException) {
+    0
+}
 
 fun Long.formatRange(): String =
     SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(this))
 
 fun Long.convertDate(): String {
     var dateMilli = this
-    if (dateMilli < 1000000000000L) {
-        //Timestamp is in seconds
-        dateMilli *= 1000
+    if (dateMilli < SMALLEST_MILLIS_TIMESTAMP) {
+        // Timestamp is in seconds
+        dateMilli *= SECOND_MILLIS
     }
 
     val currentTime = System.currentTimeMillis()
@@ -103,34 +111,30 @@ fun Long.convertDate(): String {
     )
 }
 
-fun getString(
-    dateMilli: Long?,
-    currentTime: Long,
-    date: Date,
-    currentDate: Date
-): String {
+fun getString(dateMilli: Long?, currentTime: Long, date: Date, currentDate: Date): String {
     if (dateMilli == null) return ""
 
     val lessThanSevenDays = SimpleDateFormat("dd MMM", Locale.ENGLISH)
     val moreThanSevenDays = SimpleDateFormat("dd MMM yy", Locale.ENGLISH)
 
     val diff = currentTime - dateMilli
-    when {
-        diff < 50 * MINUTE_MILLIS -> return (diff / MINUTE_MILLIS).toString() + "m"
-        diff < 24 * HOUR_MILLIS -> return (diff / HOUR_MILLIS).toString() + "h"
-        diff < 48 * HOUR_MILLIS -> return "1d"
+    return when {
+        diff < MINUTES_AGE_LIMIT -> (diff / MINUTE_MILLIS).toString() + "m"
+
+        diff < HOURS_AGE_LIMIT -> (diff / HOUR_MILLIS).toString() + "h"
+
+        diff < ONE_DAY_AGE_LIMIT -> "1d"
+
         else -> {
             val calendar = Calendar.getInstance()
             calendar.time = date
-            calendar.add(Calendar.DATE, 7)
+            calendar.add(Calendar.DATE, DAYS_SHOWN_WITHOUT_YEAR)
 
-            val formattedDate: String = if (calendar.time < currentDate) {
+            if (calendar.time < currentDate) {
                 moreThanSevenDays.format(date)
             } else {
                 lessThanSevenDays.format(date)
             }
-
-            return formattedDate
         }
     }
 }
