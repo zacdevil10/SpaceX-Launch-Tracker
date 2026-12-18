@@ -46,10 +46,11 @@ import kotlin.time.Duration.Companion.minutes
  *
  * Screens are drawn with sample launches inside the app's own navigation frame, since the real
  * screens would need Hilt, Room and the network.
+ *
+ * The SDK in `@Config` is the one the convention plugin renders the preview screenshots with.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// The SDK the convention plugin renders the preview screenshots with.
 @Config(sdk = [36])
 class PlayStoreScreenshots {
 

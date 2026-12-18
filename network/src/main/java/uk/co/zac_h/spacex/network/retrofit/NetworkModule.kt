@@ -44,7 +44,9 @@ object NetworkModule {
                 addInterceptor(LaunchLibraryEnvironmentInterceptor(environment))
                 addInterceptor(
                     RateLimitInterceptor(rateLimitGate) {
-                        val request = Request.Builder().url(environment.current().baseUrl + API_THROTTLE).build()
+                        val request = Request.Builder()
+                            .url(environment.current().baseUrl + API_THROTTLE)
+                            .build()
                         throttleClient.newCall(request).execute().use { response ->
                             if (response.isSuccessful) {
                                 RateLimitInterceptor.secondsFromThrottleEndpoint(response.body.string())
@@ -69,7 +71,8 @@ object NetworkModule {
         // No body logging: the Starlink group is several megabytes of JSON.
         createClient(CELESTRAK_BASE_URL, okHttpClient())
 
-    private val jsonConverterFactory = networkJson.asConverterFactory("application/json".toMediaType())
+    private val jsonConverterFactory =
+        networkJson.asConverterFactory("application/json".toMediaType())
 
     private inline fun <reified T> createClient(baseUrl: String, client: OkHttpClient): T =
         Retrofit.Builder().apply {

@@ -10,11 +10,12 @@ updates:
   - dependency-name: junit:junit
     versions:
     - 4.13.1
-  # Roborazzi's preview support is built against ComposablePreviewScanner 0.9, and 0.10 breaks the
-  # generated screenshot tests. Lift this when a Roborazzi release moves to 0.10.
+  # Roborazzi 1.82's preview support is built against ComposablePreviewScanner 0.11, and a new
+  # minor version can break the generated screenshot tests, as 0.10 did for Roborazzi 1.79. Raise
+  # this when a Roborazzi release moves to a newer one.
   - dependency-name: io.github.sergio-sastre.ComposablePreviewScanner:android
     versions:
-    - ">= 0.10.0"
+    - ">= 0.12.0"
 - package-ecosystem: github-actions
   directory: "/"
   schedule:

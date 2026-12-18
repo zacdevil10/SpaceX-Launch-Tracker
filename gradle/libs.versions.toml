@@ -5,19 +5,19 @@ androidx-navigationevent = "1.2.0"
 androidx-hilt-lifecycle-viewmodel-compose = "1.4.0"
 androidx-hilt-work = "1.4.0"
 androidx-work = "2.12.0"
-androidx-glance = "1.1.1"
+androidx-glance = "1.2.0"
 tv-material = "1.1.0"
-compose = "2026.11.01"
-coil = "3.6.3"
-core = "1.19.1"
+compose = "2026.12.00"
+coil = "3.7.0"
+core = "1.20.0"
 firebase-crashlytics-gradle = "3.0.8"
-firebase = "35.2.0"
+firebase = "35.3.0"
 google-services = "4.6.0"
 agp = "9.5.3"
-hilt = "2.60.1"
-kotlin = "2.4.21"
+hilt = "2.61"
+kotlin = "2.5.0"
 kotlinxSerializationJson = "1.13.0"
-ksp = "2.3.14"
+ksp = "2.3.16"
 okhttp = "5.5.1"
 paging = "3.5.3"
 room = "2.8.5"
@@ -43,12 +43,12 @@ benchmark = "1.5.0"
 profileinstaller = "1.4.1"
 uiautomator = "2.4.1"
 androidx-test-ext-junit = "1.3.0"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.8"
 # Screenshot tests generated from @Preview functions, rendered on the JVM by Robolectric.
-roborazzi = "1.79.0"
-# Must match the version Roborazzi was built against: 0.10 changed ComposablePreview, and
-# Roborazzi 1.79.0 then fails every test with NoSuchMethodError.
-composable-preview-scanner = "0.9.1"
+roborazzi = "1.82.0"
+# Stay on the minor version Roborazzi was built against, 0.11 for Roborazzi 1.82, which refuses
+# anything below 0.10. A mismatch can fail every test with NoSuchMethodError, as 0.10 did for 1.79.
+composable-preview-scanner = "0.11.1"
 robolectric = "4.18.1"
 
 # The app version. Each app's versionCode is built from its minSdk and this:
@@ -104,6 +104,9 @@ androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidge
 androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "androidx-glance" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+# Hilt 2.61 brings a version that can't read Kotlin 2.5 classes. Drop this once Hilt supports the
+# Kotlin version above (https://github.com/google/dagger/issues/5415).
+kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 
 # Firebase
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase" }
