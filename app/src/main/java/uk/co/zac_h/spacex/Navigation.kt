@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,22 +16,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.DrawerState
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,117 +37,8 @@ import androidx.navigation3.runtime.NavKey
 import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerHeader
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem
 import uk.co.zac_h.spacex.R as AppR
-
-@Composable
-fun SpaceXPermanentNavigationDrawerContent(
-    modifier: Modifier = Modifier,
-    selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
-) {
-    PermanentDrawerSheet(
-        modifier = modifier,
-        drawerContainerColor = MaterialTheme.colorScheme.inverseOnSurface
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            SpaceXNavDrawerHeader()
-
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SpaceXNavDrawerItems(
-                    selectedDestination = selectedDestination,
-                    navigateToTopLevelDestination = navigateToTopLevelDestination
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SpaceXModalNavigationDrawerContent(
-    modifier: Modifier = Modifier,
-    selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
-    drawerState: DrawerState = rememberDrawerState(DrawerValue.Open),
-    onDrawerClicked: () -> Unit = {}
-) {
-    // Given the drawer's state, the sheet closes on system back (with predictive back) instead
-    // of letting back navigate the screen behind it.
-    ModalDrawerSheet(
-        drawerState = drawerState,
-        modifier = modifier,
-        windowInsets = WindowInsets.safeDrawing.only(
-            WindowInsetsSides.Vertical + WindowInsetsSides.Start
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            SpaceXNavDrawerHeader(
-                onDrawerClicked = onDrawerClicked
-            )
-
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SpaceXNavDrawerItems(
-                    selectedDestination = selectedDestination,
-                    navigateToTopLevelDestination = {
-                        navigateToTopLevelDestination(it)
-                        onDrawerClicked()
-                    }
-                )
-            }
-        }
-    }
-}
-
-/**
- * The drawer's items: the primary destinations, then everything in More under its own heading.
- * The drawer has room for all of them, so it leaves out the More tab itself.
- */
-@Composable
-private fun ColumnScope.SpaceXNavDrawerItems(
-    selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
-) {
-    TopLevelNavigation.primaryDestinations.forEach { destination ->
-        SpaceXNavDrawerItem(
-            selected = selectedDestination == destination,
-            label = stringResource(destination.label),
-            icon = destination.icon,
-            navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) }
-        )
-    }
-    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-    Text(
-        modifier = Modifier
-            .align(Alignment.Start)
-            .padding(horizontal = 16.dp),
-        text = stringResource(TopLevelNavigation.More.label),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    TopLevelNavigation.moreDestinations.forEach { destination ->
-        SpaceXNavDrawerItem(
-            selected = selectedDestination == destination,
-            label = stringResource(destination.label),
-            icon = destination.icon,
-            navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) }
-        )
-    }
-}
 
 @Composable
 fun SpaceXBottomNavigationBar(
@@ -228,12 +113,20 @@ fun SpaceXNavigationRail(
             // The rail has room for every destination, so it lists Company and Settings
             // themselves, under a divider, where the bottom bar has a More item that opens a sheet.
             TopLevelNavigation.primaryDestinations.forEach { destination ->
-                SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
+                SpaceXNavigationRailItem(
+                    destination,
+                    selectedDestination,
+                    navigateToTopLevelDestination
+                )
             }
             // A fixed width: a divider fills the width it's given, and the rail has no bound.
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp).width(48.dp))
             TopLevelNavigation.moreDestinations.forEach { destination ->
-                SpaceXNavigationRailItem(destination, selectedDestination, navigateToTopLevelDestination)
+                SpaceXNavigationRailItem(
+                    destination,
+                    selectedDestination,
+                    navigateToTopLevelDestination
+                )
             }
         }
     }
@@ -389,7 +282,9 @@ enum class TopLevelNavigation(
 
         /** The destinations listed in the More sheet, and in the drawer's More group. */
         val moreDestinations: List<TopLevelNavigation> =
-            entries.filter { it.placement == Placement.SECONDARY || it.placement == Placement.OVERLAY }
+            entries.filter {
+                it.placement == Placement.SECONDARY || it.placement == Placement.OVERLAY
+            }
 
         /** The destinations with their own back stack. */
         val backStackDestinations: List<TopLevelNavigation> = entries.filter { it.hasBackStack }

@@ -468,7 +468,9 @@ fun SpaceXNavHost(
                     navigateUp = { topLevelBackStack.removeLast() },
                     onOpenDebugTools = if (DebugTools.IS_AVAILABLE) {
                         { topLevelBackStack.add(DebugToolsKey) }
-                    } else null
+                    } else {
+                        null
+                    }
                 )
             }
         }
