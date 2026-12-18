@@ -11,7 +11,6 @@ import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
 import uk.co.zac_h.spacex.core.database.LaunchDao
 import uk.co.zac_h.spacex.core.database.LaunchEntity
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.PREVIOUS_LAUNCHES_PAGE_SIZE
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
 import uk.co.zac_h.spacex.network.retrofit.LaunchLibraryClient
@@ -54,8 +53,11 @@ class LaunchStore @Inject constructor(
     /** When the next launch was last fetched, on its own or with all upcoming launches. */
     val nextLaunchFetchedAt: Flow<Long?> = refresher.fetchedAt(NEXT_LAUNCH)
 
-    /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit> =
+    /**
+     * Fetches upcoming launches if the stored ones are older than their window, or if [force].
+     * Throws when the fetch fails.
+     */
+    suspend fun refreshUpcoming(force: Boolean = false): Unit =
         refresher.refresh(UPCOMING_LAUNCHES, Freshness.UPCOMING_LAUNCHES, force) {
             storeUpcoming(httpService.getUpcomingLaunches().results)
             refresher.markFetched(NEXT_LAUNCH)
@@ -66,12 +68,12 @@ class LaunchStore @Inject constructor(
      * or if [force]. If all upcoming launches are due a refresh anyway, that one call is made
      * instead, since it covers the next launch. If a different launch is now next, the order of
      * upcoming launches changed, so all of them are fetched again to keep the list consistent.
+     * Throws when the fetch fails.
      */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit> =
+    suspend fun refreshNextLaunch(force: Boolean = false): Unit =
         refresher.refresh(NEXT_LAUNCH, Freshness.NEXT_LAUNCH, force) {
             if (refresher.isStale(UPCOMING_LAUNCHES, Freshness.UPCOMING_LAUNCHES)) {
-                val result = refreshUpcoming()
-                if (result is ApiResult.Failure) throw result.exception
+                refreshUpcoming()
                 return@refresh
             }
             val next = httpService.getUpcomingLaunches(
@@ -82,26 +84,31 @@ class LaunchStore @Inject constructor(
             if (next != null && next.id == storedNext?.id) {
                 launchDao.upsertAll(listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true))))
             } else {
-                val result = refreshUpcoming(force = true)
-                if (result is ApiResult.Failure) throw result.exception
+                refreshUpcoming(force = true)
             }
         }
 
     /**
      * The automatic refresh run while the launches screen is visible: refreshes the next launch
      * when it is out of date, unless that would eat into the calls kept for opening screens.
-     * Returns null when skipped for the budget.
+     * Returns false when skipped for the budget, and throws when the fetch fails.
      */
-    suspend fun pollNextLaunch(): ApiResult<Unit>? =
-        if (callBudget.allowsAutomaticRefresh()) refreshNextLaunch() else null
+    suspend fun pollNextLaunch(): Boolean {
+        if (!callBudget.allowsAutomaticRefresh()) return false
+        refreshNextLaunch()
+        return true
+    }
 
     /**
      * The refresh run while the app is closed, for the watch and the home screen widget: fetches
      * upcoming launches when they are out of date, unless that would eat into the calls kept for
-     * opening screens. Returns null when skipped for the budget.
+     * opening screens. Returns false when skipped for the budget, and throws when the fetch fails.
      */
-    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
-        if (callBudget.allowsAutomaticRefresh()) refreshUpcoming() else null
+    suspend fun refreshUpcomingInBackground(): Boolean {
+        if (!callBudget.allowsAutomaticRefresh()) return false
+        refreshUpcoming()
+        return true
+    }
 
     /** How long to wait before the next [pollNextLaunch]: shorter close to the next launch. */
     suspend fun nextLaunchPollInterval(): Duration {
@@ -142,12 +149,12 @@ class LaunchStore @Inject constructor(
      * changed since the last sync (`last_updated__gte`): newly completed launches and corrections,
      * usually none or a couple. If more changed than one call returns, the app was away too long
      * to catch up cheaply, so the stored previous launches are replaced by the most recent page
-     * and older pages are fetched again as the list scrolls.
+     * and older pages are fetched again as the list scrolls. Throws when the fetch fails.
      */
     suspend fun refreshPreviousLaunches(
         force: Boolean = false,
         pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE
-    ): ApiResult<Unit> = refresher.refresh(PREVIOUS_LAUNCHES, Freshness.PREVIOUS_LAUNCHES, force) {
+    ): Unit = refresher.refresh(PREVIOUS_LAUNCHES, Freshness.PREVIOUS_LAUNCHES, force) {
         val since = metadataDao.get(PREVIOUS_CHANGES_SINCE)?.fetchedAt
         val changes = since?.let {
             httpService.getPreviousLaunches(limit = MAX_PAGE_SIZE, lastUpdatedGte = it.toIso8601())

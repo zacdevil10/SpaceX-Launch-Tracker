@@ -14,7 +14,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.MutableStateFlow
-import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.common.PagingContent
 import uk.co.zac_h.spacex.core.common.pagingFooter
 import uk.co.zac_h.spacex.core.common.utils.convertDate
 import uk.co.zac_h.spacex.core.ui.Article
@@ -34,7 +34,7 @@ fun ArticlesScreen(
 internal fun ArticlesContent(articles: LazyPagingItems<ArticleItem>) {
     val articlesLazyListState = rememberLazyStaggeredGridState()
 
-    NetworkContent(
+    PagingContent(
         modifier = Modifier.fillMaxSize(),
         result = articles
     ) {

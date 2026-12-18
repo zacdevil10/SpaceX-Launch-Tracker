@@ -8,7 +8,6 @@ import uk.co.zac_h.spacex.core.data.mapper.toLauncher
 import uk.co.zac_h.spacex.core.data.mapper.toRocket
 import uk.co.zac_h.spacex.core.data.mapper.toSpacecraft
 import uk.co.zac_h.spacex.core.data.mapper.toSpacecraftConfiguration
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launcher
 import uk.co.zac_h.spacex.core.model.Rocket
 import uk.co.zac_h.spacex.core.model.Spacecraft
@@ -29,8 +28,8 @@ interface VehicleRepository {
     /** Spacecraft designs such as Crew Dragon, or null until the agency has been fetched once. */
     val spacecraftConfigurations: Flow<List<SpacecraftConfiguration>?>
 
-    /** Fetches the agency if it is out of date, or always when [force]. */
-    suspend fun refreshAgency(force: Boolean = false): ApiResult<Unit>
+    /** Fetches the agency if it is out of date, or always when [force]. Throws when that fails. */
+    suspend fun refreshAgency(force: Boolean = false)
 
     /** Stored boosters, fetching each page once and the list again once it is out of date. */
     fun launchers(): Flow<PagingData<Launcher>>
@@ -66,8 +65,7 @@ internal class StoreVehicleRepository @Inject constructor(private val assetStore
             }
         }
 
-    override suspend fun refreshAgency(force: Boolean): ApiResult<Unit> =
-        assetStore.refreshAgency(force)
+    override suspend fun refreshAgency(force: Boolean) = assetStore.refreshAgency(force)
 
     override fun launchers(): Flow<PagingData<Launcher>> =
         assetStore.launchers().map { page -> page.map { it.toLauncher() } }

@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.database.DocumentDao
 import uk.co.zac_h.spacex.core.database.DocumentEntity
 import uk.co.zac_h.spacex.core.database.ListItemDao
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.LAUNCH_LIBRARY_PAGE_SIZE
 import uk.co.zac_h.spacex.network.launchlibrary.model.AgencyEndpointDetailedDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.AstronautEndpointNormalDto
@@ -85,8 +84,11 @@ class AssetStore @Inject constructor(
         }
     }
 
-    /** Fetches the agency if the stored one is older than its window, or if [force]. */
-    suspend fun refreshAgency(force: Boolean = false): ApiResult<Unit> =
+    /**
+     * Fetches the agency if the stored one is older than its window, or if [force]. Throws when
+     * the fetch fails.
+     */
+    suspend fun refreshAgency(force: Boolean = false): Unit =
         refresher.refresh(AGENCY, Freshness.AGENCY, force) {
             val agency = httpService.getAgency()
             documentDao.upsert(

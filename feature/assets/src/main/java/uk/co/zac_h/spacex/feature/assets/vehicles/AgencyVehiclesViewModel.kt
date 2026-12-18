@@ -6,11 +6,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.asUiState
+import uk.co.zac_h.spacex.core.common.map
+import uk.co.zac_h.spacex.core.common.uiStateOf
 import uk.co.zac_h.spacex.core.data.VehicleRepository
-import uk.co.zac_h.spacex.core.data.withRefresh
-import uk.co.zac_h.spacex.core.model.ApiResult
 
 /**
  * The shared half of the lists that come from the stored SpaceX agency (rockets and spacecraft
@@ -25,10 +28,10 @@ abstract class AgencyVehiclesViewModel<F>(
     private val _filter = MutableStateFlow(defaultFilter)
     val filter: StateFlow<F> = _filter
 
-    private val refreshResult = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
+    private val refreshResult = MutableStateFlow<UiState<Unit>>(UiState.Loading)
 
     /** The stored vehicles with the current filter applied. */
-    abstract val vehicles: Flow<ApiResult<List<VehicleItem>>>
+    abstract val vehicles: Flow<UiState<List<VehicleItem>>>
 
     init {
         refresh()
@@ -36,8 +39,9 @@ abstract class AgencyVehiclesViewModel<F>(
 
     /** Fetches the agency if the stored one is out of date. */
     fun refresh() {
-        refreshResult.value = ApiResult.Pending
-        viewModelScope.launch { refreshResult.value = repository.refreshAgency() }
+        uiStateOf { repository.refreshAgency() }
+            .onEach { refreshResult.value = it }
+            .launchIn(viewModelScope)
     }
 
     fun resetFilter() {
@@ -49,13 +53,13 @@ abstract class AgencyVehiclesViewModel<F>(
     }
 
     /**
-     * Turns a stored list, null until the agency has been fetched once, into a result that follows
-     * the refresh, with [applyFilter] run again whenever the list or the filter changes.
+     * Turns a stored list, null until the agency has been fetched once, into a view state that
+     * follows the refresh, with [applyFilter] run again whenever the list or the filter changes.
      */
     protected fun <T : VehicleItem> Flow<List<T>?>.filtered(
         applyFilter: (vehicles: List<T>, filter: F) -> List<T>
-    ): Flow<ApiResult<List<VehicleItem>>> =
-        combine(withRefresh(refreshResult), _filter) { result, filter ->
+    ): Flow<UiState<List<VehicleItem>>> =
+        combine(asUiState(refreshResult), _filter) { result, filter ->
             result.map { vehicles -> applyFilter(vehicles, filter) }
         }
 }

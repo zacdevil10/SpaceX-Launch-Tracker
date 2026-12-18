@@ -16,7 +16,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.MutableStateFlow
-import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
+import uk.co.zac_h.spacex.core.common.PagingListContent
 import uk.co.zac_h.spacex.core.ui.Astronaut
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -48,7 +48,7 @@ fun AstronautsContent(
     selectedId: String?,
     onItemClick: (VehicleItem) -> Unit
 ) {
-    NetworkVerticalListContent(
+    PagingListContent(
         modifier = modifier
             .fillMaxSize(),
         result = astronauts,

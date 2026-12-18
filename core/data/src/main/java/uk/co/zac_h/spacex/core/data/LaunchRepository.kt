@@ -5,7 +5,6 @@ import androidx.paging.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.mapper.toLaunch
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.network.store.Freshness
 import uk.co.zac_h.spacex.network.store.LaunchStore
@@ -36,17 +35,29 @@ interface LaunchRepository {
     /** How long a manual refresh of the next launch is ignored after the last one. */
     val manualRefreshCooldown: Duration
 
-    /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit>
+    /**
+     * Fetches upcoming launches if the stored ones are older than their window, or if [force].
+     * Throws when the fetch fails, with a 429 as `TooManyRequestsException`.
+     */
+    suspend fun refreshUpcoming(force: Boolean = false)
 
-    /** Fetches the next launch if it is more than a minute old, or if [force]. */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit>
+    /**
+     * Fetches the next launch if it is more than a minute old, or if [force]. Throws when the
+     * fetch fails.
+     */
+    suspend fun refreshNextLaunch(force: Boolean = false)
 
-    /** The refresh run while the app is closed; null when skipped to save calls. */
-    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>?
+    /**
+     * The refresh run while the app is closed. Returns false when skipped to save calls, and
+     * throws when the fetch fails.
+     */
+    suspend fun refreshUpcomingInBackground(): Boolean
 
-    /** The automatic next launch refresh; null when skipped to save calls. */
-    suspend fun pollNextLaunch(): ApiResult<Unit>?
+    /**
+     * The automatic next launch refresh. Returns false when skipped to save calls, and throws
+     * when the fetch fails.
+     */
+    suspend fun pollNextLaunch(): Boolean
 
     /** How long to wait before the next automatic refresh of the next launch. */
     suspend fun nextLaunchPollInterval(): Duration
@@ -70,16 +81,14 @@ internal class StoreLaunchRepository @Inject constructor(private val launchStore
 
     override val manualRefreshCooldown: Duration = Freshness.MANUAL_REFRESH_COOLDOWN
 
-    override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> =
-        launchStore.refreshUpcoming(force)
+    override suspend fun refreshUpcoming(force: Boolean) = launchStore.refreshUpcoming(force)
 
-    override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> =
-        launchStore.refreshNextLaunch(force)
+    override suspend fun refreshNextLaunch(force: Boolean) = launchStore.refreshNextLaunch(force)
 
-    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
+    override suspend fun refreshUpcomingInBackground(): Boolean =
         launchStore.refreshUpcomingInBackground()
 
-    override suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
+    override suspend fun pollNextLaunch(): Boolean = launchStore.pollNextLaunch()
 
     override suspend fun nextLaunchPollInterval(): Duration = launchStore.nextLaunchPollInterval()
 }

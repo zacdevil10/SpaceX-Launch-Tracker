@@ -20,31 +20,32 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
+/** Draws a [UiState]: a progress bar, the [content], or the error with a Retry button. */
 @Composable
-fun <T> NetworkContent(
+fun <T> UiStateContent(
     modifier: Modifier = Modifier,
-    result: ApiResult<T>,
+    state: UiState<T>,
     retry: () -> Unit,
     content: @Composable (T) -> Unit
 ) {
     Column(
         modifier = modifier
     ) {
-        when (result) {
-            is ApiResult.Pending -> LoadingIndicator()
-            is ApiResult.Success -> content(result.result)
-            is ApiResult.Failure -> NetworkError(exception = result.exception, retry = retry)
+        when (state) {
+            is UiState.Loading -> LoadingIndicator()
+            is UiState.Success -> content(state.data)
+            is UiState.Error -> NetworkError(exception = state.exception, retry = retry)
         }
     }
 }
 
+/** The same three states for a paged list, read from its first page's load state. */
 @Composable
-fun <T : Any> NetworkContent(
+fun <T : Any> PagingContent(
     modifier: Modifier = Modifier,
     result: LazyPagingItems<T>,
     content: @Composable () -> Unit
@@ -62,7 +63,7 @@ fun <T : Any> NetworkContent(
 }
 
 @Composable
-fun <T : Any> NetworkVerticalListContent(
+fun <T : Any> PagingListContent(
     modifier: Modifier = Modifier,
     result: LazyPagingItems<T>,
     state: LazyListState,

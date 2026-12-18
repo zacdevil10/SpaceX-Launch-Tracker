@@ -10,7 +10,6 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import kotlin.time.Duration.Companion.minutes
 
@@ -42,7 +41,7 @@ class RefresherTest {
 
     @Test
     fun `first refresh fetches and records the time`() {
-        assertEquals(ApiResult.Success(Unit), refresh())
+        refresh()
         assertEquals(1, calls)
         assertEquals(now, fetchedAt())
     }
@@ -52,7 +51,7 @@ class RefresherTest {
         refresh()
         now += 14.minutes.inWholeMilliseconds
 
-        assertEquals(ApiResult.Success(Unit), refresh())
+        refresh()
         assertEquals(1, calls)
     }
 
@@ -79,18 +78,19 @@ class RefresherTest {
         val firstFetch = now
         now += 20.minutes.inWholeMilliseconds
 
-        val result = refresh { error("offline") }
+        val failure = runCatching { refresh { error("offline") } }.exceptionOrNull()
 
-        assertTrue(result is ApiResult.Failure)
+        assertTrue(failure is IllegalStateException)
         assertEquals(firstFetch, fetchedAt())
     }
 
     @Test
     fun `429 becomes TooManyRequestsException with the wait`() {
         val body = """{"detail":"Request was throttled. Expected available in 120 seconds."}"""
-        val result = refresh { throw HttpException(Response.error<Any>(429, body.toResponseBody())) }
+        val exception = runCatching {
+            refresh { throw HttpException(Response.error<Any>(429, body.toResponseBody())) }
+        }.exceptionOrNull()
 
-        val exception = (result as ApiResult.Failure).exception
         assertTrue(exception is TooManyRequestsException)
         assertEquals(120, (exception as TooManyRequestsException).time)
     }
