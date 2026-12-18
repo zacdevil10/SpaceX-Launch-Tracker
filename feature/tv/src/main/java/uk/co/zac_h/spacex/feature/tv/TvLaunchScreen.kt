@@ -74,7 +74,8 @@ internal fun TvLaunchContent(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             when (state) {
-                is TvLaunchUiState.Loaded -> LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
+                is TvLaunchUiState.Loaded ->
+                    LaunchDetails(state.launch, state.isRefreshing, now, onRefresh)
 
                 TvLaunchUiState.Loading -> Message(stringResource(R.string.tv_loading))
 
@@ -88,7 +89,12 @@ internal fun TvLaunchContent(
 }
 
 @Composable
-private fun LaunchDetails(launch: Launch, isRefreshing: Boolean, now: Instant, onRefresh: () -> Unit) {
+private fun LaunchDetails(
+    launch: Launch,
+    isRefreshing: Boolean,
+    now: Instant,
+    onRefresh: () -> Unit
+) {
     val background = MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize()) {
         launch.imageUrl?.let { url ->
@@ -136,14 +142,17 @@ private fun LaunchDetails(launch: Launch, isRefreshing: Boolean, now: Instant, o
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            listOfNotNull(launch.rocket, launch.pad?.name).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            listOfNotNull(launch.rocket, launch.pad?.name)
+                .joinToString(" · ")
+                .takeIf { it.isNotEmpty() }
+                ?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
             Spacer(Modifier.height(24.dp))
             val net = launch.net

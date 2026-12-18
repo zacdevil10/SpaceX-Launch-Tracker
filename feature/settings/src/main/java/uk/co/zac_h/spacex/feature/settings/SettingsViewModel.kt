@@ -94,10 +94,12 @@ data class SettingsUiState(
 ) {
     /** Shown as on only when the setting is on and Android will actually show it. */
     val remindersShown: Boolean
-        get() = alerts.reminders && notificationAccess.appAllowed && notificationAccess.remindersChannelOn
+        get() = alerts.reminders && notificationAccess.appAllowed &&
+            notificationAccess.remindersChannelOn
 
     val changesShown: Boolean
-        get() = alerts.changes && notificationAccess.appAllowed && notificationAccess.changesChannelOn
+        get() = alerts.changes && notificationAccess.appAllowed &&
+            notificationAccess.changesChannelOn
 
     /** An alert the user turned on that Android is blocking. */
     val alertsBlocked: Boolean

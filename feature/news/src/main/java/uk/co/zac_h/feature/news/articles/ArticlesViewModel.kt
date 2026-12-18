@@ -12,9 +12,7 @@ import uk.co.zac_h.spacex.core.data.NewsRepository
 import javax.inject.Inject
 
 @HiltViewModel
-class ArticlesViewModel @Inject constructor(
-    private val repository: NewsRepository
-) : ViewModel() {
+class ArticlesViewModel @Inject constructor(private val repository: NewsRepository) : ViewModel() {
 
     val articles: Flow<PagingData<ArticleItem>> = repository.articles()
         .map { page -> page.map(::ArticleItem) }
