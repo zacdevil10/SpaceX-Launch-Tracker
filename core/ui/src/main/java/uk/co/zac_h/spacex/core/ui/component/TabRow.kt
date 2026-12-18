@@ -53,7 +53,7 @@ fun SpaceXTabLayout(
     modifier: Modifier = Modifier,
     pagerState: PagerState,
     tabs: List<Tab>,
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
     var scrollableTabs by remember { mutableStateOf(false) }
 
@@ -84,7 +84,7 @@ fun SpaceXTabLayout(
                     setScrollableTab = { scrollableTabs = true }
                 )
             }
-        },
+        }
     )
 }
 
@@ -94,7 +94,7 @@ private fun SpaceXAutoAdjustTabLayout(
     scrollableTabs: Boolean = false,
     selectedTabIndex: Int,
     containerColor: Color,
-    tabs: @Composable () -> Unit,
+    tabs: @Composable () -> Unit
 ) {
     if (scrollableTabs) {
         PrimaryScrollableTabRow(
@@ -221,7 +221,7 @@ private fun SpaceXTab(
                 },
                 maxLines = 1
             )
-        },
+        }
     )
 }
 
@@ -255,7 +255,7 @@ private fun SpaceXLeadingIconTab(
         },
         text = {
             Text(text = tab.label)
-        },
+        }
     )
 }
 
@@ -267,10 +267,7 @@ data class PagerItem(
 
 fun List<PagerItem>.toTabs() = map { Tab(label = it.label, icon = it.icon) }
 
-data class Tab(
-    val label: String,
-    @DrawableRes val icon: Int? = null
-)
+data class Tab(val label: String, @DrawableRes val icon: Int? = null)
 
 object SpaceXTabRowDefaults {
 

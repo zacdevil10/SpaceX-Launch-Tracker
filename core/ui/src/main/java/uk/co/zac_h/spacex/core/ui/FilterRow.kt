@@ -21,11 +21,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FilterRow(
-    modifier: Modifier = Modifier,
-    label: String,
-    content: @Composable () -> Unit
-) {
+fun FilterRow(modifier: Modifier = Modifier, label: String, content: @Composable () -> Unit) {
     Row(
         modifier = modifier
     ) {

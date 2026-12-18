@@ -14,11 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LabelValue(
-    modifier: Modifier = Modifier,
-    label: String,
-    value: String
-) {
+fun LabelValue(modifier: Modifier = Modifier, label: String, value: String) {
     Row(
         modifier = modifier
             .fillMaxWidth(),

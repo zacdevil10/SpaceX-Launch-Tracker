@@ -28,11 +28,7 @@ import uk.co.zac_h.spacex.core.model.LaunchCountdown
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
-fun Countdown(
-    modifier: Modifier = Modifier,
-    future: Long?,
-    onFinishLabel: String
-) {
+fun Countdown(modifier: Modifier = Modifier, future: Long?, onFinishLabel: String) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val isPreview = LocalInspectionMode.current
 
