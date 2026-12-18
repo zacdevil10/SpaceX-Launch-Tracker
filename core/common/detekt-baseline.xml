@@ -7,8 +7,6 @@
     <ID>BlankLineBetweenWhenConditions:ArrayUtils.kt:when (direction) { Order.ASCENDING -&gt; sortedWith(compareBy(nullsLast(), selector)) Order.DESCENDING -&gt; sortedWith(compareByDescending(selector)).sortedWith( compareByDescending( nullsLast(), selector ) ) }</ID>
     <ID>BlankLineBetweenWhenConditions:DateUtils.kt: </ID>
     <ID>BlankLineBetweenWhenConditions:DateUtils.kt:when { diff &lt; 50 * MINUTE_MILLIS -&gt; return (diff / MINUTE_MILLIS).toString() + "m" diff &lt; 24 * HOUR_MILLIS -&gt; return (diff / HOUR_MILLIS).toString() + "h" diff &lt; 48 * HOUR_MILLIS -&gt; return "1d" else -&gt; { val calendar = Calendar.getInstance() calendar.time = date calendar.add(Calendar.DATE, 7) val formattedDate: String = if (calendar.time &lt; currentDate) { moreThanSevenDays.format(date) } else { lessThanSevenDays.format(date) } return formattedDate } }</ID>
-    <ID>BlankLineBetweenWhenConditions:NetworkContent.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:UiStateContent.kt:when (val loadState = result.loadState.refresh) { is LoadState.Loading -&gt; LoadingIndicator() is LoadState.Error -&gt; NetworkError(exception = loadState.error, retry = result::retry) is LoadState.NotLoading -&gt; LazyColumn( modifier = modifier, state = state ) { content() pagingFooter(loadState = result.loadState.append, retry = result::retry) } }</ID>
     <ID>CommentSpacing:DateUtils.kt://Timestamp is in seconds</ID>
     <ID>FinalNewline:RecyclerViewItem.kt:uk.co.zac_h.spacex.core.common.recyclerview.RecyclerViewItem.kt</ID>
     <ID>FinalNewline:RocketFamilyFilter.kt:)</ID>
@@ -31,11 +29,6 @@
     <ID>FunctionSignature:DateUtils.kt:fun Long.formatDateMillisYYYY: Int</ID>
     <ID>FunctionSignature:DateUtils.kt:fun String.dateStringToMillis: Long?</ID>
     <ID>FunctionSignature:DateUtils.kt:fun getString: String</ID>
-    <ID>FunctionSignature:NetworkContent.kt: </ID>
-    <ID>FunctionSignature:NetworkContent.kt:exception</ID>
-    <ID>FunctionSignature:NetworkContent.kt:retry</ID>
-    <ID>FunctionSignature:UiStateContent.kt:@Composable internal fun NetworkError</ID>
-    <ID>FunctionSignature:UiStateContent.kt:@Composable internal fun PagingError</ID>
     <ID>ImportOrdering:ApiLimitBanner.kt:import androidx.compose.runtime.Composable import androidx.compose.runtime.getValue import androidx.compose.runtime.produceState import androidx.compose.ui.res.pluralStringResource import androidx.compose.ui.res.stringResource import kotlinx.coroutines.delay import uk.co.zac_h.spacex.core.ui.Banner import uk.co.zac_h.spacex.core.model.TooManyRequestsException</ID>
     <ID>ImportOrdering:ApiLimitBanner.kt:import</ID>
     <ID>MagicNumber:DateUtils.kt:1000</ID>
