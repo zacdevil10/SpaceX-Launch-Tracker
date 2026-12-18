@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
                     isSystemInDarkTheme(),
-                    viewModel.settings,
+                    viewModel.settings
                 ) { darkTheme, settings ->
                     ThemeSettings(
                         darkTheme,
@@ -79,12 +79,12 @@ class MainActivity : ComponentActivity() {
                         enableEdgeToEdge(
                             statusBarStyle = SystemBarStyle.auto(
                                 lightScrim = android.graphics.Color.TRANSPARENT,
-                                darkScrim = android.graphics.Color.TRANSPARENT,
+                                darkScrim = android.graphics.Color.TRANSPARENT
                             ) { darkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
                                 lightScrim = lightScrim,
-                                darkScrim = darkScrim,
-                            ) { darkTheme },
+                                darkScrim = darkScrim
+                            ) { darkTheme }
                         )
                     }
             }
@@ -164,10 +164,7 @@ private val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
  */
 private val darkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
-data class ThemeSettings(
-    val darkTheme: Boolean,
-    val settingsUiState: SettingsUiState,
-)
+data class ThemeSettings(val darkTheme: Boolean, val settingsUiState: SettingsUiState)
 
 /**
  * Convenience wrapper for dark mode checking
