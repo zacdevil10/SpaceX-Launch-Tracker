@@ -29,6 +29,4 @@ class DragonViewModel @Inject constructor(repository: VehicleRepository) :
     }
 }
 
-data class DragonFilterState(
-    val order: FilterOrder = FilterOrder()
-)
+data class DragonFilterState(val order: FilterOrder = FilterOrder())

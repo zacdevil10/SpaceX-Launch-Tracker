@@ -119,7 +119,9 @@ data class RocketItem(
         )
 
     val successRate: Float?
-        get() = if (successfulLaunches != null && failedLaunches != null && successfulLaunches > 0) {
+        get() = if (
+            successfulLaunches != null && failedLaunches != null && successfulLaunches > 0
+        ) {
             successfulLaunches.toFloat()
                 .div(successfulLaunches.toFloat().plus(failedLaunches.toFloat())) * 100
         } else {

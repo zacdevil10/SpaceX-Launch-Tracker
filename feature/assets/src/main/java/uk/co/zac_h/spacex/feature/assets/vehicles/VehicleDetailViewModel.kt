@@ -34,10 +34,14 @@ class VehicleDetailViewModel @AssistedInject constructor(
      */
     private val vehicle: Flow<VehicleItem?> = when (type) {
         VehicleType.ROCKET -> vehicles.rocket(vehicleId).map { it?.let(::RocketItem) }
+
         VehicleType.SECOND_STAGE ->
             vehicles.spacecraftConfiguration(vehicleId).map { it?.let(::SecondStageItem) }
+
         VehicleType.CORE -> vehicles.launcher(vehicleId).map { it?.let(::CoreItem) }
+
         VehicleType.CAPSULE -> vehicles.spacecraft(vehicleId).map { it?.let(::SpacecraftItem) }
+
         VehicleType.ASTRONAUT -> astronauts.astronaut(vehicleId).map { it?.let(::AstronautItem) }
     }
 
@@ -45,7 +49,11 @@ class VehicleDetailViewModel @AssistedInject constructor(
         .map { vehicle ->
             vehicle?.let { VehicleDetailUiState.Loaded(it) } ?: VehicleDetailUiState.NotFound
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VehicleDetailUiState.Loading)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            VehicleDetailUiState.Loading
+        )
 
     @AssistedFactory
     interface Factory {
