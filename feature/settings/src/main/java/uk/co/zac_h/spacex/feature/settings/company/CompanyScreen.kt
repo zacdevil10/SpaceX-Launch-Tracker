@@ -36,9 +36,7 @@ import uk.co.zac_h.spacex.feature.settings.R
 import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @Composable
-fun CompanyScreen(
-    viewModel: CompanyViewModel = hiltViewModel()
-) {
+fun CompanyScreen(viewModel: CompanyViewModel = hiltViewModel()) {
     val company by viewModel.company.collectAsStateWithLifecycle(ApiResult.Pending)
 
     CompanyContent(
@@ -48,11 +46,7 @@ fun CompanyScreen(
 }
 
 @Composable
-fun CompanyContent(
-    modifier: Modifier = Modifier,
-    result: ApiResult<Company>,
-    retry: () -> Unit
-) {
+fun CompanyContent(modifier: Modifier = Modifier, result: ApiResult<Company>, retry: () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -73,11 +67,7 @@ fun CompanyContent(
 }
 
 @Composable
-fun CompanyDetails(
-    modifier: Modifier = Modifier,
-    result: ApiResult<Company>,
-    retry: () -> Unit
-) {
+fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, retry: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     NetworkContent(
         modifier = modifier,

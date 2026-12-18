@@ -23,8 +23,9 @@ import java.time.Instant
 
 /**
  * A countdown to the next launch for watch faces. The watch face counts down by itself from the
- * launch time, so this only needs an update when the phone sends new launches, which
- * [uk.co.zac_h.spacex.wear.LaunchDataListenerService] requests.
+ * launch time, so this needs an update when the phone sends new launches, which
+ * [uk.co.zac_h.spacex.wear.LaunchDataListenerService] requests, and otherwise only every 30
+ * minutes (set in the manifest) to fill in after a missed update or move on from a past launch.
  */
 class CountdownComplicationService : SuspendingComplicationDataSourceService() {
 
