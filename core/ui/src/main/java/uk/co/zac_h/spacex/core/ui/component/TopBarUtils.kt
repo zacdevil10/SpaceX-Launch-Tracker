@@ -11,6 +11,12 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/**
+ * How far content must have scrolled under the bar, as a fraction, before the bar takes its
+ * scrolled colour. Material's own top app bars use the same threshold.
+ */
+private const val OVERLAPPED_FRACTION_THRESHOLD = 0.01f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopAppBarScrollBehavior?.containerColor() = lerp(
@@ -25,14 +31,12 @@ fun TopAppBarScrollBehavior?.containerColor() = lerp(
 private fun Float?.containerColorFraction(): Float {
     val colorTransitionFraction = this ?: 0f
 
-    return if (colorTransitionFraction > 0.01f) 1f else 0f
+    return if (colorTransitionFraction > OVERLAPPED_FRACTION_THRESHOLD) 1f else 0f
 }
 
-private fun ColorScheme.applyTonalElevation(
-    backgroundColor: Color,
-    elevation: Dp
-): Color = if (backgroundColor == surface) {
-    surfaceColorAtElevation(elevation)
-} else {
-    backgroundColor
-}
+private fun ColorScheme.applyTonalElevation(backgroundColor: Color, elevation: Dp): Color =
+    if (backgroundColor == surface) {
+        surfaceColorAtElevation(elevation)
+    } else {
+        backgroundColor
+    }

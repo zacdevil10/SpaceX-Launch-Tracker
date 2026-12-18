@@ -188,9 +188,7 @@ fun Astronaut(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun AstronautCollapsedPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun AstronautCollapsedPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Astronaut(
             modifier = Modifier.padding(16.dp),
@@ -209,9 +207,7 @@ fun AstronautCollapsedPreview(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun AstronautDualPanePreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun AstronautDualPanePreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Astronaut(
             modifier = Modifier.padding(16.dp),
@@ -230,9 +226,7 @@ fun AstronautDualPanePreview(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun AstronautExpandedPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun AstronautExpandedPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Astronaut(
             modifier = Modifier.padding(16.dp),

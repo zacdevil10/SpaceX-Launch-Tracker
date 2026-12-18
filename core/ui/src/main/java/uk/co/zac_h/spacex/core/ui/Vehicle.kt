@@ -88,9 +88,7 @@ fun Vehicle(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun VehiclePreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun VehiclePreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Vehicle(
             modifier = Modifier.padding(16.dp),

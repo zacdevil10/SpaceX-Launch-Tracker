@@ -101,7 +101,9 @@ fun LaunchContainer(
 }
 
 enum class LaunchState {
-    COMPACT, EXPANDED, FULL
+    COMPACT,
+    EXPANDED,
+    FULL
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -118,7 +120,7 @@ internal fun Launch(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min),
+            .height(IntrinsicSize.Min)
     ) {
         DynamicAsyncImage(
             modifier = Modifier
@@ -173,12 +175,16 @@ internal fun Launch(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
-            if (reused) Text(
-                text = stringResource(id = R.string.reused),
-                maxLines = 1,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary
-            ) else Spacer(modifier = Modifier)
+            if (reused) {
+                Text(
+                    text = stringResource(id = R.string.reused),
+                    maxLines = 1,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            } else {
+                Spacer(modifier = Modifier)
+            }
             landingPad?.let {
                 Text(
                     text = it,
@@ -219,11 +225,13 @@ internal fun ExpandedLaunch(
             modifier = Modifier
                 .padding(16.dp)
         ) {
-            if (showCountdown) Countdown(
-                modifier = Modifier.padding(bottom = 8.dp),
-                future = dateUnix,
-                onFinishLabel = "Watch Live"
-            )
+            if (showCountdown) {
+                Countdown(
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    future = dateUnix,
+                    onFinishLabel = "Watch Live"
+                )
+            }
             Launch(
                 missionName = missionName,
                 patch = patch,
@@ -232,13 +240,15 @@ internal fun ExpandedLaunch(
                 reused = reused,
                 landingPad = landingPad
             )
-            if (state == LaunchState.FULL) launchSite?.let {
-                LabelValue(
-                    modifier = Modifier
-                        .padding(top = 8.dp),
-                    label = stringResource(id = R.string.launch_site_label),
-                    value = it
-                )
+            if (state == LaunchState.FULL) {
+                launchSite?.let {
+                    LabelValue(
+                        modifier = Modifier
+                            .padding(top = 8.dp),
+                        label = stringResource(id = R.string.launch_site_label),
+                        value = it
+                    )
+                }
             }
             if (description != null && state == LaunchState.FULL) {
                 Text(
@@ -270,9 +280,7 @@ fun LaunchPreview() {
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun ExpandedLaunchPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun ExpandedLaunchPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         LaunchContainer(
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
@@ -292,9 +300,7 @@ fun ExpandedLaunchPreview(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun FullLaunchPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun FullLaunchPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         LaunchContainer(
             modifier = Modifier.background(MaterialTheme.colorScheme.background),

@@ -28,10 +28,7 @@ import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
 @Composable
-fun SpaceXNavDrawerHeader(
-    modifier: Modifier = Modifier,
-    onDrawerClicked: (() -> Unit)? = null
-) {
+fun SpaceXNavDrawerHeader(modifier: Modifier = Modifier, onDrawerClicked: (() -> Unit)? = null) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,

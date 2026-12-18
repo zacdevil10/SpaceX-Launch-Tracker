@@ -61,11 +61,13 @@ fun SpaceXAppBar(
             )
         },
         navigationIcon = {
-            if (isFullscreen) IconButton(onClick = { navigationIconAction() }) {
-                Icon(
-                    imageVector = navigationIcon,
-                    contentDescription = navigationIconContentDescription
-                )
+            if (isFullscreen) {
+                IconButton(onClick = { navigationIconAction() }) {
+                    Icon(
+                        imageVector = navigationIcon,
+                        contentDescription = navigationIconContentDescription
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

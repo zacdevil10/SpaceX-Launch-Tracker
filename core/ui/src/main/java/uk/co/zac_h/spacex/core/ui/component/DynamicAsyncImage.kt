@@ -65,28 +65,29 @@ fun DynamicAsyncImage(
             isSuccess = state is AsyncImagePainter.State.Success
             isError = state is AsyncImagePainter.State.Error
         },
-        contentScale = contentScale,
+        contentScale = contentScale
     )
 
     val isLocalInspection = LocalInspectionMode.current
+    val showLoadedImage = isError.not() && !isLocalInspection
 
     Box(
-        modifier = modifier,
+        modifier = modifier
     ) {
         if (isLoading && !isLocalInspection) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.tertiary,
+                color = MaterialTheme.colorScheme.tertiary
             )
         }
         Image(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged(sizeResolver::onSizeChanged),
-            painter = if (isError.not() && !isLocalInspection) imageLoader else placeholder,
+            painter = if (showLoadedImage) imageLoader else placeholder,
             contentDescription = contentDescription,
             colorFilter = if (isSuccess) null else ColorFilter.tint(tint),
-            contentScale = if (isError.not() && !isLocalInspection) contentScale else placeholderScale
+            contentScale = if (showLoadedImage) contentScale else placeholderScale
         )
     }
 }
@@ -108,7 +109,9 @@ fun DynamicAsyncImage(
     contentScale = contentScale
 )
 
-/** Resolves to the Image's size once it has been laid out, ignoring intrinsic measurement passes. */
+/**
+ * Resolves to the Image's size once it has been laid out, ignoring intrinsic measurement passes.
+ */
 private class LayoutSizeResolver : SizeResolver {
     private val layoutSize = MutableStateFlow(IntSize.Zero)
 
