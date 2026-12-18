@@ -61,11 +61,13 @@ class AssetStore @Inject constructor(
     fun launchers(pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE): Flow<PagingData<LauncherDetailedDto>> =
         launchers.items(pageSize)
 
-    fun spacecraft(pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE): Flow<PagingData<SpacecraftNormalDto>> =
-        spacecraft.items(pageSize)
+    fun spacecraft(
+        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE
+    ): Flow<PagingData<SpacecraftNormalDto>> = spacecraft.items(pageSize)
 
-    fun astronauts(pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE): Flow<PagingData<AstronautEndpointNormalDto>> =
-        astronauts.items(pageSize)
+    fun astronauts(
+        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE
+    ): Flow<PagingData<AstronautEndpointNormalDto>> = astronauts.items(pageSize)
 
     /** One stored launcher (core) by id, or null while it isn't stored. */
     fun launcher(id: String): Flow<LauncherDetailedDto?> = launchers.item(id)
@@ -92,7 +94,10 @@ class AssetStore @Inject constructor(
             documentDao.upsert(
                 DocumentEntity(
                     key = AGENCY,
-                    json = networkJson.encodeToString(AgencyEndpointDetailedDto.serializer(), agency)
+                    json = networkJson.encodeToString(
+                        AgencyEndpointDetailedDto.serializer(),
+                        agency
+                    )
                 )
             )
         }

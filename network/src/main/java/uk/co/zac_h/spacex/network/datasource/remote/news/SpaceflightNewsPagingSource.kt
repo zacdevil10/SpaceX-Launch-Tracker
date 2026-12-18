@@ -11,6 +11,8 @@ class SpaceflightNewsPagingSource(
     private val launch: String? = null
 ) : PagingSource<Int, ArticleResponse>() {
 
+    // Paging can only show an error and offer a retry if every failure comes back as a result.
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ArticleResponse> = try {
         val response = httpService.getArticles(
             limit = params.loadSize,

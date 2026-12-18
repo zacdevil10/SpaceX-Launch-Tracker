@@ -7,10 +7,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
 import uk.co.zac_h.spacex.network.retrofit.networkJson
-import uk.co.zac_h.spacex.core.model.ApiResult
 import kotlin.time.Duration.Companion.minutes
 
 class LaunchStoreTest {
@@ -23,7 +23,9 @@ class LaunchStoreTest {
     private val fixture: List<LaunchDetailedDto> by lazy {
         val resource = javaClass.classLoader?.getResource("launchlibrary/upcoming.json")
         val text = checkNotNull(resource).readText()
-        networkJson.decodeFromString<LaunchLibraryPaginatedResponse<LaunchDetailedDto>>(text).results
+        networkJson
+            .decodeFromString<LaunchLibraryPaginatedResponse<LaunchDetailedDto>>(text)
+            .results
     }
 
     private lateinit var service: FakeLaunchLibraryService
@@ -35,7 +37,8 @@ class LaunchStoreTest {
         service = FakeLaunchLibraryService()
         callBudget = CallBudget { now }
         val metadataDao = FakeFetchMetadataDao()
-        store = LaunchStore(service, launchDao, metadataDao, Refresher(metadataDao) { now }, callBudget) { now }
+        val refresher = Refresher(metadataDao) { now }
+        store = LaunchStore(service, launchDao, metadataDao, refresher, callBudget) { now }
     }
 
     private fun upcoming() = runBlocking { store.upcomingLaunches.first() }
@@ -80,7 +83,12 @@ class LaunchStoreTest {
     fun `a launch missing after its time has passed moves to previous`() {
         now = java.time.Instant.parse("2026-12-01T12:00:00Z").toEpochMilli()
         runBlocking {
-            store.storeUpcoming(listOf(launch("flown", "2026-12-01T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z")))
+            store.storeUpcoming(
+                listOf(
+                    launch("flown", "2026-12-01T10:00:00Z"),
+                    launch("next", "2026-12-05T10:00:00Z")
+                )
+            )
             store.storeUpcoming(listOf(launch("next", "2026-12-05T10:00:00Z")))
         }
 
@@ -92,7 +100,12 @@ class LaunchStoreTest {
     fun `a launch missing before its time is deleted`() {
         now = java.time.Instant.parse("2026-12-01T12:00:00Z").toEpochMilli()
         runBlocking {
-            store.storeUpcoming(listOf(launch("removed", "2026-12-03T10:00:00Z"), launch("next", "2026-12-05T10:00:00Z")))
+            store.storeUpcoming(
+                listOf(
+                    launch("removed", "2026-12-03T10:00:00Z"),
+                    launch("next", "2026-12-05T10:00:00Z")
+                )
+            )
             store.storeUpcoming(listOf(launch("next", "2026-12-05T10:00:00Z")))
         }
 
@@ -103,7 +116,8 @@ class LaunchStoreTest {
     @Test
     fun `a launch in flight stays in upcoming after its launch time`() {
         now = java.time.Instant.parse("2026-12-01T12:00:00Z").toEpochMilli()
-        runBlocking { store.storeUpcoming(listOf(launch("flying", "2026-12-01T11:50:00Z", statusId = 6))) }
+        val launches = listOf(launch("flying", "2026-12-01T11:50:00Z", statusId = 6))
+        runBlocking { store.storeUpcoming(launches) }
 
         assertEquals(listOf("flying"), upcoming().map { it.id })
     }
@@ -111,13 +125,14 @@ class LaunchStoreTest {
     @Test
     fun `a launch on hold stays in upcoming after its launch time`() {
         now = java.time.Instant.parse("2026-12-01T12:00:00Z").toEpochMilli()
-        runBlocking { store.storeUpcoming(listOf(launch("hold", "2026-12-01T11:50:00Z", statusId = 5))) }
+        val launches = listOf(launch("hold", "2026-12-01T11:50:00Z", statusId = 5))
+        runBlocking { store.storeUpcoming(launches) }
 
         assertEquals(listOf("hold"), upcoming().map { it.id })
     }
 
     @Test
-    fun `a launch with a result moves to previous even while the upcoming endpoint still returns it`() {
+    fun `a launch with a result moves to previous while upcoming still returns it`() {
         runBlocking {
             store.storeUpcoming(listOf(launch("done", "2026-12-01T10:00:00Z", statusId = 6)))
             store.storeUpcoming(listOf(launch("done", "2026-12-01T10:00:00Z", statusId = 3)))
@@ -135,14 +150,22 @@ class LaunchStoreTest {
         val entity = launch.toEntity(upcoming = true)
 
         assertEquals(java.time.Instant.parse("2026-12-01T10:00:00Z").toEpochMilli(), entity.net)
-        assertEquals(java.time.Instant.parse("2026-11-20T08:30:00.123Z").toEpochMilli(), entity.lastUpdated)
+        assertEquals(
+            java.time.Instant.parse("2026-11-20T08:30:00.123Z").toEpochMilli(),
+            entity.lastUpdated
+        )
     }
 
     private fun at(time: String) = java.time.Instant.parse(time).toEpochMilli()
 
+    private fun pollInterval() = runBlocking { store.nextLaunchPollInterval() }
+
     @Test
     fun `next launch refresh fetches all upcoming when they are due anyway`() {
-        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))
+        service.upcoming = listOf(
+            launch("a", "2026-12-01T10:00:00Z"),
+            launch("b", "2026-12-02T10:00:00Z")
+        )
 
         runBlocking { store.refreshNextLaunch() }
 
@@ -152,7 +175,10 @@ class LaunchStoreTest {
 
     @Test
     fun `next launch refresh asks for one launch without a result`() {
-        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))
+        service.upcoming = listOf(
+            launch("a", "2026-12-01T10:00:00Z"),
+            launch("b", "2026-12-02T10:00:00Z")
+        )
         runBlocking { store.refreshUpcoming() }
         now += 2.minutes.inWholeMilliseconds
         service.upcomingCalls.clear()
@@ -176,11 +202,17 @@ class LaunchStoreTest {
 
     @Test
     fun `a different next launch refetches all upcoming`() {
-        service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))
+        service.upcoming = listOf(
+            launch("a", "2026-12-01T10:00:00Z"),
+            launch("b", "2026-12-02T10:00:00Z")
+        )
         runBlocking { store.refreshUpcoming() }
         now += 2.minutes.inWholeMilliseconds
         // "a" is delayed past "b".
-        service.upcoming = listOf(launch("a", "2026-12-03T10:00:00Z"), launch("b", "2026-12-02T10:00:00Z"))
+        service.upcoming = listOf(
+            launch("a", "2026-12-03T10:00:00Z"),
+            launch("b", "2026-12-02T10:00:00Z")
+        )
         service.upcomingCalls.clear()
 
         val result = runBlocking { store.refreshNextLaunch() }
@@ -225,11 +257,11 @@ class LaunchStoreTest {
         runBlocking { store.refreshUpcoming() }
 
         now = at("2026-12-01T08:00:00Z")
-        assertEquals(Freshness.NEXT_LAUNCH_POLL, runBlocking { store.nextLaunchPollInterval() })
+        assertEquals(Freshness.NEXT_LAUNCH_POLL, pollInterval())
         now = at("2026-12-01T09:00:00Z")
-        assertEquals(Freshness.NEXT_LAUNCH_POLL_NEAR, runBlocking { store.nextLaunchPollInterval() })
+        assertEquals(Freshness.NEXT_LAUNCH_POLL_NEAR, pollInterval())
         now = at("2026-12-01T10:30:00Z")
-        assertEquals(Freshness.NEXT_LAUNCH_POLL_NEAR, runBlocking { store.nextLaunchPollInterval() })
+        assertEquals(Freshness.NEXT_LAUNCH_POLL_NEAR, pollInterval())
     }
 
     /** A finished launch (status 3 = Success) with the given launch time and last change. */
@@ -264,7 +296,11 @@ class LaunchStoreTest {
         val end2 = runBlocking { store.loadOlderPreviousLaunches(pageSize = 2) }
 
         assertEquals(
-            listOf(Triple(2, null, null), Triple(2, "2026-11-10T10:00:00Z", null), Triple(2, "2026-10-20T10:00:00Z", null)),
+            listOf(
+                Triple(2, null, null),
+                Triple(2, "2026-11-10T10:00:00Z", null),
+                Triple(2, "2026-10-20T10:00:00Z", null)
+            ),
             service.previousCalls
         )
         assertEquals(false, end1)
@@ -290,8 +326,15 @@ class LaunchStoreTest {
         runBlocking { store.loadOlderPreviousLaunches(pageSize = 2) }
         now += 61.minutes.inWholeMilliseconds
         // A new launch completes and an old one is corrected.
-        service.previous = listOf(flown("p0", "2026-11-24T10:00:00Z", lastUpdated = "2026-11-24T12:00:00Z")) +
-            history.map { if (it.id == "p3") it.copy(lastUpdated = "2026-11-24T13:00:00Z", name = "Corrected") else it }
+        val completed = flown("p0", "2026-11-24T10:00:00Z", lastUpdated = "2026-11-24T12:00:00Z")
+        val corrected = history.map {
+            if (it.id == "p3") {
+                it.copy(lastUpdated = "2026-11-24T13:00:00Z", name = "Corrected")
+            } else {
+                it
+            }
+        }
+        service.previous = listOf(completed) + corrected
         service.previousCalls.clear()
 
         runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
@@ -309,7 +352,10 @@ class LaunchStoreTest {
         runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
         runBlocking { store.loadOlderPreviousLaunches(pageSize = 2) }
         now += 61.minutes.inWholeMilliseconds
-        service.previous = (1..101).map { flown("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z") } + history
+        val changed = (1..101).map {
+            flown("n$it", "2026-11-2${it % 5}T%02d:00:00Z".format(it % 24), "2026-11-25T00:00:00Z")
+        }
+        service.previous = changed + history
         service.previousCalls.clear()
 
         runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
@@ -320,7 +366,8 @@ class LaunchStoreTest {
 
     @Test
     fun `a launch in flight from the previous endpoint stays in upcoming`() {
-        service.previous = listOf(launch("flying", "2026-11-25T10:00:00Z", statusId = 6).copy(lastUpdated = "2026-11-25T10:01:00Z"))
+        val flying = launch("flying", "2026-11-25T10:00:00Z", statusId = 6)
+        service.previous = listOf(flying.copy(lastUpdated = "2026-11-25T10:01:00Z"))
 
         runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
 

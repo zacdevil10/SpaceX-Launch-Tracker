@@ -10,9 +10,8 @@ import uk.co.zac_h.spacex.network.LaunchLibraryEnvironmentSource
  * service is built, so this swaps the scheme, host and port per request instead. The path is the
  * same on every server.
  */
-class LaunchLibraryEnvironmentInterceptor(
-    private val environment: LaunchLibraryEnvironmentSource
-) : Interceptor {
+class LaunchLibraryEnvironmentInterceptor(private val environment: LaunchLibraryEnvironmentSource) :
+    Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()

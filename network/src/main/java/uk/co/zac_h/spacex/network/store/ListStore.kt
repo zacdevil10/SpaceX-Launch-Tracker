@@ -43,7 +43,8 @@ internal class ListStore<T : Any>(
     }
 
     /** One stored item by its id, or null while it isn't stored or no longer decodes. */
-    fun item(id: String): Flow<T?> = listItemDao.observe(list, id).map { entity -> entity?.let(::decode) }
+    fun item(id: String): Flow<T?> =
+        listItemDao.observe(list, id).map { entity -> entity?.let(::decode) }
 
     suspend fun isFresh(): Boolean = !refresher.isStale(list, maxAge)
 

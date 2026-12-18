@@ -88,7 +88,9 @@ class RefresherTest {
     @Test
     fun `429 becomes TooManyRequestsException with the wait`() {
         val body = """{"detail":"Request was throttled. Expected available in 120 seconds."}"""
-        val result = refresh { throw HttpException(Response.error<Any>(429, body.toResponseBody())) }
+        val result = refresh {
+            throw HttpException(Response.error<Any>(429, body.toResponseBody()))
+        }
 
         val exception = (result as ApiResult.Failure).exception
         assertTrue(exception is TooManyRequestsException)

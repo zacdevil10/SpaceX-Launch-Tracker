@@ -9,8 +9,8 @@ enum class LaunchLibraryEnvironment(val label: String, val baseUrl: String) {
 }
 
 /**
- * Says which Launch Library server to call. Release builds always use [LaunchLibraryEnvironment.PRODUCTION];
- * debug builds read the choice from the debug tools.
+ * Says which Launch Library server to call. Release builds always use
+ * [LaunchLibraryEnvironment.PRODUCTION]; debug builds read the choice from the debug tools.
  *
  * Called on OkHttp's threads for every request, so it may block briefly.
  */
