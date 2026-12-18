@@ -51,7 +51,9 @@ import java.time.Instant
 
 /** The TV app's one screen. Back leaves the app, as on any single-screen TV app. */
 @Composable
-fun TvLaunchScreen(viewModel: TvLaunchViewModel = hiltViewModel()) {
+fun TvLaunchScreen(
+    viewModel: TvLaunchViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle(TvLaunchUiState.Loading)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {

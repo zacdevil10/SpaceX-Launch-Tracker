@@ -39,9 +39,8 @@ style:
 ktlint:
   # detekt's ktlint rules take their settings from here and do not read .editorconfig, so this
   # has to agree with it. Android Studio's style means a 100 character line, but it also leaves out
-  # trailing commas and joins a signature that fits onto one line, so the four rules below change
-  # that: commas are required, and a class with any constructor parameter, or a function with two
-  # or more parameters, has one parameter per line.
+  # trailing commas and joins a signature that fits onto one line, so the rules below change
+  # that: commas are required, and a class with any constructor parameter has one per line.
   code_style: 'android_studio'
   TrailingCommaOnDeclarationSite:
     useTrailingCommaOnDeclarationSite: true
@@ -49,8 +48,11 @@ ktlint:
     useTrailingCommaOnCallSite: true
   ClassSignature:
     forceMultilineWhenParameterCountGreaterOrEqualThan: '1'
+  # A function has one parameter per line when it has two or more, or when its only one has a
+  # default value. This rule can't tell a default value apart, and would join that last case back
+  # onto one line, so the function shape is a convention (see AGENTS.md) and not checked here.
   FunctionSignature:
-    forceMultilineWhenParameterCountGreaterOrEqualThan: 2
+    active: false
   # Android Studio's default import order, which the code uses: alphabetical, then java, javax
   # and kotlin, then aliases.
   ImportOrdering:

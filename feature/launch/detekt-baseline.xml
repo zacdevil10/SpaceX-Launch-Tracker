@@ -40,18 +40,6 @@
     <ID>FinalNewline:LaunchesPreviewParameterProvider.kt:LaunchesPreviewParameterProvider$}</ID>
     <ID>FunctionLiteral:LaunchDetailsScreen.kt:-&gt;</ID>
     <ID>FunctionLiteral:LaunchDetailsScreen.kt:description</ID>
-    <ID>FunctionSignature:LaunchDetailsMission.kt: </ID>
-    <ID>FunctionSignature:LaunchDetailsMission.kt:@</ID>
-    <ID>FunctionSignature:LaunchDetailsScreen.kt:)</ID>
-    <ID>FunctionSignature:LaunchDetailsScreen.kt:context</ID>
-    <ID>FunctionSignature:LaunchDetailsScreen.kt:launch</ID>
-    <ID>FunctionSignature:NetFormatting.kt:)</ID>
-    <ID>FunctionSignature:NetFormatting.kt:end</ID>
-    <ID>FunctionSignature:NetFormatting.kt:start</ID>
-    <ID>FunctionSignature:NetFormatting.kt:zone</ID>
-    <ID>FunctionSignature:NextLaunchUpdateRow.kt:)</ID>
-    <ID>FunctionSignature:NextLaunchUpdateRow.kt:fetchedAt</ID>
-    <ID>FunctionSignature:NextLaunchUpdateRow.kt:now</ID>
     <ID>Indentation:LaunchDetailsScreen.kt: </ID>
     <ID>MagicNumber:NetFormatting.kt:10</ID>
     <ID>MaxLineLength:LaunchCoresScreen.kt:if</ID>

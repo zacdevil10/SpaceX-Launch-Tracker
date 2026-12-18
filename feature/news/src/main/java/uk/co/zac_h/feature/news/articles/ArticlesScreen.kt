@@ -24,7 +24,9 @@ import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 private val ArticleMinWidth = 360.dp
 
 @Composable
-fun ArticlesScreen(viewModel: ArticlesViewModel = hiltViewModel()) {
+fun ArticlesScreen(
+    viewModel: ArticlesViewModel = hiltViewModel(),
+) {
     ArticlesContent(articles = viewModel.articles.collectAsLazyPagingItems())
 }
 

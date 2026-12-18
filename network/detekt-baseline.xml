@@ -79,62 +79,6 @@
     <ID>FunctionLiteral:ListStore.kt:ListStore$}</ID>
     <ID>FunctionLiteral:RefresherTest.kt:RefresherTest${</ID>
     <ID>FunctionLiteral:RefresherTest.kt:RefresherTest$}</ID>
-    <ID>FunctionSignature:AssetStore.kt:AssetStore$ </ID>
-    <ID>FunctionSignature:AssetStore.kt:AssetStore$)</ID>
-    <ID>FunctionSignature:AssetStore.kt:AssetStore$pageSize</ID>
-    <ID>FunctionSignature:AssetStoreTest.kt:AssetStoreTest$(</ID>
-    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$)</ID>
-    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$default</ID>
-    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$key</ID>
-    <ID>FunctionSignature:DashboardPreferencesDataSource.kt:DashboardPreferencesDataSource$value</ID>
-    <ID>FunctionSignature:DebugSettings.kt:DebugSettings$runBlocking</ID>
-    <ID>FunctionSignature:FakeDaos.kt:FakeLaunchDao$rows</ID>
-    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$)</ID>
-    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$id</ID>
-    <ID>FunctionSignature:FakeDaos.kt:FakeListItemDao$list</ID>
-    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$launcherConfigId</ID>
-    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$launcherConfigManufacturerName</ID>
-    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$mode</ID>
-    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$offset</ID>
-    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$ordering</ID>
-    <ID>FunctionSignature:FakeLaunchLibraryService.kt:FakeLaunchLibraryService$search</ID>
-    <ID>FunctionSignature:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$)</ID>
-    <ID>FunctionSignature:LaunchLibraryEnvironmentModule.kt:LaunchLibraryEnvironmentModule$settings</ID>
-    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt: </ID>
-    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:map</ID>
-    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:results</ID>
-    <ID>FunctionSignature:LaunchLibraryPaginatedResponse.kt:transform</ID>
-    <ID>FunctionSignature:LaunchStore.kt:LaunchStore$ </ID>
-    <ID>FunctionSignature:LaunchStore.kt:LaunchStore$)</ID>
-    <ID>FunctionSignature:LaunchStore.kt:LaunchStore$pageSize</ID>
-    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$ </ID>
-    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$)</ID>
-    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$id</ID>
-    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$lastUpdated</ID>
-    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$net</ID>
-    <ID>FunctionSignature:LaunchStoreTest.kt:LaunchStoreTest$statusId</ID>
-    <ID>FunctionSignature:ListItemsMediator.kt:ListItemsMediator$ </ID>
-    <ID>FunctionSignature:ListStore.kt:ListStore$ </ID>
-    <ID>FunctionSignature:ListStore.kt:ListStore$)</ID>
-    <ID>FunctionSignature:ListStore.kt:ListStore$force</ID>
-    <ID>FunctionSignature:ListStore.kt:ListStore$listItemDao</ID>
-    <ID>FunctionSignature:ListStore.kt:ListStore$pageSize</ID>
-    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$)</ID>
-    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$default</ID>
-    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$key</ID>
-    <ID>FunctionSignature:LocalSharedPreferences.kt:LocalSharedPreferences$value</ID>
-    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$ </ID>
-    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$)</ID>
-    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$baseUrl</ID>
-    <ID>FunctionSignature:NetworkModule.kt:NetworkModule$client</ID>
-    <ID>FunctionSignature:PreviousLaunchesMediator.kt:PreviousLaunchesMediator$ </ID>
-    <ID>FunctionSignature:RateLimitInterceptor.kt:RateLimitInterceptor.Companion$ </ID>
-    <ID>FunctionSignature:Refresher.kt:Refresher$)</ID>
-    <ID>FunctionSignature:Refresher.kt:Refresher$key</ID>
-    <ID>FunctionSignature:Refresher.kt:Refresher$maxAge</ID>
-    <ID>FunctionSignature:RefresherTest.kt:RefresherTest$)</ID>
-    <ID>FunctionSignature:RefresherTest.kt:RefresherTest$fetch</ID>
-    <ID>FunctionSignature:RefresherTest.kt:RefresherTest$force</ID>
     <ID>ImportOrdering:LaunchStoreTest.kt:import</ID>
     <ID>ImportOrdering:Refresher.kt:import</ID>
     <ID>MagicNumber:HttpExceptions.kt:429</ID>

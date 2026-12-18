@@ -13,16 +13,6 @@
     <ID>FinalNewline:Previews.kt:DynamicThemePreviews$DynamicThemePreviews</ID>
     <ID>FinalNewline:TopBarUtils.kt:}</ID>
     <ID>FinalNewline:Vehicle.kt:}</ID>
-    <ID>FunctionSignature:Astronaut.kt: </ID>
-    <ID>FunctionSignature:Astronaut.kt:@</ID>
-    <ID>FunctionSignature:Countdown.kt:)</ID>
-    <ID>FunctionSignature:Countdown.kt:future</ID>
-    <ID>FunctionSignature:Countdown.kt:now</ID>
-    <ID>FunctionSignature:Countdown.kt:onFinishLabel</ID>
-    <ID>FunctionSignature:Launch.kt: </ID>
-    <ID>FunctionSignature:Launch.kt:@</ID>
-    <ID>FunctionSignature:Vehicle.kt: </ID>
-    <ID>FunctionSignature:Vehicle.kt:@</ID>
     <ID>MagicNumber:TopBarUtils.kt:0.01f</ID>
     <ID>MaxLineLength:DynamicAsyncImage.kt:LayoutSizeResolver$/** Resolves to the Image's size once it has been laid out, ignoring intrinsic measurement passes. */</ID>
     <ID>MaxLineLength:DynamicAsyncImage.kt:contentScale = if (isError.not() &amp;&amp; !isLocalInspection) contentScale else placeholderScale</ID>

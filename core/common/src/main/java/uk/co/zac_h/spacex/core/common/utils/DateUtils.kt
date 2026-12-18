@@ -61,7 +61,9 @@ fun String.toMillis(): Long? = SimpleDateFormat(
     timeZone = TimeZone.getTimeZone("UTC")
 }.parse(this)?.time
 
-fun Long.formatDateMillisShort(tbd: Boolean = false): String = SimpleDateFormat(
+fun Long.formatDateMillisShort(
+    tbd: Boolean = false,
+): String = SimpleDateFormat(
     if (!tbd) "dd MMM yy - HH:mm" else "MMM yy",
     Locale.ENGLISH,
 ).apply {

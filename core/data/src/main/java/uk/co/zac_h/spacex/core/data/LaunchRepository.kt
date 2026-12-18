@@ -37,10 +37,14 @@ interface LaunchRepository {
     val manualRefreshCooldown: Duration
 
     /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit>
+    suspend fun refreshUpcoming(
+        force: Boolean = false,
+    ): ApiResult<Unit>
 
     /** Fetches the next launch if it is more than a minute old, or if [force]. */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit>
+    suspend fun refreshNextLaunch(
+        force: Boolean = false,
+    ): ApiResult<Unit>
 
     /** The refresh run while the app is closed; null when skipped to save calls. */
     suspend fun refreshUpcomingInBackground(): ApiResult<Unit>?

@@ -36,7 +36,9 @@ import uk.co.zac_h.spacex.feature.settings.R
 import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @Composable
-fun CompanyScreen(viewModel: CompanyViewModel = hiltViewModel()) {
+fun CompanyScreen(
+    viewModel: CompanyViewModel = hiltViewModel(),
+) {
     val company by viewModel.company.collectAsStateWithLifecycle(ApiResult.Pending)
 
     CompanyContent(

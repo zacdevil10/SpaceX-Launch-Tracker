@@ -30,7 +30,9 @@ interface VehicleRepository {
     val spacecraftConfigurations: Flow<List<SpacecraftConfiguration>?>
 
     /** Fetches the agency if it is out of date, or always when [force]. */
-    suspend fun refreshAgency(force: Boolean = false): ApiResult<Unit>
+    suspend fun refreshAgency(
+        force: Boolean = false,
+    ): ApiResult<Unit>
 
     /** Stored boosters, fetching each page once and the list again once it is out of date. */
     fun launchers(): Flow<PagingData<Launcher>>

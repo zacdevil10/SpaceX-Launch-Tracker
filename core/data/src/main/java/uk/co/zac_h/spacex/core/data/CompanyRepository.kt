@@ -17,6 +17,8 @@ class CompanyRepository @Inject constructor(
     val company: Flow<Company?> = assetStore.agency.map { it?.toCompany() }
 
     /** Fetches the agency if it is out of date, or always when [force]. */
-    suspend fun refreshAgency(force: Boolean = false): ApiResult<Unit> =
+    suspend fun refreshAgency(
+        force: Boolean = false,
+    ): ApiResult<Unit> =
         assetStore.refreshAgency(force)
 }
