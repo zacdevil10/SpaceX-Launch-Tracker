@@ -33,10 +33,7 @@ import uk.co.zac_h.spacex.network.LaunchLibraryEnvironment
 import kotlin.system.exitProcess
 
 @Composable
-fun DebugToolsScreen(
-    navigateUp: () -> Unit,
-    viewModel: DebugToolsViewModel = hiltViewModel()
-) {
+fun DebugToolsScreen(navigateUp: () -> Unit, viewModel: DebugToolsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -132,7 +129,9 @@ private fun restartApp(context: Context) {
 private fun DebugToolsScreenPreview() {
     SpaceXTheme {
         DebugToolsScreen(
-            state = DebugToolsUiState(launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT),
+            state = DebugToolsUiState(
+                launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT
+            ),
             navigateUp = {},
             onChangeLaunchLibraryEnvironment = {}
         )

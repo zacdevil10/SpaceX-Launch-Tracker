@@ -51,6 +51,7 @@ class MainActivityViewModel @Inject constructor(
                 AlertsPrompt.decide(answered, notificationAccess.isUpdatedInstall())
             ) {
                 AlertsPrompt.Decision.ASK -> true
+
                 AlertsPrompt.Decision.SKIP_AND_RECORD -> {
                     repository.setAlertsPromptVersion(AlertsPrompt.VERSION)
                     false
