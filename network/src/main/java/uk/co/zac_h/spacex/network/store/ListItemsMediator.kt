@@ -22,6 +22,8 @@ internal class ListItemsMediator(private val store: ListStore<*>) :
         InitializeAction.LAUNCH_INITIAL_REFRESH
     }
 
+    // Paging can only show an error and offer a retry if every failure comes back as a result.
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun load(
         loadType: LoadType,
         state: PagingState<Int, ListItemEntity>

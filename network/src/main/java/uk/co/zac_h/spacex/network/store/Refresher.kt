@@ -51,6 +51,8 @@ class Refresher @Inject constructor(
      * records the fetch time when it succeeds. Returns [ApiResult.Success] when the stored data is
      * current, or [ApiResult.Failure] when the fetch failed; stored data is untouched on failure.
      */
+    // Whatever goes wrong in a fetch, the screen has to get a failure to show rather than a crash.
+    @Suppress("TooGenericExceptionCaught")
     suspend fun refresh(
         key: String,
         maxAge: Duration,
