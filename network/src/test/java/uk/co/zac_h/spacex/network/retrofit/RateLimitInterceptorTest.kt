@@ -48,7 +48,8 @@ class RateLimitInterceptorTest {
 
     @Test
     fun `429 closes the gate for the wait in the body`() {
-        server.enqueue(throttled("""{"detail":"Request was throttled. Expected available in 120 seconds."}"""))
+        val detail = """{"detail":"Request was throttled. Expected available in 120 seconds."}"""
+        server.enqueue(throttled(detail))
 
         val (code, body) = get()
 
@@ -105,7 +106,8 @@ class RateLimitInterceptorTest {
 
     @Test
     fun `reads next_use_secs from api-throttle`() {
-        val body = """[{"your_request_limit":15,"limit_frequency_secs":3600,"current_use":15,"next_use_secs":1234,"ident":"1.2.3.4"}]"""
+        val body = """[{"your_request_limit":15,"limit_frequency_secs":3600,"current_use":""" +
+            """15,"next_use_secs":1234,"ident":"1.2.3.4"}]"""
 
         assertEquals(1234L, RateLimitInterceptor.secondsFromThrottleEndpoint(body))
         assertNull(RateLimitInterceptor.secondsFromThrottleEndpoint("""[{"next_use_secs":0}]"""))

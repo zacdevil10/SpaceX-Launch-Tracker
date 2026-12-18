@@ -48,8 +48,12 @@ object NetworkModule {
                             .build()
                         throttleClient.newCall(request).execute().use { response ->
                             if (response.isSuccessful) {
-                                RateLimitInterceptor.secondsFromThrottleEndpoint(response.body.string())
-                            } else null
+                                RateLimitInterceptor.secondsFromThrottleEndpoint(
+                                    response.body.string()
+                                )
+                            } else {
+                                null
+                            }
                         }
                     }
                 )

@@ -48,7 +48,8 @@ interface LaunchLibraryService {
     suspend fun getLaunchers(
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
-        @Query("launcher_config__manufacturer__name") launcherConfigManufacturerName: String = "SpaceX",
+        @Query("launcher_config__manufacturer__name")
+        launcherConfigManufacturerName: String = "SpaceX",
         @Query("ordering") ordering: String = "-id",
         @Query("is_placeholder") isPlaceholder: Boolean = false,
         @Query("mode") mode: String = "detailed"
@@ -58,7 +59,8 @@ interface LaunchLibraryService {
     suspend fun getLaunchersForConfig(
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
-        @Query("launcher_config__manufacturer__name") launcherConfigManufacturerName: String = "SpaceX",
+        @Query("launcher_config__manufacturer__name")
+        launcherConfigManufacturerName: String = "SpaceX",
         @Query("ordering") ordering: String = "-id",
         @Query("is_placeholder") isPlaceholder: Boolean = false,
         @Query("launcher_config__ids") launcherConfigId: Int,

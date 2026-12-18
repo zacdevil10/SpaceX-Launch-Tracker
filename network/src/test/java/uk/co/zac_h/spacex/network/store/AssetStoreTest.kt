@@ -40,7 +40,8 @@ class AssetStoreTest {
         refresher = refresher
     ) { limit, offset -> service.getLaunchers(limit = limit, offset = offset) }
 
-    private fun launchers(count: Int) = (1..count).map { LauncherDetailedDto(id = it, serialNumber = "B$it") }
+    private fun launchers(count: Int) =
+        (1..count).map { LauncherDetailedDto(id = it, serialNumber = "B$it") }
 
     @Test
     fun `the agency is stored and read back`() {

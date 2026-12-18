@@ -18,8 +18,5 @@ data class ArticleResponse(
 ) {
 
     @Serializable
-    data class Launch(
-        @SerialName("launch_id") val id: String,
-        val provider: String,
-    )
+    data class Launch(@SerialName("launch_id") val id: String, val provider: String)
 }

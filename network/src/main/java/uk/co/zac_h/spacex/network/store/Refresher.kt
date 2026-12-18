@@ -8,12 +8,12 @@ import retrofit2.HttpException
 import uk.co.zac_h.spacex.core.database.FetchMetadataDao
 import uk.co.zac_h.spacex.core.database.FetchMetadataEntity
 import uk.co.zac_h.spacex.core.model.ApiResult
-import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
+import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 
 /**
  * Decides when stored data needs fetching again, and records when it was fetched. Launch Library
@@ -28,10 +28,15 @@ class Refresher @Inject constructor(
     // One refresh per key at a time, so two screens opening together spend one call.
     private val mutexes = ConcurrentHashMap<String, Mutex>()
 
-    /** When the data under [key] was last fetched, in milliseconds since the epoch, or null if never. */
+    /**
+     * When the data under [key] was last fetched, in milliseconds since the epoch, or null if
+     * never.
+     */
     fun fetchedAt(key: String): Flow<Long?> = metadataDao.observe(key).map { it?.fetchedAt }
 
-    /** Records that the data under [key] is current as of now, e.g. when a wider fetch covered it. */
+    /**
+     * Records that the data under [key] is current as of now, e.g. when a wider fetch covered it.
+     */
     suspend fun markFetched(key: String) {
         metadataDao.upsert(FetchMetadataEntity(key = key, fetchedAt = clock.now()))
     }

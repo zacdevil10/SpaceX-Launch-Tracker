@@ -39,14 +39,14 @@ class LaunchStore @Inject constructor(
 
     /** Upcoming launches, soonest first. Launches that no longer decode are skipped. */
     val upcomingLaunches: Flow<List<LaunchDetailedDto>> =
-        launchDao.observeUpcoming().map { entities -> entities.mapNotNull(::decode) }
+        launchDao.observeUpcoming().map { entities -> entities.mapNotNull { it.decode() } }
 
     /**
      * One stored launch, upcoming or previous, or null while it isn't stored or no longer decodes.
      * Every launch the lists show is stored, so a launch opened from them is always found.
      */
     fun launch(id: String): Flow<LaunchDetailedDto?> =
-        launchDao.observeById(id).map { entity -> entity?.let(::decode) }
+        launchDao.observeById(id).map { entity -> entity?.decode() }
 
     /** When upcoming launches were last fetched, in milliseconds since the epoch. */
     val upcomingFetchedAt: Flow<Long?> = refresher.fetchedAt(UPCOMING_LAUNCHES)
@@ -80,7 +80,9 @@ class LaunchStore @Inject constructor(
             ).results.firstOrNull()
             val storedNext = launchDao.getUpcoming().minByOrNull { it.net ?: Long.MAX_VALUE }
             if (next != null && next.id == storedNext?.id) {
-                launchDao.upsertAll(listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true))))
+                launchDao.upsertAll(
+                    listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true)))
+                )
             } else {
                 val result = refreshUpcoming(force = true)
                 if (result is ApiResult.Failure) throw result.exception
@@ -121,15 +123,16 @@ class LaunchStore @Inject constructor(
      * stored one, and launches that changed since the last sync.
      */
     @OptIn(ExperimentalPagingApi::class)
-    fun previousLaunches(pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE): Flow<PagingData<LaunchDetailedDto>> =
-        Pager(
-            config = PagingConfig(pageSize = pageSize, initialLoadSize = pageSize),
-            remoteMediator = PreviousLaunchesMediator(this)
-        ) {
-            launchDao.previousPagingSource()
-        }.flow.map { page ->
-            page.flatMap { listOfNotNull(decode(it)) }
-        }
+    fun previousLaunches(
+        pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE
+    ): Flow<PagingData<LaunchDetailedDto>> = Pager(
+        config = PagingConfig(pageSize = pageSize, initialLoadSize = pageSize),
+        remoteMediator = PreviousLaunchesMediator(this)
+    ) {
+        launchDao.previousPagingSource()
+    }.flow.map { page ->
+        page.flatMap { listOfNotNull(it.decode()) }
+    }
 
     /** Whether previous launches were checked for changes within their window. */
     suspend fun previousLaunchesAreFresh(): Boolean =
@@ -154,29 +157,15 @@ class LaunchStore @Inject constructor(
         }
         if (changes != null && changes.next == null) {
             launchDao.upsertAll(changes.results.map { it.toPreviousEntity() })
-            advanceChangesSince(changes.results)
+            metadataDao.advanceChangesSince(changes.results)
         } else {
             val latest = httpService.getPreviousLaunches(limit = pageSize).results
             launchDao.replacePrevious(latest.map { it.toPreviousEntity() })
-            metadataDao.upsert(FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0))
+            metadataDao.upsert(
+                FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0)
+            )
         }
     }
-
-    /**
-     * Moves the sync point to the newest change seen. Only the most recent page and change
-     * responses move it: an older page can hold a recently corrected launch, and moving the sync
-     * point to that would skip changes to other launches made in between.
-     */
-    private suspend fun advanceChangesSince(results: List<LaunchDetailedDto>) {
-        val newest = results.newestChange() ?: return
-        val current = metadataDao.get(PREVIOUS_CHANGES_SINCE)?.fetchedAt
-        if (current == null || newest > current) {
-            metadataDao.upsert(FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, newest))
-        }
-    }
-
-    private fun List<LaunchDetailedDto>.newestChange(): Long? =
-        mapNotNull { it.lastUpdated.toEpochMillis() }.maxOrNull()
 
     /**
      * Fetches the page of previous launches older than the oldest stored one (`net__lt`). Each
@@ -201,9 +190,6 @@ class LaunchStore @Inject constructor(
             clock.now()
         )
     }
-
-    private fun decode(entity: LaunchEntity): LaunchDetailedDto? =
-        runCatching { networkJson.decodeFromString(LaunchDetailedDto.serializer(), entity.json) }.getOrNull()
 
     companion object {
         internal const val UPCOMING_LAUNCHES = "launches_upcoming"
@@ -247,6 +233,28 @@ internal fun LaunchDetailedDto.toEntity(upcoming: Boolean) = LaunchEntity(
     lastUpdated = lastUpdated.toEpochMillis(),
     json = networkJson.encodeToString(LaunchDetailedDto.serializer(), this)
 )
+
+/** The stored launch, or null when its JSON no longer decodes. */
+private fun LaunchEntity.decode(): LaunchDetailedDto? = runCatching {
+    networkJson.decodeFromString(LaunchDetailedDto.serializer(), json)
+}.getOrNull()
+
+/**
+ * Moves the sync point to the newest change seen. Only the most recent page and change responses
+ * move it: an older page can hold a recently corrected launch, and moving the sync point to that
+ * would skip changes to other launches made in between.
+ */
+private suspend fun FetchMetadataDao.advanceChangesSince(results: List<LaunchDetailedDto>) {
+    val newest = results.newestChange() ?: return
+    val current = get(LaunchStore.PREVIOUS_CHANGES_SINCE)?.fetchedAt
+    if (current == null || newest > current) {
+        upsert(FetchMetadataEntity(LaunchStore.PREVIOUS_CHANGES_SINCE, newest))
+    }
+}
+
+/** The newest `last_updated` among these launches, in milliseconds since the epoch. */
+private fun List<LaunchDetailedDto>.newestChange(): Long? =
+    mapNotNull { it.lastUpdated.toEpochMillis() }.maxOrNull()
 
 internal fun String?.toEpochMillis(): Long? = this?.let {
     runCatching { Instant.parse(it).toEpochMilli() }.getOrNull()

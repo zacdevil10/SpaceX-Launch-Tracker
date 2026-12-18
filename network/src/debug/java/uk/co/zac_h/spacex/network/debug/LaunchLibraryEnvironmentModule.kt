@@ -12,5 +12,7 @@ import uk.co.zac_h.spacex.network.LaunchLibraryEnvironmentSource
 abstract class LaunchLibraryEnvironmentModule {
 
     @Binds
-    abstract fun bindsLaunchLibraryEnvironmentSource(settings: DebugSettings): LaunchLibraryEnvironmentSource
+    abstract fun bindsLaunchLibraryEnvironmentSource(
+        settings: DebugSettings
+    ): LaunchLibraryEnvironmentSource
 }

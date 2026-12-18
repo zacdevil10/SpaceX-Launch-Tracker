@@ -60,8 +60,12 @@ class FakeLaunchLibraryService : LaunchLibraryService {
     val launcherCalls = mutableListOf<Pair<Int, Int>>()
 
     override suspend fun getLaunchers(
-        limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String,
-        isPlaceholder: Boolean, mode: String
+        limit: Int,
+        offset: Int,
+        launcherConfigManufacturerName: String,
+        ordering: String,
+        isPlaceholder: Boolean,
+        mode: String
     ): LaunchLibraryPaginatedResponse<LauncherDetailedDto> {
         launcherCalls += limit to offset
         val results = launchers.drop(offset).take(limit)
@@ -73,16 +77,28 @@ class FakeLaunchLibraryService : LaunchLibraryService {
     }
 
     override suspend fun getLaunchersForConfig(
-        limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String,
-        isPlaceholder: Boolean, launcherConfigId: Int, mode: String
+        limit: Int,
+        offset: Int,
+        launcherConfigManufacturerName: String,
+        ordering: String,
+        isPlaceholder: Boolean,
+        launcherConfigId: Int,
+        mode: String
     ): LaunchLibraryPaginatedResponse<LauncherDetailedDto> = unused()
 
     override suspend fun getSpacecrafts(
-        limit: Int, offset: Int, search: String, ordering: String, mode: String
+        limit: Int,
+        offset: Int,
+        search: String,
+        ordering: String,
+        mode: String
     ): LaunchLibraryPaginatedResponse<SpacecraftNormalDto> = unused()
 
     override suspend fun getAstronauts(
-        limit: Int, offset: Int, search: String, mode: String
+        limit: Int,
+        offset: Int,
+        search: String,
+        mode: String
     ): LaunchLibraryPaginatedResponse<AstronautEndpointNormalDto> = unused()
 
     var agency: AgencyEndpointDetailedDto? = null
