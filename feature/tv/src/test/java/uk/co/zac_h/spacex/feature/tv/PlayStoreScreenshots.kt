@@ -15,10 +15,11 @@ import java.time.Instant
 /**
  * The Android TV screenshot for the Play Store listing, saved by
  * `./gradlew :feature:tv:testDebugUnitTest -PplayStoreScreenshots`. See docs/RELEASING.md.
+ *
+ * The SDK in `@Config` is the one the convention plugin renders the preview screenshots with.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// The SDK the convention plugin renders the preview screenshots with.
 @Config(sdk = [36], qualifiers = PlayStoreDevice.TV_QUALIFIERS)
 class PlayStoreScreenshots {
 

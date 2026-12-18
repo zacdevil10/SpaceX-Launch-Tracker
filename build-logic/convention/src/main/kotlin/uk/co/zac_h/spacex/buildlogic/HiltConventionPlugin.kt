@@ -13,6 +13,9 @@ class HiltConventionPlugin : Plugin<Project> {
         dependencies {
             add("implementation", libs.findLibrary("hilt.android").get())
             add("ksp", libs.findLibrary("hilt.compiler").get())
+            // Hilt's compile step reads Kotlin metadata, and its own reader can be older than our
+            // Kotlin version.
+            add("ksp", libs.findLibrary("kotlin.metadata.jvm").get())
         }
     }
 }
