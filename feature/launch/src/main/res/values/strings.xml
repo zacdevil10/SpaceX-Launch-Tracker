@@ -8,6 +8,7 @@
     <string name="launches_status_label">Status:</string>
     <string name="launches_launch_location_label">Launch site:</string>
     <string name="launches_event_button_label">Create event</string>
+    <string name="launches_share_description">Share launch</string>
 
     <!-- Next launch "Updated X ago" row -->
     <string name="launches_updated_never">Not updated yet</string>

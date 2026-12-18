@@ -9,9 +9,15 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LeadingIconTab
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -47,6 +54,11 @@ import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
+/**
+ * The tab row above a pager.
+ *
+ * @param trailing an action shown at the end of the row, for a screen with no app bar to hold it.
+ */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SpaceXTabLayout(
@@ -54,6 +66,7 @@ fun SpaceXTabLayout(
     pagerState: PagerState,
     tabs: List<Tab>,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     var scrollableTabs by remember { mutableStateOf(false) }
 
@@ -70,22 +83,42 @@ fun SpaceXTabLayout(
         label = ""
     )
 
-    SpaceXAutoAdjustTabLayout(
-        modifier = modifier,
-        scrollableTabs = scrollableTabs,
-        selectedTabIndex = pagerState.currentPage,
-        containerColor = tabRowContainerColor,
-        tabs = {
-            tabs.mapIndexed { index, tab ->
-                SpaceXAutoAdjustTab(
-                    pagerState = pagerState,
-                    tabPosition = index,
-                    tab = tab,
-                    setScrollableTab = { scrollableTabs = true }
-                )
+    val tabRow: @Composable (Modifier) -> Unit = { tabRowModifier ->
+        SpaceXAutoAdjustTabLayout(
+            modifier = tabRowModifier,
+            scrollableTabs = scrollableTabs,
+            selectedTabIndex = pagerState.currentPage,
+            containerColor = tabRowContainerColor,
+            tabs = {
+                tabs.mapIndexed { index, tab ->
+                    SpaceXAutoAdjustTab(
+                        pagerState = pagerState,
+                        tabPosition = index,
+                        tab = tab,
+                        setScrollableTab = { scrollableTabs = true }
+                    )
+                }
             }
-        },
-    )
+        )
+    }
+
+    if (trailing == null) {
+        tabRow(modifier)
+    } else {
+        // The action sits on the same surface as the tabs and carries their divider on, so the
+        // row still reads as one bar.
+        Row(
+            modifier = modifier
+                .height(IntrinsicSize.Min)
+                .background(tabRowContainerColor)
+        ) {
+            tabRow(Modifier.weight(1f))
+            Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
+                trailing()
+                HorizontalDivider(modifier = Modifier.align(Alignment.BottomCenter))
+            }
+        }
+    }
 }
 
 @Composable

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,7 +37,8 @@ fun SpaceXAppBar(
     navigationIcon: ImageVector,
     navigationIconAction: () -> Unit,
     navigationIconContentDescription: String = stringResource(R.string.navigate_up_description),
-    scrollBehavior: TopAppBarScrollBehavior? = null
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     val heightOffsetLimit = with(LocalDensity.current) { -64.dp.toPx() }
     SideEffect {
@@ -68,6 +70,7 @@ fun SpaceXAppBar(
                 )
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = appBarContainerColor
         )

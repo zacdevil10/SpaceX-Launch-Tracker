@@ -11,7 +11,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -22,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.LazyPagingItems
 import uk.co.zac_h.spacex.core.model.Article
@@ -36,6 +40,7 @@ import uk.co.zac_h.spacex.feature.launch.container.crew.LaunchCrewScreen
 import uk.co.zac_h.spacex.feature.launch.container.details.LaunchDetailsScreen
 import uk.co.zac_h.spacex.feature.launch.container.news.LaunchNewsScreen
 import uk.co.zac_h.spacex.feature.launch.container.timeline.LaunchTimelineScreen
+import uk.co.zac_h.spacex.feature.launch.shareLaunch
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -78,22 +83,40 @@ fun LaunchContainerScreen(
 
     val pagerState = rememberPagerState(pageCount = { screens.size })
 
+    val context = LocalContext.current
+    // Null when there is nothing to share, which hides the button.
+    val shareButton: (@Composable () -> Unit)? = launch.shareText?.let { text ->
+        {
+            IconButton(onClick = { shareLaunch(context, launch.missionName, text) }) {
+                Icon(
+                    imageVector = Icons.Filled.Share,
+                    contentDescription = stringResource(R.string.launches_share_description)
+                )
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             Column {
-                if (isFullscreen) SpaceXAppBar(
-                    label = launch.missionName,
-                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                    navigationIconAction = { navigateUp() },
-                    scrollBehavior = scrollBehavior
-                )
+                if (isFullscreen) {
+                    SpaceXAppBar(
+                        label = launch.missionName,
+                        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                        navigationIconAction = { navigateUp() },
+                        scrollBehavior = scrollBehavior,
+                        actions = { shareButton?.invoke() }
+                    )
+                }
                 SpaceXTabLayout(
                     pagerState = pagerState,
                     tabs = screens.toTabs(),
                     scrollBehavior = scrollBehavior,
+                    // Beside the list there is no app bar, so the share button joins the tabs.
+                    trailing = shareButton.takeUnless { isFullscreen }
                 )
             }
         },
