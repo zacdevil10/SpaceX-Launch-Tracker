@@ -22,6 +22,10 @@ The [Release workflow](../.github/workflows/release.yml) runs on every push to `
 5. It tags the commit `vX.Y.Z` and publishes a GitHub release with the phone APK and both bundles,
    marked as a pre-release unless `PLAY_TRACK` is `production`.
 
+6. Alongside all this, it renders the Play Store screenshots and keeps them on the run as the
+   `play-store-screenshots-X.Y.Z` artifact. They are never uploaded to Play. See
+   [Play Store screenshots](#play-store-screenshots).
+
 `PLAY_TRACK` is `alpha` (closed testing). From there, promote the release in Play Console (Test and
 release → Closed testing → Promote release). Promote the phone release to Production, and the Wear
 release to the Wear OS Production track.
@@ -38,6 +42,51 @@ higher `appVersion` than the last.
    To release to another track, change `PLAY_TRACK` and `PLAY_WEAR_TRACK` in the workflow.
 2. Open a PR from `dev` to `master` and merge it.
 3. Check the Release run in the Actions tab, then promote in Play Console.
+
+## Play Store screenshots
+
+Each release run renders screenshots of every form factor at the sizes Play asks for, and keeps
+them as the run's `play-store-screenshots-X.Y.Z` artifact for 90 days. Nothing uploads them: when
+the listing needs new ones, download the artifact from the run's summary page and upload the
+images to the main store listing in Play Console. To make a set without
+releasing, run the Release workflow by hand from the Actions tab (Run workflow), on any branch. On
+a branch other than `master` only the screenshots job runs to the end, since the release needs the
+`play-store` environment.
+
+| Folder | Size | Play Console section |
+| --- | --- | --- |
+| `phone` | 1080 x 1920 | Phone |
+| `tablet-7-inch` | 1224 x 2176 | 7-inch tablet |
+| `tablet-10-inch` | 2560 x 1440 | 10-inch tablet |
+| `tv` | 1920 x 1080 | Android TV |
+| `wear` | 454 x 454 | Wear OS |
+
+The files are numbered in the order to upload them. They are 24-bit PNGs with no alpha channel,
+since Play rejects transparency, and the Wear ones are square with no watch frame.
+
+To make them locally (the Linux runner and a Mac can render text slightly differently):
+
+```sh
+./gradlew :app:testProdDebugUnitTest :feature:tv:testDebugUnitTest :wear:testDebugUnitTest -PplayStoreScreenshots
+open build/play-store-screenshots
+```
+
+How it works:
+
+- Each form factor has a `PlayStoreScreenshots` test class beside its UI: `:app` for phone and
+  tablets, `:feature:tv` and `:wear`. Robolectric draws the screens on the JVM, as the screenshot
+  tests do, at the sizes in `PlayStoreDevice` (`build-logic/screenshot/src`). A test fails if a
+  window doesn't come out at exactly its size.
+- The phone and tablet screens sit inside `SpaceXAppFrame`, the app's own navigation bar and rail,
+  so they look as they do in the app without needing Hilt, Room or the network.
+- The launches come from `PlayStoreSamples` in `:core:testing`, timed relative to the moment the
+  screenshots are made, so countdowns always run and dates are always current. The Wear test keeps
+  a copy of the first three, since `:wear` doesn't depend on `:core:testing`. Images aren't
+  bundled, so mission patches show the app's placeholder.
+- The tests only run with `-PplayStoreScreenshots`, and then they are the only tests that run.
+  Ordinary test and Roborazzi runs leave them out, so CI never checks them.
+- To change what is shown, edit the screens list in a form factor's `PlayStoreScreenshots`, or the
+  launches in `PlayStoreSamples`.
 
 ## One-time setup
 

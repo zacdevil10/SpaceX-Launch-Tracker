@@ -20,7 +20,7 @@
     <string name="filter_reset_button_label">Reset</string>
 
     <!-- Navigation drawer -->
-    <string name="navigation_drawer_title" translatable="false">SpaceX - Launch Tracker</string>
+    <string name="navigation_drawer_title" translatable="false">Max-Q - Launch Tracker</string>
 
     <!-- Top app bar -->
     <string name="navigate_up_description">Navigate up</string>
