@@ -19,7 +19,7 @@ fun TvTheme(content: @Composable () -> Unit) {
             onBackground = Color(0xFFE2E2E9),
             surface = Color(0xFF0B0F14),
             onSurface = Color(0xFFE2E2E9),
-            onSurfaceVariant = Color(0xFFC4C6D0),
+            onSurfaceVariant = Color(0xFFC4C6D0)
         ),
         content = content
     )
