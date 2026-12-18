@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun DrawerBackHandler(drawerState: DrawerState) {
     val scope = rememberCoroutineScope()
-    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return
+    val dispatcher =
+        LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return
 
     val handler = remember(drawerState, scope) { DrawerNavigationEventHandler(drawerState, scope) }
     val isOpen = drawerState.isOpen

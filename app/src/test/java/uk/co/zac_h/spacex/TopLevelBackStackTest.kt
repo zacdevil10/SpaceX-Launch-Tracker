@@ -11,7 +11,7 @@ class TopLevelBackStackTest {
     private val stacks = mapOf(
         Tab.HOME to mutableListOf("home"),
         Tab.NEWS to mutableListOf("news"),
-        Tab.MORE to mutableListOf("more"),
+        Tab.MORE to mutableListOf("more")
     )
     private val current = mutableStateOf(Tab.HOME)
     private val backStack = TopLevelBackStack(Tab.HOME, stacks, current)
