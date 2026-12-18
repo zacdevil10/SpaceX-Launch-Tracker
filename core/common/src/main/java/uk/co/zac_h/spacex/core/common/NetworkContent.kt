@@ -74,7 +74,9 @@ fun <T : Any> NetworkVerticalListContent(
     ) {
         when (val loadState = result.loadState.refresh) {
             is LoadState.Loading -> LoadingIndicator()
+
             is LoadState.Error -> NetworkError(exception = loadState.error, retry = result::retry)
+
             is LoadState.NotLoading -> LazyColumn(
                 modifier = modifier,
                 state = state
@@ -116,10 +118,7 @@ internal fun LoadingIndicator() {
 }
 
 @Composable
-internal fun NetworkError(
-    exception: Throwable,
-    retry: () -> Unit
-) {
+internal fun NetworkError(exception: Throwable, retry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -141,9 +140,7 @@ internal fun NetworkError(
 }
 
 @Composable
-internal fun PagingError(
-    retry: () -> Unit
-) {
+internal fun PagingError(retry: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
