@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 IGNORED = (
     ".github/ISSUE_TEMPLATE/",
     ".github/dependabot.yml",
+    ".github/workflows/app-distribution.yml",
     ".github/workflows/release.yml",
     ".gitignore",
     ".idea/",
