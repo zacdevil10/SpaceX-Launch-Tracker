@@ -10,7 +10,6 @@
     <ID>ClassSignature:CompanyViewModel.kt:CompanyViewModel : ViewModel</ID>
     <ID>FinalNewline:CompanyScreen.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyScreen.kt</ID>
     <ID>FinalNewline:CompanyViewModel.kt:uk.co.zac_h.spacex.feature.settings.company.CompanyViewModel.kt</ID>
-    <ID>FunctionSignature:AlertsPromptScreen.kt:@Composable fun AlertsPromptScreen</ID>
     <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyContent</ID>
     <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyDetails</ID>
     <ID>FunctionSignature:CompanyScreen.kt:@Composable fun CompanyScreen</ID>
@@ -33,8 +32,6 @@
     <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( selected = selected, onClick = null, )</ID>
     <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( selected = selected, role = Role.RadioButton, onClick = onClick, )</ID>
     <ID>TrailingCommaOnCallSite:SettingsScreen.kt:( value = checked, role = Role.Switch, onValueChange = onCheckedChange, )</ID>
-    <ID>TrailingCommaOnDeclarationSite:AlertsPromptScreen.kt:( onAnswer: (turnOn: Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>TrailingCommaOnDeclarationSite:AlertsPromptScreen.kt:( onTurnOn: () -&gt; Unit, onNotNow: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( edge: QuietHoursEdge, initial: LocalTime, is24Hour: Boolean, onConfirm: (hour: Int, minute: Int) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( text: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
     <ID>TrailingCommaOnDeclarationSite:SettingsScreen.kt:( text: String, selected: Boolean, onClick: () -&gt; Unit, )</ID>

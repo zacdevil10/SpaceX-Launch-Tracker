@@ -15,10 +15,8 @@
     <!-- Theme -->
     <string name="theme_label">Theme</string>
 
-    <string name="settings_dynamic_color">Use Dynamic Color</string>
-    <string name="settings_dynamic_color_yes">Yes</string>
-    <string name="settings_dynamic_color_no">No</string>
-    <string name="settings_dark_mode">Dark Mode Preferences</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_description">Use colors from your wallpaper</string>
     <string name="settings_dark_mode_system">System default</string>
     <string name="settings_dark_mode_light">Light</string>
     <string name="settings_dark_mode_dark">Dark</string>
@@ -50,8 +48,6 @@
     <string name="settings_tip_small">Small tip</string>
     <string name="settings_tip_medium">Medium tip</string>
     <string name="settings_tip_large">Large tip</string>
-    <!-- A tip button: the tip's name, then its price as Play formats it, such as "Small tip · £1.99" -->
-    <string name="settings_tip_button">%1$s · %2$s</string>
     <string name="settings_buy_me_a_coffee">Buy me a coffee</string>
     <string name="settings_tip_thank_you">Thank you for supporting the app!</string>
     <string name="settings_tip_pending">Your tip is pending. It will go through once the payment completes.</string>
