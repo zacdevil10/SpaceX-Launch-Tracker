@@ -20,6 +20,8 @@ import uk.co.zac_h.spacex.network.launchlibrary.model.TimelineEventDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.VidURLDto
 import java.time.Duration
 
+private const val MAX_PROBABILITY_PERCENT = 100
+
 internal fun LaunchDetailedDto.toLaunch() = Launch(
     id = id,
     name = mission?.name ?: name.orEmpty(),
@@ -27,7 +29,7 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     netPrecision = NetPrecision.fromId(netPrecision?.id),
     windowStart = windowStart.toInstantOrNull(),
     windowEnd = windowEnd.toInstantOrNull(),
-    weatherProbability = probability?.takeIf { it in 0..100 },
+    weatherProbability = probability?.takeIf { it in 0..MAX_PROBABILITY_PERCENT },
     weatherConcerns = weatherConcerns?.takeIf { it.isNotBlank() },
     status = LaunchStatus(
         id = status?.id,
@@ -40,13 +42,20 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     imageUrl = image?.imageUrl,
     pad = pad?.let { Pad(name = it.name, mapImageUrl = it.mapImage, mapUrl = it.mapUrl) },
     mission = mission?.let {
-        Mission(name = it.name, description = it.description, type = it.type, orbit = it.orbit?.name)
+        Mission(
+            name = it.name,
+            description = it.description,
+            type = it.type,
+            orbit = it.orbit?.name
+        )
     },
     failReason = failreason,
     webcasts = vidUrls.orEmpty().mapNotNull { it.toWebcast() },
     webcastLive = webcastLive ?: false,
     firstStages = rocket?.launcherStage.orEmpty().map { it.toFirstStage() },
-    crew = rocket?.spacecraftStage.orEmpty().flatMap { it.launchCrew.orEmpty() }.map { it.toCrewMember() },
+    crew = rocket?.spacecraftStage.orEmpty()
+        .flatMap { it.launchCrew.orEmpty() }
+        .map { it.toCrewMember() },
     timeline = timeline.orEmpty()
         .mapNotNull { it.toTimelineEvent() }
         .sortedBy { it.relativeTime },
@@ -55,9 +64,13 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
 
 // Launch Library sends relative time as a signed ISO 8601 duration, such as "-PT38M".
 private fun TimelineEventDto.toTimelineEvent(): TimelineEvent? {
-    val name = type?.abbrev?.takeIf { it.isNotBlank() } ?: return null
-    val time = relativeTime?.let { runCatching { Duration.parse(it) }.getOrNull() } ?: return null
-    return TimelineEvent(name = name, description = type?.description, relativeTime = time)
+    val name = type?.abbrev?.takeIf { it.isNotBlank() }
+    val time = relativeTime?.let { runCatching { Duration.parse(it) }.getOrNull() }
+    return if (name != null && time != null) {
+        TimelineEvent(name = name, description = type?.description, relativeTime = time)
+    } else {
+        null
+    }
 }
 
 private fun VidURLDto.toWebcast(): Webcast? = url?.let {
