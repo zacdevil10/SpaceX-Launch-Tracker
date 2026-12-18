@@ -9,5 +9,5 @@ data class Company(
     val foundingYear: Int?,
     val totalLaunchCount: Int?,
     val websiteUrl: String?,
-    val wikiUrl: String?,
+    val wikiUrl: String?
 )

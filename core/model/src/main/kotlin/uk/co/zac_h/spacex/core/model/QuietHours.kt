@@ -9,7 +9,7 @@ import java.time.LocalTime
 data class QuietHours(
     val enabled: Boolean = false,
     val startMinutes: Int = DEFAULT_START,
-    val endMinutes: Int = DEFAULT_END,
+    val endMinutes: Int = DEFAULT_END
 ) {
     val start: LocalTime get() = toTime(startMinutes)
     val end: LocalTime get() = toTime(endMinutes)
@@ -21,7 +21,7 @@ data class QuietHours(
      */
     fun isQuietAt(time: LocalTime): Boolean {
         if (!enabled) return false
-        val minute = time.hour * 60 + time.minute
+        val minute = time.hour * MINUTES_PER_HOUR + time.minute
         val from = startMinutes.coerceIn(0, LAST_MINUTE)
         val until = endMinutes.coerceIn(0, LAST_MINUTE)
         return when {
@@ -32,13 +32,16 @@ data class QuietHours(
     }
 
     companion object {
-        const val DEFAULT_START = 23 * 60
-        const val DEFAULT_END = 7 * 60
-        private const val LAST_MINUTE = 24 * 60 - 1
+        private const val MINUTES_PER_HOUR = 60
+        private const val SECONDS_PER_MINUTE = 60L
+        const val DEFAULT_START = 23 * MINUTES_PER_HOUR
+        const val DEFAULT_END = 7 * MINUTES_PER_HOUR
+        private const val LAST_MINUTE = 24 * MINUTES_PER_HOUR - 1
 
-        fun minutesOf(hour: Int, minute: Int): Int = (hour * 60 + minute).coerceIn(0, LAST_MINUTE)
+        fun minutesOf(hour: Int, minute: Int): Int =
+            (hour * MINUTES_PER_HOUR + minute).coerceIn(0, LAST_MINUTE)
 
         private fun toTime(minutes: Int): LocalTime =
-            LocalTime.ofSecondOfDay(minutes.coerceIn(0, LAST_MINUTE) * 60L)
+            LocalTime.ofSecondOfDay(minutes.coerceIn(0, LAST_MINUTE) * SECONDS_PER_MINUTE)
     }
 }

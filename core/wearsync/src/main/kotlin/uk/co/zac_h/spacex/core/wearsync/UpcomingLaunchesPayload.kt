@@ -30,7 +30,7 @@ data class WearLaunch(
     val status: String? = null,
     val rocket: String? = null,
     val pad: String? = null,
-    val webcastLive: Boolean = false,
+    val webcastLive: Boolean = false
 )
 
 /** Everything the phone sends the watch about upcoming launches, soonest first. */
@@ -38,7 +38,7 @@ data class WearLaunch(
 data class UpcomingLaunchesPayload(
     /** When the phone built this payload, in milliseconds since the epoch. */
     val sentAtEpochMillis: Long,
-    val launches: List<WearLaunch>,
+    val launches: List<WearLaunch>
 ) {
     fun encode(): ByteArray = json.encodeToString(serializer(), this).encodeToByteArray()
 
@@ -49,7 +49,9 @@ data class UpcomingLaunchesPayload(
             explicitNulls = false
         }
 
-        /** The payload in [bytes], or null if they aren't one (for example from a future format). */
+        /**
+         * The payload in [bytes], or null if they aren't one (for example from a future format).
+         */
         fun decode(bytes: ByteArray): UpcomingLaunchesPayload? =
             runCatching { json.decodeFromString(serializer(), bytes.decodeToString()) }.getOrNull()
 

@@ -26,7 +26,7 @@ data class Rocket(
     val consecutiveSuccessfulLaunches: Int?,
     val successfulLaunches: Int?,
     val failedLaunches: Int?,
-    val pendingLaunches: Int?,
+    val pendingLaunches: Int?
 )
 
 /** One physical first stage booster, such as B1062. */
@@ -40,7 +40,7 @@ data class Launcher(
     val imageUrl: String?,
     val flights: Int?,
     val firstLaunch: Instant?,
-    val lastLaunch: Instant?,
+    val lastLaunch: Instant?
 )
 
 /** One physical spacecraft, such as Dragon C206 "Endeavour". */
@@ -52,7 +52,7 @@ data class Spacecraft(
     val description: String?,
     /** The configuration's name, such as "Crew Dragon". */
     val configuration: String?,
-    val imageUrl: String?,
+    val imageUrl: String?
 )
 
 /** A spacecraft design, such as Crew Dragon or Cargo Dragon 2. Sizes in metres, payload in kg. */
@@ -72,5 +72,5 @@ data class SpacecraftConfiguration(
     val flightLife: String?,
     val imageUrl: String?,
     val wikiUrl: String?,
-    val infoUrl: String?,
+    val infoUrl: String?
 )

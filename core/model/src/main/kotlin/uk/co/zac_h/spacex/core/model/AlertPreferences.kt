@@ -8,7 +8,7 @@ data class AlertPreferences(
     /** The reminder an hour before each launch with a firm time. */
     val reminders: Boolean = false,
     /** Scrubs and moves to a new date. */
-    val changes: Boolean = false,
+    val changes: Boolean = false
 ) {
     val any: Boolean get() = reminders || changes
 }

@@ -10,10 +10,14 @@ class TooManyRequestsException(
     private val clock: () -> Long = System::currentTimeMillis
 ) : Exception() {
 
-    private val availableAtMillis: Long? = time?.let { clock() + it * 1000L }
+    private val availableAtMillis: Long? = time?.let { clock() + it * MILLIS_PER_SECOND }
 
     /** Whole seconds left until calls are allowed again (rounded up), or null if unknown. */
     fun secondsRemaining(): Long? = availableAtMillis?.let {
-        ((it - clock()).coerceAtLeast(0) + 999) / 1000
+        ((it - clock()).coerceAtLeast(0) + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND
+    }
+
+    private companion object {
+        const val MILLIS_PER_SECOND = 1000L
     }
 }

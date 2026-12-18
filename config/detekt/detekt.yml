@@ -22,6 +22,9 @@ style:
   # and sizes are property declarations, which the default already allows.
   MagicNumber:
     ignoreAnnotated: ['Composable']
+    # An enum's constructor arguments are ids and values an API defines, such as Launch Library's
+    # net precision ids, and the constant's name already says what each one means.
+    ignoreEnums: true
   # The same limit as max_line_length in .editorconfig.
   MaxLineLength:
     maxLineLength: 100

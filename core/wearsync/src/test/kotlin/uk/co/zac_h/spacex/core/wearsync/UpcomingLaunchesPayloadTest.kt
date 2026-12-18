@@ -19,7 +19,12 @@ class UpcomingLaunchesPayloadTest {
         windowEnd = null,
         weatherProbability = null,
         weatherConcerns = null,
-        status = LaunchStatus(id = 1, name = "Go for Launch", abbreviation = "Go", description = null),
+        status = LaunchStatus(
+            id = 1,
+            name = "Go for Launch",
+            abbreviation = "Go",
+            description = null
+        ),
         rocket = "Falcon 9",
         missionPatchUrl = null,
         imageUrl = null,
