@@ -13,9 +13,4 @@ import androidx.room.Index
     primaryKeys = ["list", "id"],
     indices = [Index("list", "position")]
 )
-data class ListItemEntity(
-    val list: String,
-    val id: String,
-    val position: Int,
-    val json: String
-)
+data class ListItemEntity(val list: String, val id: String, val position: Int, val json: String)
