@@ -16,9 +16,8 @@ import uk.co.zac_h.spacex.core.testing.testLaunch
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
-/** The TV screen's states, and the same polling and cooldown rules as the phone's launches. */
+/** The TV screen's states, and the same polling and refresh rules as the phone's launches. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TvLaunchViewModelTest {
 
@@ -30,7 +29,7 @@ class TvLaunchViewModelTest {
     private val later = testLaunch(id = "later")
     private val offline = ApiResult.Failure(IllegalStateException("offline"))
 
-    private fun viewModel() = TvLaunchViewModel(repository, mainDispatcherRule.timeSource)
+    private fun viewModel() = TvLaunchViewModel(repository)
 
     // What the screen shows
 
@@ -160,25 +159,26 @@ class TvLaunchViewModelTest {
     }
 
     @Test
-    fun `a second press within the cooldown is ignored`() = runTest {
+    fun `a press the repository ignores as too soon puts back what was showing`() = runTest {
+        repository.upcomingLaunches.value = listOf(next)
         val viewModel = viewModel()
+        repository.manualRefreshCoolingDown = true
 
         viewModel.refreshNow()
-        advanceTimeBy(30.seconds - 1.milliseconds)
-        viewModel.refreshNow()
 
-        assertEquals(1, repository.refreshNextLaunchCalls.size)
+        assertEquals(emptyList<Boolean>(), repository.refreshNextLaunchCalls)
+        assertEquals(TvLaunchUiState.Loaded(next, isRefreshing = false), viewModel.uiState.first())
     }
 
     @Test
-    fun `a press after the cooldown refreshes again`() = runTest {
+    fun `a press is ignored while a refresh is still running`() = runTest {
         val viewModel = viewModel()
+        repository.holdRefreshes()
 
         viewModel.refreshNow()
-        advanceTimeBy(30.seconds)
         viewModel.refreshNow()
 
-        assertEquals(2, repository.refreshNextLaunchCalls.size)
+        assertEquals(1, repository.refreshNextLaunchCalls.size)
     }
 
     @Test
