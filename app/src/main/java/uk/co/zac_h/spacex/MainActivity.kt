@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.feature.settings.AlertsPromptScreen
+import uk.co.zac_h.spacex.feature.settings.AlertsPromptDialog
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
 @AndroidEntryPoint
@@ -46,7 +46,6 @@ class MainActivity : ComponentActivity() {
     /** A deep link the activity was opened with, until the navigation has opened it. */
     private var deepLink: DeepLink? by mutableStateOf(null)
 
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -96,19 +95,29 @@ class MainActivity : ComponentActivity() {
                 darkTheme = shouldUseDarkTheme(settings.darkThemeConfig),
                 dynamicColor = settings.useDynamicColor
             ) {
-                val windowSize = calculateWindowSizeClass(this)
-                val showAlertsPrompt by viewModel.showAlertsPrompt.collectAsStateWithLifecycle()
+                Content()
+            }
+        }
+    }
 
-                when (showAlertsPrompt) {
-                    true -> AlertsPromptScreen(onAnswer = viewModel::answerAlertsPrompt)
-                    false -> SpaceXApp(
-                        widthSize = windowSize.widthSizeClass,
-                        deepLink = deepLink,
-                        onDeepLinkOpened = { deepLink = null }
-                    )
-                    // A moment while the answer is read, so the app doesn't flash up first.
-                    null -> Surface(Modifier.fillMaxSize()) {}
-                }
+    /** The app, with the launch alerts question over it when that is due. */
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+    @Composable
+    private fun Content() {
+        val windowSize = calculateWindowSizeClass(this)
+        val showAlertsPrompt by viewModel.showAlertsPrompt.collectAsStateWithLifecycle()
+
+        if (showAlertsPrompt == null) {
+            // A moment while the answer is read, so the app doesn't flash up first.
+            Surface(Modifier.fillMaxSize()) {}
+        } else {
+            SpaceXApp(
+                widthSize = windowSize.widthSizeClass,
+                deepLink = deepLink,
+                onDeepLinkOpened = { deepLink = null }
+            )
+            if (showAlertsPrompt == true) {
+                AlertsPromptDialog(onAnswer = viewModel::answerAlertsPrompt)
             }
         }
     }

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import kotlinx.coroutines.delay
 import uk.co.zac_h.spacex.core.model.LaunchCountdown
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun Countdown(
@@ -32,8 +33,6 @@ fun Countdown(
     future: Long?,
     onFinishLabel: String
 ) {
-    // Read the clock on every tick, rather than counting seconds down, so the label can't drift
-    // from the real time and follows [future] when a launch moves.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val isPreview = LocalInspectionMode.current
 
@@ -41,15 +40,18 @@ fun Countdown(
         // Previews and screenshot tests draw one frame, and a clock that never stops would keep
         // a screenshot test from ever going idle.
         while (!isPreview) {
-            // Wake just after the next whole second.
-            delay(1000L - System.currentTimeMillis() % 1000L)
+            delay(1.seconds)
             now = System.currentTimeMillis()
         }
     }
 
     val label = countdownLabel(future, now, onFinishLabel)
 
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxWidth()
+    ) {
         for (i in label.indices) {
             AnimatedContent(
                 targetState = label[i],
@@ -57,8 +59,7 @@ fun Countdown(
                     (slideInVertically { it } + fadeIn())
                         .togetherWith(slideOutVertically { -it } + fadeOut())
                         .using(SizeTransform(clip = false))
-                },
-                label = ""
+                }
             ) {
                 Text(
                     text = it.toString(),
@@ -79,7 +80,8 @@ internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): St
     val countdown = future?.let { LaunchCountdown.between(it, now) }
     if (countdown == null || countdown.reached) return onFinishLabel
     return String.format(
-        "T-%02d:%02d:%02d:%02d",
+        locale = null,
+        format = "T-%02d:%02d:%02d:%02d",
         countdown.days,
         countdown.hours,
         countdown.minutes,

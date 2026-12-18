@@ -1,6 +1,9 @@
-# SpaceX Launch Tracker: guide for AI agents
+# Max-Q: guide for AI agents
 
-An unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). One codebase ships a phone
+Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
+called SpaceX Launch Tracker. The repository, application id, modules and class names
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
+icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
 and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
 Kotlin and Jetpack Compose, with Hilt for injection.
 
@@ -19,7 +22,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
-| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours), its grouped rows (`SettingsComponents.kt`) and the Company screen |
 | `:feature:starlink` | Android library | Starlink screen: OpenGL globe, satellite list, country lookup, 2D ground-track map |
 | `:feature:starlink:xr` | Android library | The Starlink globe as 3D content on Android XR (Compose for XR and SceneCore) |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
@@ -263,6 +266,11 @@ have no screenshot tests.
   comment in the version catalog), or every test fails with `NoSuchMethodError`.
 - For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
   module's other unit tests too.
+- Play Store screenshots are separate: each form factor's `PlayStoreScreenshots` class (`:app`,
+  `:feature:tv`, `:wear`) draws whole screens at Play's sizes with the sample launches in
+  `PlayStoreSamples`. They only run with `-PplayStoreScreenshots`, which the Release workflow
+  passes and keeps the images as an artifact. They are never uploaded to Play automatically. See
+  [docs/RELEASING.md](docs/RELEASING.md#play-store-screenshots).
 
 ## Baseline profile
 
