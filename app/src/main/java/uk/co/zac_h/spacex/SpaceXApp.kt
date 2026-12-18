@@ -212,20 +212,63 @@ fun SpaceXAppContent(
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {}
 ) {
-    // In Full Space on a headset the rail floats beside the panel in an orbiter, whatever the
-    // panel's width, so the panel shows neither its own rail nor the bottom bar.
-    val spatialUi = isSpatialUiEnabled()
-    val showNavigationRail = navigationType == NavigationType.NAVIGATION_RAIL && !spatialUi
-    val showBottomBar = navigationType == NavigationType.BOTTOM_NAVIGATION && !spatialUi
-
     // The navigation host places the rail: beside this panel, or beside the list panel when a
     // list and its detail have panels of their own and this one has stepped aside.
+    val spatialUi = isSpatialUiEnabled()
     val spatialRail: @Composable () -> Unit = {
         SpaceXSpatialNavigationRail(
             selectedDestination = selectedDestination,
             navigateToTopLevelDestination = navigateToTopLevelDestination
         )
     }
+
+    SpaceXAppFrame(
+        modifier = modifier,
+        navigationType = navigationType,
+        contentType = contentType,
+        selectedDestination = selectedDestination,
+        bottomBarDestination = topLevelBackStack.topLevelRoute,
+        navigateToTopLevelDestination = navigateToTopLevelDestination,
+        onDrawerClicked = onDrawerClicked
+    ) { contentModifier ->
+        SpaceXNavHost(
+            modifier = contentModifier,
+            topLevelBackStack = topLevelBackStack,
+            contentType = contentType,
+            spatialUi = spatialUi,
+            spatialRail = spatialRail
+        )
+    }
+}
+
+/**
+ * The app's navigation rail or bottom bar around [content], which gets a modifier that pads it
+ * clear of both and of the system bars.
+ *
+ * It holds no navigation state, so the Play Store screenshot tests draw screens inside the same
+ * frame the app uses.
+ *
+ * @param selectedDestination the destination the rail highlights, which is Settings while it is
+ * open.
+ * @param bottomBarDestination the destination the bottom bar highlights. The bar doesn't list
+ * Settings, so it keeps the destination underneath.
+ */
+@Composable
+fun SpaceXAppFrame(
+    modifier: Modifier = Modifier,
+    navigationType: NavigationType,
+    contentType: ContentType,
+    selectedDestination: TopLevelNavigation,
+    bottomBarDestination: TopLevelNavigation,
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
+    onDrawerClicked: () -> Unit = {},
+    content: @Composable (Modifier) -> Unit
+) {
+    // In Full Space on a headset the rail floats beside the panel in an orbiter, whatever the
+    // panel's width, so the panel shows neither its own rail nor the bottom bar.
+    val spatialUi = isSpatialUiEnabled()
+    val showNavigationRail = navigationType == NavigationType.NAVIGATION_RAIL && !spatialUi
+    val showBottomBar = navigationType == NavigationType.BOTTOM_NAVIGATION && !spatialUi
 
     Row(
         modifier = modifier
@@ -253,7 +296,7 @@ fun SpaceXAppContent(
             bottomBar = {
                 AnimatedVisibility(visible = showBottomBar) {
                     SpaceXBottomNavigationBar(
-                        selectedDestination = topLevelBackStack.topLevelRoute,
+                        selectedDestination = bottomBarDestination,
                         navigateToTopLevelDestination = navigateToTopLevelDestination
                     )
                 }
@@ -269,14 +312,10 @@ fun SpaceXAppContent(
                 }
             )
         ) {
-            SpaceXNavHost(
-                modifier = Modifier
+            content(
+                Modifier
                     .padding(it)
-                    .consumeWindowInsets(it),
-                topLevelBackStack = topLevelBackStack,
-                contentType = contentType,
-                spatialUi = spatialUi,
-                spatialRail = spatialRail
+                    .consumeWindowInsets(it)
             )
         }
     }

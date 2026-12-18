@@ -15,10 +15,8 @@
     <!-- Theme -->
     <string name="theme_label">Theme</string>
 
-    <string name="settings_dynamic_color">Use Dynamic Color</string>
-    <string name="settings_dynamic_color_yes">Yes</string>
-    <string name="settings_dynamic_color_no">No</string>
-    <string name="settings_dark_mode">Dark Mode Preferences</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_description">Use colors from your wallpaper</string>
     <string name="settings_dark_mode_system">System default</string>
     <string name="settings_dark_mode_light">Light</string>
     <string name="settings_dark_mode_dark">Dark</string>

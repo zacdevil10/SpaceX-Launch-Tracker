@@ -20,11 +20,12 @@
   <img src="core/ui/src/main/ic_launcher-playstore.png" width="300px">
 </p>
 
-# SpaceX Launch Tracker
+# Max-Q
 
-An unofficial SpaceX launch tracker for Android phones, tablets, Android TV and Wear OS. Launch,
-vehicle and astronaut data comes from [Launch Library 2](https://thespacedevs.com/llapi) by The
-Space Devs, and articles from the [Spaceflight News API](https://spaceflightnewsapi.net).
+Max-Q is an unofficial tracker for SpaceX launches on Android phones, tablets, Android TV and
+Wear OS. It used to be called SpaceX Launch Tracker. Launch, vehicle and astronaut data comes from
+[Launch Library 2](https://thespacedevs.com/llapi) by The Space Devs, and articles from the
+[Spaceflight News API](https://spaceflightnewsapi.net).
 
 This app is not affiliated with SpaceX.
 
