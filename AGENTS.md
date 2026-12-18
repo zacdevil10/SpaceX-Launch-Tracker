@@ -22,7 +22,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
-| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours), its grouped rows (`SettingsComponents.kt`) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
