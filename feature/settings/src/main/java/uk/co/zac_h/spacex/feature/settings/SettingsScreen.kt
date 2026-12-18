@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ import uk.co.zac_h.spacex.core.billing.TipSize
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.model.QuietHours
+import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.supportsDynamicTheming
@@ -507,13 +509,41 @@ private fun SettingsScreenPreview() {
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
             supportDynamicColor = true,
-            tipJar = TipJarState.Ready(
-                listOf(
-                    Tip("tip_small", TipSize.SMALL, "£1.99"),
-                    Tip("tip_medium", TipSize.MEDIUM, "£4.99"),
-                    Tip("tip_large", TipSize.LARGE, "£9.99")
-                )
-            )
+            tipJar = PreviewTips
         )
     }
+}
+
+private val PreviewTips = TipJarState.Ready(
+    listOf(
+        Tip("tip_small", TipSize.SMALL, "£1.99"),
+        Tip("tip_medium", TipSize.MEDIUM, "£4.99"),
+        Tip("tip_large", TipSize.LARGE, "£9.99")
+    )
+)
+
+/** The support group on its own background, since it sits below the fold of the screen preview. */
+@Composable
+private fun SupportGroupPreview(tipJar: TipJarState, tipEvent: TipEvent? = null) {
+    SpaceXTheme {
+        Column(
+            Modifier
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(16.dp)
+        ) {
+            SupportGroup(tipJar = tipJar, tipEvent = tipEvent, onTip = {})
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun SupportGroupTipsPreview() {
+    SupportGroupPreview(tipJar = PreviewTips, tipEvent = TipEvent.THANK_YOU)
+}
+
+@ComponentPreviews
+@Composable
+private fun SupportGroupNotFromPlayPreview() {
+    SupportGroupPreview(tipJar = TipJarState.NotFromPlay)
 }
