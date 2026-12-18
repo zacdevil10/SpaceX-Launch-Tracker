@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.feature.settings.AlertsPromptScreen
+import uk.co.zac_h.spacex.feature.settings.AlertsPromptDialog
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
 @AndroidEntryPoint
@@ -99,15 +99,18 @@ class MainActivity : ComponentActivity() {
                 val windowSize = calculateWindowSizeClass(this)
                 val showAlertsPrompt by viewModel.showAlertsPrompt.collectAsStateWithLifecycle()
 
-                when (showAlertsPrompt) {
-                    true -> AlertsPromptScreen(onAnswer = viewModel::answerAlertsPrompt)
-                    false -> SpaceXApp(
+                if (showAlertsPrompt == null) {
+                    // A moment while the answer is read, so the app doesn't flash up first.
+                    Surface(Modifier.fillMaxSize()) {}
+                } else {
+                    SpaceXApp(
                         widthSize = windowSize.widthSizeClass,
                         deepLink = deepLink,
                         onDeepLinkOpened = { deepLink = null }
                     )
-                    // A moment while the answer is read, so the app doesn't flash up first.
-                    null -> Surface(Modifier.fillMaxSize()) {}
+                    if (showAlertsPrompt == true) {
+                        AlertsPromptDialog(onAnswer = viewModel::answerAlertsPrompt)
+                    }
                 }
             }
         }
