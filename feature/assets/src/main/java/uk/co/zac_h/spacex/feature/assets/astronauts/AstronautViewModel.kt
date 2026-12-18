@@ -12,8 +12,9 @@ import uk.co.zac_h.spacex.core.data.AstronautRepository
 import javax.inject.Inject
 
 @HiltViewModel
-class AstronautViewModel @Inject constructor(private val repository: AstronautRepository) :
-    ViewModel() {
+class AstronautViewModel @Inject constructor(
+    private val repository: AstronautRepository,
+) : ViewModel() {
 
     val astronauts: Flow<PagingData<AstronautItem>> =
         repository.astronauts().map { page -> page.map(::AstronautItem) }.cachedIn(viewModelScope)

@@ -51,7 +51,9 @@ import java.time.Instant
 
 /** The TV app's one screen. Back leaves the app, as on any single-screen TV app. */
 @Composable
-fun TvLaunchScreen(viewModel: TvLaunchViewModel = hiltViewModel()) {
+fun TvLaunchScreen(
+    viewModel: TvLaunchViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle(TvLaunchUiState.Loading)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -64,14 +66,14 @@ fun TvLaunchScreen(viewModel: TvLaunchViewModel = hiltViewModel()) {
 internal fun TvLaunchContent(
     state: TvLaunchUiState,
     onRefresh: () -> Unit,
-    now: Instant = rememberSecondTicker()
+    now: Instant = rememberSecondTicker(),
 ) {
     // Text without its own colour reads LocalContentColor, which is black unless set here.
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.background),
         ) {
             when (state) {
                 is TvLaunchUiState.Loaded ->
@@ -93,7 +95,7 @@ private fun LaunchDetails(
     launch: Launch,
     isRefreshing: Boolean,
     now: Instant,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize()) {
@@ -106,7 +108,7 @@ private fun LaunchDetails(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(0.6f)
-                    .align(Alignment.CenterEnd)
+                    .align(Alignment.CenterEnd),
             )
         }
         // Fades the image into the background behind the text.
@@ -117,30 +119,30 @@ private fun LaunchDetails(
                     Brush.horizontalGradient(
                         0.35f to background,
                         0.75f to background.copy(alpha = 0.6f),
-                        1f to Color.Transparent
-                    )
-                )
+                        1f to Color.Transparent,
+                    ),
+                ),
         )
 
         // Inside the TV safe area: 5% of the width and height on each side.
         Column(
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxHeight()
                 .widthIn(max = 560.dp)
                 .padding(start = 48.dp, top = 27.dp, bottom = 27.dp),
-            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = stringResource(R.string.tv_next_launch_label),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = launch.name,
                 style = MaterialTheme.typography.displaySmall,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             listOfNotNull(launch.rocket, launch.pad?.name)
                 .joinToString(" · ")
@@ -150,7 +152,7 @@ private fun LaunchDetails(
                     Text(
                         text = it,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
@@ -161,28 +163,28 @@ private fun LaunchDetails(
                     text = countdown(net, now),
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontWeight = FontWeight.Medium,
-                        fontFeatureSettings = "tnum"
+                        fontFeatureSettings = "tnum",
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             Text(
                 text = net?.let { launchTime(it, launch.netPrecision) }
                     ?: stringResource(R.string.tv_date_tbc),
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall,
             )
 
             Spacer(Modifier.height(16.dp))
             val facts = listOfNotNull(
                 launch.status.name,
                 launch.weatherProbability?.let { stringResource(R.string.tv_weather_go, it) },
-                stringResource(R.string.tv_webcast_live).takeIf { launch.webcastLive }
+                stringResource(R.string.tv_webcast_live).takeIf { launch.webcastLive },
             )
             if (facts.isNotEmpty()) {
                 Text(
                     text = facts.joinToString("  ·  "),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             launch.mission?.description?.let {
@@ -192,7 +194,7 @@ private fun LaunchDetails(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 4,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
@@ -203,11 +205,14 @@ private fun LaunchDetails(
 }
 
 @Composable
-private fun Message(text: String, onRefresh: (() -> Unit)? = null) {
+private fun Message(
+    text: String,
+    onRefresh: (() -> Unit)? = null,
+) {
     Column(
-        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxSize(),
     ) {
         Text(text = text, style = MaterialTheme.typography.headlineSmall)
         onRefresh?.let {
@@ -215,7 +220,7 @@ private fun Message(text: String, onRefresh: (() -> Unit)? = null) {
             RefreshButton(
                 isRefreshing = false,
                 onRefresh = it,
-                label = stringResource(R.string.tv_try_again)
+                label = stringResource(R.string.tv_try_again),
             )
         }
     }
@@ -226,7 +231,7 @@ private fun Message(text: String, onRefresh: (() -> Unit)? = null) {
 private fun RefreshButton(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
-    label: String = stringResource(R.string.tv_refresh)
+    label: String = stringResource(R.string.tv_refresh),
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -239,7 +244,7 @@ private fun RefreshButton(
                 text = stringResource(R.string.tv_updating),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp)
+                modifier = Modifier.padding(start = 16.dp),
             )
         }
     }
@@ -264,20 +269,20 @@ private class TvLaunchUiStateProvider : PreviewParameterProvider<TvLaunchUiState
         TvLaunchUiState.Loaded(previewLaunch, isRefreshing = true),
         TvLaunchUiState.Loading,
         TvLaunchUiState.NoLaunches,
-        TvLaunchUiState.Error
+        TvLaunchUiState.Error,
     )
 }
 
 @Preview(device = "id:tv_1080p")
 @Composable
 private fun TvLaunchPreview(
-    @PreviewParameter(TvLaunchUiStateProvider::class) state: TvLaunchUiState
+    @PreviewParameter(TvLaunchUiStateProvider::class) state: TvLaunchUiState,
 ) {
     TvTheme {
         TvLaunchContent(
             state = state,
             onRefresh = {},
-            now = Instant.parse("2026-11-28T14:58:48Z")
+            now = Instant.parse("2026-11-28T14:58:48Z"),
         )
     }
 }
@@ -300,7 +305,7 @@ private val previewLaunch = Launch(
         name = "Starlink Group 10-12",
         description = "A batch of Starlink satellites for the low Earth orbit constellation.",
         type = "Communications",
-        orbit = "LEO"
+        orbit = "LEO",
     ),
     failReason = null,
     webcasts = emptyList(),
@@ -308,5 +313,5 @@ private val previewLaunch = Launch(
     firstStages = emptyList(),
     crew = emptyList(),
     timeline = emptyList(),
-    lastUpdated = null
+    lastUpdated = null,
 )

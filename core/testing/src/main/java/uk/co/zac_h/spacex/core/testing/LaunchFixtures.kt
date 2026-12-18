@@ -9,7 +9,7 @@ fun testLaunch(
     id: String = "launch-1",
     name: String = "Starlink Group 17-1",
     net: Instant? = Instant.parse("2026-12-01T12:00:00Z"),
-    statusId: Int = 1
+    statusId: Int = 1,
 ) = Launch(
     id = id,
     name = name,
@@ -31,5 +31,5 @@ fun testLaunch(
     firstStages = emptyList(),
     crew = emptyList(),
     timeline = emptyList(),
-    lastUpdated = null
+    lastUpdated = null,
 )

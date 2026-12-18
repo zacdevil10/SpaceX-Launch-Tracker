@@ -12,9 +12,9 @@ class TopLevelNavigationTest {
                 TopLevelNavigation.Launches,
                 TopLevelNavigation.News,
                 TopLevelNavigation.Assets,
-                TopLevelNavigation.More
+                TopLevelNavigation.More,
             ),
-            TopLevelNavigation.barDestinations
+            TopLevelNavigation.barDestinations,
         )
     }
 
@@ -22,7 +22,7 @@ class TopLevelNavigationTest {
     fun `the More sheet lists Company and Settings`() {
         assertEquals(
             listOf(TopLevelNavigation.Company, TopLevelNavigation.Settings),
-            TopLevelNavigation.moreDestinations
+            TopLevelNavigation.moreDestinations,
         )
     }
 
@@ -33,9 +33,9 @@ class TopLevelNavigationTest {
                 TopLevelNavigation.Launches,
                 TopLevelNavigation.News,
                 TopLevelNavigation.Assets,
-                TopLevelNavigation.Company
+                TopLevelNavigation.Company,
             ),
-            TopLevelNavigation.backStackDestinations
+            TopLevelNavigation.backStackDestinations,
         )
     }
 
@@ -49,7 +49,7 @@ class TopLevelNavigationTest {
     fun `the destination showing is selected`() {
         val selected = TopLevelNavigation.selected(
             route = TopLevelNavigation.Company,
-            backStack = listOf(CompanyKey)
+            backStack = listOf(CompanyKey),
         )
 
         assertEquals(TopLevelNavigation.Company, selected)
@@ -59,7 +59,7 @@ class TopLevelNavigationTest {
     fun `Settings is selected over any destination it opens on`() {
         val selected = TopLevelNavigation.selected(
             route = TopLevelNavigation.Launches,
-            backStack = listOf(LaunchesKey, SettingsKey)
+            backStack = listOf(LaunchesKey, SettingsKey),
         )
 
         assertEquals(TopLevelNavigation.Settings, selected)
@@ -69,7 +69,7 @@ class TopLevelNavigationTest {
     fun `Settings stays selected under a page it opened`() {
         val selected = TopLevelNavigation.selected(
             route = TopLevelNavigation.Company,
-            backStack = listOf(CompanyKey, SettingsKey, DebugToolsKey)
+            backStack = listOf(CompanyKey, SettingsKey, DebugToolsKey),
         )
 
         assertEquals(TopLevelNavigation.Settings, selected)

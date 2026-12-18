@@ -19,7 +19,7 @@ import kotlin.time.TimeSource
 @HiltViewModel
 class TvLaunchViewModel @Inject constructor(
     private val repository: LaunchRepository,
-    private val timeSource: TimeSource
+    private val timeSource: TimeSource,
 ) : ViewModel() {
 
     private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
@@ -70,5 +70,8 @@ sealed interface TvLaunchUiState {
     data object Loading : TvLaunchUiState
     data object Error : TvLaunchUiState
     data object NoLaunches : TvLaunchUiState
-    data class Loaded(val launch: Launch, val isRefreshing: Boolean) : TvLaunchUiState
+    data class Loaded(
+        val launch: Launch,
+        val isRefreshing: Boolean,
+    ) : TvLaunchUiState
 }

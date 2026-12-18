@@ -44,14 +44,17 @@ private val RowMinHeight = 56.dp
 
 /** A section heading, such as Theme, above one or more groups. */
 @Composable
-fun SettingsSectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SettingsSectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier
             .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 8.dp)
-            .semantics { heading() }
+            .semantics { heading() },
     )
 }
 
@@ -60,12 +63,15 @@ fun SettingsSectionTitle(text: String, modifier: Modifier = Modifier) {
  * The group clips its outer corners, so a row never needs to know where it sits in the group.
  */
 @Composable
-fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     Column(
+        verticalArrangement = Arrangement.spacedBy(RowGap),
         modifier = modifier
             .fillMaxWidth()
             .clip(GroupShape),
-        verticalArrangement = Arrangement.spacedBy(RowGap)
     ) {
         content()
     }
@@ -79,9 +85,11 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit
 fun SettingsRow(
     modifier: Modifier = Modifier,
     interaction: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit
+    content: @Composable RowScope.() -> Unit,
 ) {
     Row(
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
         modifier = modifier
             .fillMaxWidth()
             .clip(RowShape)
@@ -89,25 +97,27 @@ fun SettingsRow(
             .then(interaction)
             .heightIn(min = RowMinHeight)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content
     )
 }
 
 /** A row's title, with what it does or its current value underneath. */
 @Composable
-fun SettingsRowText(title: String, modifier: Modifier = Modifier, summary: String? = null) {
+fun SettingsRowText(
+    title: String,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+) {
     Column(modifier) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (summary != null) {
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -119,14 +129,14 @@ fun SettingsSwitchRow(
     text: String,
     description: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
 ) {
     SettingsRow(
         interaction = Modifier.toggleable(
             value = checked,
             role = Role.Switch,
-            onValueChange = onCheckedChange
-        )
+            onValueChange = onCheckedChange,
+        ),
     ) {
         SettingsRowText(title = text, summary = description, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(16.dp))
@@ -137,16 +147,20 @@ fun SettingsSwitchRow(
                 Icon(
                     imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
                     contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
                 )
-            }
+            },
         )
     }
 }
 
 /** A setting that shows its value under its name and opens something to change it. */
 @Composable
-fun SettingsValueRow(text: String, value: String, onClick: () -> Unit) {
+fun SettingsValueRow(
+    text: String,
+    value: String,
+    onClick: () -> Unit,
+) {
     SettingsRow(interaction = Modifier.clickable(role = Role.Button, onClick = onClick)) {
         SettingsRowText(title = text, summary = value, modifier = Modifier.weight(1f))
     }
@@ -154,13 +168,17 @@ fun SettingsValueRow(text: String, value: String, onClick: () -> Unit) {
 
 /** One choice in a group of radio buttons. The whole row is the touch target. */
 @Composable
-fun SettingsChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
+fun SettingsChoiceRow(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     SettingsRow(
         interaction = Modifier.selectable(
             selected = selected,
             role = Role.RadioButton,
-            onClick = onClick
-        )
+            onClick = onClick,
+        ),
     ) {
         RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(16.dp))
@@ -175,14 +193,14 @@ private fun SettingsGroupPreview() {
         Column(
             Modifier
                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(16.dp)
+                .padding(16.dp),
         ) {
             SettingsGroup {
                 SettingsSwitchRow(
                     text = "Quiet hours",
                     description = "Alerts still arrive, without sound or vibration",
                     checked = true,
-                    onCheckedChange = {}
+                    onCheckedChange = {},
                 )
                 SettingsValueRow(text = "From", value = "22:00", onClick = {})
                 SettingsChoiceRow(text = "System default", selected = true, onClick = {})

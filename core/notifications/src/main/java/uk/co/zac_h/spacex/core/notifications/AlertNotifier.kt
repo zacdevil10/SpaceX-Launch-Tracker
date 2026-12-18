@@ -25,7 +25,9 @@ import javax.inject.Singleton
  * on a third silent channel during quiet hours.
  */
 @Singleton
-class AlertNotifier @Inject constructor(@ApplicationContext private val context: Context) {
+class AlertNotifier @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     private val manager = NotificationManagerCompat.from(context)
     private val strings = ResourceAlertStrings(context)
@@ -38,22 +40,22 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
                     CHANNEL_REMINDERS,
                     NotificationManagerCompat.IMPORTANCE_HIGH,
                     R.string.alert_channel_reminders_name,
-                    R.string.alert_channel_reminders_description
+                    R.string.alert_channel_reminders_description,
                 ),
                 channel(
                     CHANNEL_CHANGES,
                     NotificationManagerCompat.IMPORTANCE_HIGH,
                     R.string.alert_channel_changes_name,
-                    R.string.alert_channel_changes_description
+                    R.string.alert_channel_changes_description,
                 ),
                 // Low importance: shows in the shade with no sound, vibration or heads-up.
                 channel(
                     CHANNEL_QUIET,
                     NotificationManagerCompat.IMPORTANCE_LOW,
                     R.string.alert_channel_quiet_name,
-                    R.string.alert_channel_quiet_description
-                )
-            )
+                    R.string.alert_channel_quiet_description,
+                ),
+            ),
         )
     }
 
@@ -61,7 +63,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         id: String,
         importance: Int,
         @StringRes name: Int,
-        @StringRes description: Int
+        @StringRes description: Int,
     ): NotificationChannelCompat = NotificationChannelCompat.Builder(id, importance)
         .setName(context.getString(name))
         .setDescription(context.getString(description))
@@ -70,7 +72,11 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
     /**
      * Shows [alert], silently when [quiet]. Does nothing when the app may not post notifications.
      */
-    fun show(alert: LaunchAlert, now: Instant, quiet: Boolean = false) {
+    fun show(
+        alert: LaunchAlert,
+        now: Instant,
+        quiet: Boolean = false,
+    ) {
         if (!canPost()) return
         createChannels()
         // The quiet channel must not bring back a kind of alert the user muted in system settings.
@@ -82,7 +88,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             zone = ZoneId.systemDefault(),
             is24Hour = DateFormat.is24HourFormat(context),
             locale = Locale.getDefault(),
-            now = now
+            now = now,
         )
 
         val channel = if (quiet) CHANNEL_QUIET else channelFor(alert.type)
@@ -96,10 +102,10 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
                     NotificationCompat.CATEGORY_REMINDER
                 } else {
                     NotificationCompat.CATEGORY_EVENT
-                }
+                },
             )
             .setPriority(
-                if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH
+                if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH,
             )
             .setSilent(quiet)
             .setWhen(alert.sentAt.toEpochMilli())
@@ -112,7 +118,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .extend(
                 NotificationCompat.WearableExtender()
                     .setDismissalId(alert.dismissalId)
-                    .setBridgeTag(alert.type.wire)
+                    .setBridgeTag(alert.type.wire),
             )
             // A reminder disappears once the launch time has passed.
             .apply {
@@ -155,13 +161,13 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
             )
         return PendingIntent.getActivity(
             context,
             alert.key.hashCode(),
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 

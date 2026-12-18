@@ -13,7 +13,7 @@ class DeepLinksTest {
     fun `a launch link opens the launch above the launch list`() {
         assertEquals(
             DeepLink(TopLevelNavigation.Launches, listOf(LaunchDetailKey(id))),
-            DeepLinks.parse("https://spacex.zac-h.co.uk/launch/$id")
+            DeepLinks.parse("https://spacex.zac-h.co.uk/launch/$id"),
         )
     }
 
@@ -21,7 +21,7 @@ class DeepLinksTest {
     fun `builds the link it parses`() {
         assertEquals(
             listOf(LaunchDetailKey(id)),
-            DeepLinks.parse(DeepLinks.launch(id))?.backStack
+            DeepLinks.parse(DeepLinks.launch(id))?.backStack,
         )
     }
 
@@ -34,7 +34,7 @@ class DeepLinksTest {
     fun `a launch id that isn't a UUID opens the list`() {
         assertEquals(
             DeepLink(TopLevelNavigation.Launches, emptyList()),
-            DeepLinks.parse("https://spacex.zac-h.co.uk/launch/test-launch")
+            DeepLinks.parse("https://spacex.zac-h.co.uk/launch/test-launch"),
         )
     }
 
@@ -42,11 +42,11 @@ class DeepLinksTest {
     fun `the launches link opens the list`() {
         assertEquals(
             DeepLink(TopLevelNavigation.Launches, emptyList()),
-            DeepLinks.parse(DeepLinks.launches)
+            DeepLinks.parse(DeepLinks.launches),
         )
         assertEquals(
             DeepLink(TopLevelNavigation.Launches, emptyList()),
-            DeepLinks.parse("https://spacex.zac-h.co.uk/launches/")
+            DeepLinks.parse("https://spacex.zac-h.co.uk/launches/"),
         )
     }
 

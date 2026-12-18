@@ -102,7 +102,7 @@ class LaunchMapperTest {
     fun `a net precision coarser than an hour is not exact`() {
         val launch = LaunchDetailedDto(
             id = "x",
-            netPrecision = NetPrecisionDto(id = NetPrecision.MONTH.id)
+            netPrecision = NetPrecisionDto(id = NetPrecision.MONTH.id),
         ).toLaunch()
 
         assertEquals(NetPrecision.MONTH, launch.netPrecision)
