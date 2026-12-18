@@ -6,13 +6,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
-import uk.co.zac_h.spacex.core.ui.Banner
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
+import uk.co.zac_h.spacex.core.ui.Banner
 
 @Composable
-fun ApiLimitBanner(
-    exception: Throwable
-) {
+fun ApiLimitBanner(exception: Throwable) {
     if (exception is TooManyRequestsException) {
         // Counts down while visible, so the wait shown is always current.
         val secondsRemaining by produceState(exception.secondsRemaining(), exception) {
