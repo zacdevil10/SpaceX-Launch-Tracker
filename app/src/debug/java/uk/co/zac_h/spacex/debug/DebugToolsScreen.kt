@@ -61,13 +61,12 @@ fun DebugToolsScreen(
     onChangeLaunchLibraryEnvironment: (LaunchLibraryEnvironment) -> Unit
 ) {
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             SettingsAppBar(
                 title = "Debug tools",
-                navigateUp = navigateUp,
+                navigateUp = navigateUp
             )
         }
     ) { padding ->

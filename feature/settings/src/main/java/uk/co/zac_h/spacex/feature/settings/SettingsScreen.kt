@@ -166,13 +166,12 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        modifier = modifier
-            .fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             SettingsAppBar(
                 title = stringResource(R.string.menu_settings),
-                navigateUp = navigateUp,
+                navigateUp = navigateUp
             )
         }
     ) { padding ->
@@ -290,7 +289,7 @@ fun SettingsAppBar(title: String, navigateUp: () -> Unit) {
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-        ),
+        )
     )
 }
 
