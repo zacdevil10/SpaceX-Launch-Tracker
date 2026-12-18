@@ -1,6 +1,9 @@
-# SpaceX Launch Tracker: guide for AI agents
+# Max-Q: guide for AI agents
 
-An unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). One codebase ships a phone
+Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
+called SpaceX Launch Tracker. The repository, application id, modules and class names
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
+icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
 and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
 Kotlin and Jetpack Compose, with Hilt for injection.
 
@@ -19,7 +22,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
-| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours), its grouped rows (`SettingsComponents.kt`) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
