@@ -37,7 +37,10 @@ interface LaunchDao {
     @Query("DELETE FROM launches WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
 
-    /** Replaces every stored previous launch with [launches], e.g. after too long away to catch up. */
+    /**
+     * Replaces every stored previous launch with [launches], e.g. after too long away to catch
+     * up.
+     */
     @Transaction
     suspend fun replacePrevious(launches: List<LaunchEntity>) {
         deletePrevious()

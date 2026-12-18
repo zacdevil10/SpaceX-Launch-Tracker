@@ -20,15 +20,19 @@ class LaunchAlertHandler @Inject constructor(
     private val store: AlertStore,
     private val notifier: AlertNotifier,
     private val launchRepository: LaunchRepository,
-    private val settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository
 ) {
 
     suspend fun handle(data: Map<String, String>, now: Instant) {
         val alert = LaunchAlert.parse(data)
         when {
-            alert == null -> Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")
+            alert == null -> Log.w(
+                TAG,
+                "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}"
+            )
 
-            AlertRules.isStale(alert, now) -> Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")
+            AlertRules.isStale(alert, now) ->
+                Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")
 
             !store.markShown(alert.key) -> Log.i(TAG, "Dropped a repeat of ${alert.key}")
 
