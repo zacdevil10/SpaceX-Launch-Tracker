@@ -25,10 +25,7 @@ import uk.co.zac_h.spacex.feature.launch.preview.TimelineLaunchPreviewParameterP
 
 /** A launch's countdown and flight events in order, such as "T-38:00  GO for Prop Load". */
 @Composable
-fun LaunchTimelineScreen(
-    modifier: Modifier = Modifier,
-    timeline: List<TimelineItem>
-) {
+fun LaunchTimelineScreen(modifier: Modifier = Modifier, timeline: List<TimelineItem>) {
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(vertical = 8.dp)

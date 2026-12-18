@@ -65,7 +65,9 @@ fun NextLaunchUpdateRow(
                         val minutes = ((seconds + 59) / 60).coerceAtLeast(1)
                         pluralStringResource(R.plurals.launches_try_again_minutes, minutes, minutes)
                     } ?: stringResource(R.string.launches_update_failed)
+
                     update.error != null -> stringResource(R.string.launches_update_failed)
+
                     else -> updatedText(update.fetchedAt, now)
                 },
                 style = MaterialTheme.typography.labelMedium,

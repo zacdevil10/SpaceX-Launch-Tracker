@@ -18,10 +18,7 @@ import uk.co.zac_h.spacex.core.ui.Article
 import uk.co.zac_h.spacex.feature.launch.R
 
 @Composable
-fun LaunchNewsScreen(
-    modifier: Modifier = Modifier,
-    articles: LazyPagingItems<Article>
-) {
+fun LaunchNewsScreen(modifier: Modifier = Modifier, articles: LazyPagingItems<Article>) {
     NetworkVerticalListContent(
         modifier = modifier,
         result = articles,

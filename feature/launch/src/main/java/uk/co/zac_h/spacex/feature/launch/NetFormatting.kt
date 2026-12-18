@@ -14,8 +14,8 @@ import java.util.Locale
  * A launch's NET as precisely as Launch Library knows it: "29 Nov 26 - 04:39" for an exact time,
  * but "Dec 2026" or "Q1 2027" when the NET is only a placeholder for a month or quarter.
  *
- * Exact times are shown in [zone]. Coarser NETs are read in UTC, since Launch Library stores them as
- * midnight UTC and a local zone could move them into the previous day, month or year.
+ * Exact times are shown in [zone]. Coarser NETs are read in UTC, since Launch Library stores them
+ * as midnight UTC and a local zone could move them into the previous day, month or year.
  */
 internal fun formatNet(
     net: Instant,
@@ -23,28 +23,38 @@ internal fun formatNet(
     zone: ZoneId = ZoneId.systemDefault()
 ): String {
     val utc = net.atZone(ZoneOffset.UTC)
-    val year = utc.year
     return when (precision) {
         null, NetPrecision.SECOND, NetPrecision.MINUTE, NetPrecision.HOUR ->
             EXACT.format(net.atZone(zone))
 
         NetPrecision.MORNING -> "${DAY.format(utc)} (morning)"
+
         NetPrecision.AFTERNOON -> "${DAY.format(utc)} (afternoon)"
+
         NetPrecision.DAY -> DAY.format(utc)
+
         NetPrecision.WEEK ->
             "Week of ${DAY.format(utc.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))}"
 
         NetPrecision.MONTH -> MONTH.format(utc)
-        NetPrecision.QUARTER_1 -> "Q1 $year"
-        NetPrecision.QUARTER_2 -> "Q2 $year"
-        NetPrecision.QUARTER_3 -> "Q3 $year"
-        NetPrecision.QUARTER_4 -> "Q4 $year"
-        NetPrecision.HALF_1 -> "H1 $year"
-        NetPrecision.HALF_2 -> "H2 $year"
-        NetPrecision.YEAR -> "$year"
-        NetPrecision.FISCAL_YEAR -> "FY $year"
-        NetPrecision.DECADE -> "${year / 10 * 10}s"
+
+        NetPrecision.QUARTER_1, NetPrecision.QUARTER_2, NetPrecision.QUARTER_3,
+        NetPrecision.QUARTER_4, NetPrecision.HALF_1, NetPrecision.HALF_2, NetPrecision.YEAR,
+        NetPrecision.FISCAL_YEAR, NetPrecision.DECADE -> formatYearNet(utc.year, precision)
     }
+}
+
+/** A NET no more precise than part of a [year], such as "Q1 2027", "FY 2027" or "2030s". */
+private fun formatYearNet(year: Int, precision: NetPrecision): String = when (precision) {
+    NetPrecision.QUARTER_1 -> "Q1 $year"
+    NetPrecision.QUARTER_2 -> "Q2 $year"
+    NetPrecision.QUARTER_3 -> "Q3 $year"
+    NetPrecision.QUARTER_4 -> "Q4 $year"
+    NetPrecision.HALF_1 -> "H1 $year"
+    NetPrecision.HALF_2 -> "H2 $year"
+    NetPrecision.FISCAL_YEAR -> "FY $year"
+    NetPrecision.DECADE -> "${year / YEARS_IN_DECADE * YEARS_IN_DECADE}s"
+    else -> "$year"
 }
 
 /** Time from T-0 as a countdown clock reads it, such as "T-38:00", "T+2:28" or "T-1:05:00". */
@@ -73,6 +83,8 @@ internal fun formatWindow(start: Long, end: Long, zone: ZoneId = ZoneId.systemDe
     val format = if (from.toLocalDate() == to.toLocalDate()) TIME else DAY_TIME
     return "${format.format(from)} - ${format.format(to)}"
 }
+
+private const val YEARS_IN_DECADE = 10
 
 private val EXACT = DateTimeFormatter.ofPattern("dd MMM yy - HH:mm", Locale.ENGLISH)
 private val DAY = DateTimeFormatter.ofPattern("dd MMM yy", Locale.ENGLISH)
