@@ -23,10 +23,11 @@ import java.time.temporal.ChronoUnit
  *
  * The launches match the first ones in `PlayStoreSamples` in `:core:testing`, which `:wear` doesn't
  * depend on, so the watch shows what the phone screenshots do.
+ *
+ * The SDK in `@Config` is the one the convention plugin renders the preview screenshots with.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// The SDK the convention plugin renders the preview screenshots with.
 @Config(sdk = [36], qualifiers = PlayStoreDevice.WEAR_QUALIFIERS)
 class PlayStoreScreenshots {
 
