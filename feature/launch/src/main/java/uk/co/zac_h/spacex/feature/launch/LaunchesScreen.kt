@@ -1,5 +1,6 @@
 package uk.co.zac_h.spacex.feature.launch
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,7 +12,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -55,6 +60,10 @@ fun LaunchesScreen(
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
     val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
+    val searchActive by viewModel.searchActive.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
+    val searchCoverage by viewModel.searchCoverage.collectAsStateWithLifecycle(null)
 
     val upcomingLazyListState = rememberTrackedLazyListState(viewModel.upcomingPosition) {
         viewModel.upcomingPosition = it
@@ -76,6 +85,9 @@ fun LaunchesScreen(
             viewModel.keepNextLaunchFresh()
         }
     }
+
+    // Back leaves search before it leaves the screen.
+    BackHandler(enabled = searchActive) { viewModel.closeSearch() }
 
     val launchListPagerState = rememberPagerState(
         initialPage = viewModel.selectedPage,
@@ -101,7 +113,16 @@ fun LaunchesScreen(
         onLaunchClick = { onLaunchClick(it.id) },
         scrollBehavior = scrollBehavior,
         nextLaunchUpdate = nextLaunchUpdate,
-        onRefreshNextLaunch = { viewModel.refreshNextLaunch() }
+        onRefreshNextLaunch = { viewModel.refreshNextLaunch() },
+        search = LaunchSearchState(
+            active = searchActive,
+            query = searchQuery,
+            results = searchResults,
+            coverage = searchCoverage,
+            onOpen = viewModel::openSearch,
+            onClose = viewModel::closeSearch,
+            onQueryChange = viewModel::onSearchQueryChange
+        )
     )
 }
 
@@ -120,7 +141,8 @@ fun LaunchListScreen(
     onLaunchClick: (LaunchItem) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
-    onRefreshNextLaunch: () -> Unit = {}
+    onRefreshNextLaunch: () -> Unit = {},
+    search: LaunchSearchState? = null
 ) {
     val tabs = listOf(
         Tab(
@@ -137,14 +159,47 @@ fun LaunchListScreen(
         modifier = modifier
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            SpaceXTabLayout(
-                pagerState = pagerState,
-                tabs = tabs,
-                scrollBehavior = scrollBehavior
-            )
+            if (search?.active == true) {
+                LaunchSearchBar(
+                    query = search.query,
+                    onQueryChange = search.onQueryChange,
+                    onClose = search.onClose
+                )
+            } else {
+                SpaceXTabLayout(
+                    pagerState = pagerState,
+                    tabs = tabs,
+                    scrollBehavior = scrollBehavior,
+                    trailing = search?.let {
+                        {
+                            IconButton(onClick = it.onOpen) {
+                                Icon(
+                                    imageVector = Icons.Filled.Search,
+                                    contentDescription = stringResource(
+                                        R.string.launches_search_description
+                                    )
+                                )
+                            }
+                        }
+                    }
+                )
+            }
         },
         contentWindowInsets = WindowInsets.ime
     ) { padding ->
+        // Results take the place of the pager. Its page and both lists' positions are held by the
+        // caller, so they are as they were when search closes.
+        if (search?.active == true) {
+            LaunchSearchResults(
+                modifier = Modifier.padding(padding),
+                query = search.query,
+                results = search.results,
+                coverage = search.coverage,
+                selectedLaunchId = selectedLaunchId,
+                onItemClick = onLaunchClick
+            )
+            return@Scaffold
+        }
         HorizontalPager(
             modifier = Modifier
                 .padding(padding)
@@ -175,3 +230,14 @@ fun LaunchListScreen(
         }
     }
 }
+
+/** What the launch list needs to show search: its state and what the search field does. */
+class LaunchSearchState(
+    val active: Boolean,
+    val query: String,
+    val results: LazyPagingItems<LaunchItem>,
+    val coverage: String?,
+    val onOpen: () -> Unit,
+    val onClose: () -> Unit,
+    val onQueryChange: (String) -> Unit
+)

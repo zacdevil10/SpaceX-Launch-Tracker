@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.LaunchRepository
 import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
+import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -24,6 +25,9 @@ class FakeLaunchRepository : LaunchRepository {
 
     /** Every stored launch [launch] can find, upcoming or previous. */
     val storedLaunches = MutableStateFlow<List<Launch>>(emptyList())
+
+    /** How far back stored previous launches go, which is how far a search reaches. */
+    override val oldestStoredLaunch = MutableStateFlow<Instant?>(null)
 
     override val upcomingFetchedAt = MutableStateFlow<Long?>(null)
     override val nextLaunchFetchedAt = MutableStateFlow<Long?>(null)
@@ -59,6 +63,9 @@ class FakeLaunchRepository : LaunchRepository {
         storedLaunches.map { launches -> launches.firstOrNull { it.id == id } }
 
     override fun previousLaunches(): Flow<PagingData<Launch>> = flowOf(PagingData.empty())
+
+    override fun searchLaunches(query: String): Flow<PagingData<Launch>> =
+        flowOf(PagingData.empty())
 
     override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> {
         refreshUpcomingCalls += force

@@ -31,6 +31,16 @@
     </plurals>
     <string name="launches_refresh_description">Refresh next launch</string>
 
+    <!-- Search -->
+    <string name="launches_search_description">Search launches</string>
+    <string name="launches_search_close_description">Close search</string>
+    <string name="launches_search_clear_description">Clear search</string>
+    <string name="launches_search_placeholder">Search launches</string>
+    <string name="launches_search_hint">Search by mission, rocket, launch site or mission type.</string>
+    <string name="launches_search_no_results">No launches on this device match.</string>
+    <string name="launches_search_coverage">Search covers upcoming launches and past launches back to %1$s. Scroll the Past list to load older ones.</string>
+    <string name="launches_search_coverage_none">Search covers upcoming launches. Open the Past list to load past ones.</string>
+
     <!--Launch Filter-->
     <string name="date_range_label">Date range:</string>
     <string name="date_picker_button_label">Select</string>
