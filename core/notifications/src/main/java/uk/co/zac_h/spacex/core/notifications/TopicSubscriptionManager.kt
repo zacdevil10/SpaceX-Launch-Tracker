@@ -50,7 +50,7 @@ class TopicSubscriptionManager @Inject constructor(
     private val settings: SettingsRepository,
     private val store: AlertStore,
     private val messaging: TopicMessaging,
-    @param:AlertTopicPrefix private val prefix: String,
+    @param:AlertTopicPrefix private val prefix: String
 ) {
 
     fun start(scope: CoroutineScope): Job = scope.launch {
