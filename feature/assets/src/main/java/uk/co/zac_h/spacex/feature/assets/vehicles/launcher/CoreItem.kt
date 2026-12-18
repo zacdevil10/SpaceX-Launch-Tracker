@@ -1,8 +1,8 @@
 package uk.co.zac_h.spacex.feature.assets.vehicles.launcher
 
 import uk.co.zac_h.spacex.core.common.utils.TextResource
-import uk.co.zac_h.spacex.core.model.Launcher
 import uk.co.zac_h.spacex.core.common.utils.orUnknown
+import uk.co.zac_h.spacex.core.model.Launcher
 import uk.co.zac_h.spacex.feature.assets.R
 import uk.co.zac_h.spacex.feature.assets.vehicles.SpecsItem
 import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
