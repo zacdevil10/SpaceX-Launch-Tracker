@@ -81,8 +81,10 @@ class LaunchTimeTest {
     fun `tile stays fresh until a minute after the launch time`() {
         val inAnHour = WearLaunch(id = "a", name = "A", netEpochMillis = inFuture(3600))
         assertEquals(3_600_000L + 60_000L, tileFreshnessMillis(inAnHour, now))
-        assertEquals(0L, tileFreshnessMillis(WearLaunch(id = "a", name = "A", netEpochMillis = now - 1), now))
-        assertEquals(0L, tileFreshnessMillis(WearLaunch(id = "a", name = "A", netEpochMillis = null), now))
+        val justPassed = WearLaunch(id = "a", name = "A", netEpochMillis = now - 1)
+        val noTime = WearLaunch(id = "a", name = "A", netEpochMillis = null)
+        assertEquals(0L, tileFreshnessMillis(justPassed, now))
+        assertEquals(0L, tileFreshnessMillis(noTime, now))
         assertEquals(0L, tileFreshnessMillis(null, now))
     }
 }
