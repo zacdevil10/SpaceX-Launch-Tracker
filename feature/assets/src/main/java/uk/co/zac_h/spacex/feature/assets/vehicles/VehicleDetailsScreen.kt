@@ -42,11 +42,13 @@ fun VehicleDetailsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            if (isFullscreen) SpaceXAppBar(
-                label = vehicle.title.orEmpty(),
-                navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                navigationIconAction = { navigateUp() }
-            )
+            if (isFullscreen) {
+                SpaceXAppBar(
+                    label = vehicle.title.orEmpty(),
+                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                    navigationIconAction = { navigateUp() }
+                )
+            }
         },
         contentWindowInsets = WindowInsets.ime
     ) { contentPadding ->
@@ -71,17 +73,19 @@ private fun VehicleDetailsContent(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
-            if (isFullscreen) vehicle.imageUrl?.let {
-                AsyncImage(
-                    model = it,
-                    contentDescription = "",
-                    modifier = Modifier
-                        .height(256.dp)
-                        .fillMaxWidth()
-                        .clip(CardDefaults.elevatedShape),
-                    contentScale = ContentScale.Crop
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+            if (isFullscreen) {
+                vehicle.imageUrl?.let {
+                    AsyncImage(
+                        model = it,
+                        contentDescription = "",
+                        modifier = Modifier
+                            .height(256.dp)
+                            .fillMaxWidth()
+                            .clip(CardDefaults.elevatedShape),
+                        contentScale = ContentScale.Crop
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
             }
             vehicle.longDescription?.let {
                 Text(text = it)
