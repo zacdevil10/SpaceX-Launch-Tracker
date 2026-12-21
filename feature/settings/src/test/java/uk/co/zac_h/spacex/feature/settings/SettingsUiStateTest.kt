@@ -13,7 +13,7 @@ class SettingsUiStateTest {
 
     private fun state(
         alerts: AlertPreferences = bothOn,
-        access: NotificationAccessState = NotificationAccessState()
+        access: NotificationAccessState = NotificationAccessState(),
     ) = SettingsUiState(alerts = alerts, notificationAccess = access)
 
     @Test
@@ -41,8 +41,8 @@ class SettingsUiStateTest {
             access = NotificationAccessState(
                 appAllowed = false,
                 remindersChannelOn = false,
-                changesChannelOn = false
-            )
+                changesChannelOn = false,
+            ),
         )
 
         assertFalse(state.alertsBlocked)
@@ -79,7 +79,7 @@ class SettingsUiStateTest {
     fun `a channel turned off for an alert the user does not want blocks nothing`() {
         val state = state(
             alerts = AlertPreferences(reminders = true, changes = false),
-            access = NotificationAccessState(changesChannelOn = false)
+            access = NotificationAccessState(changesChannelOn = false),
         )
 
         assertTrue(state.remindersShown)

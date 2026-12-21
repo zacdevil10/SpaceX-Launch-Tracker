@@ -13,7 +13,7 @@ internal fun ArticleResponse.toArticle() = Article(
     site = newsSite,
     summary = summary,
     published = publishedAt.toInstantOrNull(),
-    updated = updatedAt.toInstantOrNull()
+    updated = updatedAt.toInstantOrNull(),
 )
 
 internal fun AgencyEndpointDetailedDto.toCompany() = Company(
@@ -24,5 +24,5 @@ internal fun AgencyEndpointDetailedDto.toCompany() = Company(
     foundingYear = foundingYear,
     totalLaunchCount = totalLaunchCount,
     websiteUrl = infoUrl,
-    wikiUrl = wikiUrl
+    wikiUrl = wikiUrl,
 )

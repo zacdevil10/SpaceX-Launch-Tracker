@@ -26,11 +26,16 @@ class TopicSubscriptionManagerTest {
     @After
     fun tearDown() = scope.cancel()
 
-    private class FakeMessaging(val failing: Set<String> = emptySet()) : TopicMessaging {
+    private class FakeMessaging(
+        val failing: Set<String> = emptySet(),
+    ) : TopicMessaging {
         val calls = mutableListOf<String>()
         override suspend fun subscribe(topic: String) = record("+$topic", topic)
         override suspend fun unsubscribe(topic: String) = record("-$topic", topic)
-        private fun record(call: String, topic: String) {
+        private fun record(
+            call: String,
+            topic: String,
+        ) {
             calls += call
             if (topic in failing) error("offline")
         }
@@ -38,14 +43,16 @@ class TopicSubscriptionManagerTest {
 
     private fun dataStore(name: String) = PreferenceDataStoreFactory.create(
         scope = scope,
-        produceFile = { File(folder.root, "$name.preferences_pb") }
+        produceFile = { File(folder.root, "$name.preferences_pb") },
     )
 
     private val settings = SettingsRepository(dataStore("settings"))
     private val store = AlertStore(dataStore("launch_alerts"))
 
-    private fun manager(messaging: TopicMessaging, prefix: String = "") =
-        TopicSubscriptionManager(settings, store, messaging, prefix)
+    private fun manager(
+        messaging: TopicMessaging,
+        prefix: String = "",
+    ) = TopicSubscriptionManager(settings, store, messaging, prefix)
 
     @Test
     fun `first run leaves every topic, so nothing from an older build lingers`() = runBlocking {

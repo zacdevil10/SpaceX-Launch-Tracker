@@ -25,15 +25,14 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import kotlinx.coroutines.delay
 import uk.co.zac_h.spacex.core.model.LaunchCountdown
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun Countdown(
     modifier: Modifier = Modifier,
     future: Long?,
-    onFinishLabel: String
+    onFinishLabel: String,
 ) {
-    // Read the clock on every tick, rather than counting seconds down, so the label can't drift
-    // from the real time and follows [future] when a launch moves.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val isPreview = LocalInspectionMode.current
 
@@ -41,15 +40,18 @@ fun Countdown(
         // Previews and screenshot tests draw one frame, and a clock that never stops would keep
         // a screenshot test from ever going idle.
         while (!isPreview) {
-            // Wake just after the next whole second.
-            delay(1000L - System.currentTimeMillis() % 1000L)
+            delay(1.seconds)
             now = System.currentTimeMillis()
         }
     }
 
     val label = countdownLabel(future, now, onFinishLabel)
 
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxWidth(),
+    ) {
         for (i in label.indices) {
             AnimatedContent(
                 targetState = label[i],
@@ -58,13 +60,12 @@ fun Countdown(
                         .togetherWith(slideOutVertically { -it } + fadeOut())
                         .using(SizeTransform(clip = false))
                 },
-                label = ""
             ) {
                 Text(
                     text = it.toString(),
                     style = MaterialTheme.typography.headlineMedium,
                     letterSpacing = TextUnit(3f, TextUnitType.Sp),
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.secondary,
                 )
             }
         }
@@ -75,15 +76,20 @@ fun Countdown(
  * The phone's countdown text: "T-01:02:13:04" as days, hours, minutes and seconds, or [onFinishLabel]
  * from T-0 onwards or when there is no launch time.
  */
-internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): String {
+internal fun countdownLabel(
+    future: Long?,
+    now: Long,
+    onFinishLabel: String,
+): String {
     val countdown = future?.let { LaunchCountdown.between(it, now) }
     if (countdown == null || countdown.reached) return onFinishLabel
     return String.format(
-        "T-%02d:%02d:%02d:%02d",
+        locale = null,
+        format = "T-%02d:%02d:%02d:%02d",
         countdown.days,
         countdown.hours,
         countdown.minutes,
-        countdown.seconds
+        countdown.seconds,
     )
 }
 
@@ -93,9 +99,9 @@ internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): St
 fun CountdownPreview() {
     SpaceXTheme {
         Countdown(
+            future = 0,
+            onFinishLabel = "Countdown",
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            0,
-            "Countdown"
         )
     }
 }

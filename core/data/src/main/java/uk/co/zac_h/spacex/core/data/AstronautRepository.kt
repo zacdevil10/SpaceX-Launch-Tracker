@@ -20,8 +20,9 @@ interface AstronautRepository {
 }
 
 /** [AstronautRepository] over the Room cache that [AssetStore] keeps current. */
-internal class StoreAstronautRepository @Inject constructor(private val assetStore: AssetStore) :
-    AstronautRepository {
+internal class StoreAstronautRepository @Inject constructor(
+    private val assetStore: AssetStore,
+) : AstronautRepository {
 
     override fun astronauts(): Flow<PagingData<Astronaut>> =
         assetStore.astronauts().map { page -> page.map { it.toAstronaut() } }

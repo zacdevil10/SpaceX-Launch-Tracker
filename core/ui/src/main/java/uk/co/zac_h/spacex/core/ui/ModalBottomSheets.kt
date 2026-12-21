@@ -22,27 +22,27 @@ fun ModalFilterBottomSheet(
     setSheetState: (Boolean) -> Unit,
     sheetState: SheetState,
     reset: () -> Unit,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     ModalBottomSheet(
-        modifier = modifier,
         onDismissRequest = {
             setSheetState(false)
         },
-        sheetState = sheetState
+        sheetState = sheetState,
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp, bottom = 48.dp)
+                .padding(top = 16.dp, bottom = 48.dp),
         ) {
             content()
             OutlinedButton(
+                onClick = { reset() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(top = 8.dp),
-                onClick = { reset() }
             ) {
                 Text(text = stringResource(R.string.filter_reset_button_label))
             }
@@ -61,20 +61,20 @@ fun ModalFilterBottomSheetPreview() {
                 enabledValues = setOf(SheetValue.Expanded, SheetValue.Hidden),
                 positionalThreshold = { 0f },
                 velocityThreshold = { 0f },
-                initialValue = SheetValue.Expanded
+                initialValue = SheetValue.Expanded,
             ),
-            reset = {}
+            reset = {},
         ) {
             FilterRow(label = "Filter:") {
                 FilterChip(
                     selected = true,
                     onClick = {},
-                    label = { Text(text = "Filter") }
+                    label = { Text(text = "Filter") },
                 )
                 FilterChip(
                     selected = false,
                     onClick = {},
-                    label = { Text(text = "Filter") }
+                    label = { Text(text = "Filter") },
                 )
             }
         }

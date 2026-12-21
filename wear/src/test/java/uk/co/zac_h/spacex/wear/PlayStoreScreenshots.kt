@@ -23,10 +23,11 @@ import java.time.temporal.ChronoUnit
  *
  * The launches match the first ones in `PlayStoreSamples` in `:core:testing`, which `:wear` doesn't
  * depend on, so the watch shows what the phone screenshots do.
+ *
+ * The SDK in `@Config` is the one the convention plugin renders the preview screenshots with.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// The SDK the convention plugin renders the preview screenshots with.
 @Config(sdk = [36], qualifiers = PlayStoreDevice.WEAR_QUALIFIERS)
 class PlayStoreScreenshots {
 
@@ -42,7 +43,7 @@ class PlayStoreScreenshots {
             netEpochMillis = (now + Duration.ofHours(30).plusMinutes(42)).toEpochMilli(),
             status = "Go",
             rocket = "Falcon 9",
-            pad = "Space Launch Complex 40"
+            pad = "Space Launch Complex 40",
         ),
         WearLaunch(
             id = "2",
@@ -50,7 +51,7 @@ class PlayStoreScreenshots {
             netEpochMillis = (now + Duration.ofDays(4).plusHours(5)).toEpochMilli(),
             status = "Go",
             rocket = "Falcon 9",
-            pad = "Space Launch Complex 4E"
+            pad = "Space Launch Complex 4E",
         ),
         WearLaunch(
             id = "3",
@@ -58,8 +59,8 @@ class PlayStoreScreenshots {
             netEpochMillis = (now + Duration.ofDays(6).plusHours(14)).toEpochMilli(),
             status = "TBC",
             rocket = "Falcon 9",
-            pad = "Space Launch Complex 4E"
-        )
+            pad = "Space Launch Complex 4E",
+        ),
     )
 
     @Test
@@ -70,13 +71,13 @@ class PlayStoreScreenshots {
                 if (showDetail) {
                     LaunchDetailScreen(
                         launch = launches.first(),
-                        nowEpochMillis = now.toEpochMilli()
+                        nowEpochMillis = now.toEpochMilli(),
                     )
                 } else {
                     LaunchListScreen(
                         uiState = WearLaunchesUiState.Loaded(launches),
                         nowEpochMillis = now.toEpochMilli(),
-                        onLaunchClick = {}
+                        onLaunchClick = {},
                     )
                 }
             }

@@ -6,33 +6,33 @@ import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,8 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -56,11 +54,11 @@ import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.model.QuietHours
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
 import uk.co.zac_h.spacex.core.ui.supportsDynamicTheming
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import uk.co.zac_h.spacex.core.ui.R as UiR
 
 /**
  * The Settings screen. It opens full screen over whichever destination is showing, and has room
@@ -71,7 +69,7 @@ fun SettingsScreen(
     navigateUp: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenDebugTools: (() -> Unit)? = null,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -84,7 +82,7 @@ fun SettingsScreen(
     var pendingAlert by rememberSaveable { mutableStateOf<AlertKind?>(null) }
     var permissionRefused by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
+        ActivityResultContracts.RequestPermission(),
     ) { granted ->
         val alert = pendingAlert
         pendingAlert = null
@@ -99,7 +97,6 @@ fun SettingsScreen(
     SettingsScreen(
         settings = settings,
         navigateUp = navigateUp,
-        modifier = modifier,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
         onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
         showAllowNotifications = permissionRefused && !settings.notificationAccess.appAllowed,
@@ -117,24 +114,29 @@ fun SettingsScreen(
             context.startActivity(viewModel.notificationSettingsIntent)
         },
         onChangeQuietHours = { quietHours -> viewModel.updateQuietHours { quietHours } },
-        onOpenDebugTools = onOpenDebugTools
+        onOpenDebugTools = onOpenDebugTools,
+        modifier = modifier,
     )
 }
 
 private val SETTINGS_MAX_WIDTH = 720.dp
+private val GROUP_SPACING = 16.dp
 
 /** The free alert settings, each a switch. */
 enum class AlertKind {
     REMINDERS,
-    CHANGES;
+    CHANGES,
+    ;
 
-    fun set(preferences: AlertPreferences, on: Boolean): AlertPreferences = when (this) {
+    fun set(
+        preferences: AlertPreferences,
+        on: Boolean,
+    ): AlertPreferences = when (this) {
         REMINDERS -> preferences.copy(reminders = on)
         CHANGES -> preferences.copy(changes = on)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: SettingsUiState,
@@ -149,7 +151,7 @@ fun SettingsScreen(
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
     /** Opens the debug tools. Null, and the row hidden, in release builds. */
     onOpenDebugTools: (() -> Unit)? = null,
-    supportDynamicColor: Boolean = supportsDynamicTheming()
+    supportDynamicColor: Boolean = supportsDynamicTheming(),
 ) {
     // Which end of quiet hours the time picker is open for, if any.
     var editingEdge by rememberSaveable { mutableStateOf<QuietHoursEdge?>(null) }
@@ -159,22 +161,23 @@ fun SettingsScreen(
             initial = edge.time(settings.quietHours),
             is24Hour = is24Hour,
             onConfirm = { hour, minute ->
-                onChangeQuietHours(edge.set(settings.quietHours, QuietHours.minutesOf(hour, minute)))
+                val minutes = QuietHours.minutesOf(hour, minute)
+                onChangeQuietHours(edge.set(settings.quietHours, minutes))
                 editingEdge = null
             },
-            onDismiss = { editingEdge = null }
+            onDismiss = { editingEdge = null },
         )
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
-            SpaceXAppBar(
-                label = stringResource(R.string.menu_settings),
-                navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                navigationIconAction = navigateUp
+            SettingsAppBar(
+                title = stringResource(R.string.menu_settings),
+                navigateUp = navigateUp,
             )
-        }
+        },
+        modifier = modifier.fillMaxSize(),
     ) { padding ->
         Column(
             modifier = Modifier
@@ -185,156 +188,149 @@ fun SettingsScreen(
                 // screen's width away from its label.
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = SETTINGS_MAX_WIDTH)
-                .padding(bottom = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             SettingsSectionTitle(text = stringResource(R.string.settings_alerts_title))
-            SettingsSwitchRow(
-                text = stringResource(R.string.settings_alerts_reminders),
-                description = stringResource(R.string.settings_alerts_reminders_description),
-                checked = settings.remindersShown,
-                onCheckedChange = { onChangeAlert(AlertKind.REMINDERS, it) }
-            )
-            SettingsSwitchRow(
-                text = stringResource(R.string.settings_alerts_changes),
-                description = stringResource(R.string.settings_alerts_changes_description),
-                checked = settings.changesShown,
-                onCheckedChange = { onChangeAlert(AlertKind.CHANGES, it) }
-            )
-            if (settings.alertsBlocked || showAllowNotifications) {
-                AllowNotificationsRow(onClick = onOpenNotificationSettings)
+            SettingsGroup {
+                SettingsSwitchRow(
+                    text = stringResource(R.string.settings_alerts_reminders),
+                    description = stringResource(R.string.settings_alerts_reminders_description),
+                    checked = settings.remindersShown,
+                    onCheckedChange = { onChangeAlert(AlertKind.REMINDERS, it) },
+                )
+                SettingsSwitchRow(
+                    text = stringResource(R.string.settings_alerts_changes),
+                    description = stringResource(R.string.settings_alerts_changes_description),
+                    checked = settings.changesShown,
+                    onCheckedChange = { onChangeAlert(AlertKind.CHANGES, it) },
+                )
+                if (settings.alertsBlocked || showAllowNotifications) {
+                    AllowNotificationsRow(onClick = onOpenNotificationSettings)
+                }
             }
-            SettingsSwitchRow(
-                text = stringResource(R.string.settings_quiet_hours),
-                description = stringResource(R.string.settings_quiet_hours_description),
-                checked = settings.quietHours.enabled,
-                onCheckedChange = { onChangeQuietHours(settings.quietHours.copy(enabled = it)) }
-            )
-            if (settings.quietHours.enabled) {
-                QuietHoursEdge.entries.forEach { edge ->
-                    SettingsValueRow(
-                        text = stringResource(edge.label),
-                        value = formatTime(edge.time(settings.quietHours), is24Hour),
-                        onClick = { editingEdge = edge }
-                    )
+            Spacer(Modifier.height(GROUP_SPACING))
+            SettingsGroup {
+                SettingsSwitchRow(
+                    text = stringResource(R.string.settings_quiet_hours),
+                    description = stringResource(R.string.settings_quiet_hours_description),
+                    checked = settings.quietHours.enabled,
+                    onCheckedChange = {
+                        onChangeQuietHours(settings.quietHours.copy(enabled = it))
+                    },
+                )
+                AnimatedVisibility(
+                    visible = settings.quietHours.enabled,
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(RowGap),
+                    ) {
+                        QuietHoursEdge.entries.forEach { edge ->
+                            SettingsValueRow(
+                                text = stringResource(edge.label),
+                                value = formatTime(edge.time(settings.quietHours), is24Hour),
+                                onClick = { editingEdge = edge },
+                            )
+                        }
+                    }
                 }
             }
 
             SettingsSectionTitle(text = stringResource(R.string.theme_label))
             if (supportDynamicColor) {
-                SettingsSubtitle(text = stringResource(R.string.settings_dynamic_color))
-                Column(Modifier.selectableGroup()) {
-                    SettingsChoiceRow(
-                        text = stringResource(R.string.settings_dynamic_color_yes),
-                        selected = settings.useDynamicColor,
-                        onClick = { onChangeDynamicColorPreference(true) }
+                SettingsGroup {
+                    SettingsSwitchRow(
+                        text = stringResource(R.string.settings_dynamic_color),
+                        description = stringResource(R.string.settings_dynamic_color_description),
+                        checked = settings.useDynamicColor,
+                        onCheckedChange = onChangeDynamicColorPreference,
                     )
+                }
+                Spacer(Modifier.height(GROUP_SPACING))
+            }
+            SettingsGroup(Modifier.selectableGroup()) {
+                DarkThemeChoice.entries.forEach { choice ->
                     SettingsChoiceRow(
-                        text = stringResource(R.string.settings_dynamic_color_no),
-                        selected = !settings.useDynamicColor,
-                        onClick = { onChangeDynamicColorPreference(false) }
+                        text = stringResource(choice.label),
+                        selected = settings.darkThemeConfig == choice.config,
+                        onClick = { onChangeDarkThemeConfig(choice.config) },
                     )
                 }
             }
-            SettingsSubtitle(text = stringResource(R.string.settings_dark_mode))
-            Column(Modifier.selectableGroup()) {
-                SettingsChoiceRow(
-                    text = stringResource(R.string.settings_dark_mode_system),
-                    selected = settings.darkThemeConfig == DarkThemeConfig.FOLLOW_SYSTEM,
-                    onClick = { onChangeDarkThemeConfig(DarkThemeConfig.FOLLOW_SYSTEM) }
-                )
-                SettingsChoiceRow(
-                    text = stringResource(R.string.settings_dark_mode_light),
-                    selected = settings.darkThemeConfig == DarkThemeConfig.LIGHT,
-                    onClick = { onChangeDarkThemeConfig(DarkThemeConfig.LIGHT) }
-                )
-                SettingsChoiceRow(
-                    text = stringResource(R.string.settings_dark_mode_dark),
-                    selected = settings.darkThemeConfig == DarkThemeConfig.DARK,
-                    onClick = { onChangeDarkThemeConfig(DarkThemeConfig.DARK) }
-                )
-            }
             onOpenDebugTools?.let {
                 SettingsSectionTitle(text = stringResource(R.string.settings_developer_title))
-                DebugToolsRow(onClick = it)
+                SettingsGroup { DebugToolsRow(onClick = it) }
             }
         }
     }
 }
 
-/** A setting that's on or off. The whole row is the touch target. */
-@Composable
-private fun SettingsSwitchRow(
-    text: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+/** The dark mode choices, in the order they are listed. */
+private enum class DarkThemeChoice(
+    val config: DarkThemeConfig,
+    @StringRes val label: Int,
 ) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = onCheckedChange,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(text)
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = null)
-    }
+    SYSTEM(DarkThemeConfig.FOLLOW_SYSTEM, R.string.settings_dark_mode_system),
+    LIGHT(DarkThemeConfig.LIGHT, R.string.settings_dark_mode_light),
+    DARK(DarkThemeConfig.DARK, R.string.settings_dark_mode_dark),
+}
+
+@Composable
+fun SettingsAppBar(
+    title: String,
+    navigateUp: () -> Unit,
+) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            FilledTonalIconButton(
+                onClick = navigateUp,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                modifier = Modifier.padding(horizontal = 8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(UiR.string.navigate_up_description),
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    )
 }
 
 /** The two ends of quiet hours, each set with the time picker. */
-enum class QuietHoursEdge(@StringRes val label: Int) {
+enum class QuietHoursEdge(
+    @StringRes val label: Int,
+) {
     START(R.string.settings_quiet_hours_from),
-    END(R.string.settings_quiet_hours_until);
+    END(R.string.settings_quiet_hours_until),
+    ;
 
     fun time(quietHours: QuietHours): LocalTime = when (this) {
         START -> quietHours.start
         END -> quietHours.end
     }
 
-    fun set(quietHours: QuietHours, minutes: Int): QuietHours = when (this) {
+    fun set(
+        quietHours: QuietHours,
+        minutes: Int,
+    ): QuietHours = when (this) {
         START -> quietHours.copy(startMinutes = minutes)
         END -> quietHours.copy(endMinutes = minutes)
     }
 }
 
 /** A time as the phone shows it elsewhere: 23:00, or 11:00 pm on a 12-hour clock. */
-private fun formatTime(time: LocalTime, is24Hour: Boolean, locale: Locale = Locale.getDefault()): String =
-    time.format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
-
-/** A setting that shows its value and opens something to change it. */
-@Composable
-private fun SettingsValueRow(
-    text: String,
-    value: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, Modifier.weight(1f))
-        Spacer(Modifier.width(16.dp))
-        Text(
-            text = value,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
-}
+private fun formatTime(
+    time: LocalTime,
+    is24Hour: Boolean,
+    locale: Locale = Locale.getDefault(),
+): String = time.format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
 
 /** The Material time picker for one end of quiet hours. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -349,7 +345,7 @@ private fun QuietHoursTimeDialog(
     val state = rememberTimePickerState(
         initialHour = initial.hour,
         initialMinute = initial.minute,
-        is24Hour = is24Hour
+        is24Hour = is24Hour,
     )
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -360,8 +356,8 @@ private fun QuietHoursTimeDialog(
                         R.string.settings_quiet_hours_start_title
                     } else {
                         R.string.settings_quiet_hours_end_title
-                    }
-                )
+                    },
+                ),
             )
         },
         text = { TimePicker(state = state) },
@@ -374,25 +370,26 @@ private fun QuietHoursTimeDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.settings_dialog_cancel))
             }
-        }
+        },
     )
 }
 
 /** Shown when Android is blocking alerts the user wants: opens the app's notification settings. */
 @Composable
 private fun AllowNotificationsRow(onClick: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.settings_alerts_blocked),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-        TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-            Text(stringResource(R.string.settings_alerts_allow))
+    SettingsRow(interaction = Modifier.clickable(role = Role.Button, onClick = onClick)) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.settings_alerts_blocked),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+            Text(
+                text = stringResource(R.string.settings_alerts_allow),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }
@@ -400,69 +397,11 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
 /** Opens the debug tools screen. Debug builds only. */
 @Composable
 private fun DebugToolsRow(onClick: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Text(stringResource(R.string.settings_debug_tools))
-        Text(
-            text = stringResource(R.string.settings_debug_tools_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-/** A section heading, such as Theme. */
-@Composable
-private fun SettingsSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)
-            .semantics { heading() }
+    SettingsValueRow(
+        text = stringResource(R.string.settings_debug_tools),
+        value = stringResource(R.string.settings_debug_tools_description),
+        onClick = onClick,
     )
-}
-
-/** The question a group of choices answers, such as Dark Mode Preferences. */
-@Composable
-private fun SettingsSubtitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
-    )
-}
-
-/** One choice in a group of radio buttons. The whole row is the touch target. */
-@Composable
-fun SettingsChoiceRow(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected,
-                role = Role.RadioButton,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(
-            selected = selected,
-            onClick = null,
-        )
-        Spacer(Modifier.width(16.dp))
-        Text(text)
-    }
 }
 
 @DevicePreviews
@@ -474,7 +413,7 @@ private fun SettingsScreenPreview() {
             navigateUp = {},
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
-            supportDynamicColor = true
+            supportDynamicColor = true,
         )
     }
 }

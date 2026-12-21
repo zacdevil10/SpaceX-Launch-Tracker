@@ -27,8 +27,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.drop
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.isScrollingUp
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.ui.FilterRow
 import uk.co.zac_h.spacex.core.ui.ModalFilterBottomSheet
@@ -46,9 +46,9 @@ fun <F> FilterableVehiclesScreen(
     selectedId: String?,
     state: LazyListState,
     onItemClick: (VehicleItem) -> Unit,
-    filterContent: @Composable (filter: F) -> Unit
+    filterContent: @Composable (filter: F) -> Unit,
 ) {
-    val vehicles by viewModel.vehicles.collectAsStateWithLifecycle(ApiResult.Pending)
+    val vehicles by viewModel.vehicles.collectAsStateWithLifecycle(UiState.Loading)
     val filter by viewModel.filter.collectAsStateWithLifecycle()
 
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -69,7 +69,7 @@ fun <F> FilterableVehiclesScreen(
         reset = viewModel::resetFilter,
         selectedId = selectedId,
         onItemClick = onItemClick,
-        filterContent = { filterContent(filter) }
+        filterContent = { filterContent(filter) },
     )
 }
 
@@ -77,7 +77,7 @@ fun <F> FilterableVehiclesScreen(
 @Composable
 fun FilterableVehiclesContent(
     modifier: Modifier = Modifier,
-    vehicles: ApiResult<List<VehicleItem>>,
+    vehicles: UiState<List<VehicleItem>>,
     state: LazyListState,
     retry: () -> Unit,
     showBottomSheet: Boolean,
@@ -86,33 +86,31 @@ fun FilterableVehiclesContent(
     reset: () -> Unit,
     selectedId: String?,
     onItemClick: (VehicleItem) -> Unit,
-    filterContent: @Composable () -> Unit
+    filterContent: @Composable () -> Unit,
 ) {
     Scaffold(
         floatingActionButton = {
             AnimatedVisibility(
-                visible = state.isScrollingUp() && vehicles is ApiResult.Success,
+                visible = state.isScrollingUp() && vehicles is UiState.Success,
                 enter = scaleIn(),
-                exit = scaleOut()
+                exit = scaleOut(),
             ) {
                 FloatingActionButton(
                     content = {
                         Icon(
                             painter = painterResource(id = CoreUiR.drawable.ic_sort_black_24dp),
-                            contentDescription = stringResource(R.string.assets_filter_and_sort)
+                            contentDescription = stringResource(R.string.assets_filter_and_sort),
                         )
                     },
                     onClick = {
                         setSheetState(true)
-                    }
+                    },
                 )
             }
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
     ) { contentPadding ->
         VehiclesList(
-            modifier = modifier
-                .padding(contentPadding),
             vehicles = vehicles,
             state = state,
             selectedId = selectedId,
@@ -124,29 +122,34 @@ fun FilterableVehiclesContent(
                         setSheetState = setSheetState,
                         sheetState = sheetState,
                         reset = reset,
-                        content = filterContent
+                        content = filterContent,
                     )
                 }
-            }
+            },
+            modifier = modifier
+                .padding(contentPadding),
         )
     }
 }
 
 /** The ascending or descending choice that every vehicle filter sheet ends with. */
 @Composable
-fun OrderFilterRow(order: Order, setOrder: (Order) -> Unit) {
+fun OrderFilterRow(
+    order: Order,
+    setOrder: (Order) -> Unit,
+) {
     FilterRow(label = stringResource(R.string.rocket_filter_order_label)) {
         FilterChip(
             selected = order == Order.ASCENDING,
             onClick = { setOrder(Order.ASCENDING) },
-            label = { Text(text = stringResource(R.string.rocket_filter_ascending_chip_label)) }
+            label = { Text(text = stringResource(R.string.rocket_filter_ascending_chip_label)) },
         )
         FilterChip(
             selected = order == Order.DESCENDING,
             onClick = { setOrder(Order.DESCENDING) },
             label = {
                 Text(text = stringResource(R.string.rocket_filter_descending_chip_label))
-            }
+            },
         )
     }
 }

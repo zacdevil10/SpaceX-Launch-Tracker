@@ -24,47 +24,47 @@ fun Article(
     url: String,
     image: String,
     site: String,
-    published: String?
+    published: String?,
 ) {
     val uriHandler = LocalUriHandler.current
 
     Column(
         modifier = modifier
             .clickable { uriHandler.openUri(url) }
-            .padding(bottom = 8.dp)
+            .padding(bottom = 8.dp),
     ) {
         DynamicAsyncImage(
-            modifier = Modifier
-                .padding(top = 16.dp, start = 16.dp, end = 16.dp)
-                .aspectRatio(16f / 9f)
-                .clip(CardDefaults.elevatedShape),
             model = image,
             contentDescription = "",
             placeholder = painterResource(id = R.drawable.ic_newspaper),
             contentScale = ContentScale.Crop,
-            tint = MaterialTheme.colorScheme.onBackground
+            tint = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                .aspectRatio(16f / 9f)
+                .clip(CardDefaults.elevatedShape),
         )
         Text(
-            modifier = Modifier
-                .padding(top = 8.dp, start = 16.dp, end = 16.dp),
             text = site,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .padding(top = 8.dp, start = 16.dp, end = 16.dp),
+        )
+        Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .padding(top = 8.dp, start = 16.dp, end = 16.dp),
         )
         published?.let {
             Text(
-                modifier = Modifier
-                    .padding(top = 8.dp, start = 16.dp, end = 16.dp),
                 text = it,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .padding(top = 8.dp, start = 16.dp, end = 16.dp),
             )
         }
     }
@@ -76,13 +76,13 @@ fun Article(
 fun ArticlePreview() {
     SpaceXTheme {
         Article(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background),
             title = "Title",
             url = "",
             image = "",
             site = "Site",
-            published = "Published"
+            published = "Published",
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.background),
         )
     }
 }

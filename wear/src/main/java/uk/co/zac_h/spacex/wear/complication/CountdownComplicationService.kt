@@ -23,8 +23,9 @@ import java.time.Instant
 
 /**
  * A countdown to the next launch for watch faces. The watch face counts down by itself from the
- * launch time, so this only needs an update when the phone sends new launches, which
- * [uk.co.zac_h.spacex.wear.LaunchDataListenerService] requests.
+ * launch time, so this needs an update when the phone sends new launches, which
+ * [uk.co.zac_h.spacex.wear.LaunchDataListenerService] requests, and otherwise only every 30
+ * minutes (set in the manifest) to fill in after a missed update or move on from a past launch.
  */
 class CountdownComplicationService : SuspendingComplicationDataSourceService() {
 
@@ -39,17 +40,20 @@ class CountdownComplicationService : SuspendingComplicationDataSourceService() {
         WearLaunch(
             id = "preview",
             name = "Starlink",
-            netEpochMillis = System.currentTimeMillis() + PREVIEW_COUNTDOWN_MILLIS
-        )
+            netEpochMillis = System.currentTimeMillis() + PREVIEW_COUNTDOWN_MILLIS,
+        ),
     )
 
-    private fun complicationData(type: ComplicationType, launch: WearLaunch?): ComplicationData? {
+    private fun complicationData(
+        type: ComplicationType,
+        launch: WearLaunch?,
+    ): ComplicationData? {
         if (launch == null) return NoDataComplicationData()
 
         val countdown: ComplicationText = launch.netEpochMillis?.let {
             TimeDifferenceComplicationText.Builder(
                 TimeDifferenceStyle.SHORT_DUAL_UNIT,
-                CountDownTimeReference(Instant.ofEpochMilli(it))
+                CountDownTimeReference(Instant.ofEpochMilli(it)),
             ).build()
         } ?: plain(getString(R.string.complication_tbd))
         val description = plain(getString(R.string.complication_description, launch.name))
@@ -62,7 +66,7 @@ class CountdownComplicationService : SuspendingComplicationDataSourceService() {
 
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 plain(launch.name),
-                description
+                description,
             )
                 .setTitle(countdown)
                 .setTapAction(openApp())
@@ -78,7 +82,7 @@ class CountdownComplicationService : SuspendingComplicationDataSourceService() {
         this,
         0,
         Intent(this, MainActivity::class.java),
-        PendingIntent.FLAG_IMMUTABLE
+        PendingIntent.FLAG_IMMUTABLE,
     )
 
     private companion object {
