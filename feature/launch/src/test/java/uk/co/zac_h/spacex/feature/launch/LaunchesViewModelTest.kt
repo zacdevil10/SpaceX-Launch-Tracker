@@ -67,7 +67,7 @@ class LaunchesViewModelTest {
 
         assertEquals(
             ApiResult.Success(listOf(LaunchItem(launch))),
-            viewModel.upcomingLaunches.first()
+            viewModel.upcomingLaunches.first(),
         )
     }
 
@@ -80,7 +80,7 @@ class LaunchesViewModelTest {
 
         assertEquals(
             ApiResult.Success(listOf(LaunchItem(launch))),
-            viewModel.upcomingLaunches.first()
+            viewModel.upcomingLaunches.first(),
         )
     }
 
@@ -330,7 +330,7 @@ class LaunchesViewModelTest {
 
         assertEquals(
             NextLaunchUpdate(isRefreshing = false, error = offline),
-            viewModel.nextLaunchUpdate.first()
+            viewModel.nextLaunchUpdate.first(),
         )
     }
 
