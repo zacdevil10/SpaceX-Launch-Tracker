@@ -8,6 +8,7 @@ import uk.co.zac_h.spacex.core.data.mapper.toLaunch
 import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.network.store.Freshness
+import uk.co.zac_h.spacex.network.store.LaunchSearchStore
 import uk.co.zac_h.spacex.network.store.LaunchStore
 import java.time.Instant
 import javax.inject.Inject
@@ -70,6 +71,7 @@ interface LaunchRepository {
 /** [LaunchRepository] over the Room cache that [LaunchStore] keeps current. */
 internal class StoreLaunchRepository @Inject constructor(
     private val launchStore: LaunchStore,
+    private val launchSearchStore: LaunchSearchStore,
 ) : LaunchRepository {
 
     override val upcomingLaunches: Flow<List<Launch>> =
@@ -81,7 +83,7 @@ internal class StoreLaunchRepository @Inject constructor(
         launchStore.previousLaunches().map { page -> page.map { it.toLaunch() } }
 
     override fun searchLaunches(query: String): Flow<PagingData<Launch>> =
-        launchStore.searchLaunches(query).map { page -> page.map { it.toLaunch() } }
+        launchSearchStore.searchLaunches(query).map { page -> page.map { it.toLaunch() } }
 
     override val oldestStoredLaunch: Flow<Instant?> =
         launchStore.oldestPreviousNet.map { it?.let(Instant::ofEpochMilli) }
