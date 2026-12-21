@@ -25,12 +25,13 @@ import uk.co.zac_h.spacex.core.model.Article
 class LaunchDetailViewModel @AssistedInject constructor(
     @Assisted val launchId: String,
     launchRepository: LaunchRepository,
-    newsRepository: NewsRepository
+    newsRepository: NewsRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<LaunchDetailUiState> = launchRepository.launch(launchId)
         .map { launch ->
-            launch?.let { LaunchDetailUiState.Loaded(LaunchItem(it)) } ?: LaunchDetailUiState.NotFound
+            launch?.let { LaunchDetailUiState.Loaded(LaunchItem(it)) }
+                ?: LaunchDetailUiState.NotFound
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LaunchDetailUiState.Loading)
 
@@ -46,5 +47,7 @@ class LaunchDetailViewModel @AssistedInject constructor(
 sealed interface LaunchDetailUiState {
     data object Loading : LaunchDetailUiState
     data object NotFound : LaunchDetailUiState
-    data class Loaded(val launch: LaunchItem) : LaunchDetailUiState
+    data class Loaded(
+        val launch: LaunchItem,
+    ) : LaunchDetailUiState
 }
