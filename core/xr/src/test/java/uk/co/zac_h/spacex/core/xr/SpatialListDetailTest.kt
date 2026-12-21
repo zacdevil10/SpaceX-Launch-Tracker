@@ -7,7 +7,10 @@ import org.junit.Test
 
 class SpatialListDetailTest {
 
-    private fun entry(key: String, metadata: Map<String, Any> = emptyMap()) =
+    private fun entry(
+        key: String,
+        metadata: Map<String, Any> = emptyMap(),
+    ) =
         NavEntry(key = key, metadata = metadata) {}
 
     private val launches = entry("launches", SpatialListDetail.listPane(sceneKey = "launches"))

@@ -33,7 +33,10 @@ object SpatialListDetail {
      * Marks a list. [sceneKey] pairs it with its details, and [detailPlaceholder] fills the detail
      * panel while nothing is selected.
      */
-    fun listPane(sceneKey: Any, detailPlaceholder: @Composable () -> Unit = {}): Map<String, Any> =
+    fun listPane(
+        sceneKey: Any,
+        detailPlaceholder: @Composable () -> Unit = {},
+    ): Map<String, Any> =
         mapOf(LIST_KEY to sceneKey, PLACEHOLDER_KEY to detailPlaceholder)
 
     /** Marks a detail of the list that has the same [sceneKey]. */
@@ -66,7 +69,10 @@ object SpatialListDetail {
 }
 
 /** A list entry and the detail showing beside it, if one is open. */
-class SpatialListDetailPanes<T : Any>(val list: NavEntry<T>, val detail: NavEntry<T>?)
+class SpatialListDetailPanes<T : Any>(
+    val list: NavEntry<T>,
+    val detail: NavEntry<T>?,
+)
 
 /**
  * Shows [panes] as two floating panels side by side, in place of the app's own panel, which steps
@@ -80,7 +86,7 @@ class SpatialListDetailPanes<T : Any>(val list: NavEntry<T>, val detail: NavEntr
 @Composable
 fun <T : Any> SpatialListDetailPanels(
     panes: SpatialListDetailPanes<T>,
-    chrome: @Composable () -> Unit = {}
+    chrome: @Composable () -> Unit = {},
 ) {
     // A spatial panel keeps its content composed after the panel has gone. An entry left composed
     // there still holds its saved-state key, and showing that entry again anywhere then fails with

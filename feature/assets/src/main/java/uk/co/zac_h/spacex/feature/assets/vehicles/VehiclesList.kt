@@ -12,40 +12,40 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import uk.co.zac_h.spacex.core.common.NetworkContent
-import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.PagingListContent
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.UiStateContent
 import uk.co.zac_h.spacex.core.ui.Vehicle
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VehiclesList(
     modifier: Modifier = Modifier,
-    vehicles: ApiResult<List<VehicleItem>>,
+    vehicles: UiState<List<VehicleItem>>,
     state: LazyListState,
     selectedId: String?,
     retry: () -> Unit,
     navigate: (VehicleItem) -> Unit,
-    filter: @Composable () -> Unit = {}
+    filter: @Composable () -> Unit = {},
 ) {
-    NetworkContent(
+    UiStateContent(
+        state = vehicles,
+        retry = { retry() },
         modifier = modifier,
-        result = vehicles,
-        retry = { retry() }
     ) { list ->
         LazyColumn(
+            state = state,
             modifier = modifier,
-            state = state
         ) {
             items(
                 items = list,
-                key = { it.id }
+                key = { it.id },
             ) { vehicle ->
                 VehicleCard(
-                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                     vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
-                    navigate = navigate
+                    navigate = navigate,
+                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                 )
             }
         }
@@ -59,16 +59,16 @@ fun <T : VehicleItem> VehiclePaginatedList(
     vehicles: LazyPagingItems<T>,
     state: LazyListState,
     selectedId: String?,
-    navigate: (VehicleItem) -> Unit
+    navigate: (VehicleItem) -> Unit,
 ) {
-    NetworkVerticalListContent(
-        modifier = modifier,
+    PagingListContent(
         result = vehicles,
-        state = state
+        state = state,
+        modifier = modifier,
     ) {
         items(
             count = vehicles.itemCount,
-            key = vehicles.itemKey { it.id }
+            key = vehicles.itemKey { it.id },
         ) { index ->
             val vehicle = vehicles[index]
 
@@ -76,7 +76,7 @@ fun <T : VehicleItem> VehiclePaginatedList(
                 VehicleCard(
                     vehicle = vehicle,
                     isSelected = selectedId == vehicle.id.toString(),
-                    navigate = navigate
+                    navigate = navigate,
                 )
             }
         }
@@ -88,24 +88,24 @@ private fun VehicleCard(
     modifier: Modifier = Modifier,
     vehicle: VehicleItem,
     isSelected: Boolean,
-    navigate: (VehicleItem) -> Unit
+    navigate: (VehicleItem) -> Unit,
 ) {
     Vehicle(
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         image = vehicle.imageUrl,
         title = vehicle.title,
         isSelected = isSelected,
         navigate = {
             navigate(vehicle)
-        }
+        },
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         vehicle.description?.let {
             // A short summary: tapping the card opens the full description and specs.
             Text(
                 text = it,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
                 maxLines = 3,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
             )
         }
     }

@@ -29,21 +29,24 @@ import javax.inject.Singleton
 @Singleton
 class DebugSettings @Inject constructor(
     @ApplicationContext context: Context,
-    private val database: SpaceXDatabase
+    private val database: SpaceXDatabase,
 ) : LaunchLibraryEnvironmentSource {
 
     private val dataStore: DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile("debug_settings") }
+        produceFile = { context.preferencesDataStoreFile("debug_settings") },
     )
 
-    val launchLibraryEnvironment: Flow<LaunchLibraryEnvironment> = dataStore.data.map { preferences ->
-        preferences[LAUNCH_LIBRARY_ENVIRONMENT]
-            ?.let { name -> LaunchLibraryEnvironment.entries.firstOrNull { it.name == name } }
-            ?: DEFAULT_ENVIRONMENT
-    }
+    val launchLibraryEnvironment: Flow<LaunchLibraryEnvironment> =
+        dataStore.data.map { preferences ->
+            preferences[LAUNCH_LIBRARY_ENVIRONMENT]
+                ?.let { name -> LaunchLibraryEnvironment.entries.firstOrNull { it.name == name } }
+                ?: DEFAULT_ENVIRONMENT
+        }
 
     // DataStore keeps the latest value in memory after the first read, so this is cheap.
-    override fun current(): LaunchLibraryEnvironment = runBlocking { launchLibraryEnvironment.first() }
+    override fun current(): LaunchLibraryEnvironment = runBlocking {
+        launchLibraryEnvironment.first()
+    }
 
     /**
      * Switches the Launch Library server and deletes everything stored from the old one, so data

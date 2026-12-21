@@ -6,7 +6,8 @@ import org.junit.Test
 
 class LaunchStatusTest {
 
-    private fun status(id: Int?) = LaunchStatus(id, name = null, abbreviation = null, description = null)
+    private fun status(id: Int?) =
+        LaunchStatus(id, name = null, abbreviation = null, description = null)
 
     @Test
     fun `go, TBD, hold, in flight and TBC are upcoming`() {

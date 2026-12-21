@@ -25,7 +25,7 @@ class VehicleDetailViewModel @AssistedInject constructor(
     @Assisted val type: VehicleType,
     @Assisted val vehicleId: String,
     vehicles: VehicleRepository,
-    astronauts: AstronautRepository
+    astronauts: AstronautRepository,
 ) : ViewModel() {
 
     /**
@@ -52,17 +52,22 @@ class VehicleDetailViewModel @AssistedInject constructor(
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            VehicleDetailUiState.Loading
+            VehicleDetailUiState.Loading,
         )
 
     @AssistedFactory
     interface Factory {
-        fun create(type: VehicleType, vehicleId: String): VehicleDetailViewModel
+        fun create(
+            type: VehicleType,
+            vehicleId: String,
+        ): VehicleDetailViewModel
     }
 }
 
 sealed interface VehicleDetailUiState {
     data object Loading : VehicleDetailUiState
     data object NotFound : VehicleDetailUiState
-    data class Loaded(val vehicle: VehicleItem) : VehicleDetailUiState
+    data class Loaded(
+        val vehicle: VehicleItem,
+    ) : VehicleDetailUiState
 }

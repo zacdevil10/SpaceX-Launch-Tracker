@@ -4,10 +4,13 @@ import java.time.Instant
 import java.time.format.DateTimeParseException
 
 /** The kinds of alert the Worker sends, by their `type` value in the payload. */
-enum class AlertType(val wire: String) {
+enum class AlertType(
+    val wire: String,
+) {
     REMINDER("reminder"),
     SCRUB("scrub"),
-    NEW_DATE("new_date");
+    NEW_DATE("new_date"),
+    ;
 
     /** True for a scrub or a new date, which change the launch time. */
     val isChange: Boolean get() = this != REMINDER
@@ -29,7 +32,7 @@ data class LaunchAlert(
     val net: Instant,
     /** The launch time before a scrub or new date; null for a reminder. */
     val oldNet: Instant?,
-    val sentAt: Instant
+    val sentAt: Instant,
 ) {
 
     /** Identifies this alert, so a repeat delivery is shown once. */
@@ -79,7 +82,7 @@ data class LaunchAlert(
                     name = name,
                     net = net,
                     oldNet = if (type.isChange) oldNet else null,
-                    sentAt = sentAt
+                    sentAt = sentAt,
                 )
             }
         }

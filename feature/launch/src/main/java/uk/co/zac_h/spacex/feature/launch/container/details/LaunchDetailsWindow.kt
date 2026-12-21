@@ -26,39 +26,39 @@ fun LaunchDetailsWindow(
     windowStart: Long? = null,
     windowEnd: Long? = null,
     weatherProbability: Int? = null,
-    weatherConcerns: String? = null
+    weatherConcerns: String? = null,
 ) {
     OutlinedCard(
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             Text(
-                modifier = Modifier.padding(bottom = 8.dp),
                 text = stringResource(id = R.string.launch_window_label),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             if (windowStart != null && windowEnd != null) {
                 LabelValue(
-                    modifier = Modifier.padding(bottom = 8.dp),
                     label = stringResource(id = R.string.launch_window_time_label),
                     value = formatWindow(windowStart, windowEnd)
-                        ?: stringResource(id = R.string.launch_window_instantaneous)
+                        ?: stringResource(id = R.string.launch_window_instantaneous),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
             weatherProbability?.let {
                 LabelValue(
-                    modifier = Modifier.padding(bottom = 8.dp),
                     label = stringResource(id = R.string.launch_weather_label),
-                    value = stringResource(id = R.string.launch_weather_probability, it)
+                    value = stringResource(id = R.string.launch_weather_probability, it),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
             weatherConcerns?.let {
                 LabelValue(
                     label = stringResource(id = R.string.launch_weather_concerns_label),
-                    value = it
+                    value = it,
                 )
             }
         }
@@ -73,7 +73,7 @@ fun LaunchDetailsWindowPreview() {
             windowStart = 1_795_927_140_000,
             windowEnd = 1_795_941_540_000,
             weatherProbability = 70,
-            weatherConcerns = "Cumulus Clouds, Flight Through Precipitation"
+            weatherConcerns = "Cumulus Clouds, Flight Through Precipitation",
         )
     }
 }

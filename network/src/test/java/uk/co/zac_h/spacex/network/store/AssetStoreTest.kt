@@ -3,11 +3,11 @@ package uk.co.zac_h.spacex.network.store
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import uk.co.zac_h.spacex.network.launchlibrary.model.AgencyEndpointDetailedDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.LauncherDetailedDto
@@ -37,18 +37,18 @@ class AssetStoreTest {
         serializer = LauncherDetailedDto.serializer(),
         id = { it.id },
         listItemDao = listItemDao,
-        refresher = refresher
+        refresher = refresher,
     ) { limit, offset -> service.getLaunchers(limit = limit, offset = offset) }
 
-    private fun launchers(count: Int) = (1..count).map { LauncherDetailedDto(id = it, serialNumber = "B$it") }
+    private fun launchers(count: Int) =
+        (1..count).map { LauncherDetailedDto(id = it, serialNumber = "B$it") }
 
     @Test
     fun `the agency is stored and read back`() {
         service.agency = spacex
 
-        val result = runBlocking { store.refreshAgency() }
+        runBlocking { store.refreshAgency() }
 
-        assertEquals(ApiResult.Success(Unit), result)
         assertEquals(spacex, runBlocking { store.agency.first() })
     }
 
@@ -72,9 +72,9 @@ class AssetStoreTest {
     fun `nothing is stored when the agency fetch fails`() {
         service.agency = null
 
-        val result = runBlocking { store.refreshAgency() }
+        val failure = runCatching { runBlocking { store.refreshAgency() } }.exceptionOrNull()
 
-        assertTrue(result is ApiResult.Failure)
+        assertNotNull(failure)
         assertNull(runBlocking { store.agency.first() })
     }
 
@@ -145,12 +145,14 @@ class AssetStoreTest {
             serializer = LauncherDetailedDto.serializer(),
             id = { it.id },
             listItemDao = listItemDao,
-            refresher = refresher
+            refresher = refresher,
         ) { _, _ -> throw TooManyRequestsException(60) }
 
-        val result = runBlocking { failing.refresh(pageSize = 2) }
+        val failure = runCatching {
+            runBlocking { failing.refresh(pageSize = 2) }
+        }.exceptionOrNull()
 
-        assertTrue((result as ApiResult.Failure).exception is TooManyRequestsException)
+        assertTrue(failure is TooManyRequestsException)
         assertEquals(listOf("1", "2"), listItemDao.ids(AssetStore.LAUNCHERS))
     }
 }

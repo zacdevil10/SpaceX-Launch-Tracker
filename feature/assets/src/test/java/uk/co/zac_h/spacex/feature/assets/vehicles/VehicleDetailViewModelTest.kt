@@ -32,8 +32,10 @@ class VehicleDetailViewModelTest {
     private val vehicles = FakeVehicleRepository()
     private val astronauts = FakeAstronautRepository()
 
-    private fun viewModel(type: VehicleType, id: String) =
-        VehicleDetailViewModel(type, id, vehicles, astronauts)
+    private fun viewModel(
+        type: VehicleType,
+        id: String,
+    ) = VehicleDetailViewModel(type, id, vehicles, astronauts)
 
     /** Stands in for the screen: the state only leaves loading while it is collected. */
     private fun TestScope.observe(viewModel: VehicleDetailViewModel) {
@@ -42,7 +44,10 @@ class VehicleDetailViewModelTest {
         }
     }
 
-    private fun TestScope.loaded(type: VehicleType, id: String): VehicleDetailUiState {
+    private fun TestScope.loaded(
+        type: VehicleType,
+        id: String,
+    ): VehicleDetailUiState {
         val viewModel = viewModel(type, id)
         observe(viewModel)
         return viewModel.uiState.value
@@ -70,23 +75,23 @@ class VehicleDetailViewModelTest {
 
         assertEquals(
             VehicleDetailUiState.Loaded(RocketItem(rocket)),
-            loaded(VehicleType.ROCKET, "7")
+            loaded(VehicleType.ROCKET, "7"),
         )
         assertEquals(
             VehicleDetailUiState.Loaded(SecondStageItem(design)),
-            loaded(VehicleType.SECOND_STAGE, "7")
+            loaded(VehicleType.SECOND_STAGE, "7"),
         )
         assertEquals(
             VehicleDetailUiState.Loaded(CoreItem(booster)),
-            loaded(VehicleType.CORE, "7")
+            loaded(VehicleType.CORE, "7"),
         )
         assertEquals(
             VehicleDetailUiState.Loaded(SpacecraftItem(capsule)),
-            loaded(VehicleType.CAPSULE, "7")
+            loaded(VehicleType.CAPSULE, "7"),
         )
         assertEquals(
             VehicleDetailUiState.Loaded(AstronautItem(astronaut)),
-            loaded(VehicleType.ASTRONAUT, "7")
+            loaded(VehicleType.ASTRONAUT, "7"),
         )
     }
 

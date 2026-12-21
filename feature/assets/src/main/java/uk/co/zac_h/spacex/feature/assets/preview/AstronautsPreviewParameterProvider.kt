@@ -30,7 +30,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "Zero-Gravity Indicator aboard the Crew Dragon spacecraft during ascent " +
                         "and became a resident of the ISS after the docking.",
                     imageUrl = "$IMAGES/little2520earth_image_20190307215152.jpg",
-                    firstFlight = "02 Mar 19"
+                    firstFlight = "02 Mar 19",
                 ),
                 AstronautItem(
                     id = 637,
@@ -47,7 +47,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "franchise, launched aboard the SpaceX Crew Dragon for its inaugural " +
                         "flight to the International Space Station and back.",
                     imageUrl = "$IMAGES/ripley_image_20210520140321.png",
-                    firstFlight = "02 Mar 19"
+                    firstFlight = "02 Mar 19",
                 ),
                 AstronautItem(
                     id = 638,
@@ -62,7 +62,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "the driver's seat of Elon Musk\'s Tesla Roadster, launched to an " +
                         "heliocentric orbit on Falcon Heavy's inaugural launch.",
                     imageUrl = "$IMAGES/starman_image_20190307220126.jpg",
-                    firstFlight = "06 Feb 18"
+                    firstFlight = "06 Feb 18",
                 ),
                 AstronautItem(
                     id = 657,
@@ -77,7 +77,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "is the co-founder and CEO of Harbortouch, a payment processor and " +
                         "manufacturer of payment-processing hardware.",
                     imageUrl = "$IMAGES/jared_isaacman_image_20220214140401.jpeg",
-                    firstFlight = "16 Sep 21"
+                    firstFlight = "16 Sep 21",
                 ),
                 AstronautItem(
                     id = 658,
@@ -92,7 +92,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "Hospital employee, bone cancer survivor and private astronaut who is " +
                         "now a physician assistant.",
                     imageUrl = "$IMAGES/hayley_arceneau_image_20210914154211.jpeg",
-                    firstFlight = "16 Sep 21"
+                    firstFlight = "16 Sep 21",
                 ),
                 AstronautItem(
                     id = 660,
@@ -111,7 +111,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "Proctor was the education outreach officer for the first Hawai’i Space " +
                         "Exploration Analog and Simulation (HI-SEAS) Mission.",
                     imageUrl = "$IMAGES/sian_proctor_image_20210914154206.jpeg",
-                    firstFlight = "16 Sep 21"
+                    firstFlight = "16 Sep 21",
                 ),
                 AstronautItem(
                     id = 661,
@@ -126,7 +126,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "who used to work on Minuteman missiles in the Air Force. Birth date is " +
                         "unknown.",
                     imageUrl = "$IMAGES/chris_sembroski_image_20210914154201.jpeg",
-                    firstFlight = "16 Sep 21"
+                    firstFlight = "16 Sep 21",
                 ),
                 AstronautItem(
                     id = 716,
@@ -165,7 +165,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "Ironman triathlons since 2000, which includes four Ironman World " +
                         "Championships in Kailua-Kona, Hawaii.",
                     imageUrl = "$IMAGES/scott_poteet_image_20220214140414.jpeg",
-                    firstFlight = null
+                    firstFlight = null,
                 ),
                 AstronautItem(
                     id = 717,
@@ -194,7 +194,7 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "and from the International Space Station as a Navigation Officer, and " +
                         "as a crew communicator for Dragon’s human spaceflight missions.",
                     imageUrl = "$IMAGES/sarah_gillis_image_20220214140409.jpeg",
-                    firstFlight = null
+                    firstFlight = null,
                 ),
                 AstronautItem(
                     id = 718,
@@ -221,8 +221,8 @@ class AstronautsPreviewParameterProvider : PreviewParameterProvider<List<Astrona
                         "control during multiple Dragon missions, such as Demo-2, Crew-1, " +
                         "CRS-22, and CRS-23.",
                     imageUrl = "$IMAGES/anna_menon_image_20220214140406.jpeg",
-                    firstFlight = null
-                )
-            )
+                    firstFlight = null,
+                ),
+            ),
         )
 }

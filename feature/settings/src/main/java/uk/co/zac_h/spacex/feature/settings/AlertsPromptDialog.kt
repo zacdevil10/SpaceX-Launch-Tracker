@@ -26,15 +26,17 @@ import uk.co.zac_h.spacex.feature.settings.R as SettingsR
  * @param onAnswer called with true for Turn on, false for Not now.
  */
 @Composable
-fun AlertsPromptDialog(onAnswer: (turnOn: Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun AlertsPromptDialog(
+    onAnswer: (turnOn: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // The alerts stay on whatever the permission answer: if it's refused, Settings shows that
     // Android is blocking them and links to system settings.
     val permission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
+        ActivityResultContracts.RequestPermission(),
     ) { onAnswer(true) }
 
     AlertsPromptContent(
-        modifier = modifier,
         onTurnOn = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -42,7 +44,8 @@ fun AlertsPromptDialog(onAnswer: (turnOn: Boolean) -> Unit, modifier: Modifier =
                 onAnswer(true)
             }
         },
-        onNotNow = { onAnswer(false) }
+        onNotNow = { onAnswer(false) },
+        modifier = modifier,
     )
 }
 
@@ -50,10 +53,9 @@ fun AlertsPromptDialog(onAnswer: (turnOn: Boolean) -> Unit, modifier: Modifier =
 private fun AlertsPromptContent(
     onTurnOn: () -> Unit,
     onNotNow: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
-        modifier = modifier,
         // Back means Not now. A tap outside does nothing, because the question is only asked
         // once and a stray tap shouldn't answer it.
         onDismissRequest = onNotNow,
@@ -70,7 +72,8 @@ private fun AlertsPromptContent(
             TextButton(onClick = onNotNow) {
                 Text(stringResource(SettingsR.string.alerts_prompt_not_now))
             }
-        }
+        },
+        modifier = modifier,
     )
 }
 

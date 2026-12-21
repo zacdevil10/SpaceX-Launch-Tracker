@@ -17,7 +17,7 @@ class AlertRulesTest {
         name = "Falcon 9 Block 5 | USSF-380",
         net = net,
         oldNet = if (type.isChange) net.minusSeconds(86_400) else null,
-        sentAt = net.minusSeconds(3_600)
+        sentAt = net.minusSeconds(3_600),
     )
 
     @Test

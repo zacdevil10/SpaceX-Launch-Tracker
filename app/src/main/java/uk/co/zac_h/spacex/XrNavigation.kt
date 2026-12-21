@@ -15,14 +15,14 @@ import uk.co.zac_h.spacex.core.xr.FloatingNavigationRail
 @Composable
 fun SpaceXSpatialNavigationRail(
     selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     FloatingNavigationRail {
         TopLevelNavigation.primaryDestinations.forEach { destination ->
             SpaceXNavigationRailItem(
                 destination,
                 selectedDestination,
-                navigateToTopLevelDestination
+                navigateToTopLevelDestination,
             )
         }
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp).width(48.dp))
@@ -30,7 +30,7 @@ fun SpaceXSpatialNavigationRail(
             SpaceXNavigationRailItem(
                 destination,
                 selectedDestination,
-                navigateToTopLevelDestination
+                navigateToTopLevelDestination,
             )
         }
     }

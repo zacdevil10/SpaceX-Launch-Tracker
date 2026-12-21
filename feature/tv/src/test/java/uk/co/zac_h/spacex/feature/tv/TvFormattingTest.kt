@@ -15,7 +15,7 @@ class TvFormattingTest {
     fun `counts down with days, then a clock`() {
         assertEquals(
             "T-1d 02:13:04",
-            countdown(net, net.minusSeconds(86_400 + 2 * 3600 + 13 * 60 + 4))
+            countdown(net, net.minusSeconds(86_400 + 2 * 3600 + 13 * 60 + 4)),
         )
         assertEquals("T-13:40:12", countdown(net, net.minusSeconds(13 * 3600 + 40 * 60 + 12)))
         assertEquals("T-00:00:09", countdown(net, net.minusSeconds(9)))
@@ -35,7 +35,7 @@ class TvFormattingTest {
         assertEquals("Sun 29 Nov, 04:39", launchTime(net, NetPrecision.MINUTE, london, Locale.UK))
         assertEquals(
             "Sat 28 Nov, 23:39",
-            launchTime(net, NetPrecision.SECOND, ZoneId.of("America/New_York"), Locale.UK)
+            launchTime(net, NetPrecision.SECOND, ZoneId.of("America/New_York"), Locale.UK),
         )
     }
 

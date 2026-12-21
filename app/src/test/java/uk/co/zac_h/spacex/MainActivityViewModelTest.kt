@@ -18,7 +18,7 @@ import uk.co.zac_h.spacex.core.testing.MainDispatcherRule
 import uk.co.zac_h.spacex.core.testing.testSettingsRepository
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
-/** When the first-launch "Get launch alerts?" prompt shows, and what each answer records. */
+/** When the first-launch notifications prompt shows, and what each answer records. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainActivityViewModelTest {
 
@@ -84,7 +84,7 @@ class MainActivityViewModelTest {
         assertEquals(AlertsPrompt.VERSION, repository.alertsPromptVersionFlow.first())
         assertEquals(
             AlertPreferences(reminders = true, changes = true),
-            repository.alertPreferencesFlow.first()
+            repository.alertPreferencesFlow.first(),
         )
     }
 
@@ -113,7 +113,7 @@ class MainActivityViewModelTest {
 
         assertEquals(
             SettingsUiState(useDynamicColor = false, darkThemeConfig = DarkThemeConfig.DARK),
-            viewModel().settings.first { it != SettingsUiState() }
+            viewModel().settings.first { it != SettingsUiState() },
         )
     }
 }
