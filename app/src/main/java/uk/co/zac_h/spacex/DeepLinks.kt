@@ -66,4 +66,7 @@ object DeepLinks {
  * Where a deep link leads: the top-level [destination] to select, and the [backStack] to show on
  * top of that destination's root, oldest first.
  */
-data class DeepLink(val destination: TopLevelNavigation, val backStack: List<NavKey>)
+data class DeepLink(
+    val destination: TopLevelNavigation,
+    val backStack: List<NavKey>,
+)

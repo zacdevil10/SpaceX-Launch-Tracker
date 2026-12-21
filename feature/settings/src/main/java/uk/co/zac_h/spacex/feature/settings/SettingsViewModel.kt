@@ -29,7 +29,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     val repository: SettingsRepository,
     private val tipJar: TipJar,
-    private val notificationAccess: NotificationAccess
+    private val notificationAccess: NotificationAccess,
 ) : ViewModel() {
 
     private val access = MutableStateFlow(notificationAccess.state())
@@ -39,19 +39,19 @@ class SettingsViewModel @Inject constructor(
         repository.useDynamicColorFlow,
         repository.alertPreferencesFlow,
         repository.quietHoursFlow,
-        access
+        access,
     ) { darkThemeConfig, useDynamicColor, alerts, quietHours, access ->
         SettingsUiState(
             useDynamicColor = useDynamicColor,
             darkThemeConfig = darkThemeConfig,
             alerts = alerts,
             quietHours = quietHours,
-            notificationAccess = access
+            notificationAccess = access,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(),
-        initialValue = SettingsUiState()
+        initialValue = SettingsUiState(),
     )
 
     val tipJarState: StateFlow<TipJarState> = tipJar.state
@@ -105,7 +105,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun tip(activity: Activity, tip: Tip) {
+    fun tip(
+        activity: Activity,
+        tip: Tip,
+    ) {
         _tipEvent.value = null
         tipJar.buy(activity, tip)
     }
@@ -116,14 +119,16 @@ data class SettingsUiState(
     val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
     val alerts: AlertPreferences = AlertPreferences(),
     val quietHours: QuietHours = QuietHours(),
-    val notificationAccess: NotificationAccessState = NotificationAccessState()
+    val notificationAccess: NotificationAccessState = NotificationAccessState(),
 ) {
     /** Shown as on only when the setting is on and Android will actually show it. */
     val remindersShown: Boolean
-        get() = alerts.reminders && notificationAccess.appAllowed && notificationAccess.remindersChannelOn
+        get() = alerts.reminders && notificationAccess.appAllowed &&
+            notificationAccess.remindersChannelOn
 
     val changesShown: Boolean
-        get() = alerts.changes && notificationAccess.appAllowed && notificationAccess.changesChannelOn
+        get() = alerts.changes && notificationAccess.appAllowed &&
+            notificationAccess.changesChannelOn
 
     /** An alert the user turned on that Android is blocking. */
     val alertsBlocked: Boolean

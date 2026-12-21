@@ -22,7 +22,7 @@ object BillingModule {
         if (isInstalledFromPlay(context)) {
             PlayTipJar(
                 gateway = PlayBillingGateway(context),
-                scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
         } else {
             NotFromPlayTipJar

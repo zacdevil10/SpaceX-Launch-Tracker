@@ -196,10 +196,28 @@ tasks CI would run for a set of files:
 
 - detekt checks code smells and, through its ktlint rules, formatting. It only reports: nothing is
   auto-corrected. The rules are detekt's defaults plus `config/detekt/detekt.yml`.
-- The formatting style is Android Studio's with a 100 character line and no trailing commas. It is
-  written down twice, because detekt's ktlint rules do not read `.editorconfig`: in
-  `.editorconfig` for the IDE and under `ktlint` in `config/detekt/detekt.yml` for detekt. Change
-  both together.
+- The formatting style is Android Studio's with a 100 character line, plus required trailing commas
+  wherever a list of parameters or arguments spans lines. It is written down twice, because
+  detekt's ktlint rules do not read `.editorconfig`: in `.editorconfig` for the IDE and under
+  `ktlint` in `config/detekt/detekt.yml` for detekt. Change both together.
+- Signatures put one parameter per line as follows:
+  - A class with any constructor parameter always does. detekt checks this.
+  - A function does when it has two or more parameters, or when its only parameter has a default
+    value, such as `modifier: Modifier = Modifier`. A single parameter without a default stays on
+    the function's line when it fits. This is a convention detekt only partly checks (commas and
+    wrapping of long lines): its `FunctionSignature` rule can't express the default value case and
+    would undo it, so it is off.
+
+  ```kotlin
+  class ClassName @Inject constructor(
+      injectedClass: Class,
+  ) : Class()
+
+  fun functionName(
+      arg: Type = default,
+  ) {
+  }
+  ```
 - detekt is the 2.0 alpha (`dev.detekt`), the only line that supports this Kotlin version. Its
   plugin id, rule names and options differ from the 1.x documentation found in most search
   results. Use only the plain `detekt` and `detektBaseline` tasks: they read the files under `src`
@@ -208,8 +226,8 @@ tasks CI would run for a set of files:
 - Each module's `detekt-baseline.xml` lists the findings that existed when detekt was added. Only
   new findings fail the build, so fix a new finding rather than adding it to a baseline. When a
   cleanup removes old findings, shrink the baseline with `./gradlew :core:data:detektBaseline`.
-- Don't reformat a whole file to satisfy the formatting rules: its old findings are in the
-  baseline, and a mass reformat conflicts with open pull requests.
+- Some modules still have a baseline with old formatting findings in it. Don't reformat a whole file
+  there as part of another change, since a mass reformat conflicts with open pull requests.
 - Android lint fails on errors and reports warnings. A module with a `lint-baseline.xml` had
   errors when lint was first run on it. Regenerate one by deleting it and running that module's
   lint task with `-Dlint.baselines.continue=true`.
@@ -332,6 +350,9 @@ regenerating it and running the benchmarks.
   adds a `consumer-rules.pro` at its root, and the convention plugin picks it up when it exists.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
+- A call to a composable passes `modifier` as its last argument inside the parentheses, with any
+  trailing lambda after them. In a composable's own parameter list `modifier` stays the first
+  optional parameter. No lint rule checks the order.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
 - User-visible text goes in the `strings.xml` of the module that shows it, read with
   `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample

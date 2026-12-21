@@ -22,21 +22,31 @@ internal interface BillingGateway {
     suspend fun consume(purchaseToken: String): Boolean
 
     /** Opens Play's purchase sheet. Returns false if it couldn't be opened. */
-    fun launch(activity: Activity, productId: String): Boolean
+    fun launch(
+        activity: Activity,
+        productId: String,
+    ): Boolean
 }
 
-internal data class TipProduct(val id: String, val price: String, val priceMicros: Long)
+internal data class TipProduct(
+    val id: String,
+    val price: String,
+    val priceMicros: Long,
+)
 
 internal data class TipPurchase(
     val purchaseToken: String,
     val productIds: List<String>,
-    val status: PurchaseStatus
+    val status: PurchaseStatus,
 )
 
 internal enum class PurchaseStatus { PURCHASED, PENDING, OTHER }
 
 internal sealed interface PurchaseUpdate {
-    data class Purchases(val purchases: List<TipPurchase>) : PurchaseUpdate
+    data class Purchases(
+        val purchases: List<TipPurchase>,
+    ) : PurchaseUpdate
+
     data object Cancelled : PurchaseUpdate
 
     /** An earlier purchase of this product was never consumed. */

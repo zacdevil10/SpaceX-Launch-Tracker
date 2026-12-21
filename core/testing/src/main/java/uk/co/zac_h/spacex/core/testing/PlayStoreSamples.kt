@@ -25,7 +25,9 @@ import java.time.temporal.ChronoUnit
  * draw from here, so they show the same launches. The Wear screenshots keep their own copy, since
  * `:wear` doesn't depend on this module.
  */
-class PlayStoreSamples(now: Instant = Instant.now()) {
+class PlayStoreSamples(
+    now: Instant = Instant.now(),
+) {
 
     // Whole minutes, so launch times read like real ones.
     private val now: Instant = now.truncatedTo(ChronoUnit.MINUTES)
@@ -44,13 +46,13 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                     "broadband constellation. The first stage will land on a droneship in the " +
                     "Atlantic Ocean.",
                 type = "Communications",
-                orbit = "Low Earth Orbit"
+                orbit = "Low Earth Orbit",
             ),
             weatherProbability = 90,
             weatherConcerns = "Cumulus Clouds",
             windowLength = Duration.ofHours(4),
             booster = booster(id = 1, serial = "B1080", flights = 23, landing = "ASOG"),
-            timeline = TIMELINE
+            timeline = TIMELINE,
         ),
         launch(
             id = "store-upcoming-2",
@@ -63,9 +65,9 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                 description = "A dedicated rideshare mission carrying dozens of small satellites " +
                     "to sun-synchronous orbit.",
                 type = "Dedicated Rideshare",
-                orbit = "Sun-Synchronous Orbit"
+                orbit = "Sun-Synchronous Orbit",
             ),
-            booster = booster(id = 2, serial = "B1071", flights = 30, landing = "LZ-4")
+            booster = booster(id = 2, serial = "B1071", flights = 30, landing = "LZ-4"),
         ),
         launch(
             id = "store-upcoming-3",
@@ -78,9 +80,9 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                 description = "A batch of Starlink V2 Mini satellites for the low Earth orbit " +
                     "broadband constellation.",
                 type = "Communications",
-                orbit = "Low Earth Orbit"
+                orbit = "Low Earth Orbit",
             ),
-            booster = booster(id = 3, serial = "B1082", flights = 16, landing = "OCISLY")
+            booster = booster(id = 3, serial = "B1082", flights = 16, landing = "OCISLY"),
         ),
         launch(
             id = "store-upcoming-4",
@@ -93,9 +95,9 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                 description = "A Cargo Dragon resupply mission to the International Space " +
                     "Station.",
                 type = "Resupply",
-                orbit = "Low Earth Orbit"
+                orbit = "Low Earth Orbit",
             ),
-            booster = booster(id = 4, serial = "B1092", flights = 7, landing = "LZ-40")
+            booster = booster(id = 4, serial = "B1092", flights = 7, landing = "LZ-40"),
         ),
         launch(
             id = "store-upcoming-5",
@@ -109,9 +111,9 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                 name = "Starship Flight 12",
                 description = "A suborbital test flight of Starship and its Super Heavy booster.",
                 type = "Test Flight",
-                orbit = "Suborbital"
-            )
-        )
+                orbit = "Suborbital",
+            ),
+        ),
     )
 
     /** Latest first, as the app lists them. */
@@ -122,14 +124,14 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                 description = "A batch of 28 Starlink V2 Mini satellites for the low Earth orbit " +
                     "broadband constellation.",
                 type = "Communications",
-                orbit = "Low Earth Orbit"
-            )
+                orbit = "Low Earth Orbit",
+            ),
         ),
         previousLaunch("store-previous-2", "SES O3b mPOWER 11 & 12", hoursAgo = 70, "LC-39A"),
         previousLaunch("store-previous-3", "Bandwagon-5", hoursAgo = 141, "SLC-40"),
         previousLaunch("store-previous-4", "Starlink Group 6-90", hoursAgo = 196, "SLC-40"),
         previousLaunch("store-previous-5", "Starlink Group 17-4", hoursAgo = 238, "SLC-4E"),
-        previousLaunch("store-previous-6", "NROL-145", hoursAgo = 309, "SLC-4E")
+        previousLaunch("store-previous-6", "NROL-145", hoursAgo = 309, "SLC-4E"),
     )
 
     /** Newest first, with no images, since none are bundled with the app. */
@@ -139,10 +141,15 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
         article(3, "Rideshare mission carries small satellites to orbit", Duration.ofHours(9)),
         article(4, "Cargo Dragon heads back to the space station", Duration.ofHours(20)),
         article(5, "Starlink launches continue from both coasts", Duration.ofDays(1)),
-        article(6, "What to watch for in this week's launches", Duration.ofDays(2))
+        article(6, "What to watch for in this week's launches", Duration.ofDays(2)),
     )
 
-    private fun previousLaunch(id: String, name: String, hoursAgo: Long, pad: String) = launch(
+    private fun previousLaunch(
+        id: String,
+        name: String,
+        hoursAgo: Long,
+        pad: String,
+    ) = launch(
         id = id,
         name = name,
         net = now - Duration.ofHours(hoursAgo).plusMinutes(hoursAgo % 47),
@@ -152,11 +159,15 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
             id = id.hashCode(),
             serial = "B10${70 + hoursAgo % 23}",
             flights = 5 + (hoursAgo % 19).toInt(),
-            landing = if (hoursAgo % 2 == 0L) "ASOG" else "OCISLY"
-        )
+            landing = if (hoursAgo % 2 == 0L) "ASOG" else "OCISLY",
+        ),
     )
 
-    private fun article(id: Int, title: String, age: Duration) = Article(
+    private fun article(
+        id: Int,
+        title: String,
+        age: Duration,
+    ) = Article(
         id = id,
         title = title,
         url = "https://example.com/articles/$id",
@@ -164,7 +175,7 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
         site = "Spaceflight News",
         summary = "",
         published = now - age,
-        updated = null
+        updated = null,
     )
 
     private companion object {
@@ -173,14 +184,14 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
             2,
             "To Be Determined",
             "TBD",
-            "Current date is a 'No Earlier Than' estimation."
+            "Current date is a 'No Earlier Than' estimation.",
         )
         val TBC = LaunchStatus(8, "To Be Confirmed", "TBC", "Awaiting official confirmation.")
         val SUCCESS = LaunchStatus(
             3,
             "Launch Successful",
             "Success",
-            "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            "The launch vehicle successfully inserted its payload(s) into the target orbit(s).",
         )
 
         val TIMELINE = listOf(
@@ -189,10 +200,15 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
             TimelineEvent("Liftoff", null, Duration.ZERO),
             TimelineEvent("Max Q", "Maximum aerodynamic pressure", Duration.ofSeconds(72)),
             TimelineEvent("MECO", "Main engine cutoff", Duration.ofSeconds(148)),
-            TimelineEvent("Landing", "First stage landing", Duration.ofSeconds(510))
+            TimelineEvent("Landing", "First stage landing", Duration.ofSeconds(510)),
         )
 
-        fun booster(id: Int, serial: String, flights: Int, landing: String? = null) = FirstStage(
+        fun booster(
+            id: Int,
+            serial: String,
+            flights: Int,
+            landing: String? = null,
+        ) = FirstStage(
             id = id,
             serial = serial,
             type = CoreType.CORE,
@@ -205,11 +221,11 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
                     description = null,
                     type = if (it.startsWith("LZ")) "RTLS" else "ASDS",
                     location = it,
-                    locationName = null
+                    locationName = null,
                 )
             },
             previousFlight = null,
-            turnAroundTime = null
+            turnAroundTime = null,
         )
 
         fun launch(
@@ -225,7 +241,7 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
             weatherConcerns: String? = null,
             windowLength: Duration? = null,
             booster: FirstStage? = null,
-            timeline: List<TimelineEvent> = emptyList()
+            timeline: List<TimelineEvent> = emptyList(),
         ) = Launch(
             id = id,
             name = name,
@@ -247,7 +263,7 @@ class PlayStoreSamples(now: Instant = Instant.now()) {
             firstStages = listOfNotNull(booster),
             crew = emptyList(),
             timeline = timeline,
-            lastUpdated = null
+            lastUpdated = null,
         )
     }
 }

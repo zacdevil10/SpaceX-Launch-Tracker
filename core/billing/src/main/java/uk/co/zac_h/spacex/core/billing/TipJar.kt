@@ -21,13 +21,18 @@ interface TipJar {
      */
     fun refresh()
 
-    fun buy(activity: Activity, tip: Tip)
+    fun buy(
+        activity: Activity,
+        tip: Tip,
+    )
 }
 
 sealed interface TipJarState {
     data object Loading : TipJarState
 
-    data class Ready(val tips: List<Tip>) : TipJarState
+    data class Ready(
+        val tips: List<Tip>,
+    ) : TipJarState
 
     /** Installed from Play, but Play Billing or the tip products can't be reached right now. */
     data object Unavailable : TipJarState
@@ -43,7 +48,11 @@ sealed interface TipJarState {
  * A tip, with its price already formatted in the user's currency by Play. The screen names it from
  * its [size], so the text lives with the screen's other strings.
  */
-data class Tip(val id: String, val size: TipSize, val price: String)
+data class Tip(
+    val id: String,
+    val size: TipSize,
+    val price: String,
+)
 
 enum class TipSize { SMALL, MEDIUM, LARGE }
 
@@ -53,12 +62,12 @@ enum class TipEvent {
     /** Paid with a slow method, such as cash at a shop. Play finishes it later. */
     PENDING,
 
-    FAILED
+    FAILED,
 }
 
 /** Product ids of the tips, as set up in Play Console, with the size of each. */
 internal val TIP_PRODUCTS = linkedMapOf(
     "tip_small" to TipSize.SMALL,
     "tip_medium" to TipSize.MEDIUM,
-    "tip_large" to TipSize.LARGE
+    "tip_large" to TipSize.LARGE,
 )

@@ -23,7 +23,9 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
-internal class PlayBillingGateway(context: Context) : BillingGateway {
+internal class PlayBillingGateway(
+    context: Context,
+) : BillingGateway {
 
     private val updates = MutableSharedFlow<PurchaseUpdate>(extraBufferCapacity = 16)
     override val purchaseUpdates: Flow<PurchaseUpdate> = updates
@@ -40,7 +42,7 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
                     BillingResponseCode.ITEM_ALREADY_OWNED -> PurchaseUpdate.AlreadyOwned
 
                     else -> PurchaseUpdate.Failed
-                }
+                },
             )
         }
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
@@ -75,7 +77,7 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
                         .setProductId(id)
                         .setProductType(ProductType.INAPP)
                         .build()
-                }
+                },
             )
             .build()
         val result = client.queryProductDetails(params)
@@ -101,7 +103,10 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
         return client.consumePurchase(params).billingResult.responseCode == BillingResponseCode.OK
     }
 
-    override fun launch(activity: Activity, productId: String): Boolean {
+    override fun launch(
+        activity: Activity,
+        productId: String,
+    ): Boolean {
         val product = details[productId]
         val offerToken = product?.oneTimePurchaseOfferDetails?.offerToken
         if (product == null || offerToken == null) return false
@@ -111,8 +116,8 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
                     BillingFlowParams.ProductDetailsParams.newBuilder()
                         .setProductDetails(product)
                         .setOfferToken(offerToken)
-                        .build()
-                )
+                        .build(),
+                ),
             )
             .build()
         return client.launchBillingFlow(activity, params).responseCode == BillingResponseCode.OK
@@ -125,6 +130,6 @@ internal class PlayBillingGateway(context: Context) : BillingGateway {
             Purchase.PurchaseState.PURCHASED -> PurchaseStatus.PURCHASED
             Purchase.PurchaseState.PENDING -> PurchaseStatus.PENDING
             else -> PurchaseStatus.OTHER
-        }
+        },
     )
 }

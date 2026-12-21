@@ -26,35 +26,39 @@ import uk.co.zac_h.spacex.core.ui.SpaceXTheme
  * from elsewhere.
  */
 @Composable
-internal fun SupportGroup(tipJar: TipJarState, tipEvent: TipEvent?, onTip: (Tip) -> Unit) {
+internal fun SupportGroup(
+    tipJar: TipJarState,
+    tipEvent: TipEvent?,
+    onTip: (Tip) -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
     SettingsGroup {
         SupportMessageRow(text = stringResource(R.string.settings_support_description))
         when (tipJar) {
             TipJarState.Loading -> SupportMessageRow(
-                text = stringResource(R.string.settings_tips_loading)
+                text = stringResource(R.string.settings_tips_loading),
             )
 
             is TipJarState.Ready -> tipJar.tips.forEach { tip ->
                 SettingsValueRow(
                     text = stringResource(tip.size.label),
                     value = tip.price,
-                    onClick = { onTip(tip) }
+                    onClick = { onTip(tip) },
                 )
             }
 
             TipJarState.Unavailable -> SupportMessageRow(
-                text = stringResource(R.string.settings_tips_unavailable)
+                text = stringResource(R.string.settings_tips_unavailable),
             )
 
             TipJarState.NotFromPlay -> SettingsRow(
                 interaction = Modifier.clickable(role = Role.Button) {
                     uriHandler.openUri(BUY_ME_A_COFFEE_URL)
-                }
+                },
             ) {
                 SettingsRowText(
                     title = stringResource(R.string.settings_buy_me_a_coffee),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -65,13 +69,13 @@ internal fun SupportGroup(tipJar: TipJarState, tipEvent: TipEvent?, onTip: (Tip)
                         TipEvent.THANK_YOU -> R.string.settings_tip_thank_you
                         TipEvent.PENDING -> R.string.settings_tip_pending
                         TipEvent.FAILED -> R.string.settings_tip_failed
-                    }
+                    },
                 ),
                 color = if (tipEvent == TipEvent.FAILED) {
                     MaterialTheme.colorScheme.error
                 } else {
                     MaterialTheme.colorScheme.primary
-                }
+                },
             )
         }
     }
@@ -81,14 +85,14 @@ internal fun SupportGroup(tipJar: TipJarState, tipEvent: TipEvent?, onTip: (Tip)
 @Composable
 private fun SupportMessageRow(
     text: String,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     SettingsRow {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = color,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -107,18 +111,21 @@ internal val PreviewTips = TipJarState.Ready(
     listOf(
         Tip("tip_small", TipSize.SMALL, "£1.99"),
         Tip("tip_medium", TipSize.MEDIUM, "£4.99"),
-        Tip("tip_large", TipSize.LARGE, "£9.99")
-    )
+        Tip("tip_large", TipSize.LARGE, "£9.99"),
+    ),
 )
 
 /** The support group on its own background, since it sits below the fold of the screen preview. */
 @Composable
-private fun SupportGroupPreview(tipJar: TipJarState, tipEvent: TipEvent? = null) {
+private fun SupportGroupPreview(
+    tipJar: TipJarState,
+    tipEvent: TipEvent? = null,
+) {
     SpaceXTheme {
         Column(
-            Modifier
+            modifier = Modifier
                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(16.dp)
+                .padding(16.dp),
         ) {
             SupportGroup(tipJar = tipJar, tipEvent = tipEvent, onTip = {})
         }

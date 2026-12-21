@@ -32,7 +32,7 @@ class PlayTipJarTest {
             TipProduct("tip_large", "£9.99", 9_990_000),
             TipProduct("tip_small", "£1.99", 1_990_000),
             TipProduct("plus_lifetime", "£14.99", 14_990_000),
-            TipProduct("tip_medium", "£4.99", 4_990_000)
+            TipProduct("tip_medium", "£4.99", 4_990_000),
         )
 
         tipJar.refresh()
@@ -42,10 +42,10 @@ class PlayTipJarTest {
                 listOf(
                     Tip("tip_small", TipSize.SMALL, "£1.99"),
                     Tip("tip_medium", TipSize.MEDIUM, "£4.99"),
-                    Tip("tip_large", TipSize.LARGE, "£9.99")
-                )
+                    Tip("tip_large", TipSize.LARGE, "£9.99"),
+                ),
             ),
-            tipJar.state.value
+            tipJar.state.value,
         )
     }
 
@@ -97,7 +97,9 @@ class PlayTipJarTest {
     @Test
     fun `a pending tip is not consumed yet`() {
         emit(
-            PurchaseUpdate.Purchases(listOf(purchase("token", "tip_small", PurchaseStatus.PENDING)))
+            PurchaseUpdate.Purchases(
+                listOf(purchase("token", "tip_small", PurchaseStatus.PENDING)),
+            ),
         )
 
         assertEquals(TipEvent.PENDING, nextEvent())
@@ -139,7 +141,7 @@ class PlayTipJarTest {
     fun `refresh finishes tips paid for while the app was closed, but not pending ones`() {
         gateway.unconsumed = listOf(
             purchase("paid", "tip_medium"),
-            purchase("waiting", "tip_large", PurchaseStatus.PENDING)
+            purchase("waiting", "tip_large", PurchaseStatus.PENDING),
         )
 
         tipJar.refresh()
@@ -162,7 +164,7 @@ class PlayTipJarTest {
     private fun purchase(
         token: String,
         productId: String,
-        status: PurchaseStatus = PurchaseStatus.PURCHASED
+        status: PurchaseStatus = PurchaseStatus.PURCHASED,
     ) = TipPurchase(token, listOf(productId), status)
 }
 
@@ -188,5 +190,8 @@ private class FakeBillingGateway : BillingGateway {
         return consumeWorks
     }
 
-    override fun launch(activity: Activity, productId: String) = true
+    override fun launch(
+        activity: Activity,
+        productId: String,
+    ) = true
 }

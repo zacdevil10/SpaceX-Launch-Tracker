@@ -75,7 +75,7 @@ fun SettingsScreen(
     navigateUp: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenDebugTools: (() -> Unit)? = null,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
     val tipJar by viewModel.tipJarState.collectAsStateWithLifecycle()
@@ -90,7 +90,7 @@ fun SettingsScreen(
     var pendingAlert by rememberSaveable { mutableStateOf<AlertKind?>(null) }
     var permissionRefused by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
+        ActivityResultContracts.RequestPermission(),
     ) { granted ->
         val alert = pendingAlert
         pendingAlert = null
@@ -105,7 +105,6 @@ fun SettingsScreen(
     SettingsScreen(
         settings = settings,
         navigateUp = navigateUp,
-        modifier = modifier,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
         onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
         tipJar = tipJar,
@@ -126,7 +125,8 @@ fun SettingsScreen(
             context.startActivity(viewModel.notificationSettingsIntent)
         },
         onChangeQuietHours = { quietHours -> viewModel.updateQuietHours { quietHours } },
-        onOpenDebugTools = onOpenDebugTools
+        onOpenDebugTools = onOpenDebugTools,
+        modifier = modifier,
     )
 }
 
@@ -136,9 +136,13 @@ private val GROUP_SPACING = 16.dp
 /** The free alert settings, each a switch. */
 enum class AlertKind {
     REMINDERS,
-    CHANGES;
+    CHANGES,
+    ;
 
-    fun set(preferences: AlertPreferences, on: Boolean): AlertPreferences = when (this) {
+    fun set(
+        preferences: AlertPreferences,
+        on: Boolean,
+    ): AlertPreferences = when (this) {
         REMINDERS -> preferences.copy(reminders = on)
         CHANGES -> preferences.copy(changes = on)
     }
@@ -161,7 +165,7 @@ fun SettingsScreen(
     supportDynamicColor: Boolean = supportsDynamicTheming(),
     tipJar: TipJarState = TipJarState.Loading,
     tipEvent: TipEvent? = null,
-    onTip: (Tip) -> Unit = {}
+    onTip: (Tip) -> Unit = {},
 ) {
     // Which end of quiet hours the time picker is open for, if any.
     var editingEdge by rememberSaveable { mutableStateOf<QuietHoursEdge?>(null) }
@@ -175,19 +179,19 @@ fun SettingsScreen(
                 onChangeQuietHours(edge.set(settings.quietHours, minutes))
                 editingEdge = null
             },
-            onDismiss = { editingEdge = null }
+            onDismiss = { editingEdge = null },
         )
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             SettingsAppBar(
                 title = stringResource(R.string.menu_settings),
-                navigateUp = navigateUp
+                navigateUp = navigateUp,
             )
-        }
+        },
+        modifier = modifier.fillMaxSize(),
     ) { padding ->
         Column(
             modifier = Modifier
@@ -198,7 +202,7 @@ fun SettingsScreen(
                 // screen's width away from its label.
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = SETTINGS_MAX_WIDTH)
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             SettingsSectionTitle(text = stringResource(R.string.settings_alerts_title))
             SettingsGroup {
@@ -206,13 +210,13 @@ fun SettingsScreen(
                     text = stringResource(R.string.settings_alerts_reminders),
                     description = stringResource(R.string.settings_alerts_reminders_description),
                     checked = settings.remindersShown,
-                    onCheckedChange = { onChangeAlert(AlertKind.REMINDERS, it) }
+                    onCheckedChange = { onChangeAlert(AlertKind.REMINDERS, it) },
                 )
                 SettingsSwitchRow(
                     text = stringResource(R.string.settings_alerts_changes),
                     description = stringResource(R.string.settings_alerts_changes_description),
                     checked = settings.changesShown,
-                    onCheckedChange = { onChangeAlert(AlertKind.CHANGES, it) }
+                    onCheckedChange = { onChangeAlert(AlertKind.CHANGES, it) },
                 )
                 if (settings.alertsBlocked || showAllowNotifications) {
                     AllowNotificationsRow(onClick = onOpenNotificationSettings)
@@ -226,19 +230,19 @@ fun SettingsScreen(
                     checked = settings.quietHours.enabled,
                     onCheckedChange = {
                         onChangeQuietHours(settings.quietHours.copy(enabled = it))
-                    }
+                    },
                 )
                 AnimatedVisibility(
-                    visible = settings.quietHours.enabled
+                    visible = settings.quietHours.enabled,
                 ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(RowGap)
+                        verticalArrangement = Arrangement.spacedBy(RowGap),
                     ) {
                         QuietHoursEdge.entries.forEach { edge ->
                             SettingsValueRow(
                                 text = stringResource(edge.label),
                                 value = formatTime(edge.time(settings.quietHours), is24Hour),
-                                onClick = { editingEdge = edge }
+                                onClick = { editingEdge = edge },
                             )
                         }
                     }
@@ -252,7 +256,7 @@ fun SettingsScreen(
                         text = stringResource(R.string.settings_dynamic_color),
                         description = stringResource(R.string.settings_dynamic_color_description),
                         checked = settings.useDynamicColor,
-                        onCheckedChange = onChangeDynamicColorPreference
+                        onCheckedChange = onChangeDynamicColorPreference,
                     )
                 }
                 Spacer(Modifier.height(GROUP_SPACING))
@@ -262,7 +266,7 @@ fun SettingsScreen(
                     SettingsChoiceRow(
                         text = stringResource(choice.label),
                         selected = settings.darkThemeConfig == choice.config,
-                        onClick = { onChangeDarkThemeConfig(choice.config) }
+                        onClick = { onChangeDarkThemeConfig(choice.config) },
                     )
                 }
             }
@@ -279,49 +283,61 @@ fun SettingsScreen(
 }
 
 /** The dark mode choices, in the order they are listed. */
-private enum class DarkThemeChoice(val config: DarkThemeConfig, @StringRes val label: Int) {
+private enum class DarkThemeChoice(
+    val config: DarkThemeConfig,
+    @StringRes val label: Int,
+) {
     SYSTEM(DarkThemeConfig.FOLLOW_SYSTEM, R.string.settings_dark_mode_system),
     LIGHT(DarkThemeConfig.LIGHT, R.string.settings_dark_mode_light),
-    DARK(DarkThemeConfig.DARK, R.string.settings_dark_mode_dark)
+    DARK(DarkThemeConfig.DARK, R.string.settings_dark_mode_dark),
 }
 
 @Composable
-fun SettingsAppBar(title: String, navigateUp: () -> Unit) {
+fun SettingsAppBar(
+    title: String,
+    navigateUp: () -> Unit,
+) {
     TopAppBar(
         title = { Text(title) },
         navigationIcon = {
             FilledTonalIconButton(
                 onClick = navigateUp,
-                modifier = Modifier.padding(horizontal = 8.dp),
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                )
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                modifier = Modifier.padding(horizontal = 8.dp),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(UiR.string.navigate_up_description)
+                    contentDescription = stringResource(UiR.string.navigate_up_description),
                 )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
     )
 }
 
 /** The two ends of quiet hours, each set with the time picker. */
-enum class QuietHoursEdge(@StringRes val label: Int) {
+enum class QuietHoursEdge(
+    @StringRes val label: Int,
+) {
     START(R.string.settings_quiet_hours_from),
-    END(R.string.settings_quiet_hours_until);
+    END(R.string.settings_quiet_hours_until),
+    ;
 
     fun time(quietHours: QuietHours): LocalTime = when (this) {
         START -> quietHours.start
         END -> quietHours.end
     }
 
-    fun set(quietHours: QuietHours, minutes: Int): QuietHours = when (this) {
+    fun set(
+        quietHours: QuietHours,
+        minutes: Int,
+    ): QuietHours = when (this) {
         START -> quietHours.copy(startMinutes = minutes)
         END -> quietHours.copy(endMinutes = minutes)
     }
@@ -331,7 +347,7 @@ enum class QuietHoursEdge(@StringRes val label: Int) {
 private fun formatTime(
     time: LocalTime,
     is24Hour: Boolean,
-    locale: Locale = Locale.getDefault()
+    locale: Locale = Locale.getDefault(),
 ): String = time.format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
 
 /** The Material time picker for one end of quiet hours. */
@@ -342,12 +358,12 @@ private fun QuietHoursTimeDialog(
     initial: LocalTime,
     is24Hour: Boolean,
     onConfirm: (hour: Int, minute: Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val state = rememberTimePickerState(
         initialHour = initial.hour,
         initialMinute = initial.minute,
-        is24Hour = is24Hour
+        is24Hour = is24Hour,
     )
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -358,8 +374,8 @@ private fun QuietHoursTimeDialog(
                         R.string.settings_quiet_hours_start_title
                     } else {
                         R.string.settings_quiet_hours_end_title
-                    }
-                )
+                    },
+                ),
             )
         },
         text = { TimePicker(state = state) },
@@ -372,7 +388,7 @@ private fun QuietHoursTimeDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.settings_dialog_cancel))
             }
-        }
+        },
     )
 }
 
@@ -384,13 +400,13 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.settings_alerts_blocked),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
             Text(
                 text = stringResource(R.string.settings_alerts_allow),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
     }
@@ -408,7 +424,7 @@ private fun DebugToolsRow(onClick: () -> Unit) {
     SettingsValueRow(
         text = stringResource(R.string.settings_debug_tools),
         value = stringResource(R.string.settings_debug_tools_description),
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
@@ -422,7 +438,7 @@ private fun SettingsScreenPreview() {
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
             supportDynamicColor = true,
-            tipJar = PreviewTips
+            tipJar = PreviewTips,
         )
     }
 }

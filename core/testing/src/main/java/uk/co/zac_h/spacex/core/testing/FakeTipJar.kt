@@ -24,7 +24,10 @@ class FakeTipJar : TipJar {
         refreshes++
     }
 
-    override fun buy(activity: Activity, tip: Tip) {
+    override fun buy(
+        activity: Activity,
+        tip: Tip,
+    ) {
         bought += tip
     }
 

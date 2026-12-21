@@ -28,7 +28,7 @@ import javax.inject.Singleton
 @Singleton
 class WearLaunchPublisher @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val launchRepository: LaunchRepository
+    private val launchRepository: LaunchRepository,
 ) {
 
     private val dataClient by lazy { Wearable.getDataClient(context) }
@@ -72,7 +72,7 @@ class WearLaunchPublisher @Inject constructor(
         val request = PutDataMapRequest.create(UpcomingLaunchesItem.PATH).apply {
             dataMap.putByteArray(
                 UpcomingLaunchesItem.KEY_PAYLOAD,
-                payload.copy(sentAtEpochMillis = System.currentTimeMillis()).encode()
+                payload.copy(sentAtEpochMillis = System.currentTimeMillis()).encode(),
             )
         }.asPutDataRequest().setUrgent()
 

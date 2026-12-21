@@ -17,7 +17,7 @@ object AlertsPrompt {
         SKIP_AND_RECORD,
 
         /** Already answered. */
-        NONE
+        NONE,
     }
 
     /**
@@ -30,7 +30,7 @@ object AlertsPrompt {
     fun decide(
         answeredVersion: Int?,
         isUpdatedInstall: Boolean,
-        currentVersion: Int = VERSION
+        currentVersion: Int = VERSION,
     ): Decision = when {
         answeredVersion == null && isUpdatedInstall -> Decision.SKIP_AND_RECORD
         answeredVersion == null || answeredVersion < currentVersion -> Decision.ASK

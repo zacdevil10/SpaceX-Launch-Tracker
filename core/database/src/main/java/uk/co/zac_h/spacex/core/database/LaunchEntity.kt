@@ -14,7 +14,7 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "launches",
-    indices = [Index(value = ["upcoming", "net"]), Index(value = ["last_updated"])]
+    indices = [Index(value = ["upcoming", "net"]), Index(value = ["last_updated"])],
 )
 data class LaunchEntity(
     @PrimaryKey val id: String,
@@ -24,5 +24,5 @@ data class LaunchEntity(
     val upcoming: Boolean,
     /** When Launch Library last changed this launch, in milliseconds since the epoch. */
     @ColumnInfo(name = "last_updated") val lastUpdated: Long?,
-    val json: String
+    val json: String,
 )
