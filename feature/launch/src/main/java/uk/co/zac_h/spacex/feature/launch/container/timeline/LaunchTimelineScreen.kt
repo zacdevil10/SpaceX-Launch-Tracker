@@ -113,8 +113,9 @@ private fun LaunchTimeline(
 
 /**
  * One event with its dot, which sits level with the event's time however tall the rest of its
- * text is. The line to the rows above and below is drawn behind the row rather than laid out, so
- * it can stop at the dot or, for the current event, at the box around it.
+ * text is. Only the current event shows its description. The line to the rows above and below is
+ * drawn behind the row rather than laid out, so it can stop at the dot or, for the current event,
+ * at the box around it.
  */
 @Composable
 private fun TimelineRow(
@@ -186,7 +187,8 @@ private fun TimelineRow(
                 ),
             )
             Text(text = event.name, fontWeight = FontWeight.Bold)
-            event.description?.let {
+            // Only the event the launch has reached says more than its name.
+            event.description?.takeIf { current }?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
