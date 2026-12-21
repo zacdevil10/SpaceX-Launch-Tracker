@@ -21,18 +21,17 @@ fun LaunchCrewScreen(
     modifier: Modifier = Modifier,
     crew: List<CrewItem>,
     expandedPosition: Int,
-    setExpandedPosition: (Int) -> Unit
+    setExpandedPosition: (Int) -> Unit,
 ) {
     LazyColumn(
+        contentPadding = PaddingValues(top = 8.dp),
         modifier = modifier,
-        contentPadding = PaddingValues(top = 8.dp)
     ) {
         itemsIndexed(
             crew,
-            key = { _, crew -> crew.id }
+            key = { _, crew -> crew.id },
         ) { index, member ->
             Astronaut(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 image = member.image,
                 role = member.role,
                 title = member.name,
@@ -40,10 +39,11 @@ fun LaunchCrewScreen(
                 status = member.status.status,
                 firstFlight = member.firstFlight,
                 description = member.bio,
-                expanded = expandedPosition == index
+                expanded = expandedPosition == index,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 setExpandedPosition(
-                    if (expandedPosition != index) index else -1
+                    if (expandedPosition != index) index else -1,
                 )
             }
         }
@@ -54,13 +54,13 @@ fun LaunchCrewScreen(
 @ComponentPreviews
 @Composable
 fun LaunchCrewScreenPreview(
-    @PreviewParameter(CrewLaunchPreviewParameterProvider::class) launches: LaunchItem
+    @PreviewParameter(CrewLaunchPreviewParameterProvider::class) launches: LaunchItem,
 ) {
     SpaceXTheme {
         LaunchCrewScreen(
             crew = launches.crew!!,
             expandedPosition = 0,
-            setExpandedPosition = {}
+            setExpandedPosition = {},
         )
     }
 }

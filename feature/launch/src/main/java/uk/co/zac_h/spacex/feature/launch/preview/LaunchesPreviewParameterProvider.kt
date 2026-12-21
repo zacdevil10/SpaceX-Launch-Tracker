@@ -29,7 +29,7 @@ private val sampleLaunchList = listOf(
             type = 8,
             name = "To Be Confirmed",
             description = "Awaiting official confirmation - current date is known with some " +
-                "certainty."
+                "certainty.",
         ),
         failReason = "",
         description = "This is a Crew Dragon flight for a private company Axiom Space. The " +
@@ -55,8 +55,8 @@ private val sampleLaunchList = listOf(
                 landingLocation = "LZ-1",
                 landingLocationFull = "Landing Zone 1",
                 previousFlight = "Falcon 9 Block 5 | Starlink Group 6-24",
-                turnAroundTimeDays = 87
-            )
+                turnAroundTimeDays = 87,
+            ),
         ),
         crew = listOf(
             CrewItem(
@@ -73,7 +73,7 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "michael_l25c3_image_20201201090124.jpeg",
                 role = "Commander",
-                firstFlight = "20 Oct 95"
+                firstFlight = "20 Oct 95",
             ),
             CrewItem(
                 id = "4802",
@@ -86,7 +86,7 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "walter_villadei_image_20231230180121.jpeg",
                 role = "Pilot",
-                firstFlight = "29 Jun 23"
+                firstFlight = "29 Jun 23",
             ),
             CrewItem(
                 id = "4752",
@@ -98,7 +98,7 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "alper_gezeravci_image_20231230181038.jpeg",
                 role = "Mission Specialist",
-                firstFlight = null
+                firstFlight = null,
             ),
             CrewItem(
                 id = "4798",
@@ -109,9 +109,9 @@ private val sampleLaunchList = listOf(
                     "Agency's 2022 astronaut class reserve.",
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/marcus_wandt_image_20230912131352.jpg",
                 role = "Mission Specialist",
-                firstFlight = null
-            )
-        )
+                firstFlight = null,
+            ),
+        ),
     ),
     LaunchItem(
         id = "665678b9-8b91-45de-9e9c-5063622bcca1",
@@ -128,7 +128,7 @@ private val sampleLaunchList = listOf(
         status = LaunchItem.Status(
             type = 1,
             name = "Go for Launch",
-            description = "Current T-0 confirmed by official or reliable sources."
+            description = "Current T-0 confirmed by official or reliable sources.",
         ),
         failReason = "",
         description = "This is the 20th flight of the Orbital ATK's uncrewed resupply spacecraft " +
@@ -153,10 +153,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "LZ-1",
                 landingLocationFull = "Landing Zone 1",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = listOf()
+        crew = listOf(),
     ),
     LaunchItem(
         id = "839c1427-45db-4b88-ae41-bb666c1dd097",
@@ -174,7 +174,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "A batch of satellites for the Starlink mega-constellation - SpaceX's " +
@@ -198,10 +198,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "N/A",
                 landingLocationFull = "Unknown",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = null
+        crew = null,
     ),
     LaunchItem(
         id = "378bd440-63df-48a6-97f7-c528a9a1968c",
@@ -219,7 +219,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "A batch of satellites for the Starlink mega-constellation - SpaceX's " +
@@ -243,10 +243,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "N/A",
                 landingLocationFull = "Unknown",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = null
+        crew = null,
     ),
     LaunchItem(
         id = "0c61bd06-0bd9-40a8-8be3-1d46368ae094",
@@ -264,7 +264,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "A batch of satellites for the Starlink mega-constellation - SpaceX's " +
@@ -288,10 +288,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "N/A",
                 landingLocationFull = "Unknown",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = null
+        crew = null,
     ),
     LaunchItem(
         id = "b76b836f-8e88-4bc3-a3bc-36bb8ee4bb3c",
@@ -309,7 +309,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "A batch of satellites for the Starlink mega-constellation - SpaceX's " +
@@ -333,10 +333,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "OCISLY",
                 landingLocationFull = "Of Course I Still Love You",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = null
+        crew = null,
     ),
     LaunchItem(
         id = "549f26ed-a5f7-49fb-97a7-fb2ffa26e3e8",
@@ -353,7 +353,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "PACE (Plankton, Aerosol, Cloud, ocean Ecosystem) is a NASA Earth " +
@@ -380,10 +380,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "LZ-1",
                 landingLocationFull = "Landing Zone 1",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = null
+        crew = null,
     ),
     LaunchItem(
         id = "942a1814-c237-41de-9970-d27bb9630f3b",
@@ -400,7 +400,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "This is the first flight of Nova-C lander which was developed by " +
@@ -426,10 +426,10 @@ private val sampleLaunchList = listOf(
                 landingLocation = "LZ-1",
                 landingLocationFull = "Landing Zone 1",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = null
+        crew = null,
     ),
     LaunchItem(
         id = "2f101902-03dd-4b23-8546-d25ea514b36f",
@@ -447,7 +447,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "SpaceX Crew-6 is the eighth crewed operational flight of a Crew Dragon " +
@@ -472,8 +472,8 @@ private val sampleLaunchList = listOf(
                 landingLocation = "LZ-1",
                 landingLocationFull = "Landing Zone 1",
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
         crew = listOf(
             CrewItem(
@@ -488,7 +488,7 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "matthew2520dominick_image_20200110160726.jpeg",
                 role = "Commander",
-                firstFlight = null
+                firstFlight = null,
             ),
             CrewItem(
                 id = "4780",
@@ -506,7 +506,7 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "michael_barratt_image_20220911034324.jpeg",
                 role = "Pilot",
-                firstFlight = "26 Mar 09"
+                firstFlight = "26 Mar 09",
             ),
             CrewItem(
                 id = "3768",
@@ -518,7 +518,7 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "alexander_grebe_image_20230304134134.jpeg",
                 role = "Mission Specialist",
-                firstFlight = null
+                firstFlight = null,
             ),
             CrewItem(
                 id = "4754",
@@ -529,9 +529,9 @@ private val sampleLaunchList = listOf(
                 image = "$PREVIEW_MEDIA_URL/astronaut_images/" +
                     "jeanette_j._epp_image_20220911034355.jpeg",
                 role = "Mission Specialist",
-                firstFlight = null
-            )
-        )
+                firstFlight = null,
+            ),
+        ),
     ),
     LaunchItem(
         id = "604e4aa8-73f8-4f1c-bf4c-5a130625cac7",
@@ -549,7 +549,7 @@ private val sampleLaunchList = listOf(
             type = 2,
             name = "To Be Determined",
             description = "Current date is a placeholder or rough estimation based on unreliable " +
-                "or interpreted sources."
+                "or interpreted sources.",
         ),
         failReason = "",
         description = "30th commercial resupply services mission to the International Space " +
@@ -575,9 +575,9 @@ private val sampleLaunchList = listOf(
                 landingLocation = null,
                 landingLocationFull = null,
                 previousFlight = null,
-                turnAroundTimeDays = null
-            )
+                turnAroundTimeDays = null,
+            ),
         ),
-        crew = listOf()
-    )
+        crew = listOf(),
+    ),
 )

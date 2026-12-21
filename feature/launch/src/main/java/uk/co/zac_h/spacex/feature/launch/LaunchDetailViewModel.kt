@@ -25,7 +25,7 @@ import uk.co.zac_h.spacex.core.model.Article
 class LaunchDetailViewModel @AssistedInject constructor(
     @Assisted val launchId: String,
     launchRepository: LaunchRepository,
-    newsRepository: NewsRepository
+    newsRepository: NewsRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<LaunchDetailUiState> = launchRepository.launch(launchId)
@@ -47,5 +47,7 @@ class LaunchDetailViewModel @AssistedInject constructor(
 sealed interface LaunchDetailUiState {
     data object Loading : LaunchDetailUiState
     data object NotFound : LaunchDetailUiState
-    data class Loaded(val launch: LaunchItem) : LaunchDetailUiState
+    data class Loaded(
+        val launch: LaunchItem,
+    ) : LaunchDetailUiState
 }

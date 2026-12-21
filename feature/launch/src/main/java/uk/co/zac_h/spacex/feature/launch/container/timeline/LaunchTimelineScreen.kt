@@ -25,23 +25,26 @@ import uk.co.zac_h.spacex.feature.launch.preview.TimelineLaunchPreviewParameterP
 
 /** A launch's countdown and flight events in order, such as "T-38:00  GO for Prop Load". */
 @Composable
-fun LaunchTimelineScreen(modifier: Modifier = Modifier, timeline: List<TimelineItem>) {
+fun LaunchTimelineScreen(
+    modifier: Modifier = Modifier,
+    timeline: List<TimelineItem>,
+) {
     LazyColumn(
+        contentPadding = PaddingValues(vertical = 8.dp),
         modifier = modifier,
-        contentPadding = PaddingValues(vertical = 8.dp)
     ) {
         itemsIndexed(timeline) { index, event ->
             if (index > 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Text(
-                    modifier = Modifier.width(96.dp),
                     text = event.time,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.width(96.dp),
                 )
                 Column {
                     Text(text = event.name, fontWeight = FontWeight.Bold)
@@ -49,7 +52,7 @@ fun LaunchTimelineScreen(modifier: Modifier = Modifier, timeline: List<TimelineI
                         Text(
                             text = it,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -61,7 +64,7 @@ fun LaunchTimelineScreen(modifier: Modifier = Modifier, timeline: List<TimelineI
 @DevicePreviews
 @Composable
 fun LaunchTimelineScreenPreview(
-    @PreviewParameter(TimelineLaunchPreviewParameterProvider::class) launch: LaunchItem
+    @PreviewParameter(TimelineLaunchPreviewParameterProvider::class) launch: LaunchItem,
 ) {
     SpaceXTheme {
         LaunchTimelineScreen(timeline = launch.timeline)

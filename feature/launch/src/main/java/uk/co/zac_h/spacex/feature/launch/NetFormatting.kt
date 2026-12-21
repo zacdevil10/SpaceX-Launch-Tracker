@@ -20,7 +20,7 @@ import java.util.Locale
 internal fun formatNet(
     net: Instant,
     precision: NetPrecision?,
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: ZoneId = ZoneId.systemDefault(),
 ): String {
     val utc = net.atZone(ZoneOffset.UTC)
     return when (precision) {
@@ -40,12 +40,16 @@ internal fun formatNet(
 
         NetPrecision.QUARTER_1, NetPrecision.QUARTER_2, NetPrecision.QUARTER_3,
         NetPrecision.QUARTER_4, NetPrecision.HALF_1, NetPrecision.HALF_2, NetPrecision.YEAR,
-        NetPrecision.FISCAL_YEAR, NetPrecision.DECADE -> formatYearNet(utc.year, precision)
+        NetPrecision.FISCAL_YEAR, NetPrecision.DECADE,
+        -> formatYearNet(utc.year, precision)
     }
 }
 
 /** A NET no more precise than part of a [year], such as "Q1 2027", "FY 2027" or "2030s". */
-private fun formatYearNet(year: Int, precision: NetPrecision): String = when (precision) {
+private fun formatYearNet(
+    year: Int,
+    precision: NetPrecision,
+): String = when (precision) {
     NetPrecision.QUARTER_1 -> "Q1 $year"
     NetPrecision.QUARTER_2 -> "Q2 $year"
     NetPrecision.QUARTER_3 -> "Q3 $year"
@@ -76,7 +80,11 @@ internal fun formatRelativeTime(time: Duration): String {
  * The launch window in [zone], such as "04:39 - 08:39", with dates when it crosses midnight, or
  * null when it is instantaneous (start and end are the same).
  */
-internal fun formatWindow(start: Long, end: Long, zone: ZoneId = ZoneId.systemDefault()): String? {
+internal fun formatWindow(
+    start: Long,
+    end: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+): String? {
     if (end <= start) return null
     val from = Instant.ofEpochMilli(start).atZone(zone)
     val to = Instant.ofEpochMilli(end).atZone(zone)
