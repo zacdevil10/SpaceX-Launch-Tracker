@@ -1,7 +1,7 @@
 /build
 /release
-/production
-/development
+/prod
+/dev
 
 src/dev/google-services.json
 src/prod/google-services.json
