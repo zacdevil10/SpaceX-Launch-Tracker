@@ -25,7 +25,10 @@ class RefresherTest {
         refresher = Refresher(FakeFetchMetadataDao()) { now }
     }
 
-    private fun refresh(force: Boolean = false, fetch: () -> Unit = {}) = runBlocking {
+    private fun refresh(
+        force: Boolean = false,
+        fetch: () -> Unit = {},
+    ) = runBlocking {
         refresher.refresh("key", 15.minutes, force) {
             calls++
             fetch()
@@ -88,7 +91,9 @@ class RefresherTest {
     @Test
     fun `429 becomes TooManyRequestsException with the wait`() {
         val body = """{"detail":"Request was throttled. Expected available in 120 seconds."}"""
-        val result = refresh { throw HttpException(Response.error<Any>(429, body.toResponseBody())) }
+        val result = refresh {
+            throw HttpException(Response.error<Any>(429, body.toResponseBody()))
+        }
 
         val exception = (result as ApiResult.Failure).exception
         assertTrue(exception is TooManyRequestsException)
