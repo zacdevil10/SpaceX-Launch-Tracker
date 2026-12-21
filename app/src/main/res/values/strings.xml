@@ -1,7 +1,8 @@
 <resources>
     <string name="app_name">Max-Q</string>
-    <!-- The name under the launcher icon. It keeps "SpaceX" so people who installed the app as
-         SpaceX Launch Tracker can still find it by searching their launcher. -->
+    <!-- The name under the phone's launcher icon. It keeps "SpaceX" so people who installed the
+         app as SpaceX Launch Tracker can still find it by searching their launcher. TV and Wear
+         are new, so they show app_name. -->
     <string name="launcher_name">Max-Q (SpaceX)</string>
 
     <!-- Navigation -->

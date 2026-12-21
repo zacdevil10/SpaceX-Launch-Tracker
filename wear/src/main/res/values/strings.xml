@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Max-Q</string>
-    <!-- The name in the watch's app list. It keeps "SpaceX" so people who installed the app as
-         SpaceX Launch Tracker can still find it. -->
-    <string name="launcher_name">Max-Q (SpaceX)</string>
     <string name="next_launch_label">Next launch</string>
     <string name="upcoming_label">Upcoming</string>
     <string name="waiting_for_phone">Open Max-Q on your phone to sync launches</string>
