@@ -40,11 +40,8 @@ class TvLaunchViewModel @Inject constructor(
             val isRefreshing = refresh == Refresh.RUNNING
             when {
                 next != null -> TvLaunchUiState.Loaded(next, isRefreshing)
-
                 refresh == Refresh.FAILED -> TvLaunchUiState.Error
-
                 refresh == Refresh.DONE -> TvLaunchUiState.NoLaunches
-
                 else -> TvLaunchUiState.Loading
             }
         }
