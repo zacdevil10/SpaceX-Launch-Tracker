@@ -25,7 +25,7 @@ class VehicleDetailViewModel @AssistedInject constructor(
     @Assisted val type: VehicleType,
     @Assisted val vehicleId: String,
     vehicles: VehicleRepository,
-    astronauts: AstronautRepository
+    astronauts: AstronautRepository,
 ) : ViewModel() {
 
     /**
@@ -34,10 +34,14 @@ class VehicleDetailViewModel @AssistedInject constructor(
      */
     private val vehicle: Flow<VehicleItem?> = when (type) {
         VehicleType.ROCKET -> vehicles.rocket(vehicleId).map { it?.let(::RocketItem) }
+
         VehicleType.SECOND_STAGE ->
             vehicles.spacecraftConfiguration(vehicleId).map { it?.let(::SecondStageItem) }
+
         VehicleType.CORE -> vehicles.launcher(vehicleId).map { it?.let(::CoreItem) }
+
         VehicleType.CAPSULE -> vehicles.spacecraft(vehicleId).map { it?.let(::SpacecraftItem) }
+
         VehicleType.ASTRONAUT -> astronauts.astronaut(vehicleId).map { it?.let(::AstronautItem) }
     }
 
@@ -45,16 +49,25 @@ class VehicleDetailViewModel @AssistedInject constructor(
         .map { vehicle ->
             vehicle?.let { VehicleDetailUiState.Loaded(it) } ?: VehicleDetailUiState.NotFound
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VehicleDetailUiState.Loading)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            VehicleDetailUiState.Loading,
+        )
 
     @AssistedFactory
     interface Factory {
-        fun create(type: VehicleType, vehicleId: String): VehicleDetailViewModel
+        fun create(
+            type: VehicleType,
+            vehicleId: String,
+        ): VehicleDetailViewModel
     }
 }
 
 sealed interface VehicleDetailUiState {
     data object Loading : VehicleDetailUiState
     data object NotFound : VehicleDetailUiState
-    data class Loaded(val vehicle: VehicleItem) : VehicleDetailUiState
+    data class Loaded(
+        val vehicle: VehicleItem,
+    ) : VehicleDetailUiState
 }

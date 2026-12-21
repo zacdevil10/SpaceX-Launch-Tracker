@@ -53,7 +53,7 @@ class LaunchAlertTest {
     fun `ignores fields it doesn't know`() {
         assertEquals(
             LaunchAlert.parse(sample("reminder")),
-            LaunchAlert.parse(sample("reminder") + ("webcast" to "https://example.com"))
+            LaunchAlert.parse(sample("reminder") + ("webcast" to "https://example.com")),
         )
     }
 

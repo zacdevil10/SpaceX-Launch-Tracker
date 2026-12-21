@@ -15,7 +15,9 @@ data class Launch(
     val net: Instant?,
     /** How exact [net] is. Null when Launch Library doesn't say, which is treated as exact. */
     val netPrecision: NetPrecision?,
-    /** The launch window, when [net] is exact. Start and end are equal for an instantaneous window. */
+    /**
+     * The launch window, when [net] is exact. Start and end are equal for an instantaneous window.
+     */
     val windowStart: Instant?,
     val windowEnd: Instant?,
     /** Percent chance of weather that allows launch, or null if no forecast has been published. */

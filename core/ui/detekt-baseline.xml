@@ -4,9 +4,6 @@
   <CurrentIssues>
     <ID>BinaryExpressionWrapping:DynamicAsyncImage.kt: </ID>
     <ID>BlankLineBetweenWhenConditions:Theme.kt: </ID>
-    <ID>ClassSignature:TabRow.kt:Tab$ </ID>
-    <ID>ClassSignature:TabRow.kt:Tab$@</ID>
-    <ID>ClassSignature:TabRow.kt:Tab$val</ID>
     <ID>EnumWrapping:Launch.kt:LaunchState.EXPANDED$EXPANDED</ID>
     <ID>EnumWrapping:Launch.kt:LaunchState.FULL$FULL</ID>
     <ID>FinalNewline:Article.kt:}</ID>
@@ -16,36 +13,6 @@
     <ID>FinalNewline:Previews.kt:DynamicThemePreviews$DynamicThemePreviews</ID>
     <ID>FinalNewline:TopBarUtils.kt:}</ID>
     <ID>FinalNewline:Vehicle.kt:}</ID>
-    <ID>FunctionSignature:Astronaut.kt: </ID>
-    <ID>FunctionSignature:Astronaut.kt:@</ID>
-    <ID>FunctionSignature:Countdown.kt: </ID>
-    <ID>FunctionSignature:Countdown.kt:future</ID>
-    <ID>FunctionSignature:Countdown.kt:modifier</ID>
-    <ID>FunctionSignature:Countdown.kt:onFinishLabel</ID>
-    <ID>FunctionSignature:FilterRow.kt: </ID>
-    <ID>FunctionSignature:FilterRow.kt:content</ID>
-    <ID>FunctionSignature:FilterRow.kt:label</ID>
-    <ID>FunctionSignature:FilterRow.kt:modifier</ID>
-    <ID>FunctionSignature:LabelValue.kt: </ID>
-    <ID>FunctionSignature:LabelValue.kt:label</ID>
-    <ID>FunctionSignature:LabelValue.kt:modifier</ID>
-    <ID>FunctionSignature:LabelValue.kt:value</ID>
-    <ID>FunctionSignature:Launch.kt: </ID>
-    <ID>FunctionSignature:Launch.kt:@</ID>
-    <ID>FunctionSignature:Navigation.kt: </ID>
-    <ID>FunctionSignature:Navigation.kt:modifier</ID>
-    <ID>FunctionSignature:Navigation.kt:onDrawerClicked</ID>
-    <ID>FunctionSignature:Pane.kt: </ID>
-    <ID>FunctionSignature:Pane.kt:content</ID>
-    <ID>FunctionSignature:Pane.kt:isTablet</ID>
-    <ID>FunctionSignature:Pane.kt:label</ID>
-    <ID>FunctionSignature:Pane.kt:modifier</ID>
-    <ID>FunctionSignature:TopBarUtils.kt: </ID>
-    <ID>FunctionSignature:TopBarUtils.kt:backgroundColor</ID>
-    <ID>FunctionSignature:TopBarUtils.kt:elevation</ID>
-    <ID>FunctionSignature:TopBarUtils.kt:if</ID>
-    <ID>FunctionSignature:Vehicle.kt: </ID>
-    <ID>FunctionSignature:Vehicle.kt:@</ID>
     <ID>MagicNumber:TopBarUtils.kt:0.01f</ID>
     <ID>MaxLineLength:DynamicAsyncImage.kt:LayoutSizeResolver$/** Resolves to the Image's size once it has been laid out, ignoring intrinsic measurement passes. */</ID>
     <ID>MaxLineLength:DynamicAsyncImage.kt:contentScale = if (isError.not() &amp;&amp; !isLocalInspection) contentScale else placeholderScale</ID>
@@ -61,9 +28,44 @@
     <ID>NewLineAtEndOfFile:Previews.kt:uk.co.zac_h.spacex.core.ui.Previews.kt</ID>
     <ID>NewLineAtEndOfFile:TopBarUtils.kt:uk.co.zac_h.spacex.core.ui.component.TopBarUtils.kt</ID>
     <ID>NewLineAtEndOfFile:Vehicle.kt:uk.co.zac_h.spacex.core.ui.Vehicle.kt</ID>
-    <ID>TrailingCommaOnCallSite:DynamicAsyncImage.kt:,</ID>
-    <ID>TrailingCommaOnCallSite:Launch.kt:,</ID>
-    <ID>TrailingCommaOnCallSite:TabRow.kt:,</ID>
-    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:,</ID>
+    <ID>TrailingCommaOnCallSite:Article.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Astronaut.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Banner.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Countdown.kt: </ID>
+    <ID>TrailingCommaOnCallSite:DynamicAsyncImage.kt: </ID>
+    <ID>TrailingCommaOnCallSite:FilterRow.kt: </ID>
+    <ID>TrailingCommaOnCallSite:LabelValue.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Launch.kt: </ID>
+    <ID>TrailingCommaOnCallSite:ModalBottomSheets.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Navigation.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Pane.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Previews.kt:DevicePreviews$ </ID>
+    <ID>TrailingCommaOnCallSite:Previews.kt:DynamicThemePreviews$ </ID>
+    <ID>TrailingCommaOnCallSite:TabRow.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Theme.kt: </ID>
+    <ID>TrailingCommaOnCallSite:TopAppBar.kt: </ID>
+    <ID>TrailingCommaOnCallSite:TopBarUtils.kt: </ID>
+    <ID>TrailingCommaOnCallSite:Vehicle.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Article.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Astronaut.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Banner.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Countdown.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:DynamicAsyncImage.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:FilterRow.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:LabelValue.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Launch.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:ModalBottomSheets.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Navigation.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Pane.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:PagerItem$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:PinnedScrollBehavior$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:PinnedScrollBehavior.&lt;no name provided&gt;$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:SpaceXTabRowDefaults$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:TabRow.kt:Tab$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:Theme.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:TopAppBar.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:TopBarUtils.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:Vehicle.kt: </ID>
   </CurrentIssues>
 </SmellBaseline>

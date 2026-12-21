@@ -33,7 +33,7 @@ data class RocketItem(
     val consecutiveSuccessfulLaunches: Int?,
     val successfulLaunches: Int?,
     val failedLaunches: Int?,
-    val pendingLaunches: Int?
+    val pendingLaunches: Int?,
 ) : VehicleItem {
 
     constructor(rocket: Rocket) : this(
@@ -57,7 +57,7 @@ data class RocketItem(
         consecutiveSuccessfulLaunches = rocket.consecutiveSuccessfulLaunches,
         successfulLaunches = rocket.successfulLaunches,
         failedLaunches = rocket.failedLaunches,
-        pendingLaunches = rocket.pendingLaunches
+        pendingLaunches = rocket.pendingLaunches,
     )
 
     override val specs: List<SpecsItem>
@@ -65,61 +65,63 @@ data class RocketItem(
             successRate?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_success_rate_label),
-                    TextResource.string(CommonR.string.percentage, it.metricFormat())
+                    TextResource.string(CommonR.string.percentage, it.metricFormat()),
                 )
             },
             maidenFlight?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_first_flight_label),
-                    TextResource.Companion.string(it)
+                    TextResource.Companion.string(it),
                 )
             },
             stages?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_stages_label),
-                    TextResource.Companion.string(it.toString())
+                    TextResource.Companion.string(it.toString()),
                 )
             },
             length?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_height_label),
-                    TextResource.string(R.string.measurement_meters, it.metricFormat())
+                    TextResource.string(R.string.measurement_meters, it.metricFormat()),
                 )
             },
             diameter?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_diameter_label),
-                    TextResource.string(R.string.measurement_meters, it.metricFormat())
+                    TextResource.string(R.string.measurement_meters, it.metricFormat()),
                 )
             },
             launchMass?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_mass_label),
-                    TextResource.string(R.string.mass_tonne, it)
+                    TextResource.string(R.string.mass_tonne, it),
                 )
             },
             toThrust?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_thrust_at_liftoff_label),
-                    TextResource.string(R.string.thrust_kn, it.metricFormat())
+                    TextResource.string(R.string.thrust_kn, it.metricFormat()),
                 )
             },
             leoCapacity?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_mass_to_leo_label),
-                    TextResource.string(R.string.mass_kg, it.metricFormat())
+                    TextResource.string(R.string.mass_kg, it.metricFormat()),
                 )
             },
             gtoCapacity?.let {
                 SpecsItem(
                     TextResource.string(R.string.rocket_details_mass_to_gto_label),
-                    TextResource.string(R.string.mass_kg, it.metricFormat())
+                    TextResource.string(R.string.mass_kg, it.metricFormat()),
                 )
-            }
+            },
         )
 
     val successRate: Float?
-        get() = if (successfulLaunches != null && failedLaunches != null && successfulLaunches > 0) {
+        get() = if (
+            successfulLaunches != null && failedLaunches != null && successfulLaunches > 0
+        ) {
             successfulLaunches.toFloat()
                 .div(successfulLaunches.toFloat().plus(failedLaunches.toFloat())) * 100
         } else {

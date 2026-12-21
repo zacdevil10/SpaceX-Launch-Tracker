@@ -40,7 +40,7 @@ class AssetMapperTest {
               "bio": "Test pilot.",
               "first_flight": "2008-03-11T06:28:14Z"
             }
-            """
+            """,
         ).toAstronaut()
 
         assertEquals(276, astronaut.id)
@@ -77,7 +77,7 @@ class AssetMapperTest {
               "failed_launches": 0,
               "pending_launches": 50
             }
-            """
+            """,
         ).toRocket()
 
         assertEquals(164, rocket.id)
@@ -94,7 +94,7 @@ class AssetMapperTest {
     @Test
     fun `an unknown rocket has no type or family`() {
         val rocket = json.decodeFromString<LauncherConfigDetailedSerializerNoManufacturerDto>(
-            """{"id": 1, "name": "Falcon 9 v1.0", "families": [{"id": 2, "name": "Falcon 9"}]}"""
+            """{"id": 1, "name": "Falcon 9 v1.0", "families": [{"id": 2, "name": "Falcon 9"}]}""",
         ).toRocket()
 
         assertNull(rocket.type)
@@ -117,7 +117,7 @@ class AssetMapperTest {
               "first_launch_date": "2020-11-05T23:24:23Z",
               "last_launch_date": "2024-08-28T07:48:00Z"
             }
-            """
+            """,
         ).toLauncher()
 
         assertEquals(1062, launcher.id)
@@ -143,7 +143,7 @@ class AssetMapperTest {
               "spacecraft_config": {"id": 7, "name": "Crew Dragon"},
               "image": {"id": 6, "image_url": "https://example.com/c206.jpg"}
             }
-            """
+            """,
         ).toSpacecraft()
 
         assertEquals(2, spacecraft.id)
@@ -173,7 +173,7 @@ class AssetMapperTest {
               "wiki_link": "https://example.com/wiki",
               "info_link": "https://example.com/info"
             }
-            """
+            """,
         ).toSpacecraftConfiguration()
 
         assertEquals(7, configuration.id)

@@ -35,7 +35,7 @@ import kotlin.system.exitProcess
 @Composable
 fun DebugToolsScreen(
     navigateUp: () -> Unit,
-    viewModel: DebugToolsViewModel = hiltViewModel()
+    viewModel: DebugToolsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -45,7 +45,7 @@ fun DebugToolsScreen(
         navigateUp = navigateUp,
         onChangeLaunchLibraryEnvironment = { environment ->
             viewModel.setLaunchLibraryEnvironment(environment) { restartApp(context) }
-        }
+        },
     )
 }
 
@@ -58,17 +58,17 @@ fun DebugToolsScreen(
 fun DebugToolsScreen(
     state: DebugToolsUiState?,
     navigateUp: () -> Unit,
-    onChangeLaunchLibraryEnvironment: (LaunchLibraryEnvironment) -> Unit
+    onChangeLaunchLibraryEnvironment: (LaunchLibraryEnvironment) -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             SettingsAppBar(
                 title = "Debug tools",
-                navigateUp = navigateUp
+                navigateUp = navigateUp,
             )
-        }
+        },
+        modifier = Modifier.fillMaxSize(),
     ) { padding ->
         Column(
             modifier = Modifier
@@ -78,12 +78,12 @@ fun DebugToolsScreen(
                 // The same readable width as Settings on a wide window.
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             if (state != null) {
                 LaunchLibraryEnvironmentSection(
                     selected = state.launchLibraryEnvironment,
-                    onChange = onChangeLaunchLibraryEnvironment
+                    onChange = onChangeLaunchLibraryEnvironment,
                 )
             }
         }
@@ -93,7 +93,7 @@ fun DebugToolsScreen(
 @Composable
 private fun LaunchLibraryEnvironmentSection(
     selected: LaunchLibraryEnvironment,
-    onChange: (LaunchLibraryEnvironment) -> Unit
+    onChange: (LaunchLibraryEnvironment) -> Unit,
 ) {
     Text(
         text = "Launch Library server",
@@ -101,20 +101,20 @@ private fun LaunchLibraryEnvironmentSection(
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 4.dp)
-            .semantics { heading() }
+            .semantics { heading() },
     )
     Text(
         text = "Switching clears the database and restarts the app.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
     )
     SettingsGroup(Modifier.selectableGroup()) {
         LaunchLibraryEnvironment.entries.forEach { environment ->
             SettingsChoiceRow(
                 text = environment.label,
                 selected = environment == selected,
-                onClick = { onChange(environment) }
+                onClick = { onChange(environment) },
             )
         }
     }
@@ -132,9 +132,11 @@ private fun restartApp(context: Context) {
 private fun DebugToolsScreenPreview() {
     SpaceXTheme {
         DebugToolsScreen(
-            state = DebugToolsUiState(launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT),
+            state = DebugToolsUiState(
+                launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT,
+            ),
             navigateUp = {},
-            onChangeLaunchLibraryEnvironment = {}
+            onChangeLaunchLibraryEnvironment = {},
         )
     }
 }

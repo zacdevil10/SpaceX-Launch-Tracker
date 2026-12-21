@@ -28,7 +28,7 @@ data class SecondStageItem(
     val flightLife: String?,
     override val imageUrl: String?,
     val wiki: String?,
-    val info: String?
+    val info: String?,
 ) : VehicleItem {
 
     constructor(configuration: SpacecraftConfiguration) : this(
@@ -51,7 +51,7 @@ data class SecondStageItem(
         flightLife = configuration.flightLife,
         imageUrl = configuration.imageUrl,
         wiki = configuration.wikiUrl,
-        info = configuration.infoUrl
+        info = configuration.infoUrl,
     )
 
     override val specs: List<SpecsItem>
@@ -63,38 +63,38 @@ data class SecondStageItem(
                         R.string.second_stage_details_active
                     } else {
                         R.string.second_stage_details_inactive
-                    }
-                )
+                    },
+                ),
             ),
             crewCapacity?.let {
                 SpecsItem(
                     TextResource.string(R.string.second_stage_details_crew_capacity_label),
-                    TextResource.Companion.string(it.toString())
+                    TextResource.Companion.string(it.toString()),
                 )
             },
             maidenFlight?.let {
                 SpecsItem(
                     TextResource.string(R.string.second_stage_details_first_flight_label),
-                    TextResource.Companion.string(it)
+                    TextResource.Companion.string(it),
                 )
             },
             height?.let {
                 SpecsItem(
                     TextResource.string(R.string.second_stage_details_height_label),
-                    TextResource.string(R.string.measurement_meters, it.metricFormat())
+                    TextResource.string(R.string.measurement_meters, it.metricFormat()),
                 )
             },
             diameter?.let {
                 SpecsItem(
                     TextResource.string(R.string.second_stage_details_diameter_label),
-                    TextResource.string(R.string.measurement_meters, it.metricFormat())
+                    TextResource.string(R.string.measurement_meters, it.metricFormat()),
                 )
             },
             payloadCapacity?.let {
                 SpecsItem(
                     TextResource.string(R.string.second_stage_details_payload_capacity_label),
-                    TextResource.string(R.string.mass_kg, it.metricFormat())
+                    TextResource.string(R.string.mass_kg, it.metricFormat()),
                 )
-            }
+            },
         )
 }

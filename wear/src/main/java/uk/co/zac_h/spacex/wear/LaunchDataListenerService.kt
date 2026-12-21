@@ -18,7 +18,7 @@ class LaunchDataListenerService : WearableListenerService() {
         TileService.getUpdater(this).requestUpdate(NextLaunchTileService::class.java)
         ComplicationDataSourceUpdateRequester.create(
             this,
-            ComponentName(this, CountdownComplicationService::class.java)
+            ComponentName(this, CountdownComplicationService::class.java),
         ).requestUpdateAll()
     }
 }

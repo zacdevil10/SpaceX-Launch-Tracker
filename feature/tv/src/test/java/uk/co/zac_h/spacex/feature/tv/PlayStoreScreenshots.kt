@@ -34,11 +34,11 @@ class PlayStoreScreenshots {
                 TvLaunchContent(
                     state = TvLaunchUiState.Loaded(
                         PlayStoreSamples(now).upcoming.first(),
-                        isRefreshing = false
+                        isRefreshing = false,
                     ),
                     onRefresh = {},
                     // A fixed time, so the countdown draws once rather than ticking.
-                    now = now
+                    now = now,
                 )
             }
         }

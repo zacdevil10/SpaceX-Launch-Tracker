@@ -110,7 +110,10 @@ private fun MacrobenchmarkScope.flingDownAndUp(tag: String) {
  * Compose lists never send, which makes every run slow and fills the frame timings with idle
  * frames.
  */
-private fun MacrobenchmarkScope.flingContent(target: UiObject2, direction: Direction) {
+private fun MacrobenchmarkScope.flingContent(
+    target: UiObject2,
+    direction: Direction,
+) {
     val bounds = target.visibleBounds
     val x = bounds.centerX()
     val inset = bounds.height() / FLING_INSET_DIVISOR

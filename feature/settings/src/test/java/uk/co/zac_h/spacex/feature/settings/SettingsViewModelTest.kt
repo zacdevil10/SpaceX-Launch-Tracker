@@ -74,9 +74,9 @@ class SettingsViewModelTest {
                 darkThemeConfig = DarkThemeConfig.DARK,
                 alerts = AlertPreferences(reminders = true, changes = false),
                 quietHours = QuietHours(enabled = true, startMinutes = 60, endMinutes = 120),
-                notificationAccess = NotificationAccessState(changesChannelOn = false)
+                notificationAccess = NotificationAccessState(changesChannelOn = false),
             ),
-            viewModel.settingsUiState.value
+            viewModel.settingsUiState.value,
         )
     }
 
