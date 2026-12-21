@@ -3,6 +3,7 @@ package uk.co.zac_h.spacex.wear
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataItem
@@ -18,7 +19,9 @@ import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesItem
 import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesPayload
 
 /** The upcoming launches the phone app last sent over the Wear Data Layer. */
-class PhoneLaunchSource(context: Context) {
+class PhoneLaunchSource(
+    context: Context,
+) {
 
     private val dataClient: DataClient = Wearable.getDataClient(context.applicationContext)
 
@@ -55,9 +58,20 @@ class PhoneLaunchSource(context: Context) {
         }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
-        Log.w(TAG, "Couldn't read stored launches", e)
-        null
+    } catch (e: ApiException) {
+        // The Data Layer couldn't be reached, as on a watch without the Wearable API.
+        unreadable(e)
+    } catch (e: IllegalArgumentException) {
+        // DataMapItem throws this for an item that wasn't made as a DataMap.
+        unreadable(e)
+    } catch (e: IllegalStateException) {
+        // DataMapItem throws this for an item it can't parse.
+        unreadable(e)
+    }
+
+    private fun unreadable(cause: Exception): UpcomingLaunchesPayload? {
+        Log.w(TAG, "Couldn't read stored launches", cause)
+        return null
     }
 
     private fun DataItem.toPayload(): UpcomingLaunchesPayload? =

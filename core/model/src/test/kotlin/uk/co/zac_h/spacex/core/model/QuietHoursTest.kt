@@ -40,7 +40,8 @@ class QuietHoursTest {
 
     @Test
     fun `a daytime window covers only the hours between`() {
-        val afternoon = QuietHours(enabled = true, startMinutes = 13 * 60, endMinutes = 14 * 60 + 30)
+        val afternoon =
+            QuietHours(enabled = true, startMinutes = 13 * 60, endMinutes = 14 * 60 + 30)
         assertFalse(afternoon.isQuietAt(LocalTime.of(12, 59)))
         assertTrue(afternoon.isQuietAt(LocalTime.of(13, 0)))
         assertTrue(afternoon.isQuietAt(LocalTime.of(14, 29)))

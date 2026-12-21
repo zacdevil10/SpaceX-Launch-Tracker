@@ -7,5 +7,5 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "documents")
 data class DocumentEntity(
     @PrimaryKey val key: String,
-    val json: String
+    val json: String,
 )

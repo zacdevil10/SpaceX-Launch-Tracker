@@ -11,7 +11,10 @@ class FlowExtensionsTest {
 
     private val failure = ApiResult.Failure(IllegalStateException("offline"))
 
-    private fun state(data: String?, refresh: ApiResult<Unit>) = runBlocking {
+    private fun state(
+        data: String?,
+        refresh: ApiResult<Unit>,
+    ) = runBlocking {
         flowOf(data).withRefresh(flowOf(refresh)).first()
     }
 

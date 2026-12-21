@@ -17,7 +17,7 @@ data class AstronautItem(
     override val description: String?,
     override val longDescription: String?,
     override val imageUrl: String?,
-    val firstFlight: String?
+    val firstFlight: String?,
 ) : VehicleItem {
 
     constructor(astronaut: Astronaut) : this(
@@ -29,20 +29,20 @@ data class AstronautItem(
         description = astronaut.bio,
         longDescription = astronaut.bio,
         imageUrl = astronaut.imageUrl,
-        firstFlight = astronaut.firstFlight?.formatLocal("dd MMM yy")
+        firstFlight = astronaut.firstFlight?.formatLocal("dd MMM yy"),
     )
 
     override val specs: List<SpecsItem>
         get() = listOfNotNull(
             SpecsItem(
                 TextResource.string(R.string.astronaut_details_status_label),
-                TextResource.string(status.status)
+                TextResource.string(status.status),
             ),
             firstFlight?.let {
                 SpecsItem(
                     TextResource.string(R.string.astronaut_details_first_flight_label),
-                    TextResource.string(it)
+                    TextResource.string(it),
                 )
-            }
+            },
         )
 }
