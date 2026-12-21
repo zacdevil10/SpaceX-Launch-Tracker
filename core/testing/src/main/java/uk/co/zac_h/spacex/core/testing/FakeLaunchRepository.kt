@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.LaunchRepository
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -31,15 +30,17 @@ class FakeLaunchRepository : LaunchRepository {
 
     /**
      * True makes the repository ignore manual refreshes, as it does within 30 seconds of the last
-     * one: they return null and are not counted as calls.
+     * one: they return false and are not counted as calls.
      */
     var manualRefreshCoolingDown = false
 
-    var refreshUpcomingResult: ApiResult<Unit> = ApiResult.Success(Unit)
-    var refreshNextLaunchResult: ApiResult<Unit> = ApiResult.Success(Unit)
+    /** What each refresh throws, as the real repository does when a fetch fails; null succeeds. */
+    var refreshUpcomingFailure: Throwable? = null
+    var refreshNextLaunchFailure: Throwable? = null
+    var pollFailure: Throwable? = null
 
-    /** What the next poll returns; null is a poll skipped to save calls. */
-    var pollResult: ApiResult<Unit>? = ApiResult.Success(Unit)
+    /** True makes the next poll one skipped to save calls. */
+    var pollSkipped: Boolean = false
     var pollInterval: Duration = 10.minutes
 
     /** The `force` argument of each call, in order. */
@@ -67,39 +68,50 @@ class FakeLaunchRepository : LaunchRepository {
 
     override fun previousLaunches(): Flow<PagingData<Launch>> = flowOf(PagingData.empty())
 
-    override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> {
+    override suspend fun refreshUpcoming(force: Boolean) {
         refreshUpcomingCalls += force
         held?.await()
-        return refreshUpcomingResult
+        refreshUpcomingFailure?.let { throw it }
     }
 
-    override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> {
+    override suspend fun refreshNextLaunch(force: Boolean) {
         refreshNextLaunchCalls += force
         held?.await()
-        return refreshNextLaunchResult
+        refreshNextLaunchFailure?.let { throw it }
     }
 
     /** A manual refresh of the next launch is recorded as a forced [refreshNextLaunch]. */
-    override suspend fun manualRefreshNextLaunch(): ApiResult<Unit>? =
-        if (manualRefreshCoolingDown) null else refreshNextLaunch(force = true)
+    override suspend fun manualRefreshNextLaunch(): Boolean {
+        if (manualRefreshCoolingDown) return false
+        refreshNextLaunch(force = true)
+        return true
+    }
 
     /** A manual refresh of upcoming launches is recorded as a forced [refreshUpcoming]. */
-    override suspend fun manualRefreshUpcoming(): ApiResult<Unit>? =
-        if (manualRefreshCoolingDown) null else refreshUpcoming(force = true)
+    override suspend fun manualRefreshUpcoming(): Boolean {
+        if (manualRefreshCoolingDown) return false
+        refreshUpcoming(force = true)
+        return true
+    }
 
-    override suspend fun manualRefreshPrevious(): ApiResult<Unit>? {
-        if (manualRefreshCoolingDown) return null
+    override suspend fun manualRefreshPrevious(): Boolean {
+        if (manualRefreshCoolingDown) return false
         manualRefreshPreviousCount++
         held?.await()
-        return ApiResult.Success(Unit)
+        return true
     }
 
     /** The background refresh is recorded as an unforced [refreshUpcoming]. */
-    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? = refreshUpcoming(false)
+    override suspend fun refreshUpcomingInBackground(): Boolean {
+        refreshUpcoming(false)
+        return true
+    }
 
-    override suspend fun pollNextLaunch(): ApiResult<Unit>? {
+    override suspend fun pollNextLaunch(): Boolean {
         pollCount++
-        return pollResult
+        if (pollSkipped) return false
+        pollFailure?.let { throw it }
+        return true
     }
 
     override suspend fun nextLaunchPollInterval(): Duration = pollInterval

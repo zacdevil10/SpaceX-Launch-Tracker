@@ -21,7 +21,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.MutableStateFlow
-import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
+import uk.co.zac_h.spacex.core.common.PagingListContent
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LaunchContainer
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -43,7 +43,7 @@ fun PreviousLaunchesScreen(
         onRefresh = onRefresh,
         modifier = modifier,
     ) {
-        NetworkVerticalListContent(
+        PagingListContent(
             result = previous,
             state = listState,
             modifier = Modifier.testTag(LaunchTestTags.PREVIOUS_LIST),

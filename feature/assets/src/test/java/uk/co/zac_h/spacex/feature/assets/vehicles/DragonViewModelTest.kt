@@ -5,7 +5,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.testing.FakeVehicleRepository
 import uk.co.zac_h.spacex.core.testing.MainDispatcherRule
@@ -37,7 +37,7 @@ class DragonViewModelTest {
     private fun viewModel() = DragonViewModel(repository)
 
     private suspend fun DragonViewModel.shownIds(): List<Any> =
-        (vehicles.first() as ApiResult.Success).result.map { it.id }
+        (vehicles.first() as UiState.Success).data.map { it.id }
 
     @Test
     fun `opening the list refreshes the agency once, unforced`() {
@@ -48,10 +48,10 @@ class DragonViewModelTest {
 
     @Test
     fun `nothing stored after a failed refresh is an error`() = runTest {
-        val offline = ApiResult.Failure(IllegalStateException("offline"))
-        repository.refreshAgencyResult = offline
+        val offline = IllegalStateException("offline")
+        repository.refreshAgencyFailure = offline
 
-        assertEquals(offline, viewModel().vehicles.first())
+        assertEquals(UiState.Error(offline), viewModel().vehicles.first())
     }
 
     @Test

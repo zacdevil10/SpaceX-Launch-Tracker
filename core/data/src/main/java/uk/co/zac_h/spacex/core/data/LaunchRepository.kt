@@ -5,7 +5,6 @@ import androidx.paging.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import uk.co.zac_h.spacex.core.data.mapper.toLaunch
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.core.model.TooManyRequestsException
 import uk.co.zac_h.spacex.network.store.LaunchStore
@@ -34,37 +33,49 @@ interface LaunchRepository {
     /** When the next launch was last fetched, in milliseconds since the epoch. */
     val nextLaunchFetchedAt: Flow<Long?>
 
-    /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
+    /**
+     * Fetches upcoming launches if the stored ones are older than their window, or if [force].
+     * Throws when the fetch fails, with a 429 as `TooManyRequestsException`.
+     */
     suspend fun refreshUpcoming(
         force: Boolean = false,
-    ): ApiResult<Unit>
-
-    /** Fetches the next launch if it is more than a minute old, or if [force]. */
-    suspend fun refreshNextLaunch(
-        force: Boolean = false,
-    ): ApiResult<Unit>
+    )
 
     /**
-     * The refresh button: fetches the next launch now. Returns null when ignored because another
-     * manual refresh ran within the last 30 seconds, and a [TooManyRequestsException] failure,
-     * without calling, when too few calls are left this hour.
+     * Fetches the next launch if it is more than a minute old, or if [force]. Throws when the
+     * fetch fails.
      */
-    suspend fun manualRefreshNextLaunch(): ApiResult<Unit>?
+    suspend fun refreshNextLaunch(
+        force: Boolean = false,
+    )
+
+    /**
+     * The refresh button: fetches the next launch now. Returns false when ignored because
+     * another manual refresh ran within the last 30 seconds. Throws a [TooManyRequestsException],
+     * without calling, when too few calls are left this hour, and throws when the fetch fails.
+     */
+    suspend fun manualRefreshNextLaunch(): Boolean
 
     /** Pull to refresh on upcoming launches: fetches them all now, under the same rules. */
-    suspend fun manualRefreshUpcoming(): ApiResult<Unit>?
+    suspend fun manualRefreshUpcoming(): Boolean
 
     /**
      * Pull to refresh on previous launches: asks now for the ones that changed since the last
      * sync, under the same rules. The paged list updates from the database.
      */
-    suspend fun manualRefreshPrevious(): ApiResult<Unit>?
+    suspend fun manualRefreshPrevious(): Boolean
 
-    /** The refresh run while the app is closed; null when skipped to save calls. */
-    suspend fun refreshUpcomingInBackground(): ApiResult<Unit>?
+    /**
+     * The refresh run while the app is closed. Returns false when skipped to save calls, and
+     * throws when the fetch fails.
+     */
+    suspend fun refreshUpcomingInBackground(): Boolean
 
-    /** The automatic next launch refresh; null when skipped to save calls. */
-    suspend fun pollNextLaunch(): ApiResult<Unit>?
+    /**
+     * The automatic next launch refresh. Returns false when skipped to save calls, and throws
+     * when the fetch fails.
+     */
+    suspend fun pollNextLaunch(): Boolean
 
     /** How long to wait before the next automatic refresh of the next launch. */
     suspend fun nextLaunchPollInterval(): Duration
@@ -88,35 +99,36 @@ internal class StoreLaunchRepository @Inject constructor(
 
     override val nextLaunchFetchedAt: Flow<Long?> = launchStore.nextLaunchFetchedAt
 
-    override suspend fun refreshUpcoming(force: Boolean): ApiResult<Unit> =
-        launchStore.refreshUpcoming(force)
+    override suspend fun refreshUpcoming(force: Boolean) = launchStore.refreshUpcoming(force)
 
-    override suspend fun refreshNextLaunch(force: Boolean): ApiResult<Unit> =
-        launchStore.refreshNextLaunch(force)
+    override suspend fun refreshNextLaunch(force: Boolean) = launchStore.refreshNextLaunch(force)
 
-    override suspend fun manualRefreshNextLaunch(): ApiResult<Unit>? =
+    override suspend fun manualRefreshNextLaunch(): Boolean =
         manualRefresh { launchStore.refreshNextLaunch(force = true) }
 
-    override suspend fun manualRefreshUpcoming(): ApiResult<Unit>? =
+    override suspend fun manualRefreshUpcoming(): Boolean =
         manualRefresh { launchStore.refreshUpcoming(force = true) }
 
-    override suspend fun manualRefreshPrevious(): ApiResult<Unit>? =
+    override suspend fun manualRefreshPrevious(): Boolean =
         manualRefresh { launchStore.refreshPreviousLaunches(force = true) }
 
-    private suspend fun manualRefresh(refresh: suspend () -> ApiResult<Unit>): ApiResult<Unit>? =
+    private suspend fun manualRefresh(refresh: suspend () -> Unit): Boolean =
         when (val decision = manualRefreshPolicy.request()) {
-            ManualRefreshPolicy.Decision.Allowed -> refresh()
+            ManualRefreshPolicy.Decision.Allowed -> {
+                refresh()
+                true
+            }
 
-            ManualRefreshPolicy.Decision.CoolingDown -> null
+            ManualRefreshPolicy.Decision.CoolingDown -> false
 
             is ManualRefreshPolicy.Decision.LowBudget ->
-                ApiResult.Failure(TooManyRequestsException(decision.waitSeconds))
+                throw TooManyRequestsException(decision.waitSeconds)
         }
 
-    override suspend fun refreshUpcomingInBackground(): ApiResult<Unit>? =
+    override suspend fun refreshUpcomingInBackground(): Boolean =
         launchStore.refreshUpcomingInBackground()
 
-    override suspend fun pollNextLaunch(): ApiResult<Unit>? = launchStore.pollNextLaunch()
+    override suspend fun pollNextLaunch(): Boolean = launchStore.pollNextLaunch()
 
     override suspend fun nextLaunchPollInterval(): Duration = launchStore.nextLaunchPollInterval()
 }

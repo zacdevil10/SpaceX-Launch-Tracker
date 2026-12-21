@@ -5,9 +5,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.dto.spacex.LaunchLibraryPaginatedResponse
 import uk.co.zac_h.spacex.network.launchlibrary.model.LaunchDetailedDto
 import uk.co.zac_h.spacex.network.retrofit.networkJson
@@ -218,9 +218,8 @@ class LaunchStoreTest {
         )
         service.upcomingCalls.clear()
 
-        val result = runBlocking { store.refreshNextLaunch() }
+        runBlocking { store.refreshNextLaunch() }
 
-        assertEquals(ApiResult.Success(Unit), result)
         assertEquals(listOf(1 to "1,2,5,6,8", 10 to null), service.upcomingCalls)
         assertEquals(listOf("b", "a"), upcoming().map { it.id })
     }
@@ -230,7 +229,7 @@ class LaunchStoreTest {
         service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
         repeat(CallBudget.LIMIT - CallBudget.RESERVED_FOR_SCREENS) { callBudget.record() }
 
-        assertNull(runBlocking { store.pollNextLaunch() })
+        assertFalse(runBlocking { store.pollNextLaunch() })
         assertEquals(emptyList<Pair<Int, String?>>(), service.upcomingCalls)
     }
 
@@ -238,7 +237,7 @@ class LaunchStoreTest {
     fun `the background refresh fetches upcoming launches once they are out of date`() {
         service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
 
-        assertEquals(ApiResult.Success(Unit), runBlocking { store.refreshUpcomingInBackground() })
+        assertTrue(runBlocking { store.refreshUpcomingInBackground() })
         now += 5.minutes.inWholeMilliseconds
         runBlocking { store.refreshUpcomingInBackground() }
 
@@ -250,7 +249,7 @@ class LaunchStoreTest {
         service.upcoming = listOf(launch("a", "2026-12-01T10:00:00Z"))
         repeat(CallBudget.LIMIT - CallBudget.RESERVED_FOR_SCREENS) { callBudget.record() }
 
-        assertNull(runBlocking { store.refreshUpcomingInBackground() })
+        assertFalse(runBlocking { store.refreshUpcomingInBackground() })
         assertEquals(emptyList<Pair<Int, String?>>(), service.upcomingCalls)
     }
 
@@ -286,9 +285,8 @@ class LaunchStoreTest {
     fun `first open fetches the most recent page of previous launches`() {
         service.previous = history
 
-        val result = runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
+        runBlocking { store.refreshPreviousLaunches(pageSize = 2) }
 
-        assertEquals(ApiResult.Success(Unit), result)
         assertEquals(listOf(Triple(2, null, null)), service.previousCalls)
         assertEquals(listOf("p1", "p2"), launchDao.previousIds())
     }
@@ -332,9 +330,8 @@ class LaunchStoreTest {
         now += 5.minutes.inWholeMilliseconds
         service.previousCalls.clear()
 
-        val result = runBlocking { store.refreshPreviousLaunches(force = true, pageSize = 2) }
+        runBlocking { store.refreshPreviousLaunches(force = true, pageSize = 2) }
 
-        assertEquals(ApiResult.Success(Unit), result)
         // One small call for changes since the newest launch seen, not the first page again.
         assertEquals(1, service.previousCalls.size)
         assertEquals(100, service.previousCalls.single().first)

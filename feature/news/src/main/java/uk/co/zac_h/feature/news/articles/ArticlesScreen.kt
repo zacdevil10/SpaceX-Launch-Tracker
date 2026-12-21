@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
-import uk.co.zac_h.spacex.core.common.NetworkContent
+import uk.co.zac_h.spacex.core.common.PagingContent
 import uk.co.zac_h.spacex.core.common.pagingFooter
 import uk.co.zac_h.spacex.core.common.utils.convertDate
 import uk.co.zac_h.spacex.core.ui.Article
@@ -71,7 +71,7 @@ internal fun ArticlesContent(articles: LazyPagingItems<ArticleItem>) {
         },
         modifier = Modifier.fillMaxSize(),
     ) {
-        NetworkContent(
+        PagingContent(
             result = articles,
         ) {
             LazyVerticalStaggeredGrid(
