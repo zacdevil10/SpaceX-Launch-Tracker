@@ -12,15 +12,11 @@ data class LaunchLibraryPaginatedResponse<T>(
     val count: Int,
     val next: String? = null,
     val previous: String? = null,
-    val results: List<T>
+    val results: List<T>,
 )
 
-fun <R, T> ApiResult<LaunchLibraryPaginatedResponse<T>>.mapResults(
-    transform: (value: T) -> R
-) = map {
-    it.mapResponse(transform)
-}
+fun <R, T> ApiResult<LaunchLibraryPaginatedResponse<T>>.mapResults(transform: (value: T) -> R) =
+    map { it.mapResponse(transform) }
 
-internal fun <R, T> LaunchLibraryPaginatedResponse<T>.mapResponse(
-    transform: (value: T) -> R
-) = results.map(transform)
+internal fun <R, T> LaunchLibraryPaginatedResponse<T>.mapResponse(transform: (value: T) -> R) =
+    results.map(transform)
