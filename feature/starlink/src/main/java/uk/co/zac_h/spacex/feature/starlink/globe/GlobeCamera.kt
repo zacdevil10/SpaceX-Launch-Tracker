@@ -92,21 +92,22 @@ class GlobeCamera {
         val clip = FloatArray(4)
         var best = -1
         var bestDistanceSq = radiusPx * radiusPx
-        for (i in 0 until positions.size / 3) {
-            val px = positions[i * 3]
-            val py = positions[i * 3 + 1]
-            val pz = positions[i * 3 + 2]
-            if (px == 0f && py == 0f && pz == 0f) continue
+        for (i in 0 until positions.size / POSITION_SIZE) {
+            val px = positions[i * POSITION_SIZE]
+            val py = positions[i * POSITION_SIZE + 1]
+            val pz = positions[i * POSITION_SIZE + 2]
+            // A satellite with no valid orbit is left at the origin, and is never picked.
+            val atOrigin = px == 0f && py == 0f && pz == 0f
             point[0] = px
             point[1] = py
             point[2] = pz
-            point[3] = 1f
+            point[W] = 1f
             Matrix.multiplyMV(clip, 0, matrix, 0, point, 0)
-            if (clip[3] <= 0f) continue
-            val sx = (clip[0] / clip[3] + 1f) * 0.5f * width
-            val sy = (1f - clip[1] / clip[3]) * 0.5f * height
+            if (clip[W] <= 0f) continue
+            val sx = (clip[0] / clip[W] + 1f) * 0.5f * width
+            val sy = (1f - clip[1] / clip[W]) * 0.5f * height
             val distanceSq = (sx - x) * (sx - x) + (sy - y) * (sy - y)
-            if (distanceSq < bestDistanceSq && isVisible(eye, px, py, pz)) {
+            if (!atOrigin && distanceSq < bestDistanceSq && isVisible(eye, px, py, pz)) {
                 best = i
                 bestDistanceSq = distanceSq
             }
@@ -118,6 +119,12 @@ class GlobeCamera {
         const val FIELD_OF_VIEW = 45f
         private const val NEAR_PLANE = 0.02f
         private const val FAR_PLANE = 50f
+
+        /** A position is x, y and z. */
+        private const val POSITION_SIZE = 3
+
+        /** The homogeneous coordinate in a four component point. */
+        private const val W = 3
         const val MIN_DISTANCE = 1.35f
         const val MAX_DISTANCE = 12f
         private val MAX_LATITUDE = Math.toRadians(85.0).toFloat()

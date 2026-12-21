@@ -31,11 +31,7 @@ class Polygon(
         latitude: Double,
         longitude: Double,
     ): Boolean {
-        if (longitude < minLon || longitude > maxLon || latitude < minLat ||
-            latitude > maxLat
-        ) {
-            return false
-        }
+        if (outsideBounds(latitude, longitude)) return false
         var inside = false
         for (ring in rings) {
             var j = ring.size - 2
@@ -56,6 +52,12 @@ class Polygon(
         }
         return inside
     }
+
+    /** Outside the bounding box of the outer ring, which rules most points out cheaply. */
+    private fun outsideBounds(
+        latitude: Double,
+        longitude: Double,
+    ) = longitude < minLon || longitude > maxLon || latitude < minLat || latitude > maxLat
 }
 
 /**

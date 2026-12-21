@@ -44,6 +44,10 @@ data class SatelliteFilter(
     val countryCode: String? = null,
 ) {
     val isActive: Boolean get() = query.isNotBlank() || shells.isNotEmpty() || countryCode != null
+
+    /** This filter with [shell] added, or taken out if it was already in. */
+    fun withShellToggled(shell: Shell) =
+        copy(shells = if (shell in shells) shells - shell else shells + shell)
 }
 
 /**

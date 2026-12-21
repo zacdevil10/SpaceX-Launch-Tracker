@@ -295,24 +295,9 @@ class StarlinkViewModel @Inject constructor(
         _mode.value = mode
     }
 
-    fun setQuery(query: String) {
-        _filter.update { it.copy(query = query) }
-    }
-
-    fun toggleShell(shell: Shell) {
-        _filter.update {
-            it.copy(
-                shells = if (shell in it.shells) it.shells - shell else it.shells + shell,
-            )
-        }
-    }
-
-    fun setCountry(code: String?) {
-        _filter.update { it.copy(countryCode = code) }
-    }
-
-    fun clearFilters() {
-        _filter.value = SatelliteFilter()
+    /** Changes the list's search and filters, such as `updateFilter { it.copy(query = text) }`. */
+    fun updateFilter(change: (SatelliteFilter) -> SatelliteFilter) {
+        _filter.update(change)
     }
 
     /** Expands the row for [noradId], or collapses it if it's already open. */
@@ -333,21 +318,21 @@ class StarlinkViewModel @Inject constructor(
         }
         _mode.value = StarlinkMode.Globe
     }
+}
 
-    private fun Constellation.frame(
-        timeMillis: Long,
-        selectedId: Int?,
-    ): SatelliteFrame {
-        val selected = selectedId?.let(::indexOf) ?: -1
-        return SatelliteFrame(
-            timeMillis = timeMillis,
-            positions = scenePositions(timeMillis),
-            sun = sunDirectionScene(timeMillis),
-            selected = selected,
-            orbit = if (selected >= 0) orbitPath(selected, timeMillis) else null,
-            details = if (selected >= 0) fix(selected, timeMillis) else null,
-        )
-    }
+private fun Constellation.frame(
+    timeMillis: Long,
+    selectedId: Int?,
+): SatelliteFrame {
+    val selected = selectedId?.let(::indexOf) ?: -1
+    return SatelliteFrame(
+        timeMillis = timeMillis,
+        positions = scenePositions(timeMillis),
+        sun = sunDirectionScene(timeMillis),
+        selected = selected,
+        orbit = if (selected >= 0) orbitPath(selected, timeMillis) else null,
+        details = if (selected >= 0) fix(selected, timeMillis) else null,
+    )
 }
 
 private const val TAG = "StarlinkViewModel"

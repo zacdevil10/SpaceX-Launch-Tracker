@@ -120,7 +120,7 @@ class GlobeRenderer(
         gl: GL10?,
         config: EGLConfig?,
     ) {
-        glClearColor(0.012f, 0.016f, 0.035f, 1f)
+        glClearColor(BACKGROUND.red, BACKGROUND.green, BACKGROUND.blue, BACKGROUND.alpha)
         glEnable(GL_DEPTH_TEST)
         earthProgram = program(EARTH_VERTEX, EARTH_FRAGMENT)
         pointProgram = program(POINT_VERTEX, POINT_FRAGMENT)
@@ -166,9 +166,9 @@ class GlobeRenderer(
         frame.orbit?.let { orbit ->
             glUseProgram(lineProgram)
             setMatrix(lineProgram, matrix)
-            glUniform4f(glGetUniformLocation(lineProgram, "uColor"), 1f, 0.75f, 0.3f, 0.8f)
+            glUniformColor(glGetUniformLocation(lineProgram, "uColor"), ORBIT_COLOR)
             glLineWidth(2f * density)
-            drawVertices(lineProgram, orbitBuffer, GL_LINE_STRIP, 0, orbit.size / 3)
+            drawVertices(lineProgram, orbitBuffer, GL_LINE_STRIP, 0, orbit.size / POSITION_SIZE)
         }
 
         glUseProgram(pointProgram)
@@ -176,15 +176,18 @@ class GlobeRenderer(
         // Points shrink as the camera moves away, but never below a pixel or so.
         val size = (density * 4.2f / camera.distance).coerceIn(density * 0.9f, density * 3.2f)
         glUniform1f(glGetUniformLocation(pointProgram, "uSize"), size)
-        glUniform4f(glGetUniformLocation(pointProgram, "uColor"), 0.62f, 0.85f, 1f, 0.95f)
+        glUniformColor(glGetUniformLocation(pointProgram, "uColor"), SATELLITE_COLOR)
         drawVertices(pointProgram, satelliteBuffer, GL_POINTS, 0, frame.count)
 
         if (frame.selected in 0 until frame.count) {
             // LEQUAL so the highlight wins over the satellite's own dot at the same depth, while
             // the Earth still hides it when the satellite is on the far side.
             glDepthFunc(GL_LEQUAL)
-            glUniform1f(glGetUniformLocation(pointProgram, "uSize"), size * 2.6f + density * 3f)
-            glUniform4f(glGetUniformLocation(pointProgram, "uColor"), 1f, 0.75f, 0.3f, 1f)
+            glUniform1f(
+                glGetUniformLocation(pointProgram, "uSize"),
+                size * SELECTED_SCALE + density * SELECTED_PADDING_DP,
+            )
+            glUniformColor(glGetUniformLocation(pointProgram, "uColor"), SELECTED_COLOR)
             drawVertices(pointProgram, satelliteBuffer, GL_POINTS, frame.selected, 1)
             glDepthFunc(GL_LESS)
         }
@@ -207,9 +210,9 @@ class GlobeRenderer(
         val uv = glGetAttribLocation(earthProgram, "aUv")
         glBindBuffer(GL_ARRAY_BUFFER, earthVertices)
         glEnableVertexAttribArray(position)
-        glVertexAttribPointer(position, 3, GL_FLOAT, false, EARTH_STRIDE, 0)
+        glVertexAttribPointer(position, POSITION_SIZE, GL_FLOAT, false, EARTH_STRIDE, 0)
         glEnableVertexAttribArray(uv)
-        glVertexAttribPointer(uv, 2, GL_FLOAT, false, EARTH_STRIDE, 3 * FLOAT_BYTES)
+        glVertexAttribPointer(uv, 2, GL_FLOAT, false, EARTH_STRIDE, POSITION_SIZE * FLOAT_BYTES)
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, earthIndices)
         glDrawElements(GL_TRIANGLES, earthIndexCount, GL_UNSIGNED_SHORT, 0)
         glDisableVertexAttribArray(position)
@@ -229,7 +232,7 @@ class GlobeRenderer(
         val position = glGetAttribLocation(program, "aPosition")
         glBindBuffer(GL_ARRAY_BUFFER, buffer)
         glEnableVertexAttribArray(position)
-        glVertexAttribPointer(position, 3, GL_FLOAT, false, 0, 0)
+        glVertexAttribPointer(position, POSITION_SIZE, GL_FLOAT, false, 0, 0)
         glDrawArrays(mode, first, count)
         glDisableVertexAttribArray(position)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
@@ -324,37 +327,6 @@ class GlobeRenderer(
         return ids[0]
     }
 
-    private fun program(
-        vertexSource: String,
-        fragmentSource: String,
-    ): Int {
-        val vertex = shader(GL_VERTEX_SHADER, vertexSource)
-        val fragment = shader(GL_FRAGMENT_SHADER, fragmentSource)
-        val program = glCreateProgram()
-        glAttachShader(program, vertex)
-        glAttachShader(program, fragment)
-        glLinkProgram(program)
-        val status = IntArray(1)
-        glGetProgramiv(program, GL_LINK_STATUS, status, 0)
-        check(status[0] != 0) { "Globe shader failed to link: ${glGetProgramInfoLog(program)}" }
-        glDeleteShader(vertex)
-        glDeleteShader(fragment)
-        return program
-    }
-
-    private fun shader(
-        type: Int,
-        source: String,
-    ): Int {
-        val shader = glCreateShader(type)
-        glShaderSource(shader, source)
-        glCompileShader(shader)
-        val status = IntArray(1)
-        glGetShaderiv(shader, GL_COMPILE_STATUS, status, 0)
-        check(status[0] != 0) { "Globe shader failed to compile: ${glGetShaderInfoLog(shader)}" }
-        return shader
-    }
-
     private fun floatBuffer(data: FloatArray): FloatBuffer =
         ByteBuffer.allocateDirect(data.size * FLOAT_BYTES).order(ByteOrder.nativeOrder())
             .asFloatBuffer().put(data).apply { position(0) }
@@ -363,6 +335,20 @@ class GlobeRenderer(
         private const val STACKS = 64
         private const val SLICES = 128
         private const val FLOAT_BYTES = 4
+
+        /** A position is x, y and z. */
+        private const val POSITION_SIZE = 3
+
+        private val BACKGROUND = GlColor(0.012f, 0.016f, 0.035f, 1f)
+        private val SATELLITE_COLOR = GlColor(0.62f, 0.85f, 1f, 0.95f)
+
+        /** Orange, as on the 2D map, for the selected satellite and its orbit. */
+        private val ORBIT_COLOR = GlColor(1f, 0.75f, 0.3f, 0.8f)
+        private val SELECTED_COLOR = GlColor(1f, 0.75f, 0.3f, 1f)
+
+        /** The selected satellite's dot is this many times the others, plus a few dp. */
+        private const val SELECTED_SCALE = 2.6f
+        private const val SELECTED_PADDING_DP = 3f
         private const val EARTH_STRIDE = 5 * FLOAT_BYTES
         private val DEFAULT_SUN = floatArrayOf(1f, 0f, 0f)
 
@@ -422,4 +408,50 @@ class GlobeRenderer(
             }
         """
     }
+}
+
+private fun program(
+    vertexSource: String,
+    fragmentSource: String,
+): Int {
+    val vertex = shader(GL_VERTEX_SHADER, vertexSource)
+    val fragment = shader(GL_FRAGMENT_SHADER, fragmentSource)
+    val program = glCreateProgram()
+    glAttachShader(program, vertex)
+    glAttachShader(program, fragment)
+    glLinkProgram(program)
+    val status = IntArray(1)
+    glGetProgramiv(program, GL_LINK_STATUS, status, 0)
+    check(status[0] != 0) { "Globe shader failed to link: ${glGetProgramInfoLog(program)}" }
+    glDeleteShader(vertex)
+    glDeleteShader(fragment)
+    return program
+}
+
+private fun shader(
+    type: Int,
+    source: String,
+): Int {
+    val shader = glCreateShader(type)
+    glShaderSource(shader, source)
+    glCompileShader(shader)
+    val status = IntArray(1)
+    glGetShaderiv(shader, GL_COMPILE_STATUS, status, 0)
+    check(status[0] != 0) { "Globe shader failed to compile: ${glGetShaderInfoLog(shader)}" }
+    return shader
+}
+
+/** An RGBA colour for a shader uniform, each channel from 0 to 1. */
+private class GlColor(
+    val red: Float,
+    val green: Float,
+    val blue: Float,
+    val alpha: Float,
+)
+
+private fun glUniformColor(
+    location: Int,
+    color: GlColor,
+) {
+    glUniform4f(location, color.red, color.green, color.blue, color.alpha)
 }
