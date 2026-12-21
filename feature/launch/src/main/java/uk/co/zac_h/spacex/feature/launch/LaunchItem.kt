@@ -45,11 +45,11 @@ data class LaunchItem(
     /** Percent chance of favourable weather. */
     val weatherProbability: Int? = null,
     val weatherConcerns: String? = null,
-    val timeline: List<TimelineItem> = emptyList()
+    val timeline: List<TimelineItem> = emptyList(),
 ) : ListItem {
 
     constructor(
-        launch: Launch
+        launch: Launch,
     ) : this(
         id = launch.id,
         upcoming = launch.isUpcoming,
@@ -79,10 +79,14 @@ data class LaunchItem(
         windowEnd = launch.windowEnd?.toEpochMilli()?.takeIf { launch.hasExactNet },
         weatherProbability = launch.weatherProbability,
         weatherConcerns = launch.weatherConcerns,
-        timeline = launch.timeline.map { TimelineItem(it) }
+        timeline = launch.timeline.map { TimelineItem(it) },
     )
 
-    data class Status(val type: Int?, val name: String?, val description: String?)
+    data class Status(
+        val type: Int?,
+        val name: String?,
+        val description: String?,
+    )
 
     val cores: List<ListItem>
         get() = firstStage?.let { firstStageList ->
@@ -111,11 +115,11 @@ data class FirstStageItem(
     val landingLocation: String?,
     val landingLocationFull: String?,
     val previousFlight: String?,
-    val turnAroundTimeDays: Int?
+    val turnAroundTimeDays: Int?,
 ) : ListItem {
 
     constructor(
-        stage: FirstStage
+        stage: FirstStage,
     ) : this(
         id = stage.id.toString(),
         serial = stage.serial.orUnknown(),
@@ -131,7 +135,7 @@ data class FirstStageItem(
         previousFlight = stage.previousFlight,
         turnAroundTimeDays = stage.turnAroundTime?.toDays()?.toInt()?.takeUnless {
             it == 0 && (stage.totalFlights ?: 0) < 2
-        }
+        },
     )
 }
 
@@ -143,11 +147,11 @@ data class CrewItem(
     val bio: String?,
     val image: String?,
     val role: String?,
-    val firstFlight: String?
+    val firstFlight: String?,
 ) : ListItem {
 
     constructor(
-        member: CrewMember
+        member: CrewMember,
     ) : this(
         id = member.id.toString(),
         name = member.astronaut.name,
@@ -156,7 +160,7 @@ data class CrewItem(
         bio = member.astronaut.bio,
         image = member.astronaut.imageUrl,
         role = member.role,
-        firstFlight = member.astronaut.firstFlight?.toString()?.formatCrewDate()
+        firstFlight = member.astronaut.firstFlight?.toString()?.formatCrewDate(),
     )
 }
 
@@ -165,13 +169,13 @@ data class VideoItem(
     val description: String?,
     val imageUrl: String?,
     val url: String,
-    val source: String?
+    val source: String?,
 ) : ListItem {
 
     constructor(
         missionName: String,
         image: String?,
-        webcast: Webcast
+        webcast: Webcast,
     ) : this(
         title = if (webcast.type != null) {
             "${if (webcast.title.isNullOrEmpty()) missionName else webcast.title} - ${webcast.type}"
@@ -184,19 +188,19 @@ data class VideoItem(
         source = (webcast.source ?: webcast.url.toUri().host)
             ?.replace("www.", "")
             ?.replace(".com", "")
-            ?.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+            ?.replaceFirstChar { it.titlecase(Locale.getDefault()) },
     )
 }
 data class TimelineItem(
     val name: String,
     val description: String?,
     /** Such as "T-38:00" or "T+2:28". */
-    val time: String
+    val time: String,
 ) {
 
     constructor(event: TimelineEvent) : this(
         name = event.name,
         description = event.description,
-        time = formatRelativeTime(event.relativeTime)
+        time = formatRelativeTime(event.relativeTime),
     )
 }
