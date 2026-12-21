@@ -27,19 +27,22 @@ import kotlin.math.abs
  * faded, the part still to come bright, and a dot where it is now.
  */
 @Composable
-fun GroundTrackMap(track: List<TrackPoint>, modifier: Modifier = Modifier) {
+fun GroundTrackMap(
+    track: List<TrackPoint>,
+    modifier: Modifier = Modifier,
+) {
     val earth = ImageBitmap.imageResource(R.drawable.starlink_earth)
     val shape = MaterialTheme.shapes.medium
     Canvas(
         modifier = modifier
             .aspectRatio(2f)
-            .clip(shape)
+            .clip(shape),
     ) {
         drawImage(
             image = earth,
             srcOffset = IntOffset.Zero,
             srcSize = IntSize(earth.width, earth.height),
-            dstSize = IntSize(size.width.toInt(), size.height.toInt())
+            dstSize = IntSize(size.width.toInt(), size.height.toInt()),
         )
         val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         drawTrack(track.filter { it.minutesFromNow <= 0 }, PAST_COLOR, stroke)
@@ -53,7 +56,11 @@ fun GroundTrackMap(track: List<TrackPoint>, modifier: Modifier = Modifier) {
     }
 }
 
-private fun DrawScope.drawTrack(points: List<TrackPoint>, color: Color, stroke: Stroke) {
+private fun DrawScope.drawTrack(
+    points: List<TrackPoint>,
+    color: Color,
+    stroke: Stroke,
+) {
     if (points.size < 2) return
     val path = Path()
     points.forEachIndexed { index, point ->
@@ -85,7 +92,7 @@ private fun DrawScope.drawTrack(points: List<TrackPoint>, color: Color, stroke: 
 
 internal fun DrawScope.project(point: TrackPoint): Offset = Offset(
     x = ((point.longitude + 180) / 360 * size.width).toFloat(),
-    y = ((90 - point.latitude) / 180 * size.height).toFloat()
+    y = ((90 - point.latitude) / 180 * size.height).toFloat(),
 )
 
 private const val HALF_TURN_DEGREES = 180

@@ -24,7 +24,7 @@ data class OrbitalElements(
     val raan: Double,
     val argOfPerigee: Double,
     val meanAnomaly: Double,
-    val bstar: Double
+    val bstar: Double,
 )
 
 /**
@@ -35,7 +35,9 @@ data class OrbitalElements(
  * Everything that depends only on the elements is worked out once here, so [propagate] is cheap
  * enough to run for ten thousand satellites several times a second.
  */
-class Sgp4(elements: OrbitalElements) {
+class Sgp4(
+    elements: OrbitalElements,
+) {
 
     val epochMillis = elements.epochMillis
 
@@ -192,7 +194,10 @@ class Sgp4(elements: OrbitalElements) {
      * Position (km) and velocity (km/s) in the TEME frame, [minutesSinceEpoch] after the epoch,
      * written to [state] as x, y, z, vx, vy, vz. Returns false when there is no valid orbit.
      */
-    fun propagate(minutesSinceEpoch: Double, state: DoubleArray): Boolean {
+    fun propagate(
+        minutesSinceEpoch: Double,
+        state: DoubleArray,
+    ): Boolean {
         val t = minutesSinceEpoch
 
         // Secular gravity and atmospheric drag.

@@ -19,5 +19,5 @@ data class GpElementDto(
     @SerialName("RA_OF_ASC_NODE") val raOfAscNode: Double,
     @SerialName("ARG_OF_PERICENTER") val argOfPericenter: Double,
     @SerialName("MEAN_ANOMALY") val meanAnomaly: Double,
-    @SerialName("BSTAR") val bstar: Double
+    @SerialName("BSTAR") val bstar: Double,
 )

@@ -33,7 +33,9 @@ import kotlin.math.atan2
  * Meshes are built in Earth radii, as on the phone, and the pivot is scaled to the size Compose
  * lays the globe out at. Every call must be on the main thread.
  */
-internal class GlobeScene(private val session: Session) : AutoCloseable {
+internal class GlobeScene(
+    private val session: Session,
+) : AutoCloseable {
 
     /** What Compose lays out. */
     val root: Entity = Entity.create(session, name = "StarlinkGlobe")
@@ -99,7 +101,10 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
     }
 
     @MainThread
-    fun showMarkers(data: MeshData, positions: FloatArray) {
+    fun showMarkers(
+        data: MeshData,
+        positions: FloatArray,
+    ) {
         val material = markerMaterial ?: return
         if (data.indices.isEmpty()) return
         markers = replace(markers, data, material, withUv = false)
@@ -135,7 +140,12 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
     }
 
     /** Builds a mesh entity for [data] under the pivot, then removes the one it replaces. */
-    private fun replace(old: Shown?, data: MeshData, material: Material, withUv: Boolean): Shown {
+    private fun replace(
+        old: Shown?,
+        data: MeshData,
+        material: Material,
+        withUv: Boolean,
+    ): Shown {
         val layout = VertexLayout.Builder()
             .addAttribute(VertexAttribute.POSITION, VertexAttributeType.FLOAT3)
             .apply { if (withUv) addAttribute(VertexAttribute.UV0, VertexAttributeType.FLOAT2) }
@@ -147,7 +157,7 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
             session,
             layout,
             listOf(ByteBufferRegion(vertices, 0, vertices.capacity())),
-            ByteBufferRegion(indices, 0, indices.capacity())
+            ByteBufferRegion(indices, 0, indices.capacity()),
         )
         val mesh = CustomMesh.BuilderFromMeshBuffer(session, buffer)
             .addSubset(MeshSubset(MeshSubsetTopology.TRIANGLES, 0, data.indices.size))
@@ -160,7 +170,7 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
     private fun setYaw(degrees: Float) {
         yaw = degrees
         pivot.setPose(
-            pivot.getPose().copy(rotation = Quaternion.fromAxisAngle(Vector3.Up, degrees))
+            pivot.getPose().copy(rotation = Quaternion.fromAxisAngle(Vector3.Up, degrees)),
         )
     }
 
@@ -203,7 +213,11 @@ internal class GlobeScene(private val session: Session) : AutoCloseable {
         onPick(GlobeGeometry.nearest(drawnPositions, x, y, z, PICK_RADIUS))
     }
 
-    private class Shown(val entity: MeshEntity, val mesh: CustomMesh, val buffer: MeshBuffer) {
+    private class Shown(
+        val entity: MeshEntity,
+        val mesh: CustomMesh,
+        val buffer: MeshBuffer,
+    ) {
         // The entity borrows the mesh until it is disposed, and closing a borrowed mesh aborts
         // the process. Detaching alone does not release it, and the markers are rebuilt on every
         // position update, so they cannot wait for the entity to be reclaimed. dispose() is

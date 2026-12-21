@@ -8,20 +8,29 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /** A country's land borders. [code] is its ISO 3166-1 alpha-2 code where it has one. */
-class Country(val code: String, val name: String, internal val polygons: List<Polygon>)
+class Country(
+    val code: String,
+    val name: String,
+    internal val polygons: List<Polygon>,
+)
 
 /**
  * One piece of a country: its outline followed by any holes, each ring as longitude, latitude
  * pairs in degrees. The bounding box lets most points be ruled out without walking the rings.
  */
-class Polygon(internal val rings: List<DoubleArray>) {
+class Polygon(
+    internal val rings: List<DoubleArray>,
+) {
     private val minLon = rings[0].filterIndexed { i, _ -> i % 2 == 0 }.min()
     private val maxLon = rings[0].filterIndexed { i, _ -> i % 2 == 0 }.max()
     private val minLat = rings[0].filterIndexed { i, _ -> i % 2 == 1 }.min()
     private val maxLat = rings[0].filterIndexed { i, _ -> i % 2 == 1 }.max()
 
     /** Even-odd ray casting over every ring, so points inside a hole are outside. */
-    fun contains(latitude: Double, longitude: Double): Boolean {
+    fun contains(
+        latitude: Double,
+        longitude: Double,
+    ): Boolean {
         if (longitude < minLon || longitude > maxLon || latitude < minLat ||
             latitude > maxLat
         ) {
@@ -54,14 +63,18 @@ class Polygon(internal val rings: List<DoubleArray>) {
  * domain), bundled with the app so it works offline. Territorial waters aren't included, so a
  * satellite just off a coast is over the sea.
  */
-class CountryLookup(val countries: List<Country>) {
+class CountryLookup(
+    val countries: List<Country>,
+) {
 
-    fun countryAt(latitude: Double, longitude: Double): Country? =
-        countries.firstOrNull { country ->
-            country.polygons.any {
-                it.contains(latitude, longitude)
-            }
+    fun countryAt(
+        latitude: Double,
+        longitude: Double,
+    ): Country? = countries.firstOrNull { country ->
+        country.polygons.any {
+            it.contains(latitude, longitude)
         }
+    }
 
     companion object {
         /**
@@ -76,11 +89,11 @@ class CountryLookup(val countries: List<Country>) {
                     name = country.getValue("n").jsonPrimitive.content,
                     polygons = country.getValue("p").jsonArray.map { polygon ->
                         Polygon(
-                            polygon.jsonArray.map { ring -> (ring as JsonArray).toDoubleArray() }
+                            polygon.jsonArray.map { ring -> (ring as JsonArray).toDoubleArray() },
                         )
-                    }
+                    },
                 )
-            }
+            },
         )
 
         private fun JsonArray.toDoubleArray() = DoubleArray(size) { this[it].jsonPrimitive.double }

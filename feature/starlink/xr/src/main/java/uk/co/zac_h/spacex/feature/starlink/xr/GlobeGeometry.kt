@@ -22,7 +22,7 @@ internal class MeshData(
     val positions: FloatArray,
     val uvs: FloatArray?,
     val colors: IntArray,
-    val indices: IntArray
+    val indices: IntArray,
 ) {
     val vertexCount: Int get() = positions.size / 3
 
@@ -67,7 +67,11 @@ internal object GlobeGeometry {
      * A unit sphere whose UVs match an equirectangular map with 0° in the middle, like the phone
      * globe. Each vertex is shaded for day and night from [sun], a unit vector to the Sun.
      */
-    fun earth(sun: FloatArray, stacks: Int = 48, slices: Int = 96): MeshData {
+    fun earth(
+        sun: FloatArray,
+        stacks: Int = 48,
+        slices: Int = 96,
+    ): MeshData {
         val count = (stacks + 1) * (slices + 1)
         val positions = FloatArray(count * 3)
         val uvs = FloatArray(count * 2)
@@ -121,7 +125,11 @@ internal object GlobeGeometry {
      * A small tetrahedron at each satellite in [positions] (x, y, z triples), coloured by its
      * shell, with the [selected] one larger and orange. Satellites without a position are left out.
      */
-    fun markers(positions: FloatArray, shells: List<Shell>?, selected: Int): MeshData {
+    fun markers(
+        positions: FloatArray,
+        shells: List<Shell>?,
+        selected: Int,
+    ): MeshData {
         val satellites = positions.size / 3
         val drawn = (0 until satellites).filter { s ->
             val x = positions[s * 3]
@@ -149,7 +157,11 @@ internal object GlobeGeometry {
      * A thin square tube along [path] (x, y, z triples), visible from both sides, for the selected
      * satellite's orbit. Null if the path is too short to draw.
      */
-    fun orbit(path: FloatArray, width: Float = ORBIT_WIDTH, color: Int = HIGHLIGHT): MeshData? {
+    fun orbit(
+        path: FloatArray,
+        width: Float = ORBIT_WIDTH,
+        color: Int = HIGHLIGHT,
+    ): MeshData? {
         val points = path.size / 3
         if (points < 2) return null
         val positions = FloatArray(points * 4 * 3)
@@ -163,12 +175,12 @@ internal object GlobeGeometry {
             val tangent = floatArrayOf(
                 path[next * 3] - path[prev * 3],
                 path[next * 3 + 1] - path[prev * 3 + 1],
-                path[next * 3 + 2] - path[prev * 3 + 2]
+                path[next * 3 + 2] - path[prev * 3 + 2],
             )
             val side = normalize(
                 tangent[1] * radial[2] - tangent[2] * radial[1],
                 tangent[2] * radial[0] - tangent[0] * radial[2],
-                tangent[0] * radial[1] - tangent[1] * radial[0]
+                tangent[0] * radial[1] - tangent[1] * radial[0],
             )
             // Corners at +radial, +side, -radial, -side.
             val corners = arrayOf(radial, side, negate(radial), negate(side))
@@ -199,7 +211,13 @@ internal object GlobeGeometry {
      * The satellite in [positions] nearest [x], [y], [z] (globe coordinates), or -1 if none is
      * within [maxDistance].
      */
-    fun nearest(positions: FloatArray, x: Float, y: Float, z: Float, maxDistance: Float): Int {
+    fun nearest(
+        positions: FloatArray,
+        x: Float,
+        y: Float,
+        z: Float,
+        maxDistance: Float,
+    ): Int {
         var best = -1
         var bestDistance = maxDistance * maxDistance
         for (s in 0 until positions.size / 3) {
@@ -238,7 +256,11 @@ internal object GlobeGeometry {
         return (c shl 24) or (c shl 16) or (c shl 8) or 0xFF
     }
 
-    private fun normalize(x: Float, y: Float, z: Float): FloatArray {
+    private fun normalize(
+        x: Float,
+        y: Float,
+        z: Float,
+    ): FloatArray {
         val length = sqrt(x * x + y * y + z * z)
         return if (length == 0f) {
             floatArrayOf(0f, 1f, 0f)
@@ -256,7 +278,7 @@ internal object GlobeGeometry {
         INV_SQRT3, INV_SQRT3, INV_SQRT3,
         INV_SQRT3, -INV_SQRT3, -INV_SQRT3,
         -INV_SQRT3, INV_SQRT3, -INV_SQRT3,
-        -INV_SQRT3, -INV_SQRT3, INV_SQRT3
+        -INV_SQRT3, -INV_SQRT3, INV_SQRT3,
     )
 
     /** Counter-clockwise seen from outside. */

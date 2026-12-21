@@ -32,7 +32,7 @@ import uk.co.zac_h.spacex.feature.starlink.StarlinkViewModel
 @Composable
 fun AdaptiveStarlinkScreen(
     modifier: Modifier = Modifier,
-    viewModel: StarlinkViewModel = hiltViewModel()
+    viewModel: StarlinkViewModel = hiltViewModel(),
 ) {
     val capabilities = LocalSpatialCapabilities.current
     val session = LocalSession.current
@@ -50,7 +50,7 @@ fun AdaptiveStarlinkScreen(
                                 FilledTonalButton(onClick = { session.scene.requestHomeSpace() }) {
                                     Text(stringResource(R.string.starlink_xr_exit_3d))
                                 }
-                            }
+                            },
                         )
                     }
                 }
@@ -59,7 +59,6 @@ fun AdaptiveStarlinkScreen(
         }
     } else {
         StarlinkScreen(
-            modifier = modifier,
             viewModel = viewModel,
             action = if (session != null) {
                 {
@@ -69,7 +68,8 @@ fun AdaptiveStarlinkScreen(
                 }
             } else {
                 null
-            }
+            },
+            modifier = modifier,
         )
     }
 }

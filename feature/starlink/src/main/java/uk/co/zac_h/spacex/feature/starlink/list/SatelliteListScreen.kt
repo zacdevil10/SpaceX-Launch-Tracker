@@ -70,7 +70,7 @@ fun SatelliteListScreen(
     onToggleExpanded: (Int) -> Unit,
     onShowOnGlobe: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues()
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     var showCountryPicker by rememberSaveable { mutableStateOf(false) }
     val selectedCountry = filter.countryCode?.let { code ->
@@ -82,10 +82,10 @@ fun SatelliteListScreen(
     val listState = rememberLazyListState()
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
         state = listState,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxSize(),
     ) {
         item(key = "filters", contentType = "filters") {
             Filters(
@@ -97,21 +97,21 @@ fun SatelliteListScreen(
                 onQuery = onQuery,
                 onToggleShell = onToggleShell,
                 onPickCountry = { showCountryPicker = true },
-                onClearFilters = onClearFilters
+                onClearFilters = onClearFilters,
             )
         }
 
         when {
             state.isLoading -> item(key = "loading", contentType = "message") {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(32.dp),
                 ) {
                     CircularProgressIndicator()
                     Text(
                         stringResource(R.string.starlink_list_loading),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -119,9 +119,9 @@ fun SatelliteListScreen(
             state.rows.isEmpty() -> item(key = "empty", contentType = "message") {
                 Text(
                     text = stringResource(R.string.starlink_list_empty),
-                    modifier = Modifier.fillMaxWidth().padding(32.dp),
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(32.dp),
                 )
             }
 
@@ -132,7 +132,7 @@ fun SatelliteListScreen(
                     expanded = expanded,
                     details = details?.takeIf { expanded && it.noradId == row.noradId },
                     onClick = { onToggleExpanded(row.noradId) },
-                    onShowOnGlobe = { onShowOnGlobe(row.noradId) }
+                    onShowOnGlobe = { onShowOnGlobe(row.noradId) },
                 )
             }
         }
@@ -146,7 +146,7 @@ fun SatelliteListScreen(
                 onCountry(it)
                 showCountryPicker = false
             },
-            onDismiss = { showCountryPicker = false }
+            onDismiss = { showCountryPicker = false },
         )
     }
 }
@@ -161,13 +161,12 @@ private fun Filters(
     onQuery: (String) -> Unit,
     onToggleShell: (Shell) -> Unit,
     onPickCountry: () -> Unit,
-    onClearFilters: () -> Unit
+    onClearFilters: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
             value = filter.query,
             onValueChange = onQuery,
-            modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             placeholder = { Text(stringResource(R.string.starlink_search)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -176,15 +175,16 @@ private fun Filters(
                     IconButton(onClick = { onQuery("") }) {
                         Icon(
                             Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.starlink_clear_search)
+                            contentDescription = stringResource(R.string.starlink_clear_search),
                         )
                     }
                 }
-            }
+            },
+            modifier = Modifier.fillMaxWidth(),
         )
         Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(
                 selected = filter.countryCode != null,
@@ -194,17 +194,17 @@ private fun Filters(
                         countryName?.let {
                             stringResource(R.string.starlink_filter_country_selected, it)
                         }
-                            ?: stringResource(R.string.starlink_filter_country)
+                            ?: stringResource(R.string.starlink_filter_country),
                     )
                 },
                 leadingIcon = { Icon(Icons.Default.Place, contentDescription = null) },
-                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) }
+                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
             )
             Shell.entries.forEach { shell ->
                 FilterChip(
                     selected = shell in filter.shells,
                     onClick = { onToggleShell(shell) },
-                    label = { Text(shell.label) }
+                    label = { Text(shell.label) },
                 )
             }
         }
@@ -214,11 +214,11 @@ private fun Filters(
                     text = stringResource(
                         R.string.starlink_list_count,
                         "%,d".format(shown),
-                        "%,d".format(total)
+                        "%,d".format(total),
                     ),
-                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
                 if (filter.isActive) {
                     TextButton(onClick = onClearFilters) {
@@ -236,14 +236,14 @@ private fun SatelliteListItem(
     expanded: Boolean,
     details: SatelliteDetails?,
     onClick: () -> Unit,
-    onShowOnGlobe: () -> Unit
+    onShowOnGlobe: () -> Unit,
 ) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .clickable(onClick = onClick)
                 .animateContentSize()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -255,12 +255,12 @@ private fun SatelliteListItem(
                             row.fix?.let {
                                 stringResource(
                                     R.string.starlink_altitude_value,
-                                    it.position.altitudeKm
+                                    it.position.altitudeKm,
                                 )
-                            }
+                            },
                         ).filterNotNull().joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = when {
@@ -268,12 +268,12 @@ private fun SatelliteListItem(
 
                             row.countryName != null -> stringResource(
                                 R.string.starlink_over_country,
-                                row.countryName
+                                row.countryName,
                             )
 
                             else -> stringResource(R.string.starlink_over_sea)
                         },
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 Icon(
@@ -282,7 +282,7 @@ private fun SatelliteListItem(
                     } else {
                         Icons.Default.KeyboardArrowDown
                     },
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
             if (expanded) {
@@ -293,15 +293,18 @@ private fun SatelliteListItem(
 }
 
 @Composable
-private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Unit) {
+private fun ExpandedDetails(
+    details: SatelliteDetails?,
+    onShowOnGlobe: () -> Unit,
+) {
     Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.padding(top = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (details == null) {
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
-                contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
@@ -309,24 +312,24 @@ private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Uni
         }
         details.fix?.let { SatelliteStats(it) }
         Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Stat(
                 label = stringResource(R.string.starlink_inclination),
-                value = stringResource(R.string.starlink_inclination_value, details.inclination)
+                value = stringResource(R.string.starlink_inclination_value, details.inclination),
             )
             Stat(
                 label = stringResource(R.string.starlink_period),
-                value = stringResource(R.string.starlink_period_value, details.shape.periodMinutes)
+                value = stringResource(R.string.starlink_period_value, details.shape.periodMinutes),
             )
             Stat(
                 label = stringResource(R.string.starlink_perigee_apogee),
                 value = stringResource(
                     R.string.starlink_perigee_apogee_value,
                     details.lowestKm,
-                    details.highestKm
-                )
+                    details.highestKm,
+                ),
             )
         }
         Stat(
@@ -334,8 +337,8 @@ private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Uni
             value = DateUtils.getRelativeTimeSpanString(
                 details.elementsEpochMillis,
                 details.timeMillis.coerceAtLeast(details.elementsEpochMillis),
-                DateUtils.MINUTE_IN_MILLIS
-            ).toString()
+                DateUtils.MINUTE_IN_MILLIS,
+            ).toString(),
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             GroundTrackMap(track = details.groundTrack, modifier = Modifier.fillMaxWidth())
@@ -344,10 +347,10 @@ private fun ExpandedDetails(details: SatelliteDetails?, onShowOnGlobe: () -> Uni
                 // west.
                 text = stringResource(
                     R.string.starlink_ground_track,
-                    details.shape.periodMinutes * 360 / SIDEREAL_DAY_MINUTES
+                    details.shape.periodMinutes * 360 / SIDEREAL_DAY_MINUTES,
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Button(onClick = onShowOnGlobe, modifier = Modifier.fillMaxWidth()) {
@@ -361,7 +364,7 @@ private fun CountryPicker(
     countries: List<CountryCount>,
     selected: String?,
     onPick: (String?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     val shown = remember(countries, query) {
@@ -376,10 +379,10 @@ private fun CountryPicker(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     placeholder = { Text(stringResource(R.string.starlink_country_search)) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                     if (query.isBlank()) {
@@ -388,7 +391,7 @@ private fun CountryPicker(
                                 name = stringResource(R.string.starlink_country_anywhere),
                                 count = null,
                                 selected = selected == null,
-                                onClick = { onPick(null) }
+                                onClick = { onPick(null) },
                             )
                             HorizontalDivider()
                         }
@@ -398,7 +401,7 @@ private fun CountryPicker(
                             name = country.name,
                             count = country.satellites,
                             selected = country.code == selected,
-                            onClick = { onPick(country.code) }
+                            onClick = { onPick(country.code) },
                         )
                     }
                 }
@@ -407,28 +410,33 @@ private fun CountryPicker(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.starlink_cancel)) }
-        }
+        },
     )
 }
 
 @Composable
-private fun CountryRow(name: String, count: Int?, selected: Boolean, onClick: () -> Unit) {
+private fun CountryRow(
+    name: String,
+    count: Int?,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = name,
-            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
             color = if (selected) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurface
-            }
+            },
+            modifier = Modifier.weight(1f),
         )
         if (count != null) {
             Text(
@@ -440,7 +448,7 @@ private fun CountryRow(name: String, count: Int?, selected: Boolean, onClick: ()
                     MaterialTheme.colorScheme.onSurface
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                },
             )
         }
     }

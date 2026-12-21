@@ -16,7 +16,7 @@ class GroundTrackTest {
         raan = 120.0,
         argOfPerigee = 90.0,
         meanAnomaly = 10.0,
-        bstar = 0.0002
+        bstar = 0.0002,
     )
 
     @Test
@@ -37,7 +37,7 @@ class GroundTrackTest {
             now,
             minutesBefore = 10.0,
             minutesAfter = 20.0,
-            stepMinutes = 0.5
+            stepMinutes = 0.5,
         )
 
         assertEquals(61, track.size)

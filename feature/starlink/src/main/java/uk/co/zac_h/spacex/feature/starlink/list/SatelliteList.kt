@@ -7,12 +7,16 @@ import uk.co.zac_h.spacex.core.orbit.SatelliteFix
  * Starlink's orbital shells, told apart by inclination. Each shell is a set of orbital planes at
  * one inclination and roughly one height.
  */
-enum class Shell(val label: String, private val inclinations: ClosedFloatingPointRange<Double>?) {
+enum class Shell(
+    val label: String,
+    private val inclinations: ClosedFloatingPointRange<Double>?,
+) {
     Inclined43("43°", 42.0..44.0),
     Inclined53("53°", 52.5..53.5),
     Inclined70("70°", 69.0..71.0),
     Polar("Polar", 96.5..98.5),
-    Other("Other", null);
+    Other("Other", null),
+    ;
 
     companion object {
         fun of(inclination: Double): Shell =
@@ -29,7 +33,7 @@ data class SatelliteRow(
     val fix: SatelliteFix?,
     /** Country under the satellite, or null over the sea. */
     val countryCode: String?,
-    val countryName: String?
+    val countryName: String?,
 )
 
 /** What the list is narrowed to. Empty means everything. */
@@ -37,7 +41,7 @@ data class SatelliteFilter(
     val query: String = "",
     val shells: Set<Shell> = emptySet(),
     /** Country code, or null for anywhere. */
-    val countryCode: String? = null
+    val countryCode: String? = null,
 ) {
     val isActive: Boolean get() = query.isNotBlank() || shells.isNotEmpty() || countryCode != null
 }
@@ -60,7 +64,11 @@ fun List<SatelliteRow>.filtered(filter: SatelliteFilter): List<SatelliteRow> {
 }
 
 /** A country with how many satellites are over it now, for the country picker. */
-data class CountryCount(val code: String, val name: String, val satellites: Int)
+data class CountryCount(
+    val code: String,
+    val name: String,
+    val satellites: Int,
+)
 
 /**
  * Every country in [countries] (code to name) with how many of the rows are over it, in name

@@ -233,7 +233,7 @@ enum class TopLevelNavigation(
         key = StarlinkKey,
         icon = R.drawable.ic_satellite_orbit,
         label = AppR.string.nav_starlink,
-        placement = Placement.SECONDARY
+        placement = Placement.SECONDARY,
     ),
     Company(
         key = CompanyKey,

@@ -24,7 +24,11 @@ class GlobeCamera {
         private set
 
     /** Turns the globe by a drag of [dx], [dy] pixels on a view [viewHeight] pixels tall. */
-    fun drag(dx: Float, dy: Float, viewHeight: Int) {
+    fun drag(
+        dx: Float,
+        dy: Float,
+        viewHeight: Int,
+    ) {
         if (viewHeight == 0) return
         // About one globe width per screen height when zoomed out, slower when zoomed in.
         val radiansPerPixel = 2.2f * (distance - 1f) / distance / viewHeight
@@ -33,7 +37,10 @@ class GlobeCamera {
     }
 
     /** Turns the globe so the point at [latitude], [longitude] (degrees) faces the camera. */
-    fun lookAt(latitude: Double, longitude: Double) {
+    fun lookAt(
+        latitude: Double,
+        longitude: Double,
+    ) {
         this.longitude = Math.toRadians(longitude).toFloat()
         this.latitude = Math.toRadians(latitude).toFloat().coerceIn(-MAX_LATITUDE, MAX_LATITUDE)
     }
@@ -47,11 +54,14 @@ class GlobeCamera {
     fun eye(): FloatArray = floatArrayOf(
         distance * cos(latitude) * cos(longitude),
         distance * sin(latitude),
-        -distance * cos(latitude) * sin(longitude)
+        -distance * cos(latitude) * sin(longitude),
     )
 
     /** The combined view-projection matrix for a [width] by [height] viewport. */
-    fun viewProjection(width: Int, height: Int): FloatArray {
+    fun viewProjection(
+        width: Int,
+        height: Int,
+    ): FloatArray {
         val eye = eye()
         val view = FloatArray(16)
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], 0f, 0f, 0f, 0f, 1f, 0f)
@@ -73,7 +83,7 @@ class GlobeCamera {
         width: Int,
         height: Int,
         positions: FloatArray,
-        radiusPx: Float
+        radiusPx: Float,
     ): Int {
         if (width == 0 || height == 0) return -1
         val matrix = viewProjection(width, height)
@@ -113,7 +123,12 @@ class GlobeCamera {
         private val MAX_LATITUDE = Math.toRadians(85.0).toFloat()
 
         /** True if the line from [eye] to the point doesn't pass through the unit-sphere Earth. */
-        internal fun isVisible(eye: FloatArray, px: Float, py: Float, pz: Float): Boolean {
+        internal fun isVisible(
+            eye: FloatArray,
+            px: Float,
+            py: Float,
+            pz: Float,
+        ): Boolean {
             val dx = px - eye[0]
             val dy = py - eye[1]
             val dz = pz - eye[2]

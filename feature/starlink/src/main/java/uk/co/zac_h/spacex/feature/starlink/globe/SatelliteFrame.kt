@@ -17,7 +17,7 @@ class SatelliteFrame(
     val sun: FloatArray,
     val selected: Int = -1,
     val orbit: FloatArray? = null,
-    val details: SatelliteFix? = null
+    val details: SatelliteFix? = null,
 ) {
     val count: Int get() = positions.size / 3
 }

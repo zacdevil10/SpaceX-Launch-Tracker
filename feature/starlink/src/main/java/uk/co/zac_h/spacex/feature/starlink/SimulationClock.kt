@@ -7,13 +7,15 @@ package uk.co.zac_h.spacex.feature.starlink
 data class SimulationClock(
     val anchorSimMillis: Long,
     val anchorRealMillis: Long,
-    val speed: Int = 1
+    val speed: Int = 1,
 ) {
     fun timeAt(realMillis: Long): Long = anchorSimMillis + (realMillis - anchorRealMillis) * speed
 
     /** The same simulated moment now, running at [newSpeed] from here. */
-    fun withSpeed(newSpeed: Int, realMillis: Long) =
-        SimulationClock(timeAt(realMillis), realMillis, newSpeed)
+    fun withSpeed(
+        newSpeed: Int,
+        realMillis: Long,
+    ) = SimulationClock(timeAt(realMillis), realMillis, newSpeed)
 
     /** True when simulated time matches real time. */
     fun isLive(realMillis: Long): Boolean =

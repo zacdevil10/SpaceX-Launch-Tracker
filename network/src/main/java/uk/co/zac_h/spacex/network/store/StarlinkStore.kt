@@ -27,7 +27,7 @@ class StarlinkStore @Inject constructor(
     private val dao: StarlinkDao,
     private val refresher: Refresher,
     private val metadataDao: FetchMetadataDao,
-    private val clock: Clock
+    private val clock: Clock,
 ) {
 
     val satellites: Flow<List<StarlinkSatelliteEntity>> = dao.observeAll()
@@ -40,7 +40,9 @@ class StarlinkStore @Inject constructor(
      * [force]. After CelesTrak refuses a download, nothing is requested again until its wait is
      * over, even if [force]: CelesTrak blocks IPs that keep asking.
      */
-    suspend fun refresh(force: Boolean = false): ApiResult<Unit> {
+    suspend fun refresh(
+        force: Boolean = false,
+    ): ApiResult<Unit> {
         val retryAt = metadataDao.get(RETRY_AT)?.fetchedAt
         if (retryAt != null &&
             clock.now() < retryAt &&
@@ -88,6 +90,6 @@ internal fun GpElementDto.toEntity(): StarlinkSatelliteEntity? {
         raOfAscNode = raOfAscNode,
         argOfPericenter = argOfPericenter,
         meanAnomaly = meanAnomaly,
-        bstar = bstar
+        bstar = bstar,
     )
 }

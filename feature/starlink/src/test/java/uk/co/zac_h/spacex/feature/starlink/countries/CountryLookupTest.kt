@@ -13,7 +13,7 @@ class CountryLookupTest {
           {"n": "Squareland", "c": "SQ", "p": [[[0,0, 10,0, 10,10, 0,10], [4,4, 6,4, 6,6, 4,6]]]},
           {"n": "Islands", "c": "IS", "p": [[[20,0, 22,0, 22,2, 20,2]], [[-30,-5, -28,-5, -29,-3]]]}
         ]
-        """.trimIndent()
+        """.trimIndent(),
     )
 
     @Test

@@ -18,7 +18,7 @@ class Sgp4Test {
         raan: Double,
         argOfPerigee: Double,
         meanAnomaly: Double,
-        bstar: Double
+        bstar: Double,
     ) = OrbitalElements(
         0L,
         meanMotion,
@@ -27,10 +27,14 @@ class Sgp4Test {
         raan,
         argOfPerigee,
         meanAnomaly,
-        bstar
+        bstar,
     )
 
-    private fun assertState(sgp4: Sgp4, minutes: Double, expected: DoubleArray) {
+    private fun assertState(
+        sgp4: Sgp4,
+        minutes: Double,
+        expected: DoubleArray,
+    ) {
         val state = DoubleArray(6)
         assertTrue(sgp4.propagate(minutes, state))
         for (i in 0..2) assertEquals("position[$i] at $minutes min", expected[i], state[i], 1e-3)
@@ -49,8 +53,8 @@ class Sgp4Test {
                 8.109781,
                 -3.919094605,
                 -2.330352127,
-                6.065899975
-            )
+                6.065899975,
+            ),
         )
         assertState(
             sgp4,
@@ -61,8 +65,8 @@ class Sgp4Test {
                 -1972.701539,
                 -5.038391679,
                 0.186794592,
-                5.666954811
-            )
+                5.666954811,
+            ),
         )
         assertState(
             sgp4,
@@ -73,8 +77,8 @@ class Sgp4Test {
                 2313.285496,
                 -2.325953216,
                 -4.675728569,
-                5.508965350
-            )
+                5.508965350,
+            ),
         )
     }
 
@@ -90,8 +94,8 @@ class Sgp4Test {
                 -4130.696005,
                 7.309507158,
                 -1.129527241,
-                -2.222563632
-            )
+                -2.222563632,
+            ),
         )
         assertState(
             sgp4,
@@ -102,8 +106,8 @@ class Sgp4Test {
                 -4068.271844,
                 7.224561877,
                 -1.353791878,
-                -2.371398948
-            )
+                -2.371398948,
+            ),
         )
         assertState(
             sgp4,
@@ -114,8 +118,8 @@ class Sgp4Test {
                 -2831.326037,
                 5.087587550,
                 -4.098422207,
-                -4.130170501
-            )
+                -4.130170501,
+            ),
         )
     }
 
@@ -131,8 +135,8 @@ class Sgp4Test {
                 -1709.323748,
                 1.867944578,
                 -1.253939778,
-                -7.430724402
-            )
+                -7.430724402,
+            ),
         )
         assertState(
             sgp4,
@@ -143,8 +147,8 @@ class Sgp4Test {
                 -2174.207547,
                 2.126562077,
                 -1.740720540,
-                -7.260475137
-            )
+                -7.260475137,
+            ),
         )
         assertState(
             sgp4,
@@ -155,8 +159,8 @@ class Sgp4Test {
                 -6537.232716,
                 4.039923129,
                 -6.621381133,
-                -0.221107543
-            )
+                -0.221107543,
+            ),
         )
     }
 
@@ -172,8 +176,8 @@ class Sgp4Test {
                 -5341.566372,
                 4.218069032,
                 4.022542544,
-                4.841567026
-            )
+                4.841567026,
+            ),
         )
         assertState(
             sgp4,
@@ -184,8 +188,8 @@ class Sgp4Test {
                 -7021.381852,
                 4.831517821,
                 5.803609486,
-                -0.166929839
-            )
+                -0.166929839,
+            ),
         )
         assertState(
             sgp4,
@@ -196,8 +200,8 @@ class Sgp4Test {
                 2575.893533,
                 -0.902673230,
                 -2.575517467,
-                6.941319962
-            )
+                6.941319962,
+            ),
         )
     }
 

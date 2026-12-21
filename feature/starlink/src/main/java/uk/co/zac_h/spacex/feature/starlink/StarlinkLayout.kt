@@ -9,5 +9,5 @@ enum class StarlinkLayout {
      * Just the list, with the header, speed controls and selected satellite above it, for when the
      * globe is drawn somewhere else, such as in 3D beside this panel on Android XR.
      */
-    ListOnly
+    ListOnly,
 }
