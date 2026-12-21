@@ -46,7 +46,9 @@ class ManualRefreshPolicy @Inject constructor(
         data object CoolingDown : Decision
 
         /** Too few calls left this hour. [waitSeconds] is how long until a refresh is allowed. */
-        data class LowBudget(val waitSeconds: Int) : Decision
+        data class LowBudget(
+            val waitSeconds: Int,
+        ) : Decision
     }
 
     companion object {
