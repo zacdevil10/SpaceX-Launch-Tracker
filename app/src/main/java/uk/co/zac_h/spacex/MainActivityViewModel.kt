@@ -41,7 +41,7 @@ class MainActivityViewModel @Inject constructor(
 
     private val _showAlertsPrompt = MutableStateFlow<Boolean?>(null)
 
-    /** Whether to ask "Get launch alerts?" over the app; null until that's known. */
+    /** Whether to show the notifications prompt over the app; null until that's known. */
     val showAlertsPrompt: StateFlow<Boolean?> = _showAlertsPrompt.asStateFlow()
 
     init {

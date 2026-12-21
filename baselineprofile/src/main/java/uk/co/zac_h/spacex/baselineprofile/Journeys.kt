@@ -39,8 +39,8 @@ private const val PAGE_SWIPE_PERCENT = 0.8f
 /**
  * Waits until the upcoming launches are on screen, which is when the app is ready to use.
  *
- * A fresh install asks "Get launch alerts?" before anything else, so this answers "Not now" if
- * the question shows up.
+ * A fresh install asks whether to turn on notifications before anything else, so this answers
+ * "Not now" if the question shows up.
  */
 internal fun MacrobenchmarkScope.waitForLaunches() {
     val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
