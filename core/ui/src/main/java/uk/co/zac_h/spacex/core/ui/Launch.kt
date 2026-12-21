@@ -51,7 +51,7 @@ fun LaunchContainer(
     showCountdown: Boolean = true,
     state: LaunchState = LaunchState.COMPACT,
     isSelected: Boolean = false,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
 ) {
     val animatedCardBackgroundColor = animateColorAsState(
         targetValue = if (isSelected) {
@@ -60,29 +60,27 @@ fun LaunchContainer(
             MaterialTheme.colorScheme.background
         },
         animationSpec = tween(200, 0, LinearEasing),
-        label = ""
+        label = "",
     )
 
     when (state) {
         LaunchState.COMPACT -> Launch(
-            modifier = modifier
-                .clickable(enabled = onClick != null) { onClick?.invoke() }
-                .background(
-                    color = animatedCardBackgroundColor.value,
-                    shape = MaterialTheme.shapes.medium
-                )
-                .padding(16.dp),
             patch = patch,
             missionName = missionName,
             date = date,
             vehicle = vehicle,
             reused = reused,
-            landingPad = landingPad
+            landingPad = landingPad,
+            modifier = modifier
+                .clickable(enabled = onClick != null) { onClick?.invoke() }
+                .background(
+                    color = animatedCardBackgroundColor.value,
+                    shape = MaterialTheme.shapes.medium,
+                )
+                .padding(16.dp),
         )
 
         else -> ExpandedLaunch(
-            modifier = modifier
-                .padding(16.dp),
             patch = patch,
             missionName = missionName,
             date = date,
@@ -95,13 +93,17 @@ fun LaunchContainer(
             showCountdown = showCountdown,
             state = state,
             backgroundColor = animatedCardBackgroundColor,
-            onClick = onClick
+            onClick = onClick,
+            modifier = modifier
+                .padding(16.dp),
         )
     }
 }
 
 enum class LaunchState {
-    COMPACT, EXPANDED, FULL
+    COMPACT,
+    EXPANDED,
+    FULL,
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -113,7 +115,7 @@ internal fun Launch(
     date: String? = null,
     vehicle: String? = null,
     reused: Boolean = false,
-    landingPad: String? = null
+    landingPad: String? = null,
 ) {
     Row(
         modifier = modifier
@@ -121,30 +123,30 @@ internal fun Launch(
             .height(IntrinsicSize.Min),
     ) {
         DynamicAsyncImage(
+            model = patch,
+            contentDescription = "",
+            placeholder = painterResource(id = R.drawable.ic_mission_patch),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .defaultMinSize(64.dp, 64.dp)
                 .fillMaxHeight()
                 .width(64.dp),
-            model = patch,
-            contentDescription = "",
-            placeholder = painterResource(id = R.drawable.ic_mission_patch),
-            tint = MaterialTheme.colorScheme.primary
         )
 
         Column(
+            verticalArrangement = Arrangement.SpaceEvenly,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
                 .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.SpaceEvenly
         ) {
             missionName?.let {
                 Text(
-                    modifier = Modifier.basicMarquee(),
                     text = it,
                     maxLines = 1,
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.basicMarquee(),
                 )
             }
             date?.let {
@@ -153,38 +155,42 @@ internal fun Launch(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
 
         Column(
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.End,
             modifier = Modifier
                 .wrapContentWidth()
                 .fillMaxHeight(),
-            verticalArrangement = Arrangement.SpaceEvenly,
-            horizontalAlignment = Alignment.End
         ) {
             vehicle?.let {
                 Text(
                     text = it,
                     maxLines = 1,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            if (reused) Text(
-                text = stringResource(id = R.string.reused),
-                maxLines = 1,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary
-            ) else Spacer(modifier = Modifier)
+            if (reused) {
+                Text(
+                    text = stringResource(id = R.string.reused),
+                    maxLines = 1,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            } else {
+                Spacer(modifier = Modifier)
+            }
             landingPad?.let {
                 Text(
                     text = it,
                     maxLines = 1,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.secondary,
                 )
             }
         }
@@ -206,45 +212,49 @@ internal fun ExpandedLaunch(
     showCountdown: Boolean = true,
     state: LaunchState,
     backgroundColor: State<Color>,
-    onClick: (() -> Unit)?
+    onClick: (() -> Unit)?,
 ) {
     OutlinedCard(
-        modifier = modifier,
         colors = CardDefaults.outlinedCardColors(
-            containerColor = backgroundColor.value
+            containerColor = backgroundColor.value,
         ),
-        onClick = { onClick?.invoke() }
+        onClick = { onClick?.invoke() },
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(16.dp),
         ) {
-            if (showCountdown) Countdown(
-                modifier = Modifier.padding(bottom = 8.dp),
-                future = dateUnix,
-                onFinishLabel = "Watch Live"
-            )
+            if (showCountdown) {
+                Countdown(
+                    future = dateUnix,
+                    onFinishLabel = "Watch Live",
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
             Launch(
                 missionName = missionName,
                 patch = patch,
                 date = date,
                 vehicle = vehicle,
                 reused = reused,
-                landingPad = landingPad
+                landingPad = landingPad,
             )
-            if (state == LaunchState.FULL) launchSite?.let {
-                LabelValue(
-                    modifier = Modifier
-                        .padding(top = 8.dp),
-                    label = stringResource(id = R.string.launch_site_label),
-                    value = it
-                )
+            if (state == LaunchState.FULL) {
+                launchSite?.let {
+                    LabelValue(
+                        label = stringResource(id = R.string.launch_site_label),
+                        value = it,
+                        modifier = Modifier
+                            .padding(top = 8.dp),
+                    )
+                }
             }
             if (description != null && state == LaunchState.FULL) {
                 Text(
+                    text = description,
                     modifier = Modifier
                         .padding(top = 8.dp),
-                    text = description
                 )
             }
         }
@@ -257,12 +267,12 @@ internal fun ExpandedLaunch(
 fun LaunchPreview() {
     SpaceXTheme {
         LaunchContainer(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             missionName = "Nusantara Satu (PSN-6) / GTO-1 / Beresheet",
             date = "14 Oct 2019 - 12:35",
             vehicle = "Falcon 9",
             reused = true,
-            landingPad = "JRTI"
+            landingPad = "JRTI",
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         ) {}
     }
 }
@@ -270,12 +280,9 @@ fun LaunchPreview() {
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun ExpandedLaunchPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun ExpandedLaunchPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         LaunchContainer(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             missionName = "Nusantara Satu (PSN-6) / GTO-1 / Beresheet",
             date = "14 Oct 2019 - 12:35",
             vehicle = "Falcon 9",
@@ -284,7 +291,8 @@ fun ExpandedLaunchPreview(
             launchSite = "CCAFS SLC 40",
             description = text.split("\n\n").first(),
             dateUnix = 0,
-            state = LaunchState.EXPANDED
+            state = LaunchState.EXPANDED,
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         ) {}
     }
 }
@@ -292,12 +300,9 @@ fun ExpandedLaunchPreview(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun FullLaunchPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun FullLaunchPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         LaunchContainer(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             missionName = "Nusantara Satu (PSN-6) / GTO-1 / Beresheet",
             date = "14 Oct 2019 - 12:35",
             vehicle = "Falcon 9",
@@ -306,7 +311,8 @@ fun FullLaunchPreview(
             launchSite = "CCAFS SLC 40",
             description = text.split("\n\n").first(),
             dateUnix = 0,
-            state = LaunchState.FULL
+            state = LaunchState.FULL,
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         ) {}
     }
 }
