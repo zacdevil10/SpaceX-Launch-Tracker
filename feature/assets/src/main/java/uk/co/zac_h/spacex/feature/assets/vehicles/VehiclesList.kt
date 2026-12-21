@@ -12,24 +12,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import uk.co.zac_h.spacex.core.common.NetworkContent
-import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.PagingListContent
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.UiStateContent
 import uk.co.zac_h.spacex.core.ui.Vehicle
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VehiclesList(
     modifier: Modifier = Modifier,
-    vehicles: ApiResult<List<VehicleItem>>,
+    vehicles: UiState<List<VehicleItem>>,
     state: LazyListState,
     selectedId: String?,
     retry: () -> Unit,
     navigate: (VehicleItem) -> Unit,
     filter: @Composable () -> Unit = {},
 ) {
-    NetworkContent(
-        result = vehicles,
+    UiStateContent(
+        state = vehicles,
         retry = { retry() },
         modifier = modifier,
     ) { list ->
@@ -61,7 +61,7 @@ fun <T : VehicleItem> VehiclePaginatedList(
     selectedId: String?,
     navigate: (VehicleItem) -> Unit,
 ) {
-    NetworkVerticalListContent(
+    PagingListContent(
         result = vehicles,
         state = state,
         modifier = modifier,

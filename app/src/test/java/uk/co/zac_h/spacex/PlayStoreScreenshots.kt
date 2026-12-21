@@ -23,8 +23,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.model.AlertPreferences
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.QuietHours
 import uk.co.zac_h.spacex.core.testing.PlayStoreSamples
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
@@ -177,7 +177,7 @@ class PlayStoreScreenshots {
                 pageCount = { 2 },
             ),
             detailPaneVisible = detailPaneVisible,
-            upcoming = ApiResult.Success(upcoming),
+            upcoming = UiState.Success(upcoming),
             previous = previousItems.collectAsLazyPagingItems(),
             upcomingLazyListState = rememberLazyListState(),
             previousLazyListState = rememberLazyListState(),
