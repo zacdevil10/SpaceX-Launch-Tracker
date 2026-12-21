@@ -27,7 +27,10 @@ object Freshness {
     val NEXT_LAUNCH_POLL_NEAR: Duration = 5.minutes
     val NEXT_LAUNCH_NEAR: Duration = 1.hours
 
-    /** Boosters change after each flight (flight count, status), so they're checked a few times a day. */
+    /**
+     * Boosters change after each flight (flight count, status), so they're checked a few times a
+     * day.
+     */
     val LAUNCHERS: Duration = 6.hours
 
     /** Dragon capsules, astronauts and the agency (company, rockets) change rarely. */

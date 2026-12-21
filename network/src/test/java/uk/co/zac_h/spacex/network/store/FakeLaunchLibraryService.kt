@@ -18,7 +18,7 @@ class FakeLaunchLibraryService : LaunchLibraryService {
         limit: Int,
         search: String,
         mode: String,
-        statusIds: String?
+        statusIds: String?,
     ): LaunchLibraryPaginatedResponse<LaunchDetailedDto> {
         upcomingCalls += limit to statusIds
         val ids = statusIds?.split(",")?.map { it.toInt() }?.toSet()
@@ -39,7 +39,7 @@ class FakeLaunchLibraryService : LaunchLibraryService {
         netLt: String?,
         lastUpdatedGte: String?,
         search: String,
-        mode: String
+        mode: String,
     ): LaunchLibraryPaginatedResponse<LaunchDetailedDto> {
         previousCalls += Triple(limit, netLt, lastUpdatedGte)
         val matching = previous
@@ -50,7 +50,7 @@ class FakeLaunchLibraryService : LaunchLibraryService {
         return LaunchLibraryPaginatedResponse(
             count = matching.size,
             next = if (matching.size > limit) "next" else null,
-            results = results
+            results = results,
         )
     }
 
@@ -60,29 +60,45 @@ class FakeLaunchLibraryService : LaunchLibraryService {
     val launcherCalls = mutableListOf<Pair<Int, Int>>()
 
     override suspend fun getLaunchers(
-        limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String,
-        isPlaceholder: Boolean, mode: String
+        limit: Int,
+        offset: Int,
+        launcherConfigManufacturerName: String,
+        ordering: String,
+        isPlaceholder: Boolean,
+        mode: String,
     ): LaunchLibraryPaginatedResponse<LauncherDetailedDto> {
         launcherCalls += limit to offset
         val results = launchers.drop(offset).take(limit)
         return LaunchLibraryPaginatedResponse(
             count = launchers.size,
             next = if (offset + limit < launchers.size) "next" else null,
-            results = results
+            results = results,
         )
     }
 
     override suspend fun getLaunchersForConfig(
-        limit: Int, offset: Int, launcherConfigManufacturerName: String, ordering: String,
-        isPlaceholder: Boolean, launcherConfigId: Int, mode: String
+        limit: Int,
+        offset: Int,
+        launcherConfigManufacturerName: String,
+        ordering: String,
+        isPlaceholder: Boolean,
+        launcherConfigId: Int,
+        mode: String,
     ): LaunchLibraryPaginatedResponse<LauncherDetailedDto> = unused()
 
     override suspend fun getSpacecrafts(
-        limit: Int, offset: Int, search: String, ordering: String, mode: String
+        limit: Int,
+        offset: Int,
+        search: String,
+        ordering: String,
+        mode: String,
     ): LaunchLibraryPaginatedResponse<SpacecraftNormalDto> = unused()
 
     override suspend fun getAstronauts(
-        limit: Int, offset: Int, search: String, mode: String
+        limit: Int,
+        offset: Int,
+        search: String,
+        mode: String,
     ): LaunchLibraryPaginatedResponse<AstronautEndpointNormalDto> = unused()
 
     var agency: AgencyEndpointDetailedDto? = null

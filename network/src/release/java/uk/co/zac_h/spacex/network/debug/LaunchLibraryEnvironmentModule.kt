@@ -23,7 +23,7 @@ object LaunchLibraryEnvironmentModule {
     @Provides
     @Singleton
     fun providesLaunchLibraryEnvironmentSource(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
     ): LaunchLibraryEnvironmentSource {
         val environment =
             if (context.resources.getBoolean(R.bool.launch_library_development_server)) {

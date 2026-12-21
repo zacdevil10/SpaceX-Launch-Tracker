@@ -29,13 +29,13 @@ internal class ListStore<T : Any>(
     private val id: (T) -> Any,
     private val listItemDao: ListItemDao,
     private val refresher: Refresher,
-    private val fetch: suspend (limit: Int, offset: Int) -> LaunchLibraryPaginatedResponse<T>
+    private val fetch: suspend (limit: Int, offset: Int) -> LaunchLibraryPaginatedResponse<T>,
 ) {
 
     @OptIn(ExperimentalPagingApi::class)
     fun items(pageSize: Int): Flow<PagingData<T>> = Pager(
         config = PagingConfig(pageSize = pageSize, initialLoadSize = pageSize),
-        remoteMediator = ListItemsMediator(this)
+        remoteMediator = ListItemsMediator(this),
     ) {
         listItemDao.pagingSource(list)
     }.flow.map { page ->
@@ -43,7 +43,8 @@ internal class ListStore<T : Any>(
     }
 
     /** One stored item by its id, or null while it isn't stored or no longer decodes. */
-    fun item(id: String): Flow<T?> = listItemDao.observe(list, id).map { entity -> entity?.let(::decode) }
+    fun item(id: String): Flow<T?> =
+        listItemDao.observe(list, id).map { entity -> entity?.let(::decode) }
 
     suspend fun isFresh(): Boolean = !refresher.isStale(list, maxAge)
 
@@ -51,7 +52,10 @@ internal class ListStore<T : Any>(
      * Replaces the stored list with its first page, if older than [maxAge] or if [force]. Older
      * pages are fetched again as the list scrolls.
      */
-    suspend fun refresh(pageSize: Int, force: Boolean = false): ApiResult<Unit> =
+    suspend fun refresh(
+        pageSize: Int,
+        force: Boolean = false,
+    ): ApiResult<Unit> =
         refresher.refresh(list, maxAge, force) {
             val page = fetch(pageSize, 0).results
             listItemDao.replaceList(list, page.toEntities(startPosition = 0))
@@ -70,7 +74,7 @@ internal class ListStore<T : Any>(
             list = list,
             id = id(item).toString(),
             position = startPosition + index,
-            json = networkJson.encodeToString(serializer, item)
+            json = networkJson.encodeToString(serializer, item),
         )
     }
 

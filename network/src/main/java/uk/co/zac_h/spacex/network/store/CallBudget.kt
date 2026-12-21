@@ -15,7 +15,9 @@ import kotlin.time.Duration.Companion.hours
  * is per process: after a restart it starts from zero, and the API's own 429 is the backstop.
  */
 @Singleton
-class CallBudget @Inject constructor(private val clock: Clock) : Interceptor {
+class CallBudget @Inject constructor(
+    private val clock: Clock,
+) : Interceptor {
 
     private val calls = ArrayDeque<Long>()
 
