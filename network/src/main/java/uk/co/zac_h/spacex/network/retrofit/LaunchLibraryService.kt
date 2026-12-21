@@ -27,7 +27,7 @@ interface LaunchLibraryService {
         @Query("search") search: String = "SpaceX",
         @Query("mode") mode: String = "detailed",
         // Comma-separated status ids to filter by, or null for all.
-        @Query("status__ids") statusIds: String? = null
+        @Query("status__ids") statusIds: String? = null,
     ): LaunchLibraryPaginatedResponse<LaunchDetailedDto>
 
     /**
@@ -41,28 +41,30 @@ interface LaunchLibraryService {
         @Query("net__lt") netLt: String? = null,
         @Query("last_updated__gte") lastUpdatedGte: String? = null,
         @Query("search") search: String = "SpaceX",
-        @Query("mode") mode: String = "detailed"
+        @Query("mode") mode: String = "detailed",
     ): LaunchLibraryPaginatedResponse<LaunchDetailedDto>
 
     @GET(SPACEX_LAUNCHER)
     suspend fun getLaunchers(
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
-        @Query("launcher_config__manufacturer__name") launcherConfigManufacturerName: String = "SpaceX",
+        @Query("launcher_config__manufacturer__name")
+        launcherConfigManufacturerName: String = "SpaceX",
         @Query("ordering") ordering: String = "-id",
         @Query("is_placeholder") isPlaceholder: Boolean = false,
-        @Query("mode") mode: String = "detailed"
+        @Query("mode") mode: String = "detailed",
     ): LaunchLibraryPaginatedResponse<LauncherDetailedDto>
 
     @GET(SPACEX_LAUNCHER)
     suspend fun getLaunchersForConfig(
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
-        @Query("launcher_config__manufacturer__name") launcherConfigManufacturerName: String = "SpaceX",
+        @Query("launcher_config__manufacturer__name")
+        launcherConfigManufacturerName: String = "SpaceX",
         @Query("ordering") ordering: String = "-id",
         @Query("is_placeholder") isPlaceholder: Boolean = false,
         @Query("launcher_config__ids") launcherConfigId: Int,
-        @Query("mode") mode: String = "detailed"
+        @Query("mode") mode: String = "detailed",
     ): LaunchLibraryPaginatedResponse<LauncherDetailedDto>
 
     @GET(SPACEX_SPACECRAFT)
@@ -71,7 +73,7 @@ interface LaunchLibraryService {
         @Query("offset") offset: Int,
         @Query("search") search: String = "Dragon",
         @Query("ordering") ordering: String = "-id",
-        @Query("mode") mode: String = "normal"
+        @Query("mode") mode: String = "normal",
     ): LaunchLibraryPaginatedResponse<SpacecraftNormalDto>
 
     @GET(SPACEX_ASTRONAUTS)
@@ -79,7 +81,7 @@ interface LaunchLibraryService {
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
         @Query("search") search: String = "SpaceX",
-        @Query("mode") mode: String = "normal"
+        @Query("mode") mode: String = "normal",
     ): LaunchLibraryPaginatedResponse<AstronautEndpointNormalDto>
 
     @GET(SPACEX_AGENCY)

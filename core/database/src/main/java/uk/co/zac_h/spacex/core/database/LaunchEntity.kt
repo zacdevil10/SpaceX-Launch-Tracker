@@ -14,7 +14,7 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "launches",
-    indices = [Index(value = ["upcoming", "net"]), Index(value = ["last_updated"])]
+    indices = [Index(value = ["upcoming", "net"]), Index(value = ["last_updated"])],
 )
 data class LaunchEntity(
     @PrimaryKey val id: String,
@@ -26,5 +26,5 @@ data class LaunchEntity(
     @ColumnInfo(name = "last_updated") val lastUpdated: Long?,
     /** Lower case text the launch can be found by, such as its name, rocket and launch site. */
     @ColumnInfo(name = "search_text", defaultValue = "") val searchText: String = "",
-    val json: String
+    val json: String,
 )

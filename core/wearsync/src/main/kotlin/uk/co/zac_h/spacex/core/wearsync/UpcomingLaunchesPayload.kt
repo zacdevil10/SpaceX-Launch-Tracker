@@ -49,14 +49,19 @@ data class UpcomingLaunchesPayload(
             explicitNulls = false
         }
 
-        /** The payload in [bytes], or null if they aren't one (for example from a future format). */
+        /**
+         * The payload in [bytes], or null if they aren't one (for example from a future format).
+         */
         fun decode(bytes: ByteArray): UpcomingLaunchesPayload? =
             runCatching { json.decodeFromString(serializer(), bytes.decodeToString()) }.getOrNull()
 
         /** The first [UpcomingLaunchesItem.MAX_LAUNCHES] of [launches], as the watch needs them. */
-        fun from(launches: List<Launch>, sentAtEpochMillis: Long) = UpcomingLaunchesPayload(
+        fun from(
+            launches: List<Launch>,
+            sentAtEpochMillis: Long,
+        ) = UpcomingLaunchesPayload(
             sentAtEpochMillis = sentAtEpochMillis,
-            launches = launches.take(UpcomingLaunchesItem.MAX_LAUNCHES).map { it.toWearLaunch() }
+            launches = launches.take(UpcomingLaunchesItem.MAX_LAUNCHES).map { it.toWearLaunch() },
         )
     }
 }
@@ -68,5 +73,5 @@ internal fun Launch.toWearLaunch() = WearLaunch(
     status = status.abbreviation,
     rocket = rocket,
     pad = pad?.name,
-    webcastLive = webcastLive
+    webcastLive = webcastLive,
 )

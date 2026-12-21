@@ -166,7 +166,7 @@ class TopLevelBackStackTest {
         startRoute = Tab.HOME,
         stacks = stacks,
         currentRoute = current,
-        isOverlay = { it == "settings" }
+        isOverlay = { it == "settings" },
     )
 
     @Test

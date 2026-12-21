@@ -51,7 +51,7 @@ internal fun LaunchDetailedDto.searchText(): String {
         pad?.name,
         pad?.location?.name,
         mission?.type,
-        mission?.orbit?.name
+        mission?.orbit?.name,
     )
     return fields.map { it.trim().lowercase(Locale.ROOT) }
         .filter { it.isNotEmpty() }

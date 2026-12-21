@@ -78,6 +78,9 @@ class TopicSubscriptionManager @Inject constructor(
         store.setSubscribedTopics(subscribed)
     }
 
+    // Catches everything on purpose: Firebase doesn't say what a failed topic change throws, and
+    // none of it should crash the app when the next reconcile tries again.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun attempt(block: suspend () -> Unit): Boolean = try {
         block()
         true

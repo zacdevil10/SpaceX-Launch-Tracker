@@ -30,7 +30,7 @@ import kotlin.time.TimeSource
 @HiltViewModel
 class LaunchesViewModel @Inject constructor(
     private val repository: LaunchRepository,
-    private val timeSource: TimeSource
+    private val timeSource: TimeSource,
 ) : ViewModel() {
 
     /**
@@ -46,7 +46,7 @@ class LaunchesViewModel @Inject constructor(
 
     /**
      * Upcoming launches from the database. Stored launches are shown even while a refresh is
-     * running or after it failed; an error is shown only when there is nothing stored.
+     * running, or after it failed; an error is shown only when there is nothing stored.
      */
     val upcomingLaunches: Flow<ApiResult<List<LaunchItem>>> =
         combine(repository.upcomingLaunches, upcomingRefresh) { launches, refresh ->
@@ -72,7 +72,7 @@ class LaunchesViewModel @Inject constructor(
             NextLaunchUpdate(
                 fetchedAt = fetchedAt,
                 isRefreshing = refresh.isRefreshing,
-                error = refresh.error
+                error = refresh.error,
             )
         }
 
@@ -148,12 +148,13 @@ class LaunchesViewModel @Inject constructor(
     private fun onNextLaunchResult(result: ApiResult<Unit>) {
         nextLaunchRefresh.value = NextLaunchRefresh(
             isRefreshing = false,
-            error = (result as? ApiResult.Failure)?.exception
+            error = (result as? ApiResult.Failure)?.exception,
         )
     }
 
-    /** Refreshes upcoming launches if they are out of date, or always when [force]. */
-    fun getUpcoming(force: Boolean = false) {
+    fun getUpcoming(
+        force: Boolean = false,
+    ) {
         upcomingRefresh.value = ApiResult.Pending
         viewModelScope.launch {
             upcomingRefresh.value = repository.refreshUpcoming(force)
@@ -163,15 +164,13 @@ class LaunchesViewModel @Inject constructor(
 
 private data class NextLaunchRefresh(
     val isRefreshing: Boolean = false,
-    val error: Throwable? = null
+    val error: Throwable? = null,
 )
 
 data class NextLaunchUpdate(
-    /** When the next launch was last fetched, in milliseconds since the epoch, or null if never. */
     val fetchedAt: Long? = null,
     val isRefreshing: Boolean = false,
-    /** Why the last refresh failed, or null if it succeeded. */
-    val error: Throwable? = null
+    val error: Throwable? = null,
 )
 
 private const val SEARCH_DEBOUNCE_MILLIS = 200L

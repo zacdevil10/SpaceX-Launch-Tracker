@@ -21,7 +21,8 @@ class FakeLaunchDao : LaunchDao {
         all.values.filter { it.upcoming }.sortedWith(compareBy(nullsLast()) { it.net })
     }
 
-    override suspend fun getUpcoming(): List<LaunchEntity> = rows.value.values.filter { it.upcoming }
+    override suspend fun getUpcoming(): List<LaunchEntity> =
+        rows.value.values.filter { it.upcoming }
 
     override fun observeById(id: String): Flow<LaunchEntity?> = rows.map { it[id] }
 
@@ -44,7 +45,7 @@ class FakeLaunchDao : LaunchDao {
         term1: String,
         term2: String,
         term3: String,
-        term4: String
+        term4: String,
     ): PagingSource<Int, LaunchEntity> =
         error("Paging reads are Room's job; tests read rows directly")
 
@@ -75,7 +76,10 @@ class FakeListItemDao : ListItemDao {
     override fun pagingSource(list: String): PagingSource<Int, ListItemEntity> =
         error("Paging reads are Room's job; tests read rows directly")
 
-    override fun observe(list: String, id: String): Flow<ListItemEntity?> = rows.map { it[list to id] }
+    override fun observe(
+        list: String,
+        id: String,
+    ): Flow<ListItemEntity?> = rows.map { it[list to id] }
 
     override suspend fun count(list: String): Int = rows.value.keys.count { it.first == list }
 

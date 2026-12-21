@@ -43,7 +43,7 @@ internal fun LaunchSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -56,13 +56,10 @@ internal fun LaunchSearchBar(
             IconButton(onClick = onClose) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.launches_search_close_description)
+                    contentDescription = stringResource(R.string.launches_search_close_description),
                 )
             }
             TextField(
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester),
                 value = query,
                 onValueChange = onQueryChange,
                 placeholder = { Text(text = stringResource(R.string.launches_search_placeholder)) },
@@ -74,16 +71,19 @@ internal fun LaunchSearchBar(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
-                )
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester),
             )
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(
-                            R.string.launches_search_clear_description
-                        )
+                            R.string.launches_search_clear_description,
+                        ),
                     )
                 }
             }
@@ -106,7 +106,7 @@ internal fun LaunchSearchResults(
     coverage: String?,
     selectedLaunchId: String?,
     onItemClick: (LaunchItem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     if (query.isBlank()) {
         Box(modifier = modifier.fillMaxSize()) {
@@ -118,7 +118,7 @@ internal fun LaunchSearchResults(
     LazyColumn(modifier = modifier.fillMaxSize()) {
         items(
             count = results.itemCount,
-            key = results.itemKey { it.id }
+            key = results.itemKey { it.id },
         ) { index ->
             results[index]?.let { launch ->
                 LaunchContainer(
@@ -131,7 +131,7 @@ internal fun LaunchSearchResults(
                     landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
                         if (launch.rocket != "Falcon 9" && it == "N/A") null else it
                     },
-                    isSelected = selectedLaunchId == launch.id
+                    isSelected = selectedLaunchId == launch.id,
                 ) {
                     onItemClick(launch)
                 }
@@ -149,7 +149,7 @@ internal fun LaunchSearchResults(
                             stringResource(R.string.launches_search_coverage, coverage)
                         } else {
                             stringResource(R.string.launches_search_coverage_none)
-                        }
+                        },
                     )
                 }
             }
@@ -160,12 +160,12 @@ internal fun LaunchSearchResults(
 @Composable
 private fun SearchNote(text: String) {
     Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
     )
 }

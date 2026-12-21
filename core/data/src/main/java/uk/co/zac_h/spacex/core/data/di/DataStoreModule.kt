@@ -18,9 +18,8 @@ object DataStoreModule {
 
     @Singleton
     @Provides
-    fun providesPreferencesDataStore(
-        @ApplicationContext context: Context
-    ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile("settings") }
-    )
+    fun providesPreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            produceFile = { context.preferencesDataStoreFile("settings") },
+        )
 }

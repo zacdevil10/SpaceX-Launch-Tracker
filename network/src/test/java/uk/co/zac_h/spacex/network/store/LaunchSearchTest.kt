@@ -33,7 +33,7 @@ class LaunchSearchTest {
     fun `words past the fourth stay with the last one`() {
         assertEquals(
             listOf("a", "b", "c", "d e f"),
-            LaunchSearch.terms("a b c d e f")
+            LaunchSearch.terms("a b c d e f"),
         )
     }
 
@@ -47,7 +47,7 @@ class LaunchSearchTest {
     fun `wildcards in a query are looked for as written`() {
         assertEquals(
             listOf("100\\%", "a\\_b", "c\\\\d", ""),
-            LaunchSearch.likeArguments("100% a_b c\\d")
+            LaunchSearch.likeArguments("100% a_b c\\d"),
         )
     }
 
@@ -61,7 +61,7 @@ class LaunchSearchTest {
             launch.name,
             launch.rocket?.configuration?.name,
             launch.pad?.name,
-            launch.pad?.location?.name
+            launch.pad?.location?.name,
         )
         assertTrue("the fixture has a name, rocket or pad", searchable.isNotEmpty())
         searchable.forEach { assertTrue("$it is searchable", it.lowercase() in text) }

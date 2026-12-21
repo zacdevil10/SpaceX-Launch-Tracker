@@ -32,7 +32,7 @@ fun WearApp(uiState: WearLaunchesUiState) {
                     LaunchListScreen(
                         uiState = currentUiState,
                         nowEpochMillis = now,
-                        onLaunchClick = { navController.navigate("launch/${it.id}") }
+                        onLaunchClick = { navController.navigate("launch/${it.id}") },
                     )
                 }
                 composable(DETAIL) { entry ->

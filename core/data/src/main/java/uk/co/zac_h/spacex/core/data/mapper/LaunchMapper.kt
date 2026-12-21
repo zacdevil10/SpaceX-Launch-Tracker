@@ -20,6 +20,8 @@ import uk.co.zac_h.spacex.network.launchlibrary.model.TimelineEventDto
 import uk.co.zac_h.spacex.network.launchlibrary.model.VidURLDto
 import java.time.Duration
 
+private const val MAX_PROBABILITY_PERCENT = 100
+
 internal fun LaunchDetailedDto.toLaunch() = Launch(
     id = id,
     name = mission?.name ?: name.orEmpty(),
@@ -27,37 +29,48 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     netPrecision = NetPrecision.fromId(netPrecision?.id),
     windowStart = windowStart.toInstantOrNull(),
     windowEnd = windowEnd.toInstantOrNull(),
-    weatherProbability = probability?.takeIf { it in 0..100 },
+    weatherProbability = probability?.takeIf { it in 0..MAX_PROBABILITY_PERCENT },
     weatherConcerns = weatherConcerns?.takeIf { it.isNotBlank() },
     status = LaunchStatus(
         id = status?.id,
         name = status?.name,
         abbreviation = status?.abbrev,
-        description = status?.description
+        description = status?.description,
     ),
     rocket = rocket?.configuration?.name,
     missionPatchUrl = missionPatches?.firstOrNull()?.imageUrl,
     imageUrl = image?.imageUrl,
     pad = pad?.let { Pad(name = it.name, mapImageUrl = it.mapImage, mapUrl = it.mapUrl) },
     mission = mission?.let {
-        Mission(name = it.name, description = it.description, type = it.type, orbit = it.orbit?.name)
+        Mission(
+            name = it.name,
+            description = it.description,
+            type = it.type,
+            orbit = it.orbit?.name,
+        )
     },
     failReason = failreason,
     webcasts = vidUrls.orEmpty().mapNotNull { it.toWebcast() },
     webcastLive = webcastLive ?: false,
     firstStages = rocket?.launcherStage.orEmpty().map { it.toFirstStage() },
-    crew = rocket?.spacecraftStage.orEmpty().flatMap { it.launchCrew.orEmpty() }.map { it.toCrewMember() },
+    crew = rocket?.spacecraftStage.orEmpty()
+        .flatMap { it.launchCrew.orEmpty() }
+        .map { it.toCrewMember() },
     timeline = timeline.orEmpty()
         .mapNotNull { it.toTimelineEvent() }
         .sortedBy { it.relativeTime },
-    lastUpdated = lastUpdated.toInstantOrNull()
+    lastUpdated = lastUpdated.toInstantOrNull(),
 )
 
 // Launch Library sends relative time as a signed ISO 8601 duration, such as "-PT38M".
 private fun TimelineEventDto.toTimelineEvent(): TimelineEvent? {
-    val name = type?.abbrev?.takeIf { it.isNotBlank() } ?: return null
-    val time = relativeTime?.let { runCatching { Duration.parse(it) }.getOrNull() } ?: return null
-    return TimelineEvent(name = name, description = type?.description, relativeTime = time)
+    val name = type?.abbrev?.takeIf { it.isNotBlank() }
+    val time = relativeTime?.let { runCatching { Duration.parse(it) }.getOrNull() }
+    return if (name != null && time != null) {
+        TimelineEvent(name = name, description = type?.description, relativeTime = time)
+    } else {
+        null
+    }
 }
 
 private fun VidURLDto.toWebcast(): Webcast? = url?.let {
@@ -68,7 +81,7 @@ private fun VidURLDto.toWebcast(): Webcast? = url?.let {
         description = description,
         imageUrl = featureImage,
         source = source,
-        priority = priority
+        priority = priority,
     )
 }
 
@@ -85,12 +98,12 @@ private fun FirstStageNormalDto.toFirstStage() = FirstStage(
             description = it.description,
             type = it.type?.abbrev,
             location = it.landingLocation?.abbrev,
-            locationName = it.landingLocation?.name
+            locationName = it.landingLocation?.name,
         )
     },
     previousFlight = previousFlight?.name,
     // Launch Library sends turnaround as an ISO 8601 duration, such as "P32DT21H13M9S".
-    turnAroundTime = turnAroundTime?.let { runCatching { Duration.parse(it) }.getOrNull() }
+    turnAroundTime = turnAroundTime?.let { runCatching { Duration.parse(it) }.getOrNull() },
 )
 
 private fun AstronautFlightDto.toCrewMember() = CrewMember(
@@ -104,6 +117,6 @@ private fun AstronautFlightDto.toCrewMember() = CrewMember(
         nationalities = astronaut?.nationality.orEmpty().mapNotNull { it.nationalityName },
         bio = astronaut?.bio,
         imageUrl = astronaut?.image?.imageUrl,
-        firstFlight = astronaut?.firstFlight.toInstantOrNull()
-    )
+        firstFlight = astronaut?.firstFlight.toInstantOrNull(),
+    ),
 )

@@ -47,13 +47,13 @@ interface LaunchDao {
           net IS NULL,
           CASE WHEN upcoming = 1 THEN net END,
           CASE WHEN upcoming = 0 THEN net END DESC
-        """
+        """,
     )
     fun searchPagingSource(
         term1: String,
         term2: String,
         term3: String,
-        term4: String
+        term4: String,
     ): PagingSource<Int, LaunchEntity>
 
     @Query("DELETE FROM launches WHERE upcoming = 0")
@@ -65,7 +65,10 @@ interface LaunchDao {
     @Query("DELETE FROM launches WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
 
-    /** Replaces every stored previous launch with [launches], e.g. after too long away to catch up. */
+    /**
+     * Replaces every stored previous launch with [launches], e.g. after too long away to catch
+     * up.
+     */
     @Transaction
     suspend fun replacePrevious(launches: List<LaunchEntity>) {
         deletePrevious()
@@ -81,7 +84,10 @@ interface LaunchDao {
      * removed from the API (it is deleted).
      */
     @Transaction
-    suspend fun replaceUpcoming(launches: List<LaunchEntity>, now: Long) {
+    suspend fun replaceUpcoming(
+        launches: List<LaunchEntity>,
+        now: Long,
+    ) {
         val newIds = launches.map { it.id }.toSet()
         val missing = getUpcoming().filter { it.id !in newIds }
         val (removed, completed) = missing.partition { (it.net ?: Long.MAX_VALUE) > now }

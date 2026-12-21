@@ -13,7 +13,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ArticlesViewModel @Inject constructor(
-    private val repository: NewsRepository
+    private val repository: NewsRepository,
 ) : ViewModel() {
 
     val articles: Flow<PagingData<ArticleItem>> = repository.articles()

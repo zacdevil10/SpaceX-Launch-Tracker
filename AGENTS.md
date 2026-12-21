@@ -1,6 +1,9 @@
-# SpaceX Launch Tracker: guide for AI agents
+# Max-Q: guide for AI agents
 
-An unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). One codebase ships a phone
+Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
+called SpaceX Launch Tracker. The repository, application id, modules and class names
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
+icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
 and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
 Kotlin and Jetpack Compose, with Hilt for injection.
 
@@ -19,7 +22,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:launch` | Android library | Launch list and launch details |
 | `:feature:news` | Android library | News articles |
 | `:feature:assets` | Android library | Vehicles and astronauts |
-| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours) and the Company screen |
+| `:feature:settings` | Android library | Settings (theme, launch alerts, quiet hours), its grouped rows (`SettingsComponents.kt`) and the Company screen |
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
@@ -185,10 +188,28 @@ tasks CI would run for a set of files:
 
 - detekt checks code smells and, through its ktlint rules, formatting. It only reports: nothing is
   auto-corrected. The rules are detekt's defaults plus `config/detekt/detekt.yml`.
-- The formatting style is Android Studio's with a 100 character line and no trailing commas. It is
-  written down twice, because detekt's ktlint rules do not read `.editorconfig`: in
-  `.editorconfig` for the IDE and under `ktlint` in `config/detekt/detekt.yml` for detekt. Change
-  both together.
+- The formatting style is Android Studio's with a 100 character line, plus required trailing commas
+  wherever a list of parameters or arguments spans lines. It is written down twice, because
+  detekt's ktlint rules do not read `.editorconfig`: in `.editorconfig` for the IDE and under
+  `ktlint` in `config/detekt/detekt.yml` for detekt. Change both together.
+- Signatures put one parameter per line as follows:
+  - A class with any constructor parameter always does. detekt checks this.
+  - A function does when it has two or more parameters, or when its only parameter has a default
+    value, such as `modifier: Modifier = Modifier`. A single parameter without a default stays on
+    the function's line when it fits. This is a convention detekt only partly checks (commas and
+    wrapping of long lines): its `FunctionSignature` rule can't express the default value case and
+    would undo it, so it is off.
+
+  ```kotlin
+  class ClassName @Inject constructor(
+      injectedClass: Class,
+  ) : Class()
+
+  fun functionName(
+      arg: Type = default,
+  ) {
+  }
+  ```
 - detekt is the 2.0 alpha (`dev.detekt`), the only line that supports this Kotlin version. Its
   plugin id, rule names and options differ from the 1.x documentation found in most search
   results. Use only the plain `detekt` and `detektBaseline` tasks: they read the files under `src`
@@ -197,8 +218,8 @@ tasks CI would run for a set of files:
 - Each module's `detekt-baseline.xml` lists the findings that existed when detekt was added. Only
   new findings fail the build, so fix a new finding rather than adding it to a baseline. When a
   cleanup removes old findings, shrink the baseline with `./gradlew :core:data:detektBaseline`.
-- Don't reformat a whole file to satisfy the formatting rules: its old findings are in the
-  baseline, and a mass reformat conflicts with open pull requests.
+- Some modules still have a baseline with old formatting findings in it. Don't reformat a whole file
+  there as part of another change, since a mass reformat conflicts with open pull requests.
 - Android lint fails on errors and reports warnings. A module with a `lint-baseline.xml` had
   errors when lint was first run on it. Regenerate one by deleting it and running that module's
   lint task with `-Dlint.baselines.continue=true`.
@@ -249,10 +270,16 @@ have no screenshot tests.
   set inspection mode itself, so the tests run through `InspectionModePreviewTester`
   (`build-logic/screenshot/src`), and images show their placeholder rather than loading from the
   network. A preview that draws nothing, such as a list with no items, fails its test.
-- `composable-preview-scanner` must stay at the version Roborazzi was built against (see the
-  comment in the version catalog), or every test fails with `NoSuchMethodError`.
+- `composable-preview-scanner` must stay on the minor version Roborazzi was built against: 0.11 for
+  Roborazzi 1.82, which refuses to configure with anything below 0.10. Dependabot ignores newer
+  minor versions, so move its rule in `.github/dependabot.yml` along with Roborazzi.
 - For these modules CI runs the screenshot task in place of `testDebugUnitTest`, since it runs the
   module's other unit tests too.
+- Play Store screenshots are separate: each form factor's `PlayStoreScreenshots` class (`:app`,
+  `:feature:tv`, `:wear`) draws whole screens at Play's sizes with the sample launches in
+  `PlayStoreSamples`. They only run with `-PplayStoreScreenshots`, which the Release workflow
+  passes and keeps the images as an artifact. They are never uploaded to Play automatically. See
+  [docs/RELEASING.md](docs/RELEASING.md#play-store-screenshots).
 
 ## Baseline profile
 
@@ -277,6 +304,10 @@ regenerating it and running the benchmarks.
   `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
   app's minSdk, so never set `versionCode` by hand.
+- Every push to `dev` builds the `devDebug` APK and sends it to testers through Firebase App
+  Distribution in the dev Firebase project (`.github/workflows/app-distribution.yml`). Its keys are
+  secrets in the `app-distribution` environment, listed in
+  [docs/RELEASING.md](docs/RELEASING.md#test-builds-on-firebase-app-distribution).
 - CI (`.github/workflows/ci.yml`) runs detekt, assembles, runs R8 on the release builds, lints and
   unit tests, each as its own job running side by side after a `plan` job works out the tasks. Each
   job uploads its reports as `reports-<job>`, and the `CI result` check sums them up. Only pushes to
@@ -311,6 +342,9 @@ regenerating it and running the benchmarks.
   adds a `consumer-rules.pro` at its root, and the convention plugin picks it up when it exists.
 - UI is Compose with Material 3. Previews use `@ComponentPreviews` and `@DevicePreviews` from
   `:core:ui`, wrapped in `SpaceXTheme`.
+- A call to a composable passes `modifier` as its last argument inside the parentheses, with any
+  trailing lambda after them. In a composable's own parameter list `modifier` stays the first
+  optional parameter. No lint rule checks the order.
 - Handle window insets explicitly (`WindowInsets.safeDrawing`), and support predictive back.
 - User-visible text goes in the `strings.xml` of the module that shows it, read with
   `stringResource` or `pluralStringResource`, with a plural for anything counted. Preview sample

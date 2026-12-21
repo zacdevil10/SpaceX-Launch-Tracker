@@ -55,10 +55,11 @@ fun LaunchesScreen(
     detailPaneVisible: Boolean,
     selectedLaunchId: String?,
     onLaunchClick: (launchId: String) -> Unit,
-    viewModel: LaunchesViewModel = hiltViewModel()
+    viewModel: LaunchesViewModel = hiltViewModel(),
 ) {
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(ApiResult.Pending)
-    val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
+    val nextLaunchUpdate by viewModel.nextLaunchUpdate
+        .collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
     val searchActive by viewModel.searchActive.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
@@ -91,7 +92,7 @@ fun LaunchesScreen(
 
     val launchListPagerState = rememberPagerState(
         initialPage = viewModel.selectedPage,
-        pageCount = { 2 }
+        pageCount = { 2 },
     )
 
     // Keep the tab in the ViewModel, so it carries over when the list moves between the
@@ -101,7 +102,6 @@ fun LaunchesScreen(
     }
 
     LaunchListScreen(
-        modifier = Modifier.fillMaxSize(),
         pagerState = launchListPagerState,
         detailPaneVisible = detailPaneVisible,
         upcoming = upcoming,
@@ -121,8 +121,9 @@ fun LaunchesScreen(
             coverage = searchCoverage,
             onOpen = viewModel::openSearch,
             onClose = viewModel::closeSearch,
-            onQueryChange = viewModel::onSearchQueryChange
-        )
+            onQueryChange = viewModel::onSearchQueryChange,
+        ),
+        modifier = Modifier.fillMaxSize(),
     )
 }
 
@@ -142,28 +143,26 @@ fun LaunchListScreen(
     scrollBehavior: TopAppBarScrollBehavior,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
     onRefreshNextLaunch: () -> Unit = {},
-    search: LaunchSearchState? = null
+    search: LaunchSearchState? = null,
 ) {
     val tabs = listOf(
         Tab(
             label = stringResource(R.string.launches_tab_upcoming),
-            icon = CoreUiR.drawable.ic_baseline_schedule_24
+            icon = CoreUiR.drawable.ic_baseline_schedule_24,
         ),
         Tab(
             label = stringResource(R.string.launches_tab_past),
-            icon = CoreUiR.drawable.ic_history_black_24dp
-        )
+            icon = CoreUiR.drawable.ic_history_black_24dp,
+        ),
     )
 
     Scaffold(
-        modifier = modifier
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             if (search?.active == true) {
                 LaunchSearchBar(
                     query = search.query,
                     onQueryChange = search.onQueryChange,
-                    onClose = search.onClose
+                    onClose = search.onClose,
                 )
             } else {
                 SpaceXTabLayout(
@@ -176,38 +175,40 @@ fun LaunchListScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Search,
                                     contentDescription = stringResource(
-                                        R.string.launches_search_description
-                                    )
+                                        R.string.launches_search_description,
+                                    ),
                                 )
                             }
                         }
-                    }
+                    },
                 )
             }
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
+        modifier = modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         // Results take the place of the pager. Its page and both lists' positions are held by the
         // caller, so they are as they were when search closes.
         if (search?.active == true) {
             LaunchSearchResults(
-                modifier = Modifier.padding(padding),
                 query = search.query,
                 results = search.results,
                 coverage = search.coverage,
                 selectedLaunchId = selectedLaunchId,
-                onItemClick = onLaunchClick
+                onItemClick = onLaunchClick,
+                modifier = Modifier.padding(padding),
             )
             return@Scaffold
         }
         HorizontalPager(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxHeight(),
             state = pagerState,
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
-            key = { tabs[it].label }
+            key = { tabs[it].label },
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxHeight(),
         ) { page ->
             when (page) {
                 0 -> UpcomingLaunchesScreen(
@@ -218,13 +219,14 @@ fun LaunchListScreen(
                     retry = retry,
                     onItemClick = onLaunchClick,
                     nextLaunchUpdate = nextLaunchUpdate,
-                    onRefreshNextLaunch = onRefreshNextLaunch
+                    onRefreshNextLaunch = onRefreshNextLaunch,
                 )
+
                 1 -> PreviousLaunchesScreen(
                     previous = previous,
                     listState = previousLazyListState,
                     selectedLaunchId = selectedLaunchId,
-                    onItemClick = onLaunchClick
+                    onItemClick = onLaunchClick,
                 )
             }
         }
@@ -239,5 +241,5 @@ class LaunchSearchState(
     val coverage: String?,
     val onOpen: () -> Unit,
     val onClose: () -> Unit,
-    val onQueryChange: (String) -> Unit
+    val onQueryChange: (String) -> Unit,
 )

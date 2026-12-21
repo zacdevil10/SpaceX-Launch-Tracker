@@ -10,8 +10,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,15 +26,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
-import uk.co.zac_h.spacex.core.ui.component.SpaceXAppBar
+import uk.co.zac_h.spacex.feature.settings.SettingsAppBar
 import uk.co.zac_h.spacex.feature.settings.SettingsChoiceRow
+import uk.co.zac_h.spacex.feature.settings.SettingsGroup
 import uk.co.zac_h.spacex.network.LaunchLibraryEnvironment
 import kotlin.system.exitProcess
 
 @Composable
 fun DebugToolsScreen(
     navigateUp: () -> Unit,
-    viewModel: DebugToolsViewModel = hiltViewModel()
+    viewModel: DebugToolsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -45,7 +45,7 @@ fun DebugToolsScreen(
         navigateUp = navigateUp,
         onChangeLaunchLibraryEnvironment = { environment ->
             viewModel.setLaunchLibraryEnvironment(environment) { restartApp(context) }
-        }
+        },
     )
 }
 
@@ -53,21 +53,22 @@ fun DebugToolsScreen(
  * Each tool is a section here. To add one, add its setting to DebugSettings, its value to
  * [DebugToolsUiState], and a section below.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DebugToolsScreen(
     state: DebugToolsUiState?,
     navigateUp: () -> Unit,
-    onChangeLaunchLibraryEnvironment: (LaunchLibraryEnvironment) -> Unit
+    onChangeLaunchLibraryEnvironment: (LaunchLibraryEnvironment) -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
-            SpaceXAppBar(
-                label = "Debug tools",
-                navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                navigationIconAction = navigateUp
+            SettingsAppBar(
+                title = "Debug tools",
+                navigateUp = navigateUp,
             )
-        }
+        },
+        modifier = Modifier.fillMaxSize(),
     ) { padding ->
         Column(
             modifier = Modifier
@@ -77,12 +78,12 @@ fun DebugToolsScreen(
                 // The same readable width as Settings on a wide window.
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .padding(bottom = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             if (state != null) {
                 LaunchLibraryEnvironmentSection(
                     selected = state.launchLibraryEnvironment,
-                    onChange = onChangeLaunchLibraryEnvironment
+                    onChange = onChangeLaunchLibraryEnvironment,
                 )
             }
         }
@@ -92,28 +93,28 @@ fun DebugToolsScreen(
 @Composable
 private fun LaunchLibraryEnvironmentSection(
     selected: LaunchLibraryEnvironment,
-    onChange: (LaunchLibraryEnvironment) -> Unit
+    onChange: (LaunchLibraryEnvironment) -> Unit,
 ) {
     Text(
         text = "Launch Library server",
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)
-            .semantics { heading() }
+            .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 4.dp)
+            .semantics { heading() },
     )
     Text(
         text = "Switching clears the database and restarts the app.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
     )
-    Column(Modifier.selectableGroup()) {
+    SettingsGroup(Modifier.selectableGroup()) {
         LaunchLibraryEnvironment.entries.forEach { environment ->
             SettingsChoiceRow(
                 text = environment.label,
                 selected = environment == selected,
-                onClick = { onChange(environment) }
+                onClick = { onChange(environment) },
             )
         }
     }
@@ -131,9 +132,11 @@ private fun restartApp(context: Context) {
 private fun DebugToolsScreenPreview() {
     SpaceXTheme {
         DebugToolsScreen(
-            state = DebugToolsUiState(launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT),
+            state = DebugToolsUiState(
+                launchLibraryEnvironment = LaunchLibraryEnvironment.DEVELOPMENT,
+            ),
             navigateUp = {},
-            onChangeLaunchLibraryEnvironment = {}
+            onChangeLaunchLibraryEnvironment = {},
         )
     }
 }

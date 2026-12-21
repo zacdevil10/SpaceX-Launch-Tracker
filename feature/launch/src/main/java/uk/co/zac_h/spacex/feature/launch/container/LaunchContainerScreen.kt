@@ -44,7 +44,7 @@ fun LaunchContainerScreen(
     launch: LaunchItem,
     articles: LazyPagingItems<Article>,
     isFullscreen: Boolean = true,
-    navigateUp: () -> Unit = {}
+    navigateUp: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -62,34 +62,37 @@ fun LaunchContainerScreen(
                 LaunchCrewScreen(
                     crew = launch.crew,
                     expandedPosition = expanded,
-                    setExpandedPosition = { expanded = it }
+                    setExpandedPosition = { expanded = it },
                 )
             }
-        } else null,
+        } else {
+            null
+        },
         if (launch.timeline.isNotEmpty()) {
             PagerItem(stringResource(R.string.launch_tab_timeline)) {
                 LaunchTimelineScreen(timeline = launch.timeline)
             }
-        } else null,
+        } else {
+            null
+        },
         PagerItem(stringResource(R.string.launch_tab_news)) {
             LaunchNewsScreen(articles = articles)
-        }
+        },
     )
 
     val pagerState = rememberPagerState(pageCount = { screens.size })
 
     Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             Column {
-                if (isFullscreen) SpaceXAppBar(
-                    label = launch.missionName,
-                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                    navigationIconAction = { navigateUp() },
-                    scrollBehavior = scrollBehavior
-                )
+                if (isFullscreen) {
+                    SpaceXAppBar(
+                        label = launch.missionName,
+                        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                        navigationIconAction = { navigateUp() },
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
                 SpaceXTabLayout(
                     pagerState = pagerState,
                     tabs = screens.toTabs(),
@@ -97,16 +100,19 @@ fun LaunchContainerScreen(
                 )
             }
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         HorizontalPager(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxHeight(),
             state = pagerState,
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
-            key = { screens[it].label }
+            key = { screens[it].label },
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxHeight(),
         ) { page ->
             screens[page].screen(page)
         }

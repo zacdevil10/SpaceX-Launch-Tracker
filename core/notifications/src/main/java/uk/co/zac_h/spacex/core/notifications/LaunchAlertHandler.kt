@@ -20,12 +20,22 @@ class LaunchAlertHandler @Inject constructor(
     private val settingsRepository: SettingsRepository,
 ) {
 
-    suspend fun handle(data: Map<String, String>, now: Instant) {
+    suspend fun handle(
+        data: Map<String, String>,
+        now: Instant,
+    ) {
         val alert = LaunchAlert.parse(data)
         when {
-            alert == null -> Log.w(TAG, "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}")
-            AlertRules.isStale(alert, now) -> Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")
+            alert == null -> Log.w(
+                TAG,
+                "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}",
+            )
+
+            AlertRules.isStale(alert, now) ->
+                Log.i(TAG, "Dropped a late reminder for ${alert.launchId}")
+
             !store.markShown(alert.key) -> Log.i(TAG, "Dropped a repeat of ${alert.key}")
+
             else -> {
                 // Quiet hours follow the phone's clock at the moment the alert arrives.
                 val localTime = now.atZone(ZoneId.systemDefault()).toLocalTime()
@@ -35,7 +45,9 @@ class LaunchAlertHandler @Inject constructor(
                 // through WearLaunchPublisher, match the alert. FCM gives a high-priority message
                 // about 20 seconds, so this gives up rather than hold the process.
                 if (alert.type.isChange) {
-                    withTimeoutOrNull(REFRESH_TIMEOUT) { launchRepository.refreshUpcoming(force = true) }
+                    withTimeoutOrNull(REFRESH_TIMEOUT) {
+                        launchRepository.refreshUpcoming(force = true)
+                    }
                 }
             }
         }

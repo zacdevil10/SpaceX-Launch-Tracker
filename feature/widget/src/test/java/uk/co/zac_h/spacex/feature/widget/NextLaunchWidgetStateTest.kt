@@ -20,7 +20,7 @@ class NextLaunchWidgetStateTest {
         id: String = "a",
         net: Instant? = this.net,
         precision: NetPrecision? = NetPrecision.MINUTE,
-        status: String? = "Go for Launch"
+        status: String? = "Go for Launch",
     ) = Launch(
         id = id,
         name = "Starlink Group 10-12",
@@ -42,13 +42,15 @@ class NextLaunchWidgetStateTest {
         firstStages = emptyList(),
         crew = emptyList(),
         timeline = emptyList(),
-        lastUpdated = null
+        lastUpdated = null,
     )
 
     private fun before(duration: Duration) = net.minus(duration).toEpochMilli()
 
-    private fun stateAt(now: Long, launch: Launch = launch()) =
-        nextLaunchWidgetState(listOf(launch), now, london) as NextLaunchWidgetState.NextLaunch
+    private fun stateAt(
+        now: Long,
+        launch: Launch = launch(),
+    ) = nextLaunchWidgetState(listOf(launch), now, london) as NextLaunchWidgetState.NextLaunch
 
     @Test
     fun `nothing stored shows the empty state`() {
@@ -60,7 +62,7 @@ class NextLaunchWidgetStateTest {
         val state = nextLaunchWidgetState(
             listOf(launch(id = "first"), launch(id = "second")),
             before(Duration.ofDays(3)),
-            london
+            london,
         ) as NextLaunchWidgetState.NextLaunch
 
         assertEquals("first", state.id)
@@ -74,11 +76,11 @@ class NextLaunchWidgetStateTest {
     fun `more than a day out shows days and hours`() {
         assertEquals(
             WidgetCountdown.Label("T-2d 4h"),
-            stateAt(before(Duration.ofDays(2).plusHours(4).plusMinutes(30))).countdown
+            stateAt(before(Duration.ofDays(2).plusHours(4).plusMinutes(30))).countdown,
         )
         assertEquals(
             WidgetCountdown.Label("T-1d 0h"),
-            stateAt(before(Duration.ofDays(1))).countdown
+            stateAt(before(Duration.ofDays(1))).countdown,
         )
     }
 
@@ -86,11 +88,11 @@ class NextLaunchWidgetStateTest {
     fun `within a day the system counts down to the launch time`() {
         assertEquals(
             WidgetCountdown.Ticking(net.toEpochMilli()),
-            stateAt(before(Duration.ofDays(1).minusSeconds(1))).countdown
+            stateAt(before(Duration.ofDays(1).minusSeconds(1))).countdown,
         )
         assertEquals(
             WidgetCountdown.Ticking(net.toEpochMilli()),
-            stateAt(before(Duration.ofSeconds(1))).countdown
+            stateAt(before(Duration.ofSeconds(1))).countdown,
         )
     }
 
@@ -99,7 +101,7 @@ class NextLaunchWidgetStateTest {
         assertEquals(WidgetCountdown.Status("Go for Launch"), stateAt(net.toEpochMilli()).countdown)
         assertEquals(
             WidgetCountdown.Status(null),
-            stateAt(net.plusSeconds(60).toEpochMilli(), launch(status = " ")).countdown
+            stateAt(net.plusSeconds(60).toEpochMilli(), launch(status = " ")).countdown,
         )
     }
 
@@ -127,7 +129,7 @@ class NextLaunchWidgetStateTest {
 
         assertEquals(
             Duration.ofMinutes(30).plusSeconds(1).toMillis(),
-            nextRedrawDelayMillis(listOf(launch()), now)
+            nextRedrawDelayMillis(listOf(launch()), now),
         )
     }
 
@@ -135,7 +137,7 @@ class NextLaunchWidgetStateTest {
     fun `within a day the next redraw is at the launch time`() {
         assertEquals(
             Duration.ofHours(5).toMillis(),
-            nextRedrawDelayMillis(listOf(launch()), before(Duration.ofHours(5)))
+            nextRedrawDelayMillis(listOf(launch()), before(Duration.ofHours(5))),
         )
     }
 
