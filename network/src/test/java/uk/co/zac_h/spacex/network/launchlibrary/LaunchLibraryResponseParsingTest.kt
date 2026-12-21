@@ -63,7 +63,8 @@ class LaunchLibraryResponseParsingTest {
 
     @Test
     fun `astronauts parse`() {
-        val response = parse<LaunchLibraryPaginatedResponse<AstronautEndpointNormalDto>>("astronauts")
+        val response =
+            parse<LaunchLibraryPaginatedResponse<AstronautEndpointNormalDto>>("astronauts")
         assertTrue(response.results.isNotEmpty())
         assertTrue(response.results.all { it.name != null && it.status?.name != null })
     }

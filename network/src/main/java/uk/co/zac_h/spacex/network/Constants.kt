@@ -1,11 +1,11 @@
 package uk.co.zac_h.spacex.network
 
-//Hosts
+// Hosts
 const val SPACEFLIGHT_NEWS_BASE_URL = "https://api.spaceflightnewsapi.net/v4/"
 
 //region SpaceX
 
-//Endpoints
+// Endpoints
 const val SPACEX_PREVIOUS_LAUNCHES = "launches/previous/"
 const val SPACEX_UPCOMING_LAUNCHES = "launches/upcoming/"
 const val SPACEX_LAUNCHER = "launchers/"
@@ -16,7 +16,7 @@ const val SPACEX_AGENCY = "agencies/121/"
 // Free: calls to it do not count toward the 15 per hour limit.
 const val API_THROTTLE = "api-throttle/"
 
-//Paging
+// Paging
 // Launch Library allows only 15 calls per hour per IP and up to 100 results per call, so pages
 // are large to make scrolling cheap. Previous launches use mode=detailed (about 50 KB each before
 // gzip), so their pages are smaller.
