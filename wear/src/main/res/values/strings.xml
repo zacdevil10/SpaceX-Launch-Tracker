@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SpaceX</string>
+    <string name="app_name">Max-Q</string>
     <string name="next_launch_label">Next launch</string>
     <string name="upcoming_label">Upcoming</string>
-    <string name="waiting_for_phone">Open SpaceX on your phone to sync launches</string>
+    <string name="waiting_for_phone">Open Max-Q on your phone to sync launches</string>
     <string name="no_upcoming_launches">No upcoming launches</string>
     <string name="launch_not_found">This launch is no longer upcoming</string>
     <string name="time_tbd">Time to be confirmed</string>

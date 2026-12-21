@@ -61,7 +61,7 @@ fun Astronaut(
     expanded: Boolean = false,
     expandable: Boolean = true,
     isSelected: Boolean = false,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     val animatedCardBackgroundColor = animateColorAsState(
         targetValue = if (isSelected) {
@@ -70,21 +70,21 @@ fun Astronaut(
             MaterialTheme.colorScheme.surfaceVariant
         },
         animationSpec = tween(200, 0, LinearEasing),
-        label = ""
+        label = "",
     )
 
     val rotationState by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        label = "rotation"
+        label = "rotation",
     )
 
     ElevatedCard(
-        modifier = modifier,
         shape = CardDefaults.elevatedShape,
         colors = CardDefaults.cardColors(
-            containerColor = animatedCardBackgroundColor.value
+            containerColor = animatedCardBackgroundColor.value,
         ),
-        onClick = onClick
+        onClick = onClick,
+        modifier = modifier,
     ) {
         Column {
             // A fixed height, so the card never takes its size from the photo, which can be cached
@@ -92,62 +92,62 @@ fun Astronaut(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(AstronautRowHeight)
+                    .height(AstronautRowHeight),
             ) {
                 DynamicAsyncImage(
+                    model = image,
+                    contentDescription = "",
+                    placeholder = Icons.Outlined.Person,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth(0.3f)
                         .fillMaxHeight()
                         .clip(CardDefaults.elevatedShape),
-                    model = image,
-                    contentDescription = "",
-                    placeholder = Icons.Outlined.Person,
-                    contentScale = ContentScale.Crop
                 )
                 Column(
                     modifier = Modifier
                         .padding(start = 16.dp)
-                        .fillMaxSize()
+                        .fillMaxSize(),
                 ) {
                     role?.let {
                         Text(
-                            modifier = Modifier.padding(top = 16.dp, end = 16.dp),
                             text = it,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 16.dp, end = 16.dp),
                         )
                     }
                     title?.let {
                         Text(
+                            text = it,
+                            style = MaterialTheme.typography.headlineSmall,
+                            maxLines = 1,
                             modifier = Modifier
                                 .padding(top = 8.dp, end = 16.dp)
                                 .basicMarquee(),
-                            text = it,
-                            style = MaterialTheme.typography.headlineSmall,
-                            maxLines = 1
                         )
                     }
                     agency?.let {
                         Text(
+                            text = it,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
                             modifier = Modifier
                                 .padding(top = 8.dp, end = 16.dp)
                                 .basicMarquee(),
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1
                         )
                     }
                     if (expandable) {
                         Spacer(modifier = Modifier.weight(1f))
                         Icon(
+                            imageVector = Icons.Filled.KeyboardArrowDown,
+                            contentDescription = "",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .align(Alignment.End)
                                 .padding(end = 16.dp, bottom = 8.dp)
                                 .rotate(rotationState),
-                            imageVector = Icons.Filled.KeyboardArrowDown,
-                            contentDescription = "",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -157,26 +157,26 @@ fun Astronaut(
                 Column {
                     status?.let {
                         LabelValue(
+                            label = stringResource(R.string.astronaut_status_label),
+                            value = it,
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .padding(top = 8.dp),
-                            label = stringResource(R.string.astronaut_status_label),
-                            value = it
                         )
                     }
                     firstFlight?.let {
                         LabelValue(
+                            label = stringResource(R.string.astronaut_first_flight_label),
+                            value = it,
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .padding(top = 8.dp),
-                            label = stringResource(R.string.astronaut_first_flight_label),
-                            value = it
                         )
                     }
                     description?.let {
                         Text(
+                            text = it,
                             modifier = Modifier.padding(all = 16.dp),
-                            text = it
                         )
                     }
                 }
@@ -188,12 +188,9 @@ fun Astronaut(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun AstronautCollapsedPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun AstronautCollapsedPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Astronaut(
-            modifier = Modifier.padding(16.dp),
             role = "Earthling",
             title = "Little Earth",
             agency = "National Aeronautics and Space Administration",
@@ -201,7 +198,8 @@ fun AstronautCollapsedPreview(
             firstFlight = "02 Mar 19",
             description = text,
             expanded = false,
-            expandable = true
+            expandable = true,
+            modifier = Modifier.padding(16.dp),
         ) {}
     }
 }
@@ -209,12 +207,9 @@ fun AstronautCollapsedPreview(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun AstronautDualPanePreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun AstronautDualPanePreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Astronaut(
-            modifier = Modifier.padding(16.dp),
             role = "Earthling",
             title = "Little Earth",
             agency = "National Aeronautics and Space Administration",
@@ -222,7 +217,8 @@ fun AstronautDualPanePreview(
             firstFlight = "02 Mar 19",
             description = text,
             expanded = false,
-            expandable = false
+            expandable = false,
+            modifier = Modifier.padding(16.dp),
         ) {}
     }
 }
@@ -230,12 +226,9 @@ fun AstronautDualPanePreview(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun AstronautExpandedPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun AstronautExpandedPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Astronaut(
-            modifier = Modifier.padding(16.dp),
             role = "Earthling",
             title = "Little Earth",
             agency = "National Aeronautics and Space Administration",
@@ -243,7 +236,8 @@ fun AstronautExpandedPreview(
             firstFlight = "02 Mar 19",
             description = text,
             expanded = true,
-            expandable = true
+            expandable = true,
+            modifier = Modifier.padding(16.dp),
         ) {}
     }
 }

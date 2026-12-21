@@ -12,15 +12,18 @@ class AlertTextTest {
     private val london = ZoneId.of("Europe/London")
     private val newYork = ZoneId.of("America/New_York")
 
-    private fun alert(type: AlertType, net: Instant = this.net, oldNet: Instant? = null) =
-        LaunchAlert(type, "id", "Falcon 9 Block 5 | USSF-380", net, oldNet, net.minusSeconds(3_600))
+    private fun alert(
+        type: AlertType,
+        net: Instant = this.net,
+        oldNet: Instant? = null,
+    ) = LaunchAlert(type, "id", "Falcon 9 Block 5 | USSF-380", net, oldNet, net.minusSeconds(3_600))
 
     private fun text(
         alert: LaunchAlert,
         zone: ZoneId,
         now: Instant,
         is24Hour: Boolean = true,
-        locale: Locale = Locale.UK
+        locale: Locale = Locale.UK,
     ) = alertText(alert, XmlAlertStrings, zone, is24Hour, locale, now)
 
     @Test
@@ -37,7 +40,7 @@ class AlertTextTest {
             newYork,
             net.minusSeconds(3_600),
             is24Hour = false,
-            locale = Locale.US
+            locale = Locale.US,
         )
         assertEquals("Falcon 9 Block 5 lifts off at 11:39 PM", text.body)
     }

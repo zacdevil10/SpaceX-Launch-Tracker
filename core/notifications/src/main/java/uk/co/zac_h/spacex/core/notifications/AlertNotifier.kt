@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -26,7 +27,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class AlertNotifier @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) {
 
     private val manager = NotificationManagerCompat.from(context)
@@ -36,27 +37,47 @@ class AlertNotifier @Inject constructor(
     fun createChannels() {
         manager.createNotificationChannelsCompat(
             listOf(
-                NotificationChannelCompat.Builder(CHANNEL_REMINDERS, NotificationManagerCompat.IMPORTANCE_HIGH)
-                    .setName(context.getString(R.string.alert_channel_reminders_name))
-                    .setDescription(context.getString(R.string.alert_channel_reminders_description))
-                    .build(),
-                NotificationChannelCompat.Builder(CHANNEL_CHANGES, NotificationManagerCompat.IMPORTANCE_HIGH)
-                    .setName(context.getString(R.string.alert_channel_changes_name))
-                    .setDescription(context.getString(R.string.alert_channel_changes_description))
-                    .build(),
+                channel(
+                    CHANNEL_REMINDERS,
+                    NotificationManagerCompat.IMPORTANCE_HIGH,
+                    R.string.alert_channel_reminders_name,
+                    R.string.alert_channel_reminders_description,
+                ),
+                channel(
+                    CHANNEL_CHANGES,
+                    NotificationManagerCompat.IMPORTANCE_HIGH,
+                    R.string.alert_channel_changes_name,
+                    R.string.alert_channel_changes_description,
+                ),
                 // Low importance: shows in the shade with no sound, vibration or heads-up.
-                NotificationChannelCompat.Builder(CHANNEL_QUIET, NotificationManagerCompat.IMPORTANCE_LOW)
-                    .setName(context.getString(R.string.alert_channel_quiet_name))
-                    .setDescription(context.getString(R.string.alert_channel_quiet_description))
-                    .build()
-            )
+                channel(
+                    CHANNEL_QUIET,
+                    NotificationManagerCompat.IMPORTANCE_LOW,
+                    R.string.alert_channel_quiet_name,
+                    R.string.alert_channel_quiet_description,
+                ),
+            ),
         )
     }
+
+    private fun channel(
+        id: String,
+        importance: Int,
+        @StringRes name: Int,
+        @StringRes description: Int,
+    ): NotificationChannelCompat = NotificationChannelCompat.Builder(id, importance)
+        .setName(context.getString(name))
+        .setDescription(context.getString(description))
+        .build()
 
     /**
      * Shows [alert], silently when [quiet]. Does nothing when the app may not post notifications.
      */
-    fun show(alert: LaunchAlert, now: Instant, quiet: Boolean = false) {
+    fun show(
+        alert: LaunchAlert,
+        now: Instant,
+        quiet: Boolean = false,
+    ) {
         if (!canPost()) return
         createChannels()
         // The quiet channel must not bring back a kind of alert the user muted in system settings.
@@ -68,19 +89,25 @@ class AlertNotifier @Inject constructor(
             zone = ZoneId.systemDefault(),
             is24Hour = DateFormat.is24HourFormat(context),
             locale = Locale.getDefault(),
-            now = now
+            now = now,
         )
 
-        val notification = NotificationCompat.Builder(context, if (quiet) CHANNEL_QUIET else channelFor(alert.type))
+        val channel = if (quiet) CHANNEL_QUIET else channelFor(alert.type)
+        val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification_rocket)
             .setContentTitle(text.title)
             .setContentText(text.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text.body))
             .setCategory(
-                if (alert.type == AlertType.REMINDER) NotificationCompat.CATEGORY_REMINDER
-                else NotificationCompat.CATEGORY_EVENT
+                if (alert.type == AlertType.REMINDER) {
+                    NotificationCompat.CATEGORY_REMINDER
+                } else {
+                    NotificationCompat.CATEGORY_EVENT
+                },
             )
-            .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
+            .setPriority(
+                if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH,
+            )
             .setSilent(quiet)
             .setWhen(alert.sentAt.toEpochMilli())
             .setShowWhen(true)
@@ -92,12 +119,13 @@ class AlertNotifier @Inject constructor(
             .extend(
                 NotificationCompat.WearableExtender()
                     .setDismissalId(alert.dismissalId)
-                    .setBridgeTag(alert.type.wire)
+                    .setBridgeTag(alert.type.wire),
             )
             // A reminder disappears once the launch time has passed.
             .apply {
                 if (alert.type == AlertType.REMINDER) {
-                    setTimeoutAfter((alert.net.toEpochMilli() - now.toEpochMilli()).coerceAtLeast(1))
+                    val untilLaunch = alert.net.toEpochMilli() - now.toEpochMilli()
+                    setTimeoutAfter(untilLaunch.coerceAtLeast(1))
                 }
             }
             .build()
@@ -110,8 +138,10 @@ class AlertNotifier @Inject constructor(
         }
     }
 
-    private fun isChannelOff(id: String): Boolean =
-        manager.getNotificationChannelCompat(id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE
+    private fun isChannelOff(id: String): Boolean {
+        val importance = manager.getNotificationChannelCompat(id)?.importance
+        return importance == NotificationManagerCompat.IMPORTANCE_NONE
+    }
 
     private fun canPost(): Boolean {
         if (!manager.areNotificationsEnabled()) return false
@@ -132,13 +162,13 @@ class AlertNotifier @Inject constructor(
             .addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
             )
         return PendingIntent.getActivity(
             context,
             alert.key.hashCode(),
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 

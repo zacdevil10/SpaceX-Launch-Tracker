@@ -12,12 +12,12 @@ fun <T : VehicleItem> PagedVehiclesScreen(
     vehicles: Flow<PagingData<T>>,
     selectedId: String?,
     state: LazyListState,
-    onItemClick: (VehicleItem) -> Unit
+    onItemClick: (VehicleItem) -> Unit,
 ) {
     VehiclePaginatedList(
         vehicles = vehicles.collectAsLazyPagingItems(),
         state = state,
         selectedId = selectedId,
-        navigate = onItemClick
+        navigate = onItemClick,
     )
 }

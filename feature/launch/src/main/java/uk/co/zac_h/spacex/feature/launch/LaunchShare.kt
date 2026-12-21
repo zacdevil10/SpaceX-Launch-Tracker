@@ -20,7 +20,10 @@ import java.util.Locale
  * An exact time is given in [zone] with the zone's name, because whoever reads it may be somewhere
  * else. A time Launch Library only knows roughly reads "NET Dec 2026", never as a made-up hour.
  */
-internal fun launchShareText(launch: Launch, zone: ZoneId = ZoneId.systemDefault()): String {
+internal fun launchShareText(
+    launch: Launch,
+    zone: ZoneId = ZoneId.systemDefault(),
+): String {
     val rocket = launch.rocket?.takeIf { it.isNotBlank() }
     val what = if (rocket != null) "${launch.name} on $rocket" else launch.name
     val whenText = launch.net?.let { net ->
@@ -35,7 +38,11 @@ internal fun launchShareText(launch: Launch, zone: ZoneId = ZoneId.systemDefault
 }
 
 /** Opens the system share sheet with a launch's [text], titled with its [missionName]. */
-internal fun shareLaunch(context: Context, missionName: String, text: String) {
+internal fun shareLaunch(
+    context: Context,
+    missionName: String,
+    text: String,
+) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, missionName)

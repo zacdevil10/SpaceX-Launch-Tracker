@@ -28,7 +28,7 @@ import javax.inject.Singleton
 @Singleton
 class WearLaunchPublisher @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val launchRepository: LaunchRepository
+    private val launchRepository: LaunchRepository,
 ) {
 
     private val dataClient by lazy { Wearable.getDataClient(context) }
@@ -56,11 +56,14 @@ class WearLaunchPublisher @Inject constructor(
         nodeClient.connectedNodes.await().isNotEmpty()
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         // No Play services, or the Wearable API is unavailable: there is no watch.
         false
     }
 
+    // Sending is best effort and runs in the app's own scope, where anything thrown would crash
+    // the app, so the last catch takes whatever Play services throws and logs it.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun publish(launches: List<Launch>) = lock.withLock {
         // Only the fields the watch sees: a change elsewhere sends nothing.
         val payload = UpcomingLaunchesPayload.from(launches, sentAtEpochMillis = 0)
@@ -69,7 +72,7 @@ class WearLaunchPublisher @Inject constructor(
         val request = PutDataMapRequest.create(UpcomingLaunchesItem.PATH).apply {
             dataMap.putByteArray(
                 UpcomingLaunchesItem.KEY_PAYLOAD,
-                payload.copy(sentAtEpochMillis = System.currentTimeMillis()).encode()
+                payload.copy(sentAtEpochMillis = System.currentTimeMillis()).encode(),
             )
         }.asPutDataRequest().setUrgent()
 

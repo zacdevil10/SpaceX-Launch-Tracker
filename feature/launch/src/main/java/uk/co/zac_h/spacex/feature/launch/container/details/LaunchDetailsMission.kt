@@ -22,28 +22,28 @@ fun LaunchDetailsMission(
     modifier: Modifier = Modifier,
     description: String? = null,
     type: String? = null,
-    orbit: String? = null
+    orbit: String? = null,
 ) {
     OutlinedCard(
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             Text(
-                modifier = Modifier.padding(bottom = 8.dp),
                 text = stringResource(id = R.string.mission_label),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             description?.let {
-                Text(modifier = Modifier.padding(bottom = 8.dp), text = it)
+                Text(text = it, modifier = Modifier.padding(bottom = 8.dp))
             }
             type?.let {
                 LabelValue(
-                    modifier = Modifier.padding(bottom = 8.dp),
                     label = stringResource(R.string.launch_mission_type_label),
-                    value = it
+                    value = it,
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
             orbit?.let {
@@ -55,14 +55,12 @@ fun LaunchDetailsMission(
 
 @ComponentPreviews
 @Composable
-fun LaunchDetailsMissionPreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun LaunchDetailsMissionPreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         LaunchDetailsMission(
             description = text.split("\n\n").first(),
             type = "Government",
-            orbit = "Elliptical Orbit"
+            orbit = "Elliptical Orbit",
         )
     }
 }

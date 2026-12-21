@@ -49,7 +49,7 @@ fun LaunchContainerScreen(
     launch: LaunchItem,
     articles: LazyPagingItems<Article>,
     isFullscreen: Boolean = true,
-    navigateUp: () -> Unit = {}
+    navigateUp: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -67,18 +67,22 @@ fun LaunchContainerScreen(
                 LaunchCrewScreen(
                     crew = launch.crew,
                     expandedPosition = expanded,
-                    setExpandedPosition = { expanded = it }
+                    setExpandedPosition = { expanded = it },
                 )
             }
-        } else null,
+        } else {
+            null
+        },
         if (launch.timeline.isNotEmpty()) {
             PagerItem(stringResource(R.string.launch_tab_timeline)) {
                 LaunchTimelineScreen(timeline = launch.timeline)
             }
-        } else null,
+        } else {
+            null
+        },
         PagerItem(stringResource(R.string.launch_tab_news)) {
             LaunchNewsScreen(articles = articles)
-        }
+        },
     )
 
     val pagerState = rememberPagerState(pageCount = { screens.size })
@@ -90,16 +94,13 @@ fun LaunchContainerScreen(
             IconButton(onClick = { shareLaunch(context, launch.missionName, text) }) {
                 Icon(
                     imageVector = Icons.Filled.Share,
-                    contentDescription = stringResource(R.string.launches_share_description)
+                    contentDescription = stringResource(R.string.launches_share_description),
                 )
             }
         }
     }
 
     Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             Column {
                 if (isFullscreen) {
@@ -108,7 +109,7 @@ fun LaunchContainerScreen(
                         navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
                         navigationIconAction = { navigateUp() },
                         scrollBehavior = scrollBehavior,
-                        actions = { shareButton?.invoke() }
+                        actions = { shareButton?.invoke() },
                     )
                 }
                 SpaceXTabLayout(
@@ -116,20 +117,23 @@ fun LaunchContainerScreen(
                     tabs = screens.toTabs(),
                     scrollBehavior = scrollBehavior,
                     // Beside the list there is no app bar, so the share button joins the tabs.
-                    trailing = shareButton.takeUnless { isFullscreen }
+                    trailing = shareButton.takeUnless { isFullscreen },
                 )
             }
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         HorizontalPager(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxHeight(),
             state = pagerState,
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
-            key = { screens[it].label }
+            key = { screens[it].label },
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxHeight(),
         ) { page ->
             screens[page].screen(page)
         }

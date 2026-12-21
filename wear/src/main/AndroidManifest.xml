@@ -62,10 +62,13 @@
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
                 android:value="SHORT_TEXT,LONG_TEXT" />
-            <!-- The watch face counts down by itself; updates come when the phone sends data. -->
+            <!-- The watch face counts down by itself, and new data from the phone asks for an
+                 update straight away. The 30 minute period is a fallback: without it a complication
+                 added before the phone's launches reached the watch stayed empty until the phone
+                 sent something new, and one whose launch had passed never moved on to the next. -->
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
-                android:value="0" />
+                android:value="1800" />
         </service>
 
         <!-- Refreshes the tile and complication when the phone sends new launches -->

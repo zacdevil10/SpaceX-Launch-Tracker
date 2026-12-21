@@ -32,7 +32,7 @@ object NetworkModule {
     fun providesLaunchLibraryHttpClient(
         rateLimitGate: RateLimitGate,
         callBudget: CallBudget,
-        environment: LaunchLibraryEnvironmentSource
+        environment: LaunchLibraryEnvironmentSource,
     ): LaunchLibraryService {
         // A plain client for the free api-throttle/ endpoint, outside the gate.
         val throttleClient = okHttpClient()
@@ -43,17 +43,23 @@ object NetworkModule {
                 addInterceptor(LaunchLibraryEnvironmentInterceptor(environment))
                 addInterceptor(
                     RateLimitInterceptor(rateLimitGate) {
-                        val request = Request.Builder().url(environment.current().baseUrl + API_THROTTLE).build()
+                        val request = Request.Builder()
+                            .url(environment.current().baseUrl + API_THROTTLE)
+                            .build()
                         throttleClient.newCall(request).execute().use { response ->
                             if (response.isSuccessful) {
-                                RateLimitInterceptor.secondsFromThrottleEndpoint(response.body.string())
-                            } else null
+                                RateLimitInterceptor.secondsFromThrottleEndpoint(
+                                    response.body.string(),
+                                )
+                            } else {
+                                null
+                            }
                         }
-                    }
+                    },
                 )
                 // Counts calls that reach the network, for the automatic refresh budget.
                 addNetworkInterceptor(callBudget)
-            }
+            },
         )
     }
 
@@ -62,9 +68,13 @@ object NetworkModule {
     fun providesSpaceflightNewsHttpClient(): SpaceflightNewsService =
         createClient(SPACEFLIGHT_NEWS_BASE_URL, okHttpClient(hasLogging = true))
 
-    private val jsonConverterFactory = networkJson.asConverterFactory("application/json".toMediaType())
+    private val jsonConverterFactory =
+        networkJson.asConverterFactory("application/json".toMediaType())
 
-    private inline fun <reified T> createClient(baseUrl: String, client: OkHttpClient): T =
+    private inline fun <reified T> createClient(
+        baseUrl: String,
+        client: OkHttpClient,
+    ): T =
         Retrofit.Builder().apply {
             baseUrl(baseUrl)
             addConverterFactory(jsonConverterFactory)
@@ -73,7 +83,7 @@ object NetworkModule {
 
     private fun okHttpClient(
         hasLogging: Boolean = false,
-        configure: OkHttpClient.Builder.() -> Unit = {}
+        configure: OkHttpClient.Builder.() -> Unit = {},
     ) = OkHttpClient.Builder().apply {
         readTimeout(1.minutes)
         connectTimeout(1.minutes)

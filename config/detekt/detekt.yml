@@ -22,6 +22,9 @@ style:
   # and sizes are property declarations, which the default already allows.
   MagicNumber:
     ignoreAnnotated: ['Composable']
+    # An enum's constructor arguments are ids and values an API defines, such as Launch Library's
+    # net precision ids, and the constant's name already says what each one means.
+    ignoreEnums: true
   # The same limit as max_line_length in .editorconfig.
   MaxLineLength:
     maxLineLength: 100
@@ -35,8 +38,21 @@ style:
 
 ktlint:
   # detekt's ktlint rules take their settings from here and do not read .editorconfig, so this
-  # has to agree with it. Android Studio's style means a 100 character line and no trailing commas.
+  # has to agree with it. Android Studio's style means a 100 character line, but it also leaves out
+  # trailing commas and joins a signature that fits onto one line, so the rules below change
+  # that: commas are required, and a class with any constructor parameter has one per line.
   code_style: 'android_studio'
+  TrailingCommaOnDeclarationSite:
+    useTrailingCommaOnDeclarationSite: true
+  TrailingCommaOnCallSite:
+    useTrailingCommaOnCallSite: true
+  ClassSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: '1'
+  # A function has one parameter per line when it has two or more, or when its only one has a
+  # default value. This rule can't tell a default value apart, and would join that last case back
+  # onto one line, so the function shape is a convention (see AGENTS.md) and not checked here.
+  FunctionSignature:
+    active: false
   # Android Studio's default import order, which the code uses: alphabetical, then java, javax
   # and kotlin, then aliases.
   ImportOrdering:

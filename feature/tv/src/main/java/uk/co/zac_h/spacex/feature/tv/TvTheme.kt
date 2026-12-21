@@ -21,6 +21,6 @@ fun TvTheme(content: @Composable () -> Unit) {
             onSurface = Color(0xFFE2E2E9),
             onSurfaceVariant = Color(0xFFC4C6D0),
         ),
-        content = content
+        content = content,
     )
 }

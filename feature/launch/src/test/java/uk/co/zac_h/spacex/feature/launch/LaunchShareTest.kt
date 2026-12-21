@@ -17,7 +17,7 @@ class LaunchShareTest {
     private fun launch(
         rocket: String? = "Falcon 9",
         net: Instant? = Instant.parse("2026-12-03T14:20:00Z"),
-        precision: NetPrecision? = NetPrecision.MINUTE
+        precision: NetPrecision? = NetPrecision.MINUTE,
     ) = Launch(
         id = id,
         name = "Starlink Group 10-12",
@@ -39,18 +39,18 @@ class LaunchShareTest {
         firstStages = emptyList(),
         crew = emptyList(),
         timeline = emptyList(),
-        lastUpdated = null
+        lastUpdated = null,
     )
 
     @Test
     fun `an exact time is shared with its zone`() {
         assertEquals(
             "Starlink Group 10-12 on Falcon 9, 3 Dec 2026 14:20 GMT\n$link",
-            launchShareText(launch(), london)
+            launchShareText(launch(), london),
         )
         assertEquals(
             "Starlink Group 10-12 on Falcon 9, 3 Dec 2026 09:20 EST\n$link",
-            launchShareText(launch(), ZoneId.of("America/New_York"))
+            launchShareText(launch(), ZoneId.of("America/New_York")),
         )
     }
 
@@ -58,7 +58,7 @@ class LaunchShareTest {
     fun `a missing precision is treated as exact`() {
         assertEquals(
             "Starlink Group 10-12 on Falcon 9, 3 Dec 2026 14:20 GMT\n$link",
-            launchShareText(launch(precision = null), london)
+            launchShareText(launch(precision = null), london),
         )
     }
 
@@ -66,11 +66,11 @@ class LaunchShareTest {
     fun `a rough time is shared as no earlier than, without an hour`() {
         assertEquals(
             "Starlink Group 10-12 on Falcon 9, NET Dec 2026\n$link",
-            launchShareText(launch(precision = NetPrecision.MONTH), london)
+            launchShareText(launch(precision = NetPrecision.MONTH), london),
         )
         assertEquals(
             "Starlink Group 10-12 on Falcon 9, NET 03 Dec 26\n$link",
-            launchShareText(launch(precision = NetPrecision.DAY), london)
+            launchShareText(launch(precision = NetPrecision.DAY), london),
         )
     }
 
@@ -78,11 +78,11 @@ class LaunchShareTest {
     fun `a launch with no rocket or time is shared by name`() {
         assertEquals(
             "Starlink Group 10-12\n$link",
-            launchShareText(launch(rocket = null, net = null), london)
+            launchShareText(launch(rocket = null, net = null), london),
         )
         assertEquals(
             "Starlink Group 10-12, 3 Dec 2026 14:20 GMT\n$link",
-            launchShareText(launch(rocket = " "), london)
+            launchShareText(launch(rocket = " "), london),
         )
     }
 }

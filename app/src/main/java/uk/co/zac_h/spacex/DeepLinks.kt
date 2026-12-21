@@ -29,14 +29,7 @@ object DeepLinks {
 
     /** Parses [link], or returns null when it isn't one of this app's links. */
     fun parse(link: String?): DeepLink? {
-        val uri = try {
-            URI(link ?: return null)
-        } catch (_: URISyntaxException) {
-            return null
-        }
-        if (!SCHEME.equals(uri.scheme, ignoreCase = true) || !HOST.equals(uri.host, ignoreCase = true)) {
-            return null
-        }
+        val uri = link?.toUriOrNull()?.takeIf { it.isAppLink() } ?: return null
         val segments = uri.path.orEmpty().split('/').filter { it.isNotEmpty() }
         return when {
             segments == listOf("launches") -> DeepLink(TopLevelNavigation.Launches, emptyList())
@@ -53,6 +46,15 @@ object DeepLinks {
             else -> null
         }
     }
+
+    private fun String.toUriOrNull(): URI? = try {
+        URI(this)
+    } catch (_: URISyntaxException) {
+        null
+    }
+
+    private fun URI.isAppLink(): Boolean =
+        SCHEME.equals(scheme, ignoreCase = true) && HOST.equals(host, ignoreCase = true)
 
     private fun String.isUuid(): Boolean = try {
         UUID.fromString(this)

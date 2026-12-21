@@ -6,10 +6,11 @@ import uk.co.zac_h.spacex.network.retrofit.RateLimitInterceptor
 
 /** Turns an HTTP error into the exception the screens show, reading the wait from a 429. */
 fun HttpException.toApiException(): Exception = when (code()) {
-    429 -> TooManyRequestsException(
+    RateLimitInterceptor.HTTP_TOO_MANY_REQUESTS -> TooManyRequestsException(
         RateLimitInterceptor.secondsFromThrottleMessage(
-            runCatching { response()?.errorBody()?.string() }.getOrNull()
-        )?.toInt()
+            runCatching { response()?.errorBody()?.string() }.getOrNull(),
+        )?.toInt(),
     )
+
     else -> Exception(message())
 }
