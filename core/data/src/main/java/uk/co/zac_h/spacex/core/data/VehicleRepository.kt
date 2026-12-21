@@ -29,7 +29,9 @@ interface VehicleRepository {
     val spacecraftConfigurations: Flow<List<SpacecraftConfiguration>?>
 
     /** Fetches the agency if it is out of date, or always when [force]. Throws when that fails. */
-    suspend fun refreshAgency(force: Boolean = false)
+    suspend fun refreshAgency(
+        force: Boolean = false,
+    )
 
     /** Stored boosters, fetching each page once and the list again once it is out of date. */
     fun launchers(): Flow<PagingData<Launcher>>
@@ -51,8 +53,9 @@ interface VehicleRepository {
 }
 
 /** [VehicleRepository] over the Room cache that [AssetStore] keeps current. */
-internal class StoreVehicleRepository @Inject constructor(private val assetStore: AssetStore) :
-    VehicleRepository {
+internal class StoreVehicleRepository @Inject constructor(
+    private val assetStore: AssetStore,
+) : VehicleRepository {
 
     override val rockets: Flow<List<Rocket>?> = assetStore.agency.map { agency ->
         agency?.let { stored -> stored.launcherList.orEmpty().map { rocket -> rocket.toRocket() } }

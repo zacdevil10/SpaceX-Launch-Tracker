@@ -22,7 +22,7 @@ class TopLevelBackStack<R : Any, T : Any>(
     val startRoute: R,
     private val stacks: Map<R, MutableList<T>>,
     private val currentRoute: MutableState<R>,
-    private val isOverlay: (T) -> Boolean = { false }
+    private val isOverlay: (T) -> Boolean = { false },
 ) {
 
     init {
@@ -85,7 +85,10 @@ class TopLevelBackStack<R : Any, T : Any>(
      * [replaces] matches it. Used for detail panes, so opening another item while one is open
      * swaps it rather than stacking them.
      */
-    fun addOrReplaceTop(entry: T, replaces: (T) -> Boolean) {
+    fun addOrReplaceTop(
+        entry: T,
+        replaces: (T) -> Boolean,
+    ) {
         val stack = currentStack
         val top = stack.last()
         when {
@@ -99,7 +102,10 @@ class TopLevelBackStack<R : Any, T : Any>(
      * Opens a deep link: switches to [route] and replaces everything above its root with
      * [entries], oldest first. Back then leads to the root, as if the user had tapped their way in.
      */
-    fun navigateTo(route: R, entries: List<T>) {
+    fun navigateTo(
+        route: R,
+        entries: List<T>,
+    ) {
         selectTopLevel(route)
         val stack = currentStack
         while (stack.size > 1) stack.removeAt(stack.lastIndex)

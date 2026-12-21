@@ -33,29 +33,29 @@ class RocketViewModelTest {
     private val falconNine = testRocket(
         id = 1,
         type = RocketType.FALCON_NINE,
-        maidenFlight = LocalDate.of(2010, 6, 4)
+        maidenFlight = LocalDate.of(2010, 6, 4),
     )
     private val falconHeavy = testRocket(
         id = 2,
         type = RocketType.FALCON_HEAVY,
-        maidenFlight = LocalDate.of(2018, 2, 6)
+        maidenFlight = LocalDate.of(2018, 2, 6),
     )
     private val falconOne = testRocket(
         id = 3,
         type = RocketType.FALCON_ONE,
-        maidenFlight = LocalDate.of(2006, 3, 24)
+        maidenFlight = LocalDate.of(2006, 3, 24),
     )
     private val starship = testRocket(
         id = 4,
         type = RocketType.STARSHIP,
         family = RocketFamily.STARSHIP,
-        maidenFlight = LocalDate.of(2023, 4, 20)
+        maidenFlight = LocalDate.of(2023, 4, 20),
     )
     private val unflown = testRocket(
         id = 5,
         type = RocketType.STARSHIP,
         family = RocketFamily.STARSHIP,
-        maidenFlight = null
+        maidenFlight = null,
     )
 
     private fun viewModel() = RocketViewModel(repository)
@@ -250,9 +250,9 @@ class RocketViewModelTest {
             RocketsFilterState(
                 family = RocketFamily.FALCON.toFilter(),
                 type = listOf(RocketType.FALCON_HEAVY).toFilter(),
-                order = Order.DESCENDING.toFilter()
+                order = Order.DESCENDING.toFilter(),
             ),
-            viewModel.filter.value
+            viewModel.filter.value,
         )
     }
 }

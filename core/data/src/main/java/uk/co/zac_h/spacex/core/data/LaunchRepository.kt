@@ -39,13 +39,17 @@ interface LaunchRepository {
      * Fetches upcoming launches if the stored ones are older than their window, or if [force].
      * Throws when the fetch fails, with a 429 as `TooManyRequestsException`.
      */
-    suspend fun refreshUpcoming(force: Boolean = false)
+    suspend fun refreshUpcoming(
+        force: Boolean = false,
+    )
 
     /**
      * Fetches the next launch if it is more than a minute old, or if [force]. Throws when the
      * fetch fails.
      */
-    suspend fun refreshNextLaunch(force: Boolean = false)
+    suspend fun refreshNextLaunch(
+        force: Boolean = false,
+    )
 
     /**
      * The refresh run while the app is closed. Returns false when skipped to save calls, and
@@ -64,8 +68,9 @@ interface LaunchRepository {
 }
 
 /** [LaunchRepository] over the Room cache that [LaunchStore] keeps current. */
-internal class StoreLaunchRepository @Inject constructor(private val launchStore: LaunchStore) :
-    LaunchRepository {
+internal class StoreLaunchRepository @Inject constructor(
+    private val launchStore: LaunchStore,
+) : LaunchRepository {
 
     override val upcomingLaunches: Flow<List<Launch>> =
         launchStore.upcomingLaunches.map { launches -> launches.map { it.toLaunch() } }

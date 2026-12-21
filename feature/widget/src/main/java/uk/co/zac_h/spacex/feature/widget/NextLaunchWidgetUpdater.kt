@@ -45,7 +45,11 @@ object NextLaunchWidgetUpdater {
      * Redraws the widgets whenever what they show about the next launch changes, for as long as
      * [scope] lives. Started with the app, so a refresh made on any screen reaches the widget.
      */
-    fun start(context: Context, repository: LaunchRepository, scope: CoroutineScope) {
+    fun start(
+        context: Context,
+        repository: LaunchRepository,
+        scope: CoroutineScope,
+    ) {
         val appContext = context.applicationContext
         scope.launch {
             repository.upcomingLaunches
@@ -64,7 +68,7 @@ object NextLaunchWidgetUpdater {
         context: Context,
         launches: List<Launch>,
         nowEpochMillis: Long,
-        policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE
+        policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
     ) {
         val workManager = WorkManager.getInstance(context)
         val delay = nextRedrawDelayMillis(launches, nowEpochMillis)
@@ -87,12 +91,14 @@ object NextLaunchWidgetUpdater {
         launch.pad?.name,
         launch.net,
         launch.netPrecision,
-        launch.status.name
+        launch.status.name,
     )
 
     /** Redraws the widgets at a booked time. It makes no network calls. */
-    internal class RedrawWorker(context: Context, params: WorkerParameters) :
-        CoroutineWorker(context, params) {
+    internal class RedrawWorker(
+        context: Context,
+        params: WorkerParameters,
+    ) : CoroutineWorker(context, params) {
 
         override suspend fun doWork(): Result {
             if (!isPlaced(applicationContext)) return Result.success()
@@ -110,7 +116,7 @@ object NextLaunchWidgetUpdater {
                 applicationContext,
                 launches,
                 System.currentTimeMillis(),
-                ExistingWorkPolicy.APPEND_OR_REPLACE
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
             )
             return Result.success()
         }

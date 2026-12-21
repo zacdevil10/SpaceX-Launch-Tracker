@@ -20,19 +20,19 @@ fun RocketsScreen(
     viewModel: RocketViewModel = hiltViewModel(),
     selectedId: String?,
     state: LazyListState,
-    onItemClick: (VehicleItem) -> Unit
+    onItemClick: (VehicleItem) -> Unit,
 ) {
     FilterableVehiclesScreen(
         viewModel = viewModel,
         selectedId = selectedId,
         state = state,
-        onItemClick = onItemClick
+        onItemClick = onItemClick,
     ) { filter ->
         RocketsFilterRows(
             filter = filter,
             setFamily = viewModel::filterByRocketFamily,
             setRocketType = viewModel::filterByRocketType,
-            setOrder = viewModel::updateOrder
+            setOrder = viewModel::updateOrder,
         )
     }
 }
@@ -42,18 +42,18 @@ fun RocketsFilterRows(
     filter: RocketsFilterState,
     setFamily: (RocketFamily) -> Unit,
     setRocketType: (RocketType) -> Unit,
-    setOrder: (Order) -> Unit
+    setOrder: (Order) -> Unit,
 ) {
     FilterRow(label = stringResource(R.string.rocket_filter_family_label)) {
         FilterChip(
             selected = filter.family.value == RocketFamily.FALCON,
             onClick = { setFamily(RocketFamily.FALCON) },
-            label = { Text(text = stringResource(R.string.rocket_filter_falcon_chip_label)) }
+            label = { Text(text = stringResource(R.string.rocket_filter_falcon_chip_label)) },
         )
         FilterChip(
             selected = filter.family.value == RocketFamily.STARSHIP,
             onClick = { setFamily(RocketFamily.STARSHIP) },
-            label = { Text(text = stringResource(R.string.rocket_filter_starship_chip_label)) }
+            label = { Text(text = stringResource(R.string.rocket_filter_starship_chip_label)) },
         )
     }
     FilterRow(label = stringResource(R.string.rocket_filter_type_label)) {
@@ -61,19 +61,19 @@ fun RocketsFilterRows(
             selected = RocketType.FALCON_ONE in filter.type.value,
             enabled = filter.family.value == RocketFamily.FALCON,
             onClick = { setRocketType(RocketType.FALCON_ONE) },
-            label = { Text(text = stringResource(R.string.rocket_filter_falcon_1_chip_label)) }
+            label = { Text(text = stringResource(R.string.rocket_filter_falcon_1_chip_label)) },
         )
         FilterChip(
             selected = RocketType.FALCON_NINE in filter.type.value,
             enabled = filter.family.value == RocketFamily.FALCON,
             onClick = { setRocketType(RocketType.FALCON_NINE) },
-            label = { Text(text = stringResource(R.string.rocket_filter_falcon_9_chip_label)) }
+            label = { Text(text = stringResource(R.string.rocket_filter_falcon_9_chip_label)) },
         )
         FilterChip(
             selected = RocketType.FALCON_HEAVY in filter.type.value,
             enabled = filter.family.value == RocketFamily.FALCON,
             onClick = { setRocketType(RocketType.FALCON_HEAVY) },
-            label = { Text(text = stringResource(R.string.rocket_filter_falcon_heavy_chip_label)) }
+            label = { Text(text = stringResource(R.string.rocket_filter_falcon_heavy_chip_label)) },
         )
     }
     OrderFilterRow(order = filter.order.value, setOrder = setOrder)

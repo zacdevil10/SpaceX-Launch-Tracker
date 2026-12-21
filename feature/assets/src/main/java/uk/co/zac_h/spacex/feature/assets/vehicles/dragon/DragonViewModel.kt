@@ -14,8 +14,9 @@ import uk.co.zac_h.spacex.feature.assets.vehicles.VehicleItem
 import javax.inject.Inject
 
 @HiltViewModel
-class DragonViewModel @Inject constructor(repository: VehicleRepository) :
-    AgencyVehiclesViewModel<DragonFilterState>(repository, DragonFilterState()) {
+class DragonViewModel @Inject constructor(
+    repository: VehicleRepository,
+) : AgencyVehiclesViewModel<DragonFilterState>(repository, DragonFilterState()) {
 
     override val vehicles: Flow<UiState<List<VehicleItem>>> =
         repository.spacecraftConfigurations
@@ -30,5 +31,5 @@ class DragonViewModel @Inject constructor(repository: VehicleRepository) :
 }
 
 data class DragonFilterState(
-    val order: FilterOrder = FilterOrder()
+    val order: FilterOrder = FilterOrder(),
 )

@@ -66,7 +66,7 @@ class TvLaunchViewModelTest {
 
         assertEquals(
             TvLaunchUiState.Loaded(next, isRefreshing = false),
-            viewModel().uiState.first()
+            viewModel().uiState.first(),
         )
     }
 
@@ -77,7 +77,7 @@ class TvLaunchViewModelTest {
 
         assertEquals(
             TvLaunchUiState.Loaded(next, isRefreshing = false),
-            viewModel().uiState.first()
+            viewModel().uiState.first(),
         )
     }
 

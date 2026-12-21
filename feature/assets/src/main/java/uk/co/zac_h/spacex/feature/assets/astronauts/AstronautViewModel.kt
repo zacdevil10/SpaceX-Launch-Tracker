@@ -13,7 +13,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AstronautViewModel @Inject constructor(
-    private val repository: AstronautRepository
+    private val repository: AstronautRepository,
 ) : ViewModel() {
 
     val astronauts: Flow<PagingData<AstronautItem>> =

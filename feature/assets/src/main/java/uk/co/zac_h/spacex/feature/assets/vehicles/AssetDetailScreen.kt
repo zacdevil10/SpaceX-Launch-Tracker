@@ -28,8 +28,8 @@ fun AssetDetailScreen(
     navigateUp: () -> Unit,
     viewModel: VehicleDetailViewModel =
         hiltViewModel<VehicleDetailViewModel, VehicleDetailViewModel.Factory>(
-            creationCallback = { factory -> factory.create(type, vehicleId) }
-        )
+            creationCallback = { factory -> factory.create(type, vehicleId) },
+        ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -37,8 +37,8 @@ fun AssetDetailScreen(
         VehicleDetailUiState.Loading -> Box(modifier = Modifier.fillMaxSize())
 
         VehicleDetailUiState.NotFound -> Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
         ) {
             Text(text = stringResource(R.string.asset_details_not_found))
         }
@@ -46,7 +46,7 @@ fun AssetDetailScreen(
         is VehicleDetailUiState.Loaded -> VehicleDetailsScreen(
             vehicle = state.vehicle,
             isFullscreen = isFullscreen,
-            navigateUp = navigateUp
+            navigateUp = navigateUp,
         )
     }
 }

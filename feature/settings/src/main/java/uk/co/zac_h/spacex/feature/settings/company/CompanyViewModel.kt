@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CompanyViewModel @Inject constructor(
-    private val repository: CompanyRepository
+    private val repository: CompanyRepository,
 ) : ViewModel() {
 
     private val refresh = MutableStateFlow<UiState<Unit>>(UiState.Loading)

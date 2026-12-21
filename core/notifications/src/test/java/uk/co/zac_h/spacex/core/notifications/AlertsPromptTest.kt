@@ -10,7 +10,7 @@ class AlertsPromptTest {
     fun `a new install is asked`() {
         assertEquals(
             Decision.ASK,
-            AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = false)
+            AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = false),
         )
     }
 
@@ -18,7 +18,7 @@ class AlertsPromptTest {
     fun `an updated install is not asked, but recorded`() {
         assertEquals(
             Decision.SKIP_AND_RECORD,
-            AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = true)
+            AlertsPrompt.decide(answeredVersion = null, isUpdatedInstall = true),
         )
     }
 
@@ -26,7 +26,7 @@ class AlertsPromptTest {
     fun `an answer to the current version is final`() {
         assertEquals(
             Decision.NONE,
-            AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 1)
+            AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 1),
         )
     }
 
@@ -34,11 +34,11 @@ class AlertsPromptTest {
     fun `raising the version asks everyone again`() {
         assertEquals(
             Decision.ASK,
-            AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 2)
+            AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = true, currentVersion = 2),
         )
         assertEquals(
             Decision.ASK,
-            AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = false, currentVersion = 2)
+            AlertsPrompt.decide(answeredVersion = 1, isUpdatedInstall = false, currentVersion = 2),
         )
     }
 }

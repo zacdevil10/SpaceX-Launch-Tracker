@@ -68,7 +68,7 @@ class PlayStoreScreenshots {
         PlayStoreDevice.PHONE,
         NavigationType.BOTTOM_NAVIGATION,
         ContentType.SINGLE_PANE,
-        Screen.entries
+        Screen.entries,
     )
 
     @Test
@@ -78,7 +78,7 @@ class PlayStoreScreenshots {
         // A medium width, so the app shows the rail and one pane.
         NavigationType.NAVIGATION_RAIL,
         ContentType.SINGLE_PANE,
-        Screen.entries
+        Screen.entries,
     )
 
     @Test
@@ -88,7 +88,7 @@ class PlayStoreScreenshots {
         NavigationType.NAVIGATION_RAIL,
         ContentType.DUAL_PANE,
         // The launch details open beside the list, so they need no screenshot of their own.
-        listOf(Screen.UPCOMING, Screen.PREVIOUS, Screen.ALERTS)
+        listOf(Screen.UPCOMING, Screen.PREVIOUS, Screen.ALERTS),
     )
 
     /** Draws each of [screens] in turn and saves it, numbered in the order Play will show them. */
@@ -96,7 +96,7 @@ class PlayStoreScreenshots {
         device: PlayStoreDevice,
         navigationType: NavigationType,
         contentType: ContentType,
-        screens: List<Screen>
+        screens: List<Screen>,
     ) {
         var screen by mutableStateOf(screens.first())
         composeRule.setContent {
@@ -118,7 +118,11 @@ class PlayStoreScreenshots {
     }
 
     @Composable
-    private fun Frame(screen: Screen, navigationType: NavigationType, contentType: ContentType) {
+    private fun Frame(
+        screen: Screen,
+        navigationType: NavigationType,
+        contentType: ContentType,
+    ) {
         SpaceXAppFrame(
             navigationType = navigationType,
             contentType = contentType,
@@ -129,7 +133,7 @@ class PlayStoreScreenshots {
                 TopLevelNavigation.Launches
             },
             bottomBarDestination = TopLevelNavigation.Launches,
-            navigateToTopLevelDestination = {}
+            navigateToTopLevelDestination = {},
         ) { modifier ->
             val isTablet = contentType == ContentType.DUAL_PANE
             when (screen) {
@@ -162,12 +166,15 @@ class PlayStoreScreenshots {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    private fun Launches(screen: Screen, detailPaneVisible: Boolean) {
+    private fun Launches(
+        screen: Screen,
+        detailPaneVisible: Boolean,
+    ) {
         val previousItems = remember { MutableStateFlow(PagingData.from(previous)) }
         LaunchListScreen(
             pagerState = rememberPagerState(
                 initialPage = if (screen == Screen.PREVIOUS) 1 else 0,
-                pageCount = { 2 }
+                pageCount = { 2 },
             ),
             detailPaneVisible = detailPaneVisible,
             upcoming = UiState.Success(upcoming),
@@ -180,18 +187,21 @@ class PlayStoreScreenshots {
             onLaunchClick = {},
             scrollBehavior = SpaceXTabRowDefaults.pinnedScrollBehavior(),
             nextLaunchUpdate = NextLaunchUpdate(
-                fetchedAt = System.currentTimeMillis() - 2.minutes.inWholeMilliseconds
-            )
+                fetchedAt = System.currentTimeMillis() - 2.minutes.inWholeMilliseconds,
+            ),
         )
     }
 
     @Composable
-    private fun LaunchDetails(launch: LaunchItem, isFullscreen: Boolean) {
+    private fun LaunchDetails(
+        launch: LaunchItem,
+        isFullscreen: Boolean,
+    ) {
         val articles = remember { MutableStateFlow(PagingData.from(samples.articles)) }
         LaunchContainerScreen(
             launch = launch,
             articles = articles.collectAsLazyPagingItems(),
-            isFullscreen = isFullscreen
+            isFullscreen = isFullscreen,
         )
     }
 
@@ -205,20 +215,22 @@ class PlayStoreScreenshots {
             settings = SettingsUiState(
                 useDynamicColor = false,
                 alerts = AlertPreferences(reminders = true, changes = true),
-                quietHours = QuietHours(enabled = true)
+                quietHours = QuietHours(enabled = true),
             ),
             navigateUp = {},
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
             is24Hour = true,
-            supportDynamicColor = true
+            supportDynamicColor = true,
         )
     }
 
-    private enum class Screen(val fileName: String) {
+    private enum class Screen(
+        val fileName: String,
+    ) {
         UPCOMING("upcoming-launches"),
         DETAILS("launch-details"),
         PREVIOUS("past-launches"),
-        ALERTS("launch-alerts")
+        ALERTS("launch-alerts"),
     }
 }

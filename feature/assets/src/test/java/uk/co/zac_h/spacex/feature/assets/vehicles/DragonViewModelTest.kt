@@ -25,12 +25,12 @@ class DragonViewModelTest {
     private val cargo = testSpacecraftConfiguration(
         id = 1,
         name = "Cargo Dragon",
-        maidenFlight = LocalDate.of(2010, 12, 8)
+        maidenFlight = LocalDate.of(2010, 12, 8),
     )
     private val crew = testSpacecraftConfiguration(
         id = 2,
         name = "Crew Dragon",
-        maidenFlight = LocalDate.of(2019, 3, 2)
+        maidenFlight = LocalDate.of(2019, 3, 2),
     )
     private val unflown = testSpacecraftConfiguration(id = 3, name = "Next", maidenFlight = null)
 

@@ -11,7 +11,10 @@ class UiStateTest {
 
     private val failure = UiState.Error(IllegalStateException("offline"))
 
-    private fun state(data: String?, refresh: UiState<Unit>) = runBlocking {
+    private fun state(
+        data: String?,
+        refresh: UiState<Unit>,
+    ) = runBlocking {
         flowOf(data).asUiState(flowOf(refresh)).first()
     }
 

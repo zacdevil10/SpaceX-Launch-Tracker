@@ -43,14 +43,14 @@ import uk.co.zac_h.spacex.R as AppR
 @Composable
 fun SpaceXBottomNavigationBar(
     selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     NavigationBar(
+        windowInsets = WindowInsets.safeDrawing.only(
+            WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+        ),
         modifier = Modifier
             .fillMaxWidth(),
-        windowInsets = WindowInsets.safeDrawing.only(
-            WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
-        )
     ) {
         TopLevelNavigation.barDestinations.forEach {
             NavigationBarItem(
@@ -64,7 +64,7 @@ fun SpaceXBottomNavigationBar(
                 icon = {
                     // The label names the item, so the icon is decorative.
                     Icon(painter = painterResource(id = it.icon), contentDescription = null)
-                }
+                },
             )
         }
     }
@@ -75,23 +75,23 @@ fun SpaceXNavigationRail(
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {},
-    contentType: ContentType
+    contentType: ContentType,
 ) {
     NavigationRail(
-        modifier = Modifier
-            .fillMaxHeight(),
         containerColor = when (contentType) {
             ContentType.SINGLE_PANE -> NavigationRailDefaults.ContainerColor
             ContentType.DUAL_PANE -> MaterialTheme.colorScheme.inverseOnSurface
         },
         // Include the display cutout, which landscape phones put on the rail's side.
         windowInsets = WindowInsets.safeDrawing.only(
-            WindowInsetsSides.Vertical + WindowInsetsSides.Start
-        )
+            WindowInsetsSides.Vertical + WindowInsetsSides.Start,
+        ),
+        modifier = Modifier
+            .fillMaxHeight(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             NavigationRailItem(
                 selected = false,
@@ -99,16 +99,16 @@ fun SpaceXNavigationRail(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Menu,
-                        contentDescription = stringResource(AppR.string.nav_open_menu_description)
+                        contentDescription = stringResource(AppR.string.nav_open_menu_description),
                     )
-                }
+                },
             )
         }
         Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // The rail has room for every destination, so it lists Company and Settings
             // themselves, under a divider, where the bottom bar has a More item that opens a sheet.
@@ -116,7 +116,7 @@ fun SpaceXNavigationRail(
                 SpaceXNavigationRailItem(
                     destination,
                     selectedDestination,
-                    navigateToTopLevelDestination
+                    navigateToTopLevelDestination,
                 )
             }
             // A fixed width: a divider fills the width it's given, and the rail has no bound.
@@ -125,7 +125,7 @@ fun SpaceXNavigationRail(
                 SpaceXNavigationRailItem(
                     destination,
                     selectedDestination,
-                    navigateToTopLevelDestination
+                    navigateToTopLevelDestination,
                 )
             }
         }
@@ -136,7 +136,7 @@ fun SpaceXNavigationRail(
 private fun SpaceXNavigationRailItem(
     destination: TopLevelNavigation,
     selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     NavigationRailItem(
         selected = selectedDestination == destination,
@@ -145,7 +145,7 @@ private fun SpaceXNavigationRailItem(
         icon = {
             // The label names the item, so the icon is decorative.
             Icon(painter = painterResource(destination.icon), contentDescription = null)
-        }
+        },
     )
 }
 
@@ -155,7 +155,7 @@ private fun SpaceXBottomNavigationBarPreview() {
     SpaceXTheme {
         SpaceXBottomNavigationBar(
             selectedDestination = TopLevelNavigation.Launches,
-            navigateToTopLevelDestination = {}
+            navigateToTopLevelDestination = {},
         )
     }
 }
@@ -167,7 +167,7 @@ fun SpaceXNavigationRailPreview() {
         SpaceXNavigationRail(
             selectedDestination = TopLevelNavigation.Launches,
             navigateToTopLevelDestination = {},
-            contentType = ContentType.SINGLE_PANE
+            contentType = ContentType.SINGLE_PANE,
         )
     }
 }
@@ -178,7 +178,7 @@ private fun SpaceXModalNavigationDrawerContentPreview() {
     SpaceXTheme {
         SpaceXModalNavigationDrawerContent(
             selectedDestination = TopLevelNavigation.Launches,
-            navigateToTopLevelDestination = {}
+            navigateToTopLevelDestination = {},
         )
     }
 }
@@ -189,7 +189,7 @@ private fun PermanentNavigationDrawerContentPreview() {
     SpaceXTheme {
         SpaceXPermanentNavigationDrawerContent(
             selectedDestination = TopLevelNavigation.Launches,
-            navigateToTopLevelDestination = {}
+            navigateToTopLevelDestination = {},
         )
     }
 }
@@ -203,44 +203,45 @@ enum class TopLevelNavigation(
     val key: NavKey?,
     @DrawableRes val icon: Int,
     @StringRes val label: Int,
-    val placement: Placement
+    val placement: Placement,
 ) {
     Launches(
         key = LaunchesKey,
         icon = R.drawable.ic_calendar_plus,
         label = AppR.string.nav_launches,
-        placement = Placement.PRIMARY
+        placement = Placement.PRIMARY,
     ),
     News(
         key = NewsKey,
         icon = R.drawable.ic_newspaper,
         label = AppR.string.nav_news,
-        placement = Placement.PRIMARY
+        placement = Placement.PRIMARY,
     ),
     Assets(
         key = AssetsKey,
         icon = R.drawable.ic_rocket,
         label = AppR.string.nav_assets,
-        placement = Placement.PRIMARY
+        placement = Placement.PRIMARY,
     ),
     More(
         key = null,
         icon = R.drawable.ic_more_horiz,
         label = AppR.string.nav_more,
-        placement = Placement.MORE
+        placement = Placement.MORE,
     ),
     Company(
         key = CompanyKey,
         icon = R.drawable.ic_baseline_domain_24,
         label = AppR.string.nav_company,
-        placement = Placement.SECONDARY
+        placement = Placement.SECONDARY,
     ),
     Settings(
         key = SettingsKey,
         icon = R.drawable.ic_baseline_settings_24,
         label = AppR.string.nav_settings,
-        placement = Placement.OVERLAY
-    );
+        placement = Placement.OVERLAY,
+    ),
+    ;
 
     /** Where a destination is listed and how it opens. */
     enum class Placement {
@@ -254,7 +255,7 @@ enum class TopLevelNavigation(
         SECONDARY,
 
         /** Listed under More, and opened full screen on top of whichever destination is showing. */
-        OVERLAY
+        OVERLAY,
     }
 
     /** True for the destinations that have their own back stack. */
@@ -289,10 +290,12 @@ enum class TopLevelNavigation(
          * whole back stack is checked, so Settings stays selected under a page it opened, such as
          * the debug tools.
          */
-        fun selected(route: TopLevelNavigation, backStack: List<NavKey>): TopLevelNavigation =
-            backStack.asReversed().firstNotNullOfOrNull { key ->
-                entries.firstOrNull { it.placement == Placement.OVERLAY && it.key == key }
-            } ?: route
+        fun selected(
+            route: TopLevelNavigation,
+            backStack: List<NavKey>,
+        ): TopLevelNavigation = backStack.asReversed().firstNotNullOfOrNull { key ->
+            entries.firstOrNull { it.placement == Placement.OVERLAY && it.key == key }
+        } ?: route
     }
 }
 
@@ -305,7 +308,7 @@ enum class TopLevelNavigation(
 fun SpaceXMoreSheet(
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         SpaceXMoreSheetContent(
@@ -313,7 +316,7 @@ fun SpaceXMoreSheet(
             onDestinationClick = {
                 onDismiss()
                 navigateToTopLevelDestination(it)
-            }
+            },
         )
     }
 }
@@ -321,18 +324,18 @@ fun SpaceXMoreSheet(
 @Composable
 private fun SpaceXMoreSheetContent(
     selectedDestination: TopLevelNavigation,
-    onDestinationClick: (TopLevelNavigation) -> Unit
+    onDestinationClick: (TopLevelNavigation) -> Unit,
 ) {
     Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         TopLevelNavigation.moreDestinations.forEach { destination ->
             SpaceXNavDrawerItem(
                 selected = destination == selectedDestination,
                 label = stringResource(destination.label),
                 icon = destination.icon,
-                navigateToTopLevelDestination = { onDestinationClick(destination) }
+                navigateToTopLevelDestination = { onDestinationClick(destination) },
             )
         }
     }
@@ -344,7 +347,7 @@ private fun SpaceXMoreSheetContentPreview() {
     SpaceXTheme {
         SpaceXMoreSheetContent(
             selectedDestination = TopLevelNavigation.Company,
-            onDestinationClick = {}
+            onDestinationClick = {},
         )
     }
 }

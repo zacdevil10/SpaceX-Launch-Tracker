@@ -37,23 +37,25 @@ fun VehicleDetailsScreen(
     modifier: Modifier = Modifier,
     vehicle: VehicleItem,
     isFullscreen: Boolean = true,
-    navigateUp: () -> Unit = {}
+    navigateUp: () -> Unit = {},
 ) {
     Scaffold(
-        modifier = modifier.fillMaxSize(),
         topBar = {
-            if (isFullscreen) SpaceXAppBar(
-                label = vehicle.title.orEmpty(),
-                navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-                navigationIconAction = { navigateUp() }
-            )
+            if (isFullscreen) {
+                SpaceXAppBar(
+                    label = vehicle.title.orEmpty(),
+                    navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                    navigationIconAction = { navigateUp() },
+                )
+            }
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
+        modifier = modifier.fillMaxSize(),
     ) { contentPadding ->
         VehicleDetailsContent(
-            modifier = Modifier.padding(contentPadding),
             vehicle = vehicle,
-            isFullscreen = isFullscreen
+            isFullscreen = isFullscreen,
+            modifier = Modifier.padding(contentPadding),
         )
     }
 }
@@ -62,26 +64,28 @@ fun VehicleDetailsScreen(
 private fun VehicleDetailsContent(
     modifier: Modifier = Modifier,
     vehicle: VehicleItem,
-    isFullscreen: Boolean
+    isFullscreen: Boolean,
 ) {
     LazyColumn(
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
-            if (isFullscreen) vehicle.imageUrl?.let {
-                AsyncImage(
-                    model = it,
-                    contentDescription = "",
-                    modifier = Modifier
-                        .height(256.dp)
-                        .fillMaxWidth()
-                        .clip(CardDefaults.elevatedShape),
-                    contentScale = ContentScale.Crop
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+            if (isFullscreen) {
+                vehicle.imageUrl?.let {
+                    AsyncImage(
+                        model = it,
+                        contentDescription = "",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .height(256.dp)
+                            .fillMaxWidth()
+                            .clip(CardDefaults.elevatedShape),
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
             }
             vehicle.longDescription?.let {
                 Text(text = it)
@@ -99,7 +103,6 @@ private fun VehicleDetailsContent(
 fun VehicleDetailsContentPreview() {
     SpaceXTheme {
         VehicleDetailsContent(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             vehicle = object : VehicleItem {
                 override val id: Any = "id"
                 override val title: String = "Title"
@@ -107,12 +110,13 @@ fun VehicleDetailsContentPreview() {
                 override val specs: List<SpecsItem> = listOf(
                     SpecsItem(
                         TextResource.string("Label"),
-                        TextResource.string("Value")
-                    )
+                        TextResource.string("Value"),
+                    ),
                 )
                 override val longDescription: String = "This is a long description"
             },
-            isFullscreen = true
+            isFullscreen = true,
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }

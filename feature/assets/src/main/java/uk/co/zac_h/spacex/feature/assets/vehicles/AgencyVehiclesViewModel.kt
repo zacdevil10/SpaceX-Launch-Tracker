@@ -22,7 +22,7 @@ import uk.co.zac_h.spacex.core.data.VehicleRepository
  */
 abstract class AgencyVehiclesViewModel<F>(
     private val repository: VehicleRepository,
-    private val defaultFilter: F
+    private val defaultFilter: F,
 ) : ViewModel() {
 
     private val _filter = MutableStateFlow(defaultFilter)
@@ -57,7 +57,7 @@ abstract class AgencyVehiclesViewModel<F>(
      * follows the refresh, with [applyFilter] run again whenever the list or the filter changes.
      */
     protected fun <T : VehicleItem> Flow<List<T>?>.filtered(
-        applyFilter: (vehicles: List<T>, filter: F) -> List<T>
+        applyFilter: (vehicles: List<T>, filter: F) -> List<T>,
     ): Flow<UiState<List<VehicleItem>>> =
         combine(asUiState(refreshResult), _filter) { result, filter ->
             result.map { vehicles -> applyFilter(vehicles, filter) }

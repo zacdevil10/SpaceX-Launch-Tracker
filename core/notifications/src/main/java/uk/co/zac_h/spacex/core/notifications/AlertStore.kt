@@ -19,13 +19,15 @@ import javax.inject.Singleton
  * the user's settings: the keys of recent alerts, and the topics this install subscribed to.
  */
 @Singleton
-class AlertStore(private val dataStore: DataStore<Preferences>) {
+class AlertStore(
+    private val dataStore: DataStore<Preferences>,
+) {
 
     @Inject
     constructor(@ApplicationContext context: Context) : this(
         PreferenceDataStoreFactory.create(
-            produceFile = { context.preferencesDataStoreFile("launch_alerts") }
-        )
+            produceFile = { context.preferencesDataStoreFile("launch_alerts") },
+        ),
     )
 
     /**

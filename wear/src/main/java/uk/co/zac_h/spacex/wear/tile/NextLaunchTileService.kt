@@ -39,7 +39,7 @@ private const val WAITING_FOR_PHONE_MAX_LINES = 3
 class NextLaunchTileService : TileService() {
 
     override fun onTileRequest(
-        requestParams: RequestBuilders.TileRequest
+        requestParams: RequestBuilders.TileRequest,
     ): ListenableFuture<TileBuilders.Tile> = SuspendToFutureAdapter.launchFuture {
         val context = this@NextLaunchTileService
         val now = System.currentTimeMillis()
@@ -54,7 +54,7 @@ class NextLaunchTileService : TileService() {
     }
 
     override fun onTileResourcesRequest(
-        requestParams: RequestBuilders.ResourcesRequest
+        requestParams: RequestBuilders.ResourcesRequest,
     ): ListenableFuture<ResourceBuilders.Resources> = SuspendToFutureAdapter.launchFuture {
         ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build()
     }
@@ -67,7 +67,7 @@ class NextLaunchTileService : TileService() {
 internal fun tileLayout(
     context: Context,
     deviceParameters: DeviceParameters,
-    launch: WearLaunch?
+    launch: WearLaunch?,
 ): LayoutElementBuilders.LayoutElement {
     val colors = Colors.DEFAULT
     val label = Text.Builder(context, context.getString(R.string.next_launch_label))
@@ -88,7 +88,7 @@ internal fun tileLayout(
                 Text.Builder(context, formatLaunchDay(it))
                     .setTypography(Typography.TYPOGRAPHY_CAPTION1)
                     .setColor(argb(colors.onSurface))
-                    .build()
+                    .build(),
             )
         }
     }
@@ -99,42 +99,44 @@ internal fun tileLayout(
         .setWidth(expand())
         .setHeight(expand())
         .setModifiers(
-            ModifiersBuilders.Modifiers.Builder().setClickable(opensApp(context)).build()
+            ModifiersBuilders.Modifiers.Builder().setClickable(opensApp(context)).build(),
         )
         .addContent(layout.build())
         .build()
 }
 
 /** The message shown until the phone has sent any launches. */
-private fun waitingForPhoneText(context: Context, colors: Colors): Text =
-    Text.Builder(context, context.getString(R.string.waiting_for_phone))
-        .setTypography(Typography.TYPOGRAPHY_BODY1)
-        .setColor(argb(colors.onSurface))
-        .setMaxLines(WAITING_FOR_PHONE_MAX_LINES)
-        .build()
+private fun waitingForPhoneText(
+    context: Context,
+    colors: Colors,
+): Text = Text.Builder(context, context.getString(R.string.waiting_for_phone))
+    .setTypography(Typography.TYPOGRAPHY_BODY1)
+    .setColor(argb(colors.onSurface))
+    .setMaxLines(WAITING_FOR_PHONE_MAX_LINES)
+    .build()
 
 /** The name of [launch] above its local time of day, or a note that it has none yet. */
 private fun launchContent(
     context: Context,
     colors: Colors,
-    launch: WearLaunch
+    launch: WearLaunch,
 ): LayoutElementBuilders.LayoutElement = LayoutElementBuilders.Column.Builder()
     .addContent(
         Text.Builder(context, launch.name)
             .setTypography(Typography.TYPOGRAPHY_TITLE3)
             .setColor(argb(colors.onSurface))
             .setMaxLines(2)
-            .build()
+            .build(),
     )
     .addContent(
         Text.Builder(
             context,
             launch.netEpochMillis?.let { formatLaunchClock(it) }
-                ?: context.getString(R.string.time_tbd)
+                ?: context.getString(R.string.time_tbd),
         )
             .setTypography(Typography.TYPOGRAPHY_DISPLAY3)
             .setColor(argb(colors.primary))
-            .build()
+            .build(),
     )
     .build()
 
@@ -148,8 +150,8 @@ private fun opensApp(context: Context): ModifiersBuilders.Clickable =
                     ActionBuilders.AndroidActivity.Builder()
                         .setPackageName(context.packageName)
                         .setClassName(MainActivity::class.java.name)
-                        .build()
+                        .build(),
                 )
-                .build()
+                .build(),
         )
         .build()

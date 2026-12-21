@@ -20,15 +20,18 @@ class LaunchAlertHandler @Inject constructor(
     private val store: AlertStore,
     private val notifier: AlertNotifier,
     private val launchRepository: LaunchRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
 ) {
 
-    suspend fun handle(data: Map<String, String>, now: Instant) {
+    suspend fun handle(
+        data: Map<String, String>,
+        now: Instant,
+    ) {
         val alert = LaunchAlert.parse(data)
         when {
             alert == null -> Log.w(
                 TAG,
-                "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}"
+                "Dropped an alert this version can't read: type=${data["type"]} v=${data["v"]}",
             )
 
             AlertRules.isStale(alert, now) ->

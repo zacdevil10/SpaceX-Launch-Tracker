@@ -34,7 +34,7 @@ class UpcomingRefreshWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val launchRepository: LaunchRepository,
-    private val publisher: WearLaunchPublisher
+    private val publisher: WearLaunchPublisher,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -69,13 +69,13 @@ class UpcomingRefreshWorker @AssistedInject constructor(
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<UpcomingRefreshWorker>(
                 INTERVAL_HOURS,
-                TimeUnit.HOURS
+                TimeUnit.HOURS,
             )
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .setRequiresBatteryNotLow(true)
-                        .build()
+                        .build(),
                 )
                 .build()
 
@@ -84,7 +84,7 @@ class UpcomingRefreshWorker @AssistedInject constructor(
             workManager.enqueueUniquePeriodicWork(
                 WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,
-                request
+                request,
             )
         }
     }
