@@ -27,7 +27,7 @@ import kotlin.time.TimeSource
 @HiltViewModel
 class LaunchesViewModel @Inject constructor(
     private val repository: LaunchRepository,
-    private val timeSource: TimeSource
+    private val timeSource: TimeSource,
 ) : ViewModel() {
 
     /**
@@ -69,7 +69,7 @@ class LaunchesViewModel @Inject constructor(
             NextLaunchUpdate(
                 fetchedAt = fetchedAt,
                 isRefreshing = refresh.isRefreshing,
-                error = refresh.error
+                error = refresh.error,
             )
         }
 
@@ -106,7 +106,9 @@ class LaunchesViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    fun getUpcoming(force: Boolean = false) {
+    fun getUpcoming(
+        force: Boolean = false,
+    ) {
         uiStateOf { repository.refreshUpcoming(force) }
             .onEach { upcomingRefresh.value = it }
             .launchIn(viewModelScope)
@@ -115,11 +117,11 @@ class LaunchesViewModel @Inject constructor(
 
 private data class NextLaunchRefresh(
     val isRefreshing: Boolean = false,
-    val error: Throwable? = null
+    val error: Throwable? = null,
 )
 
 data class NextLaunchUpdate(
     val fetchedAt: Long? = null,
     val isRefreshing: Boolean = false,
-    val error: Throwable? = null
+    val error: Throwable? = null,
 )

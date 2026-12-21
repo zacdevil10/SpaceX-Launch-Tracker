@@ -41,7 +41,7 @@ class NetFormattingTest {
         // 3 Dec 2026 is a Thursday.
         assertEquals(
             "Week of 30 Nov 26",
-            formatNet(Instant.parse("2026-12-03T00:00:00Z"), NetPrecision.WEEK)
+            formatNet(Instant.parse("2026-12-03T00:00:00Z"), NetPrecision.WEEK),
         )
     }
 

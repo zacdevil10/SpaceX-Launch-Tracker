@@ -50,10 +50,11 @@ fun LaunchesScreen(
     detailPaneVisible: Boolean,
     selectedLaunchId: String?,
     onLaunchClick: (launchId: String) -> Unit,
-    viewModel: LaunchesViewModel = hiltViewModel()
+    viewModel: LaunchesViewModel = hiltViewModel(),
 ) {
     val upcoming by viewModel.upcomingLaunches.collectAsStateWithLifecycle(UiState.Loading)
-    val nextLaunchUpdate by viewModel.nextLaunchUpdate.collectAsStateWithLifecycle(NextLaunchUpdate())
+    val nextLaunchUpdate by viewModel.nextLaunchUpdate
+        .collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
 
     val upcomingLazyListState = rememberTrackedLazyListState(viewModel.upcomingPosition) {
@@ -79,7 +80,7 @@ fun LaunchesScreen(
 
     val launchListPagerState = rememberPagerState(
         initialPage = viewModel.selectedPage,
-        pageCount = { 2 }
+        pageCount = { 2 },
     )
 
     // Keep the tab in the ViewModel, so it carries over when the list moves between the
@@ -89,7 +90,6 @@ fun LaunchesScreen(
     }
 
     LaunchListScreen(
-        modifier = Modifier.fillMaxSize(),
         pagerState = launchListPagerState,
         detailPaneVisible = detailPaneVisible,
         upcoming = upcoming,
@@ -101,7 +101,8 @@ fun LaunchesScreen(
         onLaunchClick = { onLaunchClick(it.id) },
         scrollBehavior = scrollBehavior,
         nextLaunchUpdate = nextLaunchUpdate,
-        onRefreshNextLaunch = { viewModel.refreshNextLaunch() }
+        onRefreshNextLaunch = { viewModel.refreshNextLaunch() },
+        modifier = Modifier.fillMaxSize(),
     )
 }
 
@@ -120,39 +121,39 @@ fun LaunchListScreen(
     onLaunchClick: (LaunchItem) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
-    onRefreshNextLaunch: () -> Unit = {}
+    onRefreshNextLaunch: () -> Unit = {},
 ) {
     val tabs = listOf(
         Tab(
             label = stringResource(R.string.launches_tab_upcoming),
-            icon = CoreUiR.drawable.ic_baseline_schedule_24
+            icon = CoreUiR.drawable.ic_baseline_schedule_24,
         ),
         Tab(
             label = stringResource(R.string.launches_tab_past),
-            icon = CoreUiR.drawable.ic_history_black_24dp
-        )
+            icon = CoreUiR.drawable.ic_history_black_24dp,
+        ),
     )
 
     Scaffold(
-        modifier = modifier
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SpaceXTabLayout(
                 pagerState = pagerState,
                 tabs = tabs,
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
             )
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
+        modifier = modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         HorizontalPager(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxHeight(),
             state = pagerState,
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
-            key = { tabs[it].label }
+            key = { tabs[it].label },
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxHeight(),
         ) { page ->
             when (page) {
                 0 -> UpcomingLaunchesScreen(
@@ -163,13 +164,14 @@ fun LaunchListScreen(
                     retry = retry,
                     onItemClick = onLaunchClick,
                     nextLaunchUpdate = nextLaunchUpdate,
-                    onRefreshNextLaunch = onRefreshNextLaunch
+                    onRefreshNextLaunch = onRefreshNextLaunch,
                 )
+
                 1 -> PreviousLaunchesScreen(
                     previous = previous,
                     listState = previousLazyListState,
                     selectedLaunchId = selectedLaunchId,
-                    onItemClick = onLaunchClick
+                    onItemClick = onLaunchClick,
                 )
             }
         }

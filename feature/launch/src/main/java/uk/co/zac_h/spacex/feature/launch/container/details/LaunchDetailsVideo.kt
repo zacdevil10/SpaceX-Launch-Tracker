@@ -27,48 +27,49 @@ import uk.co.zac_h.spacex.feature.launch.VideoItem
 @Composable
 fun LaunchDetailsVideo(
     modifier: Modifier = Modifier,
-    videoItem: VideoItem
+    videoItem: VideoItem,
 ) {
     val uriHandler = LocalUriHandler.current
 
     OutlinedCard(
-        modifier = modifier
+        modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             DynamicAsyncImage(
-                modifier = Modifier
-                    .aspectRatio(16f / 9f)
-                    .clip(CardDefaults.outlinedShape),
                 model = videoItem.imageUrl,
                 contentDescription = "",
                 contentScale = ContentScale.Crop,
-                placeholder = Icons.Outlined.PlayArrow
+                placeholder = Icons.Outlined.PlayArrow,
+                modifier = Modifier
+                    .aspectRatio(16f / 9f)
+                    .clip(CardDefaults.outlinedShape),
             )
             videoItem.title?.let { title ->
                 Text(
-                    modifier = Modifier
-                        .padding(top = 16.dp, start = 16.dp, end = 16.dp),
                     text = title,
                     maxLines = 4,
-                    minLines = 4
+                    minLines = 4,
+                    modifier = Modifier
+                        .padding(top = 16.dp, start = 16.dp, end = 16.dp),
                 )
             }
             Button(
+                onClick = {
+                    uriHandler.openUri(videoItem.url)
+                },
                 modifier = Modifier
                     .align(Alignment.End)
                     .padding(top = 8.dp, end = 16.dp, bottom = 8.dp),
-                onClick = {
-                    uriHandler.openUri(videoItem.url)
-                }) {
+            ) {
                 Text(
                     text = videoItem.source?.let {
                         stringResource(
                             id = R.string.watch_on_domain_label,
-                            it
+                            it,
                         )
-                    } ?: stringResource(id = R.string.watch_label)
+                    } ?: stringResource(id = R.string.watch_label),
                 )
             }
         }
@@ -81,12 +82,15 @@ fun LaunchDetailsVideoPreview() {
     SpaceXTheme {
         LaunchDetailsVideo(
             videoItem = VideoItem(
-                title = "Watch live: SpaceX Falcon Heavy launches secretive X-37B military spaceplane",
-                description = "Watch live coverage as SpaceX launches a Falcon Heavy rocket carrying the U.S. military's secretive X-37B spaceplane. Liftoff from historic launch pad 39A at...",
+                title = "Watch live: SpaceX Falcon Heavy launches secretive X-37B military " +
+                    "spaceplane",
+                description = "Watch live coverage as SpaceX launches a Falcon Heavy rocket " +
+                    "carrying the U.S. military's secretive X-37B spaceplane. Liftoff from " +
+                    "historic launch pad 39A at...",
                 imageUrl = null,
                 url = "https://www.youtube.com/watch?v=wnfddhDuWDE",
-                source = "Youtube"
-            )
+                source = "Youtube",
+            ),
         )
     }
 }

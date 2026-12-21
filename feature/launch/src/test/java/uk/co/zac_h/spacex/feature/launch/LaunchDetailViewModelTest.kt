@@ -23,8 +23,9 @@ class LaunchDetailViewModelTest {
     private val newsRepository = FakeNewsRepository()
     private val launch = testLaunch(id = "crew-12", name = "Crew-12")
 
-    private fun viewModel(launchId: String = launch.id) =
-        LaunchDetailViewModel(launchId, launchRepository, newsRepository)
+    private fun viewModel(
+        launchId: String = launch.id,
+    ) = LaunchDetailViewModel(launchId, launchRepository, newsRepository)
 
     /** Stands in for the screen: the state only leaves loading while something collects it. */
     private fun TestScope.observe(viewModel: LaunchDetailViewModel) {
