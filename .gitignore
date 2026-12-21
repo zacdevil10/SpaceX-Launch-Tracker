@@ -17,4 +17,31 @@
 .externalNativeBuild
 secrets.properties
 
+# Android Studio files that are generated or describe one machine.
+.idea/.name
+.idea/AndroidProjectSystem.xml
+.idea/compiler.xml
 .idea/deploymentTargetDropDown.xml
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/gradle.xml
+.idea/jarRepositories.xml
+.idea/kotlinc.xml
+.idea/modules
+.idea/runConfigurations.xml
+
+# Kotlin compiler sessions and error logs.
+.kotlin/
+
+# JVM crash logs.
+hs_err_pid*.log
+replay_pid*.log
+
+# Signing keys and built apps. Never commit these.
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# Claude Code's local settings and worktrees.
+.claude/
