@@ -8,7 +8,7 @@ import uk.co.zac_h.spacex.network.retrofit.SpaceflightNewsService
 
 class SpaceflightNewsPagingSource(
     private val httpService: SpaceflightNewsService,
-    private val launch: String? = null
+    private val launch: String? = null,
 ) : PagingSource<Int, ArticleResponse>() {
 
     // Paging can only show an error and offer a retry if every failure comes back as a result.
@@ -18,7 +18,7 @@ class SpaceflightNewsPagingSource(
             limit = params.loadSize,
             offset = params.key ?: 0,
             search = if (launch != null) null else "SpaceX",
-            launch = launch
+            launch = launch,
         )
 
         val nextOffset: Int? = response.body()?.next?.let {
@@ -32,7 +32,7 @@ class SpaceflightNewsPagingSource(
             LoadResult.Page(
                 data = checkNotNull(response.body()?.results),
                 prevKey = null,
-                nextKey = nextOffset
+                nextKey = nextOffset,
             )
         } else {
             LoadResult.Error(Exception(response.errorBody()?.string()))

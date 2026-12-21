@@ -46,8 +46,11 @@ class LaunchStoreTest {
     private val anyStatus = fixture.firstNotNullOf { it.status }
 
     /** A launch from the fixture with the given id, launch time and status id (1 = Go). */
-    private fun launch(id: String, net: String, statusId: Int = 1) =
-        fixture.first().copy(id = id, net = net, status = anyStatus.copy(id = statusId))
+    private fun launch(
+        id: String,
+        net: String,
+        statusId: Int = 1,
+    ) = fixture.first().copy(id = id, net = net, status = anyStatus.copy(id = statusId))
 
     @Test
     fun `real upcoming launches survive a round trip through the database`() {
@@ -72,7 +75,7 @@ class LaunchStoreTest {
     fun `upcoming launches are ordered by launch time`() {
         runBlocking {
             store.storeUpcoming(
-                listOf(launch("b", "2026-12-02T10:00:00Z"), launch("a", "2026-12-01T10:00:00Z"))
+                listOf(launch("b", "2026-12-02T10:00:00Z"), launch("a", "2026-12-01T10:00:00Z")),
             )
         }
 
@@ -86,8 +89,8 @@ class LaunchStoreTest {
             store.storeUpcoming(
                 listOf(
                     launch("flown", "2026-12-01T10:00:00Z"),
-                    launch("next", "2026-12-05T10:00:00Z")
-                )
+                    launch("next", "2026-12-05T10:00:00Z"),
+                ),
             )
             store.storeUpcoming(listOf(launch("next", "2026-12-05T10:00:00Z")))
         }
@@ -103,8 +106,8 @@ class LaunchStoreTest {
             store.storeUpcoming(
                 listOf(
                     launch("removed", "2026-12-03T10:00:00Z"),
-                    launch("next", "2026-12-05T10:00:00Z")
-                )
+                    launch("next", "2026-12-05T10:00:00Z"),
+                ),
             )
             store.storeUpcoming(listOf(launch("next", "2026-12-05T10:00:00Z")))
         }
@@ -152,7 +155,7 @@ class LaunchStoreTest {
         assertEquals(java.time.Instant.parse("2026-12-01T10:00:00Z").toEpochMilli(), entity.net)
         assertEquals(
             java.time.Instant.parse("2026-11-20T08:30:00.123Z").toEpochMilli(),
-            entity.lastUpdated
+            entity.lastUpdated,
         )
     }
 
@@ -164,7 +167,7 @@ class LaunchStoreTest {
     fun `next launch refresh fetches all upcoming when they are due anyway`() {
         service.upcoming = listOf(
             launch("a", "2026-12-01T10:00:00Z"),
-            launch("b", "2026-12-02T10:00:00Z")
+            launch("b", "2026-12-02T10:00:00Z"),
         )
 
         runBlocking { store.refreshNextLaunch() }
@@ -177,7 +180,7 @@ class LaunchStoreTest {
     fun `next launch refresh asks for one launch without a result`() {
         service.upcoming = listOf(
             launch("a", "2026-12-01T10:00:00Z"),
-            launch("b", "2026-12-02T10:00:00Z")
+            launch("b", "2026-12-02T10:00:00Z"),
         )
         runBlocking { store.refreshUpcoming() }
         now += 2.minutes.inWholeMilliseconds
@@ -204,14 +207,14 @@ class LaunchStoreTest {
     fun `a different next launch refetches all upcoming`() {
         service.upcoming = listOf(
             launch("a", "2026-12-01T10:00:00Z"),
-            launch("b", "2026-12-02T10:00:00Z")
+            launch("b", "2026-12-02T10:00:00Z"),
         )
         runBlocking { store.refreshUpcoming() }
         now += 2.minutes.inWholeMilliseconds
         // "a" is delayed past "b".
         service.upcoming = listOf(
             launch("a", "2026-12-03T10:00:00Z"),
-            launch("b", "2026-12-02T10:00:00Z")
+            launch("b", "2026-12-02T10:00:00Z"),
         )
         service.upcomingCalls.clear()
 
@@ -265,15 +268,18 @@ class LaunchStoreTest {
     }
 
     /** A finished launch (status 3 = Success) with the given launch time and last change. */
-    private fun flown(id: String, net: String, lastUpdated: String = net) =
-        launch(id, net, statusId = 3).copy(lastUpdated = lastUpdated)
+    private fun flown(
+        id: String,
+        net: String,
+        lastUpdated: String = net,
+    ) = launch(id, net, statusId = 3).copy(lastUpdated = lastUpdated)
 
     private val history = listOf(
         flown("p1", "2026-11-20T10:00:00Z"),
         flown("p2", "2026-11-10T10:00:00Z"),
         flown("p3", "2026-11-01T10:00:00Z"),
         flown("p4", "2026-10-20T10:00:00Z"),
-        flown("p5", "2026-10-10T10:00:00Z")
+        flown("p5", "2026-10-10T10:00:00Z"),
     )
 
     @Test
@@ -299,9 +305,9 @@ class LaunchStoreTest {
             listOf(
                 Triple(2, null, null),
                 Triple(2, "2026-11-10T10:00:00Z", null),
-                Triple(2, "2026-10-20T10:00:00Z", null)
+                Triple(2, "2026-10-20T10:00:00Z", null),
             ),
-            service.previousCalls
+            service.previousCalls,
         )
         assertEquals(false, end1)
         assertEquals(true, end2)

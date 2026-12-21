@@ -30,7 +30,7 @@ class RateLimitInterceptorTest {
                 RateLimitInterceptor(gate) {
                     lookUps++
                     lookUpResult
-                }
+                },
             )
             .build()
     }

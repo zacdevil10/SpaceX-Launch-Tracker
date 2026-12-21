@@ -13,8 +13,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * fresh; scrolling past the last stored item fetches the next page.
  */
 @OptIn(ExperimentalPagingApi::class)
-internal class ListItemsMediator(private val store: ListStore<*>) :
-    RemoteMediator<Int, ListItemEntity>() {
+internal class ListItemsMediator(
+    private val store: ListStore<*>,
+) : RemoteMediator<Int, ListItemEntity>() {
 
     override suspend fun initialize(): InitializeAction = if (store.isFresh()) {
         InitializeAction.SKIP_INITIAL_REFRESH
@@ -26,7 +27,7 @@ internal class ListItemsMediator(private val store: ListStore<*>) :
     @Suppress("TooGenericExceptionCaught")
     override suspend fun load(
         loadType: LoadType,
-        state: PagingState<Int, ListItemEntity>
+        state: PagingState<Int, ListItemEntity>,
     ): MediatorResult = when (loadType) {
         LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
 

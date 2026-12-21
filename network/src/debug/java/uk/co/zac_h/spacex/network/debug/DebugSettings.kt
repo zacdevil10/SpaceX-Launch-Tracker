@@ -29,11 +29,11 @@ import javax.inject.Singleton
 @Singleton
 class DebugSettings @Inject constructor(
     @ApplicationContext context: Context,
-    private val database: SpaceXDatabase
+    private val database: SpaceXDatabase,
 ) : LaunchLibraryEnvironmentSource {
 
     private val dataStore: DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile("debug_settings") }
+        produceFile = { context.preferencesDataStoreFile("debug_settings") },
     )
 
     val launchLibraryEnvironment: Flow<LaunchLibraryEnvironment> =

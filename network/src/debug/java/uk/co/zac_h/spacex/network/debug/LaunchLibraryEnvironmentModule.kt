@@ -13,6 +13,6 @@ abstract class LaunchLibraryEnvironmentModule {
 
     @Binds
     abstract fun bindsLaunchLibraryEnvironmentSource(
-        settings: DebugSettings
+        settings: DebugSettings,
     ): LaunchLibraryEnvironmentSource
 }

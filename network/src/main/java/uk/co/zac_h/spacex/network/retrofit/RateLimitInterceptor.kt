@@ -24,7 +24,7 @@ import uk.co.zac_h.spacex.network.RateLimitGate
  */
 class RateLimitInterceptor(
     private val gate: RateLimitGate,
-    private val lookUpWaitSeconds: () -> Long?
+    private val lookUpWaitSeconds: () -> Long?,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -38,7 +38,10 @@ class RateLimitInterceptor(
     }
 
     /** The 429 answered without calling the API while [gate] is closed. */
-    private fun localThrottleResponse(request: Request, seconds: Long): Response =
+    private fun localThrottleResponse(
+        request: Request,
+        seconds: Long,
+    ): Response =
         Response.Builder()
             .request(request)
             .protocol(Protocol.HTTP_1_1)

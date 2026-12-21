@@ -8,8 +8,8 @@ import uk.co.zac_h.spacex.network.retrofit.RateLimitInterceptor
 fun HttpException.toApiException(): Exception = when (code()) {
     RateLimitInterceptor.HTTP_TOO_MANY_REQUESTS -> TooManyRequestsException(
         RateLimitInterceptor.secondsFromThrottleMessage(
-            runCatching { response()?.errorBody()?.string() }.getOrNull()
-        )?.toInt()
+            runCatching { response()?.errorBody()?.string() }.getOrNull(),
+        )?.toInt(),
     )
 
     else -> Exception(message())

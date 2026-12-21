@@ -1,11 +1,14 @@
 package uk.co.zac_h.spacex.network
 
 /** A Launch Library server. Both serve the same API under the same path. */
-enum class LaunchLibraryEnvironment(val label: String, val baseUrl: String) {
+enum class LaunchLibraryEnvironment(
+    val label: String,
+    val baseUrl: String,
+) {
     PRODUCTION("Production (ll.thespacedevs.com)", "https://ll.thespacedevs.com/2.3.0/"),
 
     /** Not rate limited, but its data can be stale. Meant for development only. */
-    DEVELOPMENT("Development (lldev.thespacedevs.com)", "https://lldev.thespacedevs.com/2.3.0/")
+    DEVELOPMENT("Development (lldev.thespacedevs.com)", "https://lldev.thespacedevs.com/2.3.0/"),
 }
 
 /**

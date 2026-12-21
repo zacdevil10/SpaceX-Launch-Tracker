@@ -34,7 +34,7 @@ class LaunchStore @Inject constructor(
     private val metadataDao: FetchMetadataDao,
     private val refresher: Refresher,
     private val callBudget: CallBudget,
-    private val clock: Clock
+    private val clock: Clock,
 ) {
 
     /** Upcoming launches, soonest first. Launches that no longer decode are skipped. */
@@ -55,7 +55,9 @@ class LaunchStore @Inject constructor(
     val nextLaunchFetchedAt: Flow<Long?> = refresher.fetchedAt(NEXT_LAUNCH)
 
     /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit> =
+    suspend fun refreshUpcoming(
+        force: Boolean = false,
+    ): ApiResult<Unit> =
         refresher.refresh(UPCOMING_LAUNCHES, Freshness.UPCOMING_LAUNCHES, force) {
             storeUpcoming(httpService.getUpcomingLaunches().results)
             refresher.markFetched(NEXT_LAUNCH)
@@ -67,7 +69,9 @@ class LaunchStore @Inject constructor(
      * instead, since it covers the next launch. If a different launch is now next, the order of
      * upcoming launches changed, so all of them are fetched again to keep the list consistent.
      */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit> =
+    suspend fun refreshNextLaunch(
+        force: Boolean = false,
+    ): ApiResult<Unit> =
         refresher.refresh(NEXT_LAUNCH, Freshness.NEXT_LAUNCH, force) {
             if (refresher.isStale(UPCOMING_LAUNCHES, Freshness.UPCOMING_LAUNCHES)) {
                 val result = refreshUpcoming()
@@ -76,12 +80,12 @@ class LaunchStore @Inject constructor(
             }
             val next = httpService.getUpcomingLaunches(
                 limit = 1,
-                statusIds = UPCOMING_STATUS_IDS.joinToString(",")
+                statusIds = UPCOMING_STATUS_IDS.joinToString(","),
             ).results.firstOrNull()
             val storedNext = launchDao.getUpcoming().minByOrNull { it.net ?: Long.MAX_VALUE }
             if (next != null && next.id == storedNext?.id) {
                 launchDao.upsertAll(
-                    listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true)))
+                    listOf(next.toEntity(upcoming = next.isUpcoming(fromUpcomingEndpoint = true))),
                 )
             } else {
                 val result = refreshUpcoming(force = true)
@@ -124,10 +128,10 @@ class LaunchStore @Inject constructor(
      */
     @OptIn(ExperimentalPagingApi::class)
     fun previousLaunches(
-        pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE
+        pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE,
     ): Flow<PagingData<LaunchDetailedDto>> = Pager(
         config = PagingConfig(pageSize = pageSize, initialLoadSize = pageSize),
-        remoteMediator = PreviousLaunchesMediator(this)
+        remoteMediator = PreviousLaunchesMediator(this),
     ) {
         launchDao.previousPagingSource()
     }.flow.map { page ->
@@ -149,7 +153,7 @@ class LaunchStore @Inject constructor(
      */
     suspend fun refreshPreviousLaunches(
         force: Boolean = false,
-        pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE
+        pageSize: Int = PREVIOUS_LAUNCHES_PAGE_SIZE,
     ): ApiResult<Unit> = refresher.refresh(PREVIOUS_LAUNCHES, Freshness.PREVIOUS_LAUNCHES, force) {
         val since = metadataDao.get(PREVIOUS_CHANGES_SINCE)?.fetchedAt
         val changes = since?.let {
@@ -162,7 +166,7 @@ class LaunchStore @Inject constructor(
             val latest = httpService.getPreviousLaunches(limit = pageSize).results
             launchDao.replacePrevious(latest.map { it.toPreviousEntity() })
             metadataDao.upsert(
-                FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0)
+                FetchMetadataEntity(PREVIOUS_CHANGES_SINCE, latest.newestChange() ?: 0),
             )
         }
     }
@@ -187,7 +191,7 @@ class LaunchStore @Inject constructor(
     internal suspend fun storeUpcoming(launches: List<LaunchDetailedDto>) {
         launchDao.replaceUpcoming(
             launches.map { it.toEntity(upcoming = it.isUpcoming(fromUpcomingEndpoint = true)) },
-            clock.now()
+            clock.now(),
         )
     }
 
@@ -231,7 +235,7 @@ internal fun LaunchDetailedDto.toEntity(upcoming: Boolean) = LaunchEntity(
     net = net.toEpochMillis(),
     upcoming = upcoming,
     lastUpdated = lastUpdated.toEpochMillis(),
-    json = networkJson.encodeToString(LaunchDetailedDto.serializer(), this)
+    json = networkJson.encodeToString(LaunchDetailedDto.serializer(), this),
 )
 
 /** The stored launch, or null when its JSON no longer decodes. */

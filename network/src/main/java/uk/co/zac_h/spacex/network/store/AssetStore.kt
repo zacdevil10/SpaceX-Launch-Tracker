@@ -28,7 +28,7 @@ class AssetStore @Inject constructor(
     @LaunchLibraryClient private val httpService: LaunchLibraryService,
     listItemDao: ListItemDao,
     private val documentDao: DocumentDao,
-    private val refresher: Refresher
+    private val refresher: Refresher,
 ) {
 
     private val launchers = ListStore(
@@ -37,7 +37,7 @@ class AssetStore @Inject constructor(
         serializer = LauncherDetailedDto.serializer(),
         id = { it.id },
         listItemDao = listItemDao,
-        refresher = refresher
+        refresher = refresher,
     ) { limit, offset -> httpService.getLaunchers(limit = limit, offset = offset) }
 
     private val spacecraft = ListStore(
@@ -46,7 +46,7 @@ class AssetStore @Inject constructor(
         serializer = SpacecraftNormalDto.serializer(),
         id = { it.id },
         listItemDao = listItemDao,
-        refresher = refresher
+        refresher = refresher,
     ) { limit, offset -> httpService.getSpacecrafts(limit = limit, offset = offset) }
 
     private val astronauts = ListStore(
@@ -55,18 +55,19 @@ class AssetStore @Inject constructor(
         serializer = AstronautEndpointNormalDto.serializer(),
         id = { it.id },
         listItemDao = listItemDao,
-        refresher = refresher
+        refresher = refresher,
     ) { limit, offset -> httpService.getAstronauts(limit = limit, offset = offset) }
 
-    fun launchers(pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE): Flow<PagingData<LauncherDetailedDto>> =
-        launchers.items(pageSize)
+    fun launchers(
+        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE,
+    ): Flow<PagingData<LauncherDetailedDto>> = launchers.items(pageSize)
 
     fun spacecraft(
-        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE
+        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE,
     ): Flow<PagingData<SpacecraftNormalDto>> = spacecraft.items(pageSize)
 
     fun astronauts(
-        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE
+        pageSize: Int = LAUNCH_LIBRARY_PAGE_SIZE,
     ): Flow<PagingData<AstronautEndpointNormalDto>> = astronauts.items(pageSize)
 
     /** One stored launcher (core) by id, or null while it isn't stored. */
@@ -88,7 +89,9 @@ class AssetStore @Inject constructor(
     }
 
     /** Fetches the agency if the stored one is older than its window, or if [force]. */
-    suspend fun refreshAgency(force: Boolean = false): ApiResult<Unit> =
+    suspend fun refreshAgency(
+        force: Boolean = false,
+    ): ApiResult<Unit> =
         refresher.refresh(AGENCY, Freshness.AGENCY, force) {
             val agency = httpService.getAgency()
             documentDao.upsert(
@@ -96,9 +99,9 @@ class AssetStore @Inject constructor(
                     key = AGENCY,
                     json = networkJson.encodeToString(
                         AgencyEndpointDetailedDto.serializer(),
-                        agency
-                    )
-                )
+                        agency,
+                    ),
+                ),
             )
         }
 

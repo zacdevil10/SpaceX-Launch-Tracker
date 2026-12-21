@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-abstract class LocalSharedPreferences<R>(context: Context, preferencesType: String) {
+abstract class LocalSharedPreferences<R>(
+    context: Context,
+    preferencesType: String,
+) {
 
     protected val preferences: SharedPreferences =
         context.getSharedPreferences(preferencesType, Context.MODE_PRIVATE)
@@ -25,9 +28,15 @@ abstract class LocalSharedPreferences<R>(context: Context, preferencesType: Stri
 
     private fun getAll(): Map<String, *>? = preferences.all
 
-    abstract fun getValue(key: String, default: R): R
+    abstract fun getValue(
+        key: String,
+        default: R,
+    ): R
 
-    abstract fun add(key: String, value: R)
+    abstract fun add(
+        key: String,
+        value: R,
+    )
 
     abstract fun remove(key: String)
 }

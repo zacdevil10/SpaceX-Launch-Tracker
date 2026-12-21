@@ -37,7 +37,7 @@ class AssetStoreTest {
         serializer = LauncherDetailedDto.serializer(),
         id = { it.id },
         listItemDao = listItemDao,
-        refresher = refresher
+        refresher = refresher,
     ) { limit, offset -> service.getLaunchers(limit = limit, offset = offset) }
 
     private fun launchers(count: Int) =
@@ -146,7 +146,7 @@ class AssetStoreTest {
             serializer = LauncherDetailedDto.serializer(),
             id = { it.id },
             listItemDao = listItemDao,
-            refresher = refresher
+            refresher = refresher,
         ) { _, _ -> throw TooManyRequestsException(60) }
 
         val result = runBlocking { failing.refresh(pageSize = 2) }
