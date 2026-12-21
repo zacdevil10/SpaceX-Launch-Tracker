@@ -35,7 +35,7 @@ fun Vehicle(
     status: String? = null,
     isSelected: Boolean = false,
     navigate: () -> Unit,
-    content: @Composable (() -> Unit)? = null
+    content: @Composable (() -> Unit)? = null,
 ) {
     val animatedCardBackgroundColor = animateColorAsState(
         targetValue = if (isSelected) {
@@ -44,36 +44,36 @@ fun Vehicle(
             MaterialTheme.colorScheme.surfaceVariant
         },
         animationSpec = tween(200, 0, LinearEasing),
-        label = ""
+        label = "",
     )
 
     ElevatedCard(
-        modifier = modifier,
         shape = CardDefaults.elevatedShape,
         colors = CardDefaults.cardColors(
-            containerColor = animatedCardBackgroundColor.value
+            containerColor = animatedCardBackgroundColor.value,
         ),
-        onClick = { navigate() }
+        onClick = { navigate() },
+        modifier = modifier,
     ) {
         Column {
             image?.let {
                 DynamicAsyncImage(
-                    modifier = Modifier
-                        .height(256.dp)
-                        .fillMaxWidth()
-                        .clip(CardDefaults.elevatedShape),
                     model = it,
                     contentDescription = "",
                     placeholder = painterResource(id = R.drawable.ic_rocket),
                     contentScale = ContentScale.Crop,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .height(256.dp)
+                        .fillMaxWidth()
+                        .clip(CardDefaults.elevatedShape),
                 )
             }
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp)
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
             ) {
                 Text(text = title.orEmpty(), style = MaterialTheme.typography.headlineSmall)
                 Text(text = status.orEmpty(), modifier = Modifier.align(Alignment.CenterVertically))
@@ -88,21 +88,19 @@ fun Vehicle(
 @DynamicThemePreviews
 @ComponentPreviews
 @Composable
-fun VehiclePreview(
-    @PreviewParameter(LoremIpsum::class) text: String
-) {
+fun VehiclePreview(@PreviewParameter(LoremIpsum::class) text: String) {
     SpaceXTheme {
         Vehicle(
-            modifier = Modifier.padding(16.dp),
             image = "",
             title = "Falcon 1",
             status = "Status",
-            navigate = {}
+            navigate = {},
+            modifier = Modifier.padding(16.dp),
         ) {
             Text(
                 text = text,
                 maxLines = 4,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp)
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 24.dp),
             )
         }
     }
