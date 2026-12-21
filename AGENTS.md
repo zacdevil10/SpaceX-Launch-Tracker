@@ -2,10 +2,12 @@
 
 Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
 called SpaceX Launch Tracker. The repository, application id, modules and class names
-(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
-icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
-and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
-Kotlin and Jetpack Compose, with Hilt for injection.
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The phone's
+launcher activity alone is labelled "Max-Q (SpaceX)" (`launcher_name`) so people who installed the
+old name can still find the app. The application label (`app_name`) stays Max-Q, and so do TV and
+Wear, which are new. The app's icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`.
+One codebase ships a phone and tablet app, an Android TV screen in the same bundle, and a separate
+Wear OS app. Everything is Kotlin and Jetpack Compose, with Hilt for injection.
 
 Keep this file current: when a change makes something here wrong, fix it in the same pull request.
 
