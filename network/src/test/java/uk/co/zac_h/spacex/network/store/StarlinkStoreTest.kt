@@ -29,7 +29,10 @@ class StarlinkStoreTest {
     private lateinit var store: StarlinkStore
 
     private val service = object : CelestrakService {
-        override suspend fun getGroup(group: String, format: String): List<GpElementDto> {
+        override suspend fun getGroup(
+            group: String,
+            format: String,
+        ): List<GpElementDto> {
             calls++
             assertEquals("starlink", group)
             failWith?.let { throw it }
@@ -101,8 +104,8 @@ class StarlinkStoreTest {
                     "GP data has not updated since your last successful download of " +
                         "GROUP=starlink at 2027-01-15 07:30:00 UTC. Data is updated once every " +
                         "2 hours."
-                    ).toResponseBody()
-            )
+                    ).toResponseBody(),
+            ),
         )
         val result = store.refresh()
         val error = (result as ApiResult.Failure).exception as CelestrakRateLimitedException

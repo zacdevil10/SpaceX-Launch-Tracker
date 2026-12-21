@@ -26,5 +26,5 @@ data class StarlinkSatelliteEntity(
     /** Degrees. */
     @ColumnInfo(name = "mean_anomaly") val meanAnomaly: Double,
     /** SGP4 drag term, in inverse Earth radii. */
-    val bstar: Double
+    val bstar: Double,
 )

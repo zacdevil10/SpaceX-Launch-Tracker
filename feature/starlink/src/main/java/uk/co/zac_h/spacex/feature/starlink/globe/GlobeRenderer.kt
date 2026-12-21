@@ -94,7 +94,7 @@ import kotlin.math.sin
 class GlobeRenderer(
     private val resources: Resources,
     private val earthTexture: Int,
-    private val camera: GlobeCamera
+    private val camera: GlobeCamera,
 ) : GLSurfaceView.Renderer {
 
     /** The latest satellites to draw. Set from any thread, then call requestRender(). */
@@ -116,7 +116,10 @@ class GlobeRenderer(
     private var orbitBuffer = 0
     private var uploaded: SatelliteFrame? = null
 
-    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+    override fun onSurfaceCreated(
+        gl: GL10?,
+        config: EGLConfig?,
+    ) {
         glClearColor(0.012f, 0.016f, 0.035f, 1f)
         glEnable(GL_DEPTH_TEST)
         earthProgram = program(EARTH_VERTEX, EARTH_FRAGMENT)
@@ -132,7 +135,11 @@ class GlobeRenderer(
         uploaded = null
     }
 
-    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
+    override fun onSurfaceChanged(
+        gl: GL10?,
+        width: Int,
+        height: Int,
+    ) {
         this.width = width
         this.height = height
         glViewport(0, 0, width, height)
@@ -184,7 +191,10 @@ class GlobeRenderer(
         glDisable(GL_BLEND)
     }
 
-    private fun drawEarth(matrix: FloatArray, sun: FloatArray) {
+    private fun drawEarth(
+        matrix: FloatArray,
+        sun: FloatArray,
+    ) {
         glEnable(GL_CULL_FACE)
         glUseProgram(earthProgram)
         setMatrix(earthProgram, matrix)
@@ -209,7 +219,13 @@ class GlobeRenderer(
         glDisable(GL_CULL_FACE)
     }
 
-    private fun drawVertices(program: Int, buffer: Int, mode: Int, first: Int, count: Int) {
+    private fun drawVertices(
+        program: Int,
+        buffer: Int,
+        mode: Int,
+        first: Int,
+        count: Int,
+    ) {
         val position = glGetAttribLocation(program, "aPosition")
         glBindBuffer(GL_ARRAY_BUFFER, buffer)
         glEnableVertexAttribArray(position)
@@ -219,11 +235,17 @@ class GlobeRenderer(
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     }
 
-    private fun setMatrix(program: Int, matrix: FloatArray) {
+    private fun setMatrix(
+        program: Int,
+        matrix: FloatArray,
+    ) {
         glUniformMatrix4fv(glGetUniformLocation(program, "uMatrix"), 1, false, matrix, 0)
     }
 
-    private fun upload(buffer: Int, data: FloatArray) {
+    private fun upload(
+        buffer: Int,
+        data: FloatArray,
+    ) {
         glBindBuffer(GL_ARRAY_BUFFER, buffer)
         glBufferData(GL_ARRAY_BUFFER, data.size * FLOAT_BYTES, floatBuffer(data), GL_DYNAMIC_DRAW)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
@@ -272,7 +294,7 @@ class GlobeRenderer(
             GL_ARRAY_BUFFER,
             vertices.size * FLOAT_BYTES,
             floatBuffer(vertices),
-            GL_STATIC_DRAW
+            GL_STATIC_DRAW,
         )
         glBindBuffer(GL_ARRAY_BUFFER, 0)
         val indexBuffer: ShortBuffer = ByteBuffer.allocateDirect(indices.size * 2)
@@ -293,7 +315,7 @@ class GlobeRenderer(
         val bitmap = BitmapFactory.decodeResource(
             resources,
             earthTexture,
-            BitmapFactory.Options().apply { inScaled = false }
+            BitmapFactory.Options().apply { inScaled = false },
         )
         GLUtils.texImage2D(GL_TEXTURE_2D, 0, bitmap, 0)
         bitmap.recycle()
@@ -302,7 +324,10 @@ class GlobeRenderer(
         return ids[0]
     }
 
-    private fun program(vertexSource: String, fragmentSource: String): Int {
+    private fun program(
+        vertexSource: String,
+        fragmentSource: String,
+    ): Int {
         val vertex = shader(GL_VERTEX_SHADER, vertexSource)
         val fragment = shader(GL_FRAGMENT_SHADER, fragmentSource)
         val program = glCreateProgram()
@@ -317,7 +342,10 @@ class GlobeRenderer(
         return program
     }
 
-    private fun shader(type: Int, source: String): Int {
+    private fun shader(
+        type: Int,
+        source: String,
+    ): Int {
         val shader = glCreateShader(type)
         glShaderSource(shader, source)
         glCompileShader(shader)

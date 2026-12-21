@@ -280,7 +280,7 @@ fun SpaceXAppFrame(
                 @OptIn(ExperimentalLayoutApi::class)
                 val imeVisible = WindowInsets.isImeVisible
                 AnimatedVisibility(
-                    visible = navigationType == NavigationType.BOTTOM_NAVIGATION && !imeVisible
+                    visible = navigationType == NavigationType.BOTTOM_NAVIGATION && !imeVisible,
                 ) {
                     SpaceXBottomNavigationBar(
                         selectedDestination = bottomBarDestination,

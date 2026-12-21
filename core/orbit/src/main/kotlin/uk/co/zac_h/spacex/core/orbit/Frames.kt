@@ -32,7 +32,7 @@ fun temeToScene(
     cosGmst: Double,
     sinGmst: Double,
     out: FloatArray,
-    offset: Int
+    offset: Int,
 ) {
     val ecefX = cosGmst * x + sinGmst * y
     val ecefY = -sinGmst * x + cosGmst * y
@@ -42,10 +42,18 @@ fun temeToScene(
 }
 
 /** Latitude and longitude in degrees and height above the WGS-84 ellipsoid in km. */
-data class Geodetic(val latitude: Double, val longitude: Double, val altitudeKm: Double)
+data class Geodetic(
+    val latitude: Double,
+    val longitude: Double,
+    val altitudeKm: Double,
+)
 
 /** Geodetic position of ECEF point [x], [y], [z] (km), on the WGS-84 ellipsoid. */
-fun ecefToGeodetic(x: Double, y: Double, z: Double): Geodetic {
+fun ecefToGeodetic(
+    x: Double,
+    y: Double,
+    z: Double,
+): Geodetic {
     val a = 6378.137
     val f = 1.0 / 298.257223563
     val e2 = f * (2.0 - f)
@@ -84,7 +92,7 @@ fun sunDirectionScene(epochMillis: Long): FloatArray {
         cos(gmst),
         sin(gmst),
         out,
-        0
+        0,
     )
     return out
 }

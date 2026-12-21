@@ -8,7 +8,7 @@ data class OrbitShape(
     val periodMinutes: Double,
     /** Lowest and highest points above the equatorial radius, in km. */
     val perigeeKm: Double,
-    val apogeeKm: Double
+    val apogeeKm: Double,
 )
 
 fun OrbitalElements.shape(): OrbitShape {
@@ -17,7 +17,7 @@ fun OrbitalElements.shape(): OrbitShape {
     return OrbitShape(
         periodMinutes = 1440.0 / meanMotion,
         perigeeKm = semiMajorAxis * (1.0 - eccentricity) - EQUATORIAL_RADIUS_KM,
-        apogeeKm = semiMajorAxis * (1.0 + eccentricity) - EQUATORIAL_RADIUS_KM
+        apogeeKm = semiMajorAxis * (1.0 + eccentricity) - EQUATORIAL_RADIUS_KM,
     )
 }
 

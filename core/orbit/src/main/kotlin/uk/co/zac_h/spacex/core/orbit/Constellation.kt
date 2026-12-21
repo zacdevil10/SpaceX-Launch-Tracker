@@ -5,7 +5,11 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** One satellite to propagate. */
-data class Satellite(val noradId: Int, val name: String, val elements: OrbitalElements)
+data class Satellite(
+    val noradId: Int,
+    val name: String,
+    val elements: OrbitalElements,
+)
 
 /** Where one satellite is at a moment, for the details card. */
 data class SatelliteFix(
@@ -13,7 +17,7 @@ data class SatelliteFix(
     val name: String,
     val position: Geodetic,
     /** Inertial speed, km/s. */
-    val speedKmPerSecond: Double
+    val speedKmPerSecond: Double,
 )
 
 /** A point on a ground track, [minutesFromNow] from the moment it was worked out for. */
@@ -21,14 +25,16 @@ data class TrackPoint(
     val latitude: Double,
     val longitude: Double,
     val altitudeKm: Double,
-    val minutesFromNow: Double
+    val minutesFromNow: Double,
 )
 
 /**
  * Propagates every satellite in a constellation. Satellites whose elements SGP4 can't use are kept
  * at the origin (inside the globe, so never drawn), so indexes always match [satellites].
  */
-class Constellation(val satellites: List<Satellite>) {
+class Constellation(
+    val satellites: List<Satellite>,
+) {
 
     private val propagators: List<Sgp4?> =
         satellites.map { runCatching { Sgp4(it.elements) }.getOrNull() }
@@ -64,7 +70,11 @@ class Constellation(val satellites: List<Satellite>) {
      * at [timeMillis], all turned with the Earth's angle at [timeMillis]. This draws the orbit as
      * the ring it is in space rather than its spiral over the ground.
      */
-    fun orbitPath(index: Int, timeMillis: Long, points: Int = 180): FloatArray? {
+    fun orbitPath(
+        index: Int,
+        timeMillis: Long,
+        points: Int = 180,
+    ): FloatArray? {
         val sgp4 = propagators.getOrNull(index) ?: return null
         val periodMinutes = 1440.0 / satellites[index].elements.meanMotion
         val gmst = greenwichSiderealTime(timeMillis)
@@ -81,7 +91,10 @@ class Constellation(val satellites: List<Satellite>) {
     }
 
     /** Where the satellite at [index] is at [timeMillis], or null if it has no valid orbit. */
-    fun fix(index: Int, timeMillis: Long): SatelliteFix? {
+    fun fix(
+        index: Int,
+        timeMillis: Long,
+    ): SatelliteFix? {
         val gmst = greenwichSiderealTime(timeMillis)
         return fix(index, timeMillis, cos(gmst), sin(gmst), DoubleArray(6))
     }
@@ -105,7 +118,7 @@ class Constellation(val satellites: List<Satellite>) {
         timeMillis: Long,
         minutesBefore: Double,
         minutesAfter: Double,
-        stepMinutes: Double = 0.5
+        stepMinutes: Double = 0.5,
     ): List<TrackPoint> {
         val sgp4 = propagators.getOrNull(index) ?: return emptyList()
         val state = DoubleArray(6)
@@ -120,7 +133,7 @@ class Constellation(val satellites: List<Satellite>) {
                     position.latitude,
                     position.longitude,
                     position.altitudeKm,
-                    offset
+                    offset,
                 )
             }
             offset += stepMinutes
@@ -133,7 +146,7 @@ class Constellation(val satellites: List<Satellite>) {
         timeMillis: Long,
         cosGmst: Double,
         sinGmst: Double,
-        state: DoubleArray
+        state: DoubleArray,
     ): SatelliteFix? {
         val sgp4 = propagators[index] ?: return null
         if (!sgp4.propagate(minutesSince(sgp4, timeMillis), state)) return null
@@ -142,18 +155,25 @@ class Constellation(val satellites: List<Satellite>) {
             noradId = satellite.noradId,
             name = satellite.name,
             position = temeToGeodetic(state, cosGmst, sinGmst),
-            speedKmPerSecond = sqrt(state[3] * state[3] + state[4] * state[4] + state[5] * state[5])
+            speedKmPerSecond =
+                sqrt(state[3] * state[3] + state[4] * state[4] + state[5] * state[5]),
         )
     }
 
-    private fun temeToGeodetic(state: DoubleArray, cosGmst: Double, sinGmst: Double): Geodetic {
+    private fun temeToGeodetic(
+        state: DoubleArray,
+        cosGmst: Double,
+        sinGmst: Double,
+    ): Geodetic {
         val ecefX = cosGmst * state[0] + sinGmst * state[1]
         val ecefY = -sinGmst * state[0] + cosGmst * state[1]
         return ecefToGeodetic(ecefX, ecefY, state[2])
     }
 
-    private fun minutesSince(sgp4: Sgp4, timeMillis: Long) =
-        (timeMillis - sgp4.epochMillis) / MILLIS_PER_MINUTE
+    private fun minutesSince(
+        sgp4: Sgp4,
+        timeMillis: Long,
+    ) = (timeMillis - sgp4.epochMillis) / MILLIS_PER_MINUTE
 }
 
 private const val MILLIS_PER_MINUTE = 60_000.0

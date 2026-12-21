@@ -44,7 +44,7 @@ class GlobeGeometryTest {
         val markers = GlobeGeometry.markers(
             positions,
             listOf(Shell.Polar, Shell.Polar, Shell.Inclined53),
-            selected = 2
+            selected = 2,
         )
         assertEquals(8, markers.vertexCount)
         assertEquals(24, markers.indices.size)
@@ -56,7 +56,7 @@ class GlobeGeometryTest {
             val centre = if (t < 4) floatArrayOf(1.1f, 0f, 0f) else floatArrayOf(0f, 1.1f, 0f)
             val c = centroid(markers.positions, markers.indices, t)
             assertTrue(
-                dot(normal, floatArrayOf(c[0] - centre[0], c[1] - centre[1], c[2] - centre[2])) > 0
+                dot(normal, floatArrayOf(c[0] - centre[0], c[1] - centre[1], c[2] - centre[2])) > 0,
             )
         }
     }
@@ -83,7 +83,7 @@ class GlobeGeometryTest {
             assertEquals(
                 GlobeGeometry.ORBIT_WIDTH * GlobeGeometry.ORBIT_WIDTH,
                 dx * dx + dy * dy + dz * dz,
-                1e-7f
+                1e-7f,
             )
         }
         assertNull(GlobeGeometry.orbit(floatArrayOf(1f, 0f, 0f)))
@@ -125,10 +125,16 @@ class GlobeGeometryTest {
 
     private fun red(color: Int) = color ushr 24
 
-    private fun vertex(positions: FloatArray, index: Int) =
-        floatArrayOf(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2])
+    private fun vertex(
+        positions: FloatArray,
+        index: Int,
+    ) = floatArrayOf(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2])
 
-    private fun normal(positions: FloatArray, indices: IntArray, t: Int): FloatArray? {
+    private fun normal(
+        positions: FloatArray,
+        indices: IntArray,
+        t: Int,
+    ): FloatArray? {
         val a = vertex(positions, indices[t * 3])
         val b = vertex(positions, indices[t * 3 + 1])
         val c = vertex(positions, indices[t * 3 + 2])
@@ -137,21 +143,28 @@ class GlobeGeometryTest {
         val n = floatArrayOf(
             e1[1] * e2[2] - e1[2] * e2[1],
             e1[2] * e2[0] - e1[0] * e2[2],
-            e1[0] * e2[1] - e1[1] * e2[0]
+            e1[0] * e2[1] - e1[1] * e2[0],
         )
         return if (dot(n, n) < 1e-12f) null else n
     }
 
-    private fun centroid(positions: FloatArray, indices: IntArray, t: Int): FloatArray {
+    private fun centroid(
+        positions: FloatArray,
+        indices: IntArray,
+        t: Int,
+    ): FloatArray {
         val a = vertex(positions, indices[t * 3])
         val b = vertex(positions, indices[t * 3 + 1])
         val c = vertex(positions, indices[t * 3 + 2])
         return floatArrayOf(
             (a[0] + b[0] + c[0]) / 3,
             (a[1] + b[1] + c[1]) / 3,
-            (a[2] + b[2] + c[2]) / 3
+            (a[2] + b[2] + c[2]) / 3,
         )
     }
 
-    private fun dot(a: FloatArray, b: FloatArray) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    private fun dot(
+        a: FloatArray,
+        b: FloatArray,
+    ) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }

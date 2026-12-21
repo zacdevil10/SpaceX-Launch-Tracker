@@ -14,6 +14,6 @@ interface CelestrakService {
     @GET(CELESTRAK_GP)
     suspend fun getGroup(
         @Query("GROUP") group: String,
-        @Query("FORMAT") format: String = "json"
+        @Query("FORMAT") format: String = "json",
     ): List<GpElementDto>
 }

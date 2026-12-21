@@ -39,7 +39,7 @@ import kotlin.math.min
 @SubspaceComposable
 internal fun SpatialGlobe(
     viewModel: StarlinkViewModel,
-    modifier: SubspaceModifier = SubspaceModifier
+    modifier: SubspaceModifier = SubspaceModifier,
 ) {
     val session = checkNotNull(LocalSession.current) { "The 3D globe needs an XR session" }
     val globe = remember(session) { GlobeScene(session) }
@@ -97,28 +97,39 @@ internal fun SpatialGlobe(
     val factory = remember(globe) { { globe.root } }
     SceneCoreEntity(
         factory = factory,
-        modifier = modifier,
         sizeAdapter = remember(globe, density) {
             object : SceneCoreEntitySizeAdapter<Entity> {
-                override fun onLayoutSizeChanged(entity: Entity, size: IntVolumeSize) {
+                override fun onLayoutSizeChanged(
+                    entity: Entity,
+                    size: IntVolumeSize,
+                ) {
                     val smallest = min(size.width, min(size.height, size.depth)).toFloat()
                     globe.setEarthRadius(
-                        density.convertPixelsToMeters(smallest / 2) / GlobeGeometry.EXTENT
+                        density.convertPixelsToMeters(smallest / 2) / GlobeGeometry.EXTENT,
                     )
                 }
             }
-        }
+        },
+        modifier = modifier,
     )
 }
 
-private class GlobeMeshes(val earth: MeshData?, val markers: MeshData, val orbit: MeshData?)
+private class GlobeMeshes(
+    val earth: MeshData?,
+    val markers: MeshData,
+    val orbit: MeshData?,
+)
 
-private fun build(frame: SatelliteFrame, shells: List<Shell>?, earth: Boolean, orbit: Boolean) =
-    GlobeMeshes(
-        earth = if (earth) GlobeGeometry.earth(frame.sun) else null,
-        markers = GlobeGeometry.markers(frame.positions, shells, frame.selected),
-        orbit = if (orbit) frame.orbit?.let { GlobeGeometry.orbit(it) } else null
-    )
+private fun build(
+    frame: SatelliteFrame,
+    shells: List<Shell>?,
+    earth: Boolean,
+    orbit: Boolean,
+) = GlobeMeshes(
+    earth = if (earth) GlobeGeometry.earth(frame.sun) else null,
+    markers = GlobeGeometry.markers(frame.positions, shells, frame.selected),
+    orbit = if (orbit) frame.orbit?.let { GlobeGeometry.orbit(it) } else null,
+)
 
 private const val TAG = "SpatialGlobe"
 
