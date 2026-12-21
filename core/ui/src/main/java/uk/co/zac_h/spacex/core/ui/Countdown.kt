@@ -28,7 +28,11 @@ import uk.co.zac_h.spacex.core.model.LaunchCountdown
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
-fun Countdown(modifier: Modifier = Modifier, future: Long?, onFinishLabel: String) {
+fun Countdown(
+    modifier: Modifier = Modifier,
+    future: Long?,
+    onFinishLabel: String,
+) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val isPreview = LocalInspectionMode.current
 
@@ -46,7 +50,7 @@ fun Countdown(modifier: Modifier = Modifier, future: Long?, onFinishLabel: Strin
     Row(
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
     ) {
         for (i in label.indices) {
             AnimatedContent(
@@ -55,13 +59,13 @@ fun Countdown(modifier: Modifier = Modifier, future: Long?, onFinishLabel: Strin
                     (slideInVertically { it } + fadeIn())
                         .togetherWith(slideOutVertically { -it } + fadeOut())
                         .using(SizeTransform(clip = false))
-                }
+                },
             ) {
                 Text(
                     text = it.toString(),
                     style = MaterialTheme.typography.headlineMedium,
                     letterSpacing = TextUnit(3f, TextUnitType.Sp),
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.secondary,
                 )
             }
         }
@@ -72,7 +76,11 @@ fun Countdown(modifier: Modifier = Modifier, future: Long?, onFinishLabel: Strin
  * The phone's countdown text: "T-01:02:13:04" as days, hours, minutes and seconds, or [onFinishLabel]
  * from T-0 onwards or when there is no launch time.
  */
-internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): String {
+internal fun countdownLabel(
+    future: Long?,
+    now: Long,
+    onFinishLabel: String,
+): String {
     val countdown = future?.let { LaunchCountdown.between(it, now) }
     if (countdown == null || countdown.reached) return onFinishLabel
     return String.format(
@@ -81,7 +89,7 @@ internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): St
         countdown.days,
         countdown.hours,
         countdown.minutes,
-        countdown.seconds
+        countdown.seconds,
     )
 }
 
@@ -91,9 +99,9 @@ internal fun countdownLabel(future: Long?, now: Long, onFinishLabel: String): St
 fun CountdownPreview() {
     SpaceXTheme {
         Countdown(
+            future = 0,
+            onFinishLabel = "Countdown",
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            0,
-            "Countdown"
         )
     }
 }

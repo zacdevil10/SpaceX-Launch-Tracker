@@ -28,31 +28,34 @@ import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 
 @Composable
-fun SpaceXNavDrawerHeader(modifier: Modifier = Modifier, onDrawerClicked: (() -> Unit)? = null) {
+fun SpaceXNavDrawerHeader(
+    modifier: Modifier = Modifier,
+    onDrawerClicked: (() -> Unit)? = null,
+) {
     Column(
-        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = modifier,
     ) {
         Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                modifier = Modifier
-                    .padding(vertical = 8.dp),
                 text = stringResource(R.string.navigation_drawer_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(vertical = 8.dp),
             )
             onDrawerClicked?.let {
                 IconButton(onClick = it) {
                     Icon(
                         imageVector = Icons.Default.Menu,
-                        contentDescription = ""
+                        contentDescription = "",
                     )
                 }
             }
@@ -65,26 +68,26 @@ fun SpaceXNavDrawerItem(
     selected: Boolean,
     label: String,
     @DrawableRes icon: Int,
-    navigateToTopLevelDestination: () -> Unit
+    navigateToTopLevelDestination: () -> Unit,
 ) {
     NavigationDrawerItem(
         selected = selected,
         label = {
             Text(
                 text = label,
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         },
         icon = {
             Icon(
                 painter = painterResource(icon),
-                contentDescription = ""
+                contentDescription = "",
             )
         },
         colors = NavigationDrawerItemDefaults.colors(
-            unselectedContainerColor = Color.Transparent
+            unselectedContainerColor = Color.Transparent,
         ),
-        onClick = navigateToTopLevelDestination
+        onClick = navigateToTopLevelDestination,
     )
 }
 
@@ -94,7 +97,7 @@ private fun SpaceXNavDrawerHeaderPreview() {
     SpaceXTheme {
         Box(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.background),
         ) {
             SpaceXNavDrawerHeader()
         }
@@ -106,22 +109,22 @@ private fun SpaceXNavDrawerHeaderPreview() {
 private fun SpaceXNavDrawerItemPreview() {
     SpaceXTheme {
         Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SpaceXNavDrawerItem(
                 selected = true,
                 label = "Label",
                 icon = R.drawable.ic_rocket,
-                navigateToTopLevelDestination = {}
+                navigateToTopLevelDestination = {},
             )
             SpaceXNavDrawerItem(
                 selected = false,
                 label = "Label",
                 icon = R.drawable.ic_rocket,
-                navigateToTopLevelDestination = {}
+                navigateToTopLevelDestination = {},
             )
         }
     }

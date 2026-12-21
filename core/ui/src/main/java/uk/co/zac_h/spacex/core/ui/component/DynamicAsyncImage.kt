@@ -39,7 +39,7 @@ fun DynamicAsyncImage(
     placeholder: Painter,
     tint: Color = LocalContentColor.current,
     contentScale: ContentScale = ContentScale.Fit,
-    placeholderScale: ContentScale = ContentScale.Fit
+    placeholderScale: ContentScale = ContentScale.Fit,
 ) {
     var isLoading by remember { mutableStateOf(true) }
     var isSuccess by remember { mutableStateOf(false) }
@@ -65,29 +65,29 @@ fun DynamicAsyncImage(
             isSuccess = state is AsyncImagePainter.State.Success
             isError = state is AsyncImagePainter.State.Error
         },
-        contentScale = contentScale
+        contentScale = contentScale,
     )
 
     val isLocalInspection = LocalInspectionMode.current
     val showLoadedImage = isError.not() && !isLocalInspection
 
     Box(
-        modifier = modifier
+        modifier = modifier,
     ) {
         if (isLoading && !isLocalInspection) {
             CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.tertiary
             )
         }
         Image(
-            modifier = Modifier
-                .fillMaxSize()
-                .onSizeChanged(sizeResolver::onSizeChanged),
             painter = if (showLoadedImage) imageLoader else placeholder,
             contentDescription = contentDescription,
             colorFilter = if (isSuccess) null else ColorFilter.tint(tint),
-            contentScale = if (showLoadedImage) contentScale else placeholderScale
+            contentScale = if (showLoadedImage) contentScale else placeholderScale,
+            modifier = Modifier
+                .fillMaxSize()
+                .onSizeChanged(sizeResolver::onSizeChanged),
         )
     }
 }
@@ -99,14 +99,14 @@ fun DynamicAsyncImage(
     contentDescription: String?,
     placeholder: ImageVector,
     tint: Color = LocalContentColor.current,
-    contentScale: ContentScale = ContentScale.Fit
+    contentScale: ContentScale = ContentScale.Fit,
 ) = DynamicAsyncImage(
-    modifier = modifier,
     model = model,
     contentDescription = contentDescription,
     placeholder = rememberVectorPainter(image = placeholder),
     tint = tint,
-    contentScale = contentScale
+    contentScale = contentScale,
+    modifier = modifier,
 )
 
 /**

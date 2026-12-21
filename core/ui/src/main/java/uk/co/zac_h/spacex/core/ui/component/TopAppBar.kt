@@ -36,7 +36,7 @@ fun SpaceXAppBar(
     navigationIcon: ImageVector,
     navigationIconAction: () -> Unit,
     navigationIconContentDescription: String = stringResource(R.string.navigate_up_description),
-    scrollBehavior: TopAppBarScrollBehavior? = null
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val heightOffsetLimit = with(LocalDensity.current) { -64.dp.toPx() }
     SideEffect {
@@ -48,16 +48,15 @@ fun SpaceXAppBar(
     val appBarContainerColor by animateColorAsState(
         targetValue = scrollBehavior.containerColor(),
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = ""
+        label = "",
     )
 
     TopAppBar(
-        modifier = modifier,
         title = {
             Text(
-                modifier = Modifier.basicMarquee(),
                 text = label,
-                maxLines = 1
+                maxLines = 1,
+                modifier = Modifier.basicMarquee(),
             )
         },
         navigationIcon = {
@@ -65,14 +64,15 @@ fun SpaceXAppBar(
                 IconButton(onClick = { navigationIconAction() }) {
                     Icon(
                         imageVector = navigationIcon,
-                        contentDescription = navigationIconContentDescription
+                        contentDescription = navigationIconContentDescription,
                     )
                 }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = appBarContainerColor
-        )
+            containerColor = appBarContainerColor,
+        ),
+        modifier = modifier,
     )
 }
 
@@ -86,7 +86,7 @@ fun SpaceXAppBarPreview() {
             label = "App Bar",
             navigationIcon = Icons.Filled.Menu,
             navigationIconAction = {},
-            navigationIconContentDescription = "Menu"
+            navigationIconContentDescription = "Menu",
         )
     }
 }

@@ -47,7 +47,7 @@ private val LightColors = lightColorScheme(
     surfaceContainerLow = md_theme_light_surfaceContainerLow,
     surfaceContainer = md_theme_light_surfaceContainer,
     surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
-    surfaceContainerHighest = md_theme_light_surfaceContainerHighest
+    surfaceContainerHighest = md_theme_light_surfaceContainerHighest,
 )
 
 private val DarkColors = darkColorScheme(
@@ -86,14 +86,14 @@ private val DarkColors = darkColorScheme(
     surfaceContainerLow = md_theme_dark_surfaceContainerLow,
     surfaceContainer = md_theme_dark_surfaceContainer,
     surfaceContainerHigh = md_theme_dark_surfaceContainerHigh,
-    surfaceContainerHighest = md_theme_dark_surfaceContainerHighest
+    surfaceContainerHighest = md_theme_dark_surfaceContainerHighest,
 )
 
 @Composable
 fun SpaceXTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -108,7 +108,7 @@ fun SpaceXTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        content = content
+        content = content,
     )
 }
 

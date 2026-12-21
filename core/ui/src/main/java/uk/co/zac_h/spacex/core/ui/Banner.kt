@@ -31,7 +31,7 @@ fun Banner(
     secondaryAction: (() -> Unit)? = null,
     primaryActionAsDismiss: Boolean = false,
     secondaryActionAsDismiss: Boolean = false,
-    isVisible: Boolean = false
+    isVisible: Boolean = false,
 ) {
     var isVisibleInternal by rememberSaveable {
         mutableStateOf(isVisible)
@@ -40,51 +40,51 @@ fun Banner(
     AnimatedVisibility(
         visible = isVisibleInternal,
         enter = slideInVertically(
-            initialOffsetY = { -it }
+            initialOffsetY = { -it },
         ),
         exit = slideOutVertically(
-            targetOffsetY = { -it }
-        )
+            targetOffsetY = { -it },
+        ),
     ) {
         Column(
             modifier = modifier
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.background),
         ) {
             Text(
+                text = message,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier
                     .padding(top = 24.dp)
                     .padding(horizontal = 16.dp),
-                text = message,
-                color = MaterialTheme.colorScheme.onBackground
             )
             Row(
+                horizontalArrangement = Arrangement.End,
                 modifier = Modifier
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
             ) {
                 TextButton(
-                    modifier = Modifier
-                        .padding(end = 8.dp, top = 8.dp),
                     onClick = {
                         if (secondaryActionAsDismiss) {
                             isVisibleInternal = false
                         } else {
                             secondaryAction?.invoke()
                         }
-                    }
+                    },
+                    modifier = Modifier
+                        .padding(end = 8.dp, top = 8.dp),
                 ) {
                     secondaryActionLabel?.let { Text(text = it) }
                 }
                 TextButton(
-                    modifier = Modifier
-                        .padding(end = 8.dp, top = 8.dp),
                     onClick = {
                         if (primaryActionAsDismiss) {
                             isVisibleInternal = false
                         } else {
                             primaryAction?.invoke()
                         }
-                    }
+                    },
+                    modifier = Modifier
+                        .padding(end = 8.dp, top = 8.dp),
                 ) {
                     primaryActionLabel?.let { Text(text = it) }
                 }
@@ -103,7 +103,7 @@ fun BannerPreview() {
             message = "Error Message",
             primaryActionLabel = "Primary",
             secondaryActionLabel = "Secondary",
-            isVisible = true
+            isVisible = true,
         )
     }
 }

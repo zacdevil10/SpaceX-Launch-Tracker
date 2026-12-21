@@ -23,9 +23,9 @@ fun TopAppBarScrollBehavior?.containerColor() = lerp(
     MaterialTheme.colorScheme.surface,
     MaterialTheme.colorScheme.applyTonalElevation(
         backgroundColor = MaterialTheme.colorScheme.surface,
-        elevation = 3.dp
+        elevation = 3.dp,
     ),
-    this?.state?.overlappedFraction.containerColorFraction()
+    this?.state?.overlappedFraction.containerColorFraction(),
 )
 
 private fun Float?.containerColorFraction(): Float {
@@ -34,9 +34,11 @@ private fun Float?.containerColorFraction(): Float {
     return if (colorTransitionFraction > OVERLAPPED_FRACTION_THRESHOLD) 1f else 0f
 }
 
-private fun ColorScheme.applyTonalElevation(backgroundColor: Color, elevation: Dp): Color =
-    if (backgroundColor == surface) {
-        surfaceColorAtElevation(elevation)
-    } else {
-        backgroundColor
-    }
+private fun ColorScheme.applyTonalElevation(
+    backgroundColor: Color,
+    elevation: Dp,
+): Color = if (backgroundColor == surface) {
+    surfaceColorAtElevation(elevation)
+} else {
+    backgroundColor
+}

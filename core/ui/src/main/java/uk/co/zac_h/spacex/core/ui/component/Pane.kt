@@ -17,17 +17,21 @@ import androidx.compose.ui.unit.dp
  * background, as panes have always looked in this app; otherwise it's shown as it is.
  */
 @Composable
-fun Pane(isTablet: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun Pane(
+    isTablet: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     if (isTablet) {
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.inverseOnSurface)
+                .background(MaterialTheme.colorScheme.inverseOnSurface),
         ) {
             Card(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(8.dp)
+                    .padding(8.dp),
             ) {
                 content()
             }
@@ -41,12 +45,15 @@ fun Pane(isTablet: Boolean, modifier: Modifier = Modifier, content: @Composable 
 
 /** What an empty detail pane shows, such as "Select a launch". */
 @Composable
-fun PanePlaceholder(label: String, modifier: Modifier = Modifier) {
+fun PanePlaceholder(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
     Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center
     ) {
         Text(text = label)
     }

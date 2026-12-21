@@ -53,7 +53,7 @@ fun SpaceXTabLayout(
     modifier: Modifier = Modifier,
     pagerState: PagerState,
     tabs: List<Tab>,
-    scrollBehavior: TopAppBarScrollBehavior? = null
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     var scrollableTabs by remember { mutableStateOf(false) }
 
@@ -67,11 +67,10 @@ fun SpaceXTabLayout(
     val tabRowContainerColor by animateColorAsState(
         targetValue = scrollBehavior.containerColor(),
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = ""
+        label = "",
     )
 
     SpaceXAutoAdjustTabLayout(
-        modifier = modifier,
         scrollableTabs = scrollableTabs,
         selectedTabIndex = pagerState.currentPage,
         containerColor = tabRowContainerColor,
@@ -81,10 +80,11 @@ fun SpaceXTabLayout(
                     pagerState = pagerState,
                     tabPosition = index,
                     tab = tab,
-                    setScrollableTab = { scrollableTabs = true }
+                    setScrollableTab = { scrollableTabs = true },
                 )
             }
-        }
+        },
+        modifier = modifier,
     )
 }
 
@@ -94,24 +94,24 @@ private fun SpaceXAutoAdjustTabLayout(
     scrollableTabs: Boolean = false,
     selectedTabIndex: Int,
     containerColor: Color,
-    tabs: @Composable () -> Unit
+    tabs: @Composable () -> Unit,
 ) {
     if (scrollableTabs) {
         PrimaryScrollableTabRow(
-            modifier = modifier,
             selectedTabIndex = selectedTabIndex,
             containerColor = containerColor,
             edgePadding = 0.dp,
             indicator = { CentredTabIndicator(selectedTabIndex) },
-            tabs = tabs
+            tabs = tabs,
+            modifier = modifier,
         )
     } else {
         PrimaryTabRow(
-            modifier = modifier,
             selectedTabIndex = selectedTabIndex,
             containerColor = containerColor,
             indicator = { CentredTabIndicator(selectedTabIndex) },
-            tabs = tabs
+            tabs = tabs,
+            modifier = modifier,
         )
     }
 }
@@ -129,10 +129,11 @@ private fun TabIndicatorScope.CentredTabIndicator(selectedTabIndex: Int) {
     val position by animateFloatAsState(
         targetValue = selectedTabIndex.toFloat(),
         animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
-        label = "tab_indicator_position"
+        label = "tab_indicator_position",
     )
 
     TabRowDefaults.PrimaryIndicator(
+        width = Dp.Unspecified,
         modifier = Modifier.tabIndicatorLayout { measurable, constraints, tabPositions ->
             if (tabPositions.isEmpty()) return@tabIndicatorLayout layout(0, 0) {}
 
@@ -148,7 +149,7 @@ private fun TabIndicatorScope.CentredTabIndicator(selectedTabIndex: Int) {
 
             val indicatorWidth = contentWidth.roundToPx()
             val placeable = measurable.measure(
-                constraints.copy(minWidth = indicatorWidth, maxWidth = indicatorWidth)
+                constraints.copy(minWidth = indicatorWidth, maxWidth = indicatorWidth),
             )
             // A fixed tab row hands the indicator the selected tab's full width and places it at
             // the row's start; a scrollable row hands it the content width and centres it under
@@ -163,7 +164,6 @@ private fun TabIndicatorScope.CentredTabIndicator(selectedTabIndex: Int) {
                 placeable.placeRelative(tabLeft.roundToPx() + centringOffset, 0)
             }
         },
-        width = Dp.Unspecified
     )
 }
 
@@ -174,21 +174,21 @@ private fun SpaceXAutoAdjustTab(
     pagerState: PagerState,
     tabPosition: Int,
     tab: Tab,
-    setScrollableTab: () -> Unit
+    setScrollableTab: () -> Unit,
 ) {
     tab.icon?.let {
         SpaceXLeadingIconTab(
-            modifier = modifier,
             pagerState = pagerState,
             tabPosition = tabPosition,
-            tab = tab
+            tab = tab,
+            modifier = modifier,
         )
     } ?: SpaceXTab(
-        modifier = modifier,
         pagerState = pagerState,
         tabPosition = tabPosition,
         tab = tab,
-        setScrollableTab = setScrollableTab
+        setScrollableTab = setScrollableTab,
+        modifier = modifier,
     )
 }
 
@@ -199,12 +199,11 @@ private fun SpaceXTab(
     pagerState: PagerState,
     tabPosition: Int,
     tab: Tab,
-    setScrollableTab: () -> Unit
+    setScrollableTab: () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
 
     Tab(
-        modifier = modifier,
         selected = pagerState.currentPage == tabPosition,
         onClick = {
             coroutineScope.launch {
@@ -219,9 +218,10 @@ private fun SpaceXTab(
                 onTextLayout = { textLayoutResult ->
                     if (textLayoutResult.hasVisualOverflow) setScrollableTab()
                 },
-                maxLines = 1
+                maxLines = 1,
             )
-        }
+        },
+        modifier = modifier,
     )
 }
 
@@ -231,12 +231,11 @@ private fun SpaceXLeadingIconTab(
     modifier: Modifier = Modifier,
     pagerState: PagerState,
     tabPosition: Int,
-    tab: Tab
+    tab: Tab,
 ) {
     val coroutineScope = rememberCoroutineScope()
 
     LeadingIconTab(
-        modifier = modifier,
         selected = pagerState.currentPage == tabPosition,
         onClick = {
             coroutineScope.launch {
@@ -249,25 +248,29 @@ private fun SpaceXLeadingIconTab(
             tab.icon?.let {
                 Icon(
                     painter = painterResource(id = it),
-                    contentDescription = ""
+                    contentDescription = "",
                 )
             }
         },
         text = {
             Text(text = tab.label)
-        }
+        },
+        modifier = modifier,
     )
 }
 
 data class PagerItem(
     val label: String,
     @DrawableRes val icon: Int? = null,
-    val screen: @Composable (Int) -> Unit
+    val screen: @Composable (Int) -> Unit,
 )
 
 fun List<PagerItem>.toTabs() = map { Tab(label = it.label, icon = it.icon) }
 
-data class Tab(val label: String, @DrawableRes val icon: Int? = null)
+data class Tab(
+    val label: String,
+    @DrawableRes val icon: Int? = null,
+)
 
 object SpaceXTabRowDefaults {
 
@@ -275,14 +278,14 @@ object SpaceXTabRowDefaults {
     @Composable
     fun pinnedScrollBehavior(
         state: TopAppBarState = rememberTopAppBarState(),
-        canScroll: () -> Boolean = { true }
+        canScroll: () -> Boolean = { true },
     ): TopAppBarScrollBehavior = PinnedScrollBehavior(state = state, canScroll = canScroll)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 private class PinnedScrollBehavior(
     override val state: TopAppBarState,
-    val canScroll: () -> Boolean = { true }
+    val canScroll: () -> Boolean = { true },
 ) : TopAppBarScrollBehavior {
     override val isPinned: Boolean = true
     override val snapAnimationSpec: AnimationSpec<Float>? = null
@@ -291,7 +294,7 @@ private class PinnedScrollBehavior(
         override fun onPostScroll(
             consumed: Offset,
             available: Offset,
-            source: NestedScrollSource
+            source: NestedScrollSource,
         ): Offset {
             if (!canScroll()) return Offset.Zero
             if (consumed.y == 0f && available.y > 0f) {
@@ -310,12 +313,12 @@ private class PinnedScrollBehavior(
 private fun SpaceXTabLayoutPreview() {
     SpaceXTheme {
         SpaceXTabLayout(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             pagerState = rememberPagerState(pageCount = { 2 }),
             tabs = listOf(
                 Tab(label = "Page 1"),
-                Tab(label = "Page 2")
-            )
+                Tab(label = "Page 2"),
+            ),
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }
@@ -326,12 +329,12 @@ private fun SpaceXTabLayoutPreview() {
 private fun SpaceXTabLayoutWithIconPreview() {
     SpaceXTheme {
         SpaceXTabLayout(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             pagerState = rememberPagerState(pageCount = { 2 }),
             tabs = listOf(
                 Tab(label = "Page 1", icon = R.drawable.ic_history_black_24dp),
-                Tab(label = "Page 2", icon = R.drawable.ic_history_black_24dp)
-            )
+                Tab(label = "Page 2", icon = R.drawable.ic_history_black_24dp),
+            ),
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }
@@ -342,7 +345,6 @@ private fun SpaceXTabLayoutWithIconPreview() {
 private fun SpaceXScrollableTabLayoutPreview() {
     SpaceXTheme {
         SpaceXTabLayout(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             pagerState = rememberPagerState(pageCount = { 6 }),
             tabs = listOf(
                 Tab(label = "Page 1"),
@@ -350,8 +352,9 @@ private fun SpaceXScrollableTabLayoutPreview() {
                 Tab(label = "Page 3"),
                 Tab(label = "Page 4"),
                 Tab(label = "Page 5"),
-                Tab(label = "Page 6")
-            )
+                Tab(label = "Page 6"),
+            ),
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }

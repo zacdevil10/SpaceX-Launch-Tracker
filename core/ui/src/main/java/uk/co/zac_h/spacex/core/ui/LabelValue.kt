@@ -14,21 +14,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LabelValue(modifier: Modifier = Modifier, label: String, value: String) {
+fun LabelValue(
+    modifier: Modifier = Modifier,
+    label: String,
+    value: String,
+) {
     Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
         Text(
+            text = value,
+            textAlign = TextAlign.End,
             modifier = Modifier
                 .padding(start = 16.dp),
-            text = value,
-            textAlign = TextAlign.End
         )
     }
 }
@@ -38,10 +42,10 @@ fun LabelValue(modifier: Modifier = Modifier, label: String, value: String) {
 @Composable
 fun LabelValuePreview() {
     LabelValue(
+        label = "Label",
+        value = "Value",
         modifier = Modifier
             .background(MaterialTheme.colorScheme.background),
-        label = "Label",
-        value = "Value"
     )
 }
 
@@ -50,9 +54,9 @@ fun LabelValuePreview() {
 @Composable
 fun LabelValueMultilinePreview() {
     LabelValue(
+        label = "Label",
+        value = "Value\nValue 2",
         modifier = Modifier
             .background(MaterialTheme.colorScheme.background),
-        label = "Label",
-        value = "Value\nValue 2"
     )
 }

@@ -21,22 +21,26 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FilterRow(modifier: Modifier = Modifier, label: String, content: @Composable () -> Unit) {
+fun FilterRow(
+    modifier: Modifier = Modifier,
+    label: String,
+    content: @Composable () -> Unit,
+) {
     Row(
-        modifier = modifier
+        modifier = modifier,
     ) {
         Text(
+            text = label,
             modifier = Modifier
                 .height(48.dp)
                 .weight(0.25f)
                 .wrapContentHeight(align = Alignment.CenterVertically)
                 .padding(start = 16.dp),
-            text = label
         )
         Spacer(modifier = Modifier.width(16.dp))
         FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.weight(0.8f),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             content()
         }
@@ -49,18 +53,18 @@ fun FilterRow(modifier: Modifier = Modifier, label: String, content: @Composable
 internal fun FilterRowPreview() {
     SpaceXTheme {
         FilterRow(
+            label = "Label:",
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            label = "Label:"
         ) {
             FilterChip(
                 selected = true,
                 onClick = {},
-                label = { Text(text = "Filter") }
+                label = { Text(text = "Filter") },
             )
             FilterChip(
                 selected = false,
                 onClick = {},
-                label = { Text(text = "Filter") }
+                label = { Text(text = "Filter") },
             )
         }
     }
@@ -72,28 +76,28 @@ internal fun FilterRowPreview() {
 internal fun FilterRowFlowPreview() {
     SpaceXTheme {
         FilterRow(
+            label = "Label:",
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            label = "Label:"
         ) {
             FilterChip(
                 selected = false,
                 onClick = {},
-                label = { Text(text = "Filter") }
+                label = { Text(text = "Filter") },
             )
             FilterChip(
                 selected = false,
                 onClick = {},
-                label = { Text(text = "Filter") }
+                label = { Text(text = "Filter") },
             )
             FilterChip(
                 selected = false,
                 onClick = {},
-                label = { Text(text = "Filter") }
+                label = { Text(text = "Filter") },
             )
             FilterChip(
                 selected = false,
                 onClick = {},
-                label = { Text(text = "Filter") }
+                label = { Text(text = "Filter") },
             )
         }
     }
