@@ -25,6 +25,7 @@ import kotlinx.coroutines.withContext
 import uk.co.zac_h.spacex.feature.starlink.StarlinkViewModel
 import uk.co.zac_h.spacex.feature.starlink.globe.SatelliteFrame
 import uk.co.zac_h.spacex.feature.starlink.list.Shell
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -52,13 +53,7 @@ internal fun SpatialGlobe(
     }
 
     LaunchedEffect(globe) {
-        try {
-            globe.load()
-            loaded = true
-        } catch (e: Exception) {
-            // Leave the globe empty rather than take the screen down; the list still works.
-            Log.w(TAG, "Couldn't load the 3D globe", e)
-        }
+        loaded = globe.loadOrLog()
     }
 
     if (loaded) {
@@ -130,6 +125,21 @@ private fun build(
     markers = GlobeGeometry.markers(frame.positions, shells, frame.selected),
     orbit = if (orbit) frame.orbit?.let { GlobeGeometry.orbit(it) } else null,
 )
+
+/** Loads the globe's materials and texture, and returns whether that worked. */
+// Whatever loading throws should leave the globe empty rather than take the screen down, since
+// the list still works without it. Cancellation is rethrown, so leaving the screen still stops it.
+@Suppress("TooGenericExceptionCaught")
+private suspend fun GlobeScene.loadOrLog(): Boolean =
+    try {
+        load()
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Couldn't load the 3D globe", e)
+        false
+    }
 
 private const val TAG = "SpatialGlobe"
 

@@ -24,7 +24,7 @@ internal class MeshData(
     val colors: IntArray,
     val indices: IntArray,
 ) {
-    val vertexCount: Int get() = positions.size / 3
+    val vertexCount: Int get() = positions.size / POSITION_SIZE
 
     /** Bytes per vertex in [vertexBytes]: position, then UV if there is one, then colour. */
     val stride: Int get() = 12 + (if (uvs != null) 8 else 0) + 4
@@ -33,13 +33,15 @@ internal class MeshData(
     fun vertexBytes(): ByteBuffer {
         val buffer = ByteBuffer.allocateDirect(vertexCount * stride).order(ByteOrder.nativeOrder())
         for (v in 0 until vertexCount) {
-            buffer.putFloat(positions[v * 3])
-                .putFloat(positions[v * 3 + 1])
-                .putFloat(positions[v * 3 + 2])
+            buffer.putFloat(positions[v * POSITION_SIZE])
+                .putFloat(positions[v * POSITION_SIZE + 1])
+                .putFloat(positions[v * POSITION_SIZE + 2])
             if (uvs != null) buffer.putFloat(uvs[v * 2]).putFloat(uvs[v * 2 + 1])
             val color = colors[v]
-            buffer.put((color ushr 24).toByte()).put((color ushr 16).toByte())
-                .put((color ushr 8).toByte()).put(color.toByte())
+            buffer.put((color ushr RED_SHIFT).toByte())
+                .put((color ushr GREEN_SHIFT).toByte())
+                .put((color ushr BLUE_SHIFT).toByte())
+                .put(color.toByte())
         }
         return buffer.apply { rewind() }
     }
@@ -73,7 +75,7 @@ internal object GlobeGeometry {
         slices: Int = 96,
     ): MeshData {
         val count = (stacks + 1) * (slices + 1)
-        val positions = FloatArray(count * 3)
+        val positions = FloatArray(count * POSITION_SIZE)
         val uvs = FloatArray(count * 2)
         val colors = IntArray(count)
         var v = 0
@@ -84,9 +86,9 @@ internal object GlobeGeometry {
                 val x = (cos(latitude) * cos(longitude)).toFloat()
                 val y = sin(latitude).toFloat()
                 val z = (-cos(latitude) * sin(longitude)).toFloat()
-                positions[v * 3] = x
-                positions[v * 3 + 1] = y
-                positions[v * 3 + 2] = z
+                positions[v * POSITION_SIZE] = x
+                positions[v * POSITION_SIZE + 1] = y
+                positions[v * POSITION_SIZE + 2] = z
                 uvs[v * 2] = slice.toFloat() / slices
                 uvs[v * 2 + 1] = stack.toFloat() / stacks
                 colors[v] = grey(daylightShade(x * sun[0] + y * sun[1] + z * sun[2]))
@@ -116,9 +118,9 @@ internal object GlobeGeometry {
      * a soft terminator, and dim but readable at night, as on the phone globe.
      */
     fun daylightShade(cosSun: Float): Float {
-        val t = ((cosSun + 0.1f) / 0.3f).coerceIn(0f, 1f)
+        val t = ((cosSun + TWILIGHT_DEPTH) / TWILIGHT_WIDTH).coerceIn(0f, 1f)
         val daylight = t * t * (3 - 2 * t)
-        return (0.38f + 0.9f * daylight).coerceAtMost(1f)
+        return (NIGHT_BRIGHTNESS + DAYLIGHT_GAIN * daylight).coerceAtMost(1f)
     }
 
     /**
@@ -130,25 +132,30 @@ internal object GlobeGeometry {
         shells: List<Shell>?,
         selected: Int,
     ): MeshData {
-        val satellites = positions.size / 3
+        val satellites = positions.size / POSITION_SIZE
         val drawn = (0 until satellites).filter { s ->
-            val x = positions[s * 3]
-            !x.isNaN() && !positions[s * 3 + 1].isNaN() && !positions[s * 3 + 2].isNaN()
+            val p = s * POSITION_SIZE
+            !positions[p].isNaN() && !positions[p + 1].isNaN() && !positions[p + 2].isNaN()
         }
-        val out = FloatArray(drawn.size * 4 * 3)
-        val colors = IntArray(drawn.size * 4)
-        val indices = IntArray(drawn.size * 12)
+        val out = FloatArray(drawn.size * TETRA_CORNERS * POSITION_SIZE)
+        val colors = IntArray(drawn.size * TETRA_CORNERS)
+        val indices = IntArray(drawn.size * TETRA_FACES.size)
         drawn.forEachIndexed { n, s ->
             val size = if (s == selected) SELECTED_MARKER_SIZE else MARKER_SIZE
             val color = if (s == selected) HIGHLIGHT else shellColor(shells?.getOrNull(s))
-            for (corner in 0 until 4) {
-                val v = n * 4 + corner
-                out[v * 3] = positions[s * 3] + TETRA[corner * 3] * size
-                out[v * 3 + 1] = positions[s * 3 + 1] + TETRA[corner * 3 + 1] * size
-                out[v * 3 + 2] = positions[s * 3 + 2] + TETRA[corner * 3 + 2] * size
+            for (corner in 0 until TETRA_CORNERS) {
+                val v = n * TETRA_CORNERS + corner
+                val o = v * POSITION_SIZE
+                val p = s * POSITION_SIZE
+                val t = corner * POSITION_SIZE
+                out[o] = positions[p] + TETRA[t] * size
+                out[o + 1] = positions[p + 1] + TETRA[t + 1] * size
+                out[o + 2] = positions[p + 2] + TETRA[t + 2] * size
                 colors[v] = color
             }
-            for (k in TETRA_FACES.indices) indices[n * 12 + k] = n * 4 + TETRA_FACES[k]
+            for (k in TETRA_FACES.indices) {
+                indices[n * TETRA_FACES.size + k] = n * TETRA_CORNERS + TETRA_FACES[k]
+            }
         }
         return MeshData(out, null, colors, indices)
     }
@@ -162,20 +169,20 @@ internal object GlobeGeometry {
         width: Float = ORBIT_WIDTH,
         color: Int = HIGHLIGHT,
     ): MeshData? {
-        val points = path.size / 3
+        val points = path.size / POSITION_SIZE
         if (points < 2) return null
-        val positions = FloatArray(points * 4 * 3)
+        val positions = FloatArray(points * TUBE_SIDES * POSITION_SIZE)
         for (p in 0 until points) {
             val prev = max(p - 1, 0)
             val next = minOf(p + 1, points - 1)
-            val px = path[p * 3]
-            val py = path[p * 3 + 1]
-            val pz = path[p * 3 + 2]
+            val px = path[p * POSITION_SIZE]
+            val py = path[p * POSITION_SIZE + 1]
+            val pz = path[p * POSITION_SIZE + 2]
             val radial = normalize(px, py, pz)
             val tangent = floatArrayOf(
-                path[next * 3] - path[prev * 3],
-                path[next * 3 + 1] - path[prev * 3 + 1],
-                path[next * 3 + 2] - path[prev * 3 + 2],
+                path[next * POSITION_SIZE] - path[prev * POSITION_SIZE],
+                path[next * POSITION_SIZE + 1] - path[prev * POSITION_SIZE + 1],
+                path[next * POSITION_SIZE + 2] - path[prev * POSITION_SIZE + 2],
             )
             val side = normalize(
                 tangent[1] * radial[2] - tangent[2] * radial[1],
@@ -184,27 +191,27 @@ internal object GlobeGeometry {
             )
             // Corners at +radial, +side, -radial, -side.
             val corners = arrayOf(radial, side, negate(radial), negate(side))
-            for (c in 0 until 4) {
-                val v = p * 4 + c
-                positions[v * 3] = px + corners[c][0] * width
-                positions[v * 3 + 1] = py + corners[c][1] * width
-                positions[v * 3 + 2] = pz + corners[c][2] * width
+            for (c in 0 until TUBE_SIDES) {
+                val v = p * TUBE_SIDES + c
+                positions[v * POSITION_SIZE] = px + corners[c][0] * width
+                positions[v * POSITION_SIZE + 1] = py + corners[c][1] * width
+                positions[v * POSITION_SIZE + 2] = pz + corners[c][2] * width
             }
         }
         val segments = points - 1
-        val indices = IntArray(segments * 4 * 12)
+        val indices = IntArray(segments * TUBE_SIDES * INDICES_PER_TUBE_SIDE)
         var i = 0
         for (p in 0 until segments) {
-            for (c in 0 until 4) {
-                val a = p * 4 + c
-                val b = p * 4 + (c + 1) % 4
-                val a2 = a + 4
-                val b2 = b + 4
+            for (c in 0 until TUBE_SIDES) {
+                val a = p * TUBE_SIDES + c
+                val b = p * TUBE_SIDES + (c + 1) % TUBE_SIDES
+                val a2 = a + TUBE_SIDES
+                val b2 = b + TUBE_SIDES
                 // Both windings, so the tube shows whichever way the renderer culls.
                 for (tri in intArrayOf(a, a2, b, b, a2, b2, a, b, a2, b, b2, a2)) indices[i++] = tri
             }
         }
-        return MeshData(positions, null, IntArray(points * 4) { color }, indices)
+        return MeshData(positions, null, IntArray(points * TUBE_SIDES) { color }, indices)
     }
 
     /**
@@ -220,10 +227,10 @@ internal object GlobeGeometry {
     ): Int {
         var best = -1
         var bestDistance = maxDistance * maxDistance
-        for (s in 0 until positions.size / 3) {
-            val dx = positions[s * 3] - x
-            val dy = positions[s * 3 + 1] - y
-            val dz = positions[s * 3 + 2] - z
+        for (s in 0 until positions.size / POSITION_SIZE) {
+            val dx = positions[s * POSITION_SIZE] - x
+            val dy = positions[s * POSITION_SIZE + 1] - y
+            val dz = positions[s * POSITION_SIZE + 2] - z
             val distance = dx * dx + dy * dy + dz * dz
             if (distance < bestDistance) {
                 best = s
@@ -244,16 +251,16 @@ internal object GlobeGeometry {
     }
 
     fun shellColor(shell: Shell?): Int = when (shell) {
-        Shell.Inclined43 -> 0x4DD0E1FF
-        Shell.Inclined53 -> 0x9ED9FFFF.toInt()
-        Shell.Inclined70 -> 0xC59BFFFF.toInt()
-        Shell.Polar -> 0x8BE38BFF.toInt()
-        Shell.Other, null -> 0xC8C8C8FF.toInt()
+        Shell.Inclined43 -> INCLINED_43_COLOR
+        Shell.Inclined53 -> INCLINED_53_COLOR
+        Shell.Inclined70 -> INCLINED_70_COLOR
+        Shell.Polar -> POLAR_COLOR
+        Shell.Other, null -> OTHER_SHELL_COLOR
     }
 
     private fun grey(level: Float): Int {
-        val c = (level.coerceIn(0f, 1f) * 255).toInt()
-        return (c shl 24) or (c shl 16) or (c shl 8) or 0xFF
+        val c = (level.coerceIn(0f, 1f) * CHANNEL_MAX).toInt()
+        return (c shl RED_SHIFT) or (c shl GREEN_SHIFT) or (c shl BLUE_SHIFT) or CHANNEL_MAX
     }
 
     private fun normalize(
@@ -284,3 +291,36 @@ internal object GlobeGeometry {
     /** Counter-clockwise seen from outside. */
     private val TETRA_FACES = intArrayOf(0, 1, 2, 0, 3, 1, 0, 2, 3, 1, 3, 2)
 }
+
+/** A position is x, y and z. */
+private const val POSITION_SIZE = 3
+
+/** Where each channel sits in a colour packed as 0xRRGGBBAA, and its largest value. */
+private const val RED_SHIFT = 24
+private const val GREEN_SHIFT = 16
+private const val BLUE_SHIFT = 8
+private const val CHANNEL_MAX = 0xFF
+
+// Day and night shading: brightness ramps up from TWILIGHT_DEPTH below the horizon over
+// TWILIGHT_WIDTH, from NIGHT_BRIGHTNESS at night by up to DAYLIGHT_GAIN in full daylight.
+private const val TWILIGHT_DEPTH = 0.1f
+private const val TWILIGHT_WIDTH = 0.3f
+private const val NIGHT_BRIGHTNESS = 0.38f
+private const val DAYLIGHT_GAIN = 0.9f
+
+/** A marker is a tetrahedron, so four corners. */
+private const val TETRA_CORNERS = 4
+
+/**
+ * The orbit is a square tube, so four sides, each drawn as two quads (four triangles) to show
+ * from both sides.
+ */
+private const val TUBE_SIDES = 4
+private const val INDICES_PER_TUBE_SIDE = 12
+
+// Each shell's marker colour, packed as 0xRRGGBBAA.
+private const val INCLINED_43_COLOR = 0x4DD0E1FF
+private const val INCLINED_53_COLOR = 0x9ED9FFFF.toInt()
+private const val INCLINED_70_COLOR = 0xC59BFFFF.toInt()
+private const val POLAR_COLOR = 0x8BE38BFF.toInt()
+private const val OTHER_SHELL_COLOR = 0xC8C8C8FF.toInt()
