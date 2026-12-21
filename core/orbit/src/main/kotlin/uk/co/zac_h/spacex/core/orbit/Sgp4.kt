@@ -35,6 +35,9 @@ data class OrbitalElements(
  * Everything that depends only on the elements is worked out once here, so [propagate] is cheap
  * enough to run for ten thousand satellites several times a second.
  */
+// The series coefficients are written inline, as in Vallado's reference code, so each formula can
+// be checked against it line by line. The model's named constants and limits are in the companion.
+@Suppress("MagicNumber")
 class Sgp4(
     elements: OrbitalElements,
 ) {
@@ -102,17 +105,23 @@ class Sgp4(
         val posq = po * po
         val rp = ao * (1.0 - ecco)
 
-        require(TWO_PI / no < 225.0) { "Deep-space orbits need SDP4, which is not implemented" }
+        require(TWO_PI / no < DEEP_SPACE_PERIOD_MINUTES) {
+            "Deep-space orbits need SDP4, which is not implemented"
+        }
 
         // sgp4init
-        isimp = rp < 220.0 / RADIUS_EARTH_KM + 1.0
+        isimp = rp < SIMPLE_DRAG_PERIGEE_KM / RADIUS_EARTH_KM + 1.0
 
-        var sfour = 78.0 / RADIUS_EARTH_KM + 1.0
-        var qzms24 = ((120.0 - 78.0) / RADIUS_EARTH_KM).pow(4)
+        var sfour = DENSITY_S_KM / RADIUS_EARTH_KM + 1.0
+        var qzms24 = ((DENSITY_Q0_KM - DENSITY_S_KM) / RADIUS_EARTH_KM).pow(4)
         val perige = (rp - 1.0) * RADIUS_EARTH_KM
-        if (perige < 156.0) {
-            sfour = if (perige < 98.0) 20.0 else perige - 78.0
-            qzms24 = ((120.0 - sfour) / RADIUS_EARTH_KM).pow(4)
+        if (perige < LOW_PERIGEE_KM) {
+            sfour = if (perige < VERY_LOW_PERIGEE_KM) {
+                VERY_LOW_PERIGEE_S_KM
+            } else {
+                perige - DENSITY_S_KM
+            }
+            qzms24 = ((DENSITY_Q0_KM - sfour) / RADIUS_EARTH_KM).pow(4)
             sfour = sfour / RADIUS_EARTH_KM + 1.0
         }
         val pinvsq = 1.0 / posq
@@ -129,7 +138,11 @@ class Sgp4(
                 0.375 * J2 * tsi / psisq * con41 * (8.0 + 3.0 * etasq * (8.0 + etasq))
             )
         cc1 = bstar * cc2
-        val cc3 = if (ecco > 1.0e-4) -2.0 * coef * tsi * J3OJ2 * no * sinio / ecco else 0.0
+        val cc3 = if (ecco > SMALL_ECCENTRICITY) {
+            -2.0 * coef * tsi * J3OJ2 * no * sinio / ecco
+        } else {
+            0.0
+        }
         x1mth2 = 1.0 - cosio2
         cc4 =
             2.0 * no * coef1 * ao * omeosq *
@@ -156,13 +169,13 @@ class Sgp4(
             xhdot1 +
             (0.5 * temp2 * (4.0 - 19.0 * cosio2) + 2.0 * temp3 * (3.0 - 7.0 * cosio2)) * cosio
         omgcof = bstar * cc3 * cos(argpo)
-        xmcof = if (ecco > 1.0e-4) -X2O3 * coef * bstar / eeta else 0.0
+        xmcof = if (ecco > SMALL_ECCENTRICITY) -X2O3 * coef * bstar / eeta else 0.0
         nodecf = 3.5 * omeosq * xhdot1 * cc1
         t2cof = 1.5 * cc1
-        xlcof = if (abs(cosio + 1.0) > 1.5e-12) {
+        xlcof = if (abs(cosio + 1.0) > RETROGRADE_GUARD) {
             -0.25 * J3OJ2 * sinio * (3.0 + 5.0 * cosio) / (1.0 + cosio)
         } else {
-            -0.25 * J3OJ2 * sinio * (3.0 + 5.0 * cosio) / 1.5e-12
+            -0.25 * J3OJ2 * sinio * (3.0 + 5.0 * cosio) / RETROGRADE_GUARD
         }
         aycof = -0.5 * J3OJ2 * sinio
         delmo = (1.0 + eta * cos(mo)).pow(3)
@@ -194,6 +207,9 @@ class Sgp4(
      * Position (km) and velocity (km/s) in the TEME frame, [minutesSinceEpoch] after the epoch,
      * written to [state] as x, y, z, vx, vy, vz. Returns false when there is no valid orbit.
      */
+    // One function in the order of Vallado's sgp4, so it can be checked against the reference;
+    // the early returns are its error exits.
+    @Suppress("LongMethod", "ReturnCount")
     fun propagate(
         minutesSinceEpoch: Double,
         state: DoubleArray,
@@ -228,8 +244,8 @@ class Sgp4(
         val am = (XKE / no).pow(X2O3) * tempa * tempa
         val nm = XKE / am.pow(1.5)
         var em = ecco - tempe
-        if (em >= 1.0 || em < -0.001 || am < 0.95) return false
-        if (em < 1.0e-6) em = 1.0e-6
+        if (em >= 1.0 || em < MIN_PERTURBED_ECCENTRICITY || am < MIN_SEMI_MAJOR_AXIS) return false
+        if (em < SMALLEST_ECCENTRICITY) em = SMALLEST_ECCENTRICITY
         mm += no * templ
         var xlm = mm + argpm + nodem
         nodem = mod2pi(nodem)
@@ -246,16 +262,18 @@ class Sgp4(
         // Kepler's equation.
         val u = mod2pi(xl - nodem)
         var eo1 = u
-        var tem5 = 9999.9
+        var tem5 = KEPLER_START
         var ktr = 1
         var sineo1 = 0.0
         var coseo1 = 0.0
-        while (abs(tem5) >= 1.0e-12 && ktr <= 10) {
+        while (abs(tem5) >= KEPLER_TOLERANCE && ktr <= KEPLER_MAX_ITERATIONS) {
             sineo1 = sin(eo1)
             coseo1 = cos(eo1)
             tem5 = 1.0 - coseo1 * axnl - sineo1 * aynl
             tem5 = (u - aynl * coseo1 + axnl * sineo1 - eo1) / tem5
-            if (abs(tem5) >= 0.95) tem5 = if (tem5 > 0.0) 0.95 else -0.95
+            if (abs(tem5) >= KEPLER_MAX_STEP) {
+                tem5 = if (tem5 > 0.0) KEPLER_MAX_STEP else -KEPLER_MAX_STEP
+            }
             eo1 += tem5
             ktr++
         }
@@ -326,6 +344,45 @@ class Sgp4(
         private const val X2O3 = 2.0 / 3.0
         private const val TWO_PI = 2.0 * PI
         private const val MINUTES_PER_DAY = 1440.0
+
+        // Limits of the near-Earth model, from Vallado's sgp4init. Heights are above the surface.
+
+        /** Orbits with a longer period need the deep-space (SDP4) terms. */
+        private const val DEEP_SPACE_PERIOD_MINUTES = 225.0
+
+        /** A perigee below this uses the simplified drag model (isimp). */
+        private const val SIMPLE_DRAG_PERIGEE_KM = 220.0
+
+        /** The atmospheric density parameters s and q0 of the drag model. */
+        private const val DENSITY_S_KM = 78.0
+        private const val DENSITY_Q0_KM = 120.0
+
+        /** Perigees below these lower s: to perigee - 78 km, then to a 20 km floor. */
+        private const val LOW_PERIGEE_KM = 156.0
+        private const val VERY_LOW_PERIGEE_KM = 98.0
+        private const val VERY_LOW_PERIGEE_S_KM = 20.0
+
+        /** Below this eccentricity the eccentricity-dependent drag terms are left out. */
+        private const val SMALL_ECCENTRICITY = 1.0e-4
+
+        /** Stands in for 1 + cos(i) for an orbit near 180° inclination, to avoid dividing by 0. */
+        private const val RETROGRADE_GUARD = 1.5e-12
+
+        // Limits on a propagated orbit, from Vallado's sgp4. Past these it has failed or decayed.
+        private const val MIN_PERTURBED_ECCENTRICITY = -0.001
+
+        /** In Earth radii. */
+        private const val MIN_SEMI_MAJOR_AXIS = 0.95
+
+        /** A smaller eccentricity is raised to this before solving Kepler's equation. */
+        private const val SMALLEST_ECCENTRICITY = 1.0e-6
+
+        // Newton-Raphson for Kepler's equation: the starting correction, the tolerance, the most
+        // steps taken, and the largest single step.
+        private const val KEPLER_START = 9999.9
+        private const val KEPLER_TOLERANCE = 1.0e-12
+        private const val KEPLER_MAX_ITERATIONS = 10
+        private const val KEPLER_MAX_STEP = 0.95
 
         private fun mod2pi(x: Double): Double {
             val r = x % TWO_PI

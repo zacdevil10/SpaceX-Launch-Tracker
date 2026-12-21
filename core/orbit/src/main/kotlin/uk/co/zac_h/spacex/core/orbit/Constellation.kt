@@ -52,14 +52,22 @@ class Constellation(
      * A satellite with no valid orbit then is left at the origin.
      */
     fun scenePositions(timeMillis: Long): FloatArray {
-        val out = FloatArray(size * 3)
+        val out = FloatArray(size * POSITION_SIZE)
         val gmst = greenwichSiderealTime(timeMillis)
         val cosGmst = cos(gmst)
         val sinGmst = sin(gmst)
-        val state = DoubleArray(6)
+        val state = DoubleArray(STATE_SIZE)
         propagators.forEachIndexed { index, sgp4 ->
             if (sgp4 != null && sgp4.propagate(minutesSince(sgp4, timeMillis), state)) {
-                temeToScene(state[0], state[1], state[2], cosGmst, sinGmst, out, index * 3)
+                temeToScene(
+                    state[0],
+                    state[1],
+                    state[2],
+                    cosGmst,
+                    sinGmst,
+                    out,
+                    index * POSITION_SIZE,
+                )
             }
         }
         return out
@@ -81,13 +89,17 @@ class Constellation(
         val cosGmst = cos(gmst)
         val sinGmst = sin(gmst)
         val start = minutesSince(sgp4, timeMillis)
-        val state = DoubleArray(6)
-        val out = FloatArray((points + 1) * 3)
-        for (i in 0..points) {
-            if (!sgp4.propagate(start + periodMinutes * i / points, state)) return null
-            temeToScene(state[0], state[1], state[2], cosGmst, sinGmst, out, i * 3)
+        val state = DoubleArray(STATE_SIZE)
+        val out = FloatArray((points + 1) * POSITION_SIZE)
+        // all stops at the first sample with no valid orbit, and then there is no path.
+        val complete = (0..points).all { i ->
+            val valid = sgp4.propagate(start + periodMinutes * i / points, state)
+            if (valid) {
+                temeToScene(state[0], state[1], state[2], cosGmst, sinGmst, out, i * POSITION_SIZE)
+            }
+            valid
         }
-        return out
+        return if (complete) out else null
     }
 
     /** Where the satellite at [index] is at [timeMillis], or null if it has no valid orbit. */
@@ -96,7 +108,7 @@ class Constellation(
         timeMillis: Long,
     ): SatelliteFix? {
         val gmst = greenwichSiderealTime(timeMillis)
-        return fix(index, timeMillis, cos(gmst), sin(gmst), DoubleArray(6))
+        return fix(index, timeMillis, cos(gmst), sin(gmst), DoubleArray(STATE_SIZE))
     }
 
     /** Where every satellite is at [timeMillis], indexed like [satellites]. */
@@ -104,7 +116,7 @@ class Constellation(
         val gmst = greenwichSiderealTime(timeMillis)
         val cosGmst = cos(gmst)
         val sinGmst = sin(gmst)
-        val state = DoubleArray(6)
+        val state = DoubleArray(STATE_SIZE)
         return List(size) { fix(it, timeMillis, cosGmst, sinGmst, state) }
     }
 
@@ -121,10 +133,10 @@ class Constellation(
         stepMinutes: Double = 0.5,
     ): List<TrackPoint> {
         val sgp4 = propagators.getOrNull(index) ?: return emptyList()
-        val state = DoubleArray(6)
+        val state = DoubleArray(STATE_SIZE)
         val points = mutableListOf<TrackPoint>()
         var offset = -minutesBefore
-        while (offset <= minutesAfter + 1e-9) {
+        while (offset <= minutesAfter + TRACK_END_TOLERANCE_MINUTES) {
             val time = timeMillis + (offset * MILLIS_PER_MINUTE).toLong()
             if (sgp4.propagate(minutesSince(sgp4, time), state)) {
                 val gmst = greenwichSiderealTime(time)
@@ -148,15 +160,15 @@ class Constellation(
         sinGmst: Double,
         state: DoubleArray,
     ): SatelliteFix? {
-        val sgp4 = propagators[index] ?: return null
-        if (!sgp4.propagate(minutesSince(sgp4, timeMillis), state)) return null
+        val sgp4 = propagators[index]
+        if (sgp4 == null || !sgp4.propagate(minutesSince(sgp4, timeMillis), state)) return null
         val satellite = satellites[index]
         return SatelliteFix(
             noradId = satellite.noradId,
             name = satellite.name,
             position = temeToGeodetic(state, cosGmst, sinGmst),
             speedKmPerSecond =
-                sqrt(state[3] * state[3] + state[4] * state[4] + state[5] * state[5]),
+                sqrt(state[VX] * state[VX] + state[VY] * state[VY] + state[VZ] * state[VZ]),
         )
     }
 
@@ -177,3 +189,15 @@ class Constellation(
 }
 
 private const val MILLIS_PER_MINUTE = 60_000.0
+
+/** A scene position is x, y and z. */
+private const val POSITION_SIZE = 3
+
+/** An SGP4 state is x, y, z, then the velocity vx, vy, vz. */
+private const val STATE_SIZE = 6
+private const val VX = 3
+private const val VY = 4
+private const val VZ = 5
+
+/** Lets the last ground track sample land on the end time despite rounding in the steps. */
+private const val TRACK_END_TOLERANCE_MINUTES = 1e-9
