@@ -22,27 +22,27 @@
     <string name="settings_dark_mode_dark">Dark</string>
 
     <!-- Launch alerts -->
-    <string name="settings_alerts_title">Launch alerts</string>
-    <string name="settings_alerts_reminders">Launch reminders</string>
-    <string name="settings_alerts_reminders_description">An hour before each launch with a confirmed time</string>
+    <string name="settings_alerts_title">Notifications</string>
+    <string name="settings_alerts_reminders">Launch reminder</string>
+    <string name="settings_alerts_reminders_description">A notification 1 hour before each launch</string>
     <string name="settings_alerts_changes">Scrubs and new dates</string>
-    <string name="settings_alerts_changes_description">When a launch is scrubbed or moves to a new date</string>
-    <string name="settings_alerts_blocked">Notifications are off for this app in Android settings, so alerts can\'t be shown.</string>
+    <string name="settings_alerts_changes_description">A notification when a launch is scrubbed or moves to a new date</string>
+    <string name="settings_alerts_blocked">Notifications can\'t be shown.</string>
     <string name="settings_alerts_allow">Allow in system settings</string>
 
     <!-- Quiet hours -->
     <string name="settings_quiet_hours">Quiet hours</string>
-    <string name="settings_quiet_hours_description">Alerts still arrive, without sound or vibration</string>
+    <string name="settings_quiet_hours_description">Notifications arrive silently</string>
     <string name="settings_quiet_hours_from">From</string>
     <string name="settings_quiet_hours_until">Until</string>
-    <string name="settings_quiet_hours_start_title">Quiet hours start</string>
-    <string name="settings_quiet_hours_end_title">Quiet hours end</string>
+    <string name="settings_quiet_hours_start_title">Quiet hours start time</string>
+    <string name="settings_quiet_hours_end_title">Quiet hours end time</string>
     <string name="settings_dialog_ok">OK</string>
     <string name="settings_dialog_cancel">Cancel</string>
 
     <!-- First-launch alerts prompt -->
-    <string name="alerts_prompt_title">Get launch alerts?</string>
-    <string name="alerts_prompt_message">A reminder an hour before each launch, and a heads-up when one is scrubbed or moved. You can change this at any time in Settings.</string>
+    <string name="alerts_prompt_title">Notifications</string>
+    <string name="alerts_prompt_message">Get a reminder an hour before each launch, and a heads-up when one is scrubbed or moved. You can change this at any time in Settings.</string>
     <string name="alerts_prompt_turn_on">Turn on</string>
     <string name="alerts_prompt_not_now">Not now</string>
 
