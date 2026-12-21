@@ -12,7 +12,10 @@ import java.util.Locale
  * The big-screen countdown to T-0: "T-1d 02:13:04", "T-02:13:04", or "T+00:05:10" from T-0 onwards
  * (Launch Library keeps a launch upcoming until it's confirmed).
  */
-internal fun countdown(net: Instant, now: Instant): String {
+internal fun countdown(
+    net: Instant,
+    now: Instant,
+): String {
     val countdown = LaunchCountdown.between(net.toEpochMilli(), now.toEpochMilli())
     val sign = if (countdown.reached) "T+" else "T-"
     val clock = String.format(
@@ -20,7 +23,7 @@ internal fun countdown(net: Instant, now: Instant): String {
         "%02d:%02d:%02d",
         countdown.hours,
         countdown.minutes,
-        countdown.seconds
+        countdown.seconds,
     )
     return if (countdown.days > 0) "$sign${countdown.days}d $clock" else "$sign$clock"
 }
@@ -35,7 +38,7 @@ internal fun launchTime(
     net: Instant,
     precision: NetPrecision?,
     zone: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = Locale.getDefault()
+    locale: Locale = Locale.getDefault(),
 ): String {
     val utc = net.atZone(ZoneOffset.UTC)
     fun pattern(p: String) = DateTimeFormatter.ofPattern(p, locale)
@@ -57,12 +60,16 @@ internal fun launchTime(
         // here until it is given a format.
         NetPrecision.QUARTER_1, NetPrecision.QUARTER_2, NetPrecision.QUARTER_3,
         NetPrecision.QUARTER_4, NetPrecision.HALF_1, NetPrecision.HALF_2, NetPrecision.YEAR,
-        NetPrecision.FISCAL_YEAR, NetPrecision.DECADE -> partOfYear(precision, utc.year)
+        NetPrecision.FISCAL_YEAR, NetPrecision.DECADE,
+        -> partOfYear(precision, utc.year)
     }
 }
 
 /** A NET that only names part of a year or longer: "Q1 2027", "H2 2027", "2027" or "2020s". */
-private fun partOfYear(precision: NetPrecision, year: Int): String = when (precision) {
+private fun partOfYear(
+    precision: NetPrecision,
+    year: Int,
+): String = when (precision) {
     NetPrecision.QUARTER_1 -> "Q1 $year"
     NetPrecision.QUARTER_2 -> "Q2 $year"
     NetPrecision.QUARTER_3 -> "Q3 $year"

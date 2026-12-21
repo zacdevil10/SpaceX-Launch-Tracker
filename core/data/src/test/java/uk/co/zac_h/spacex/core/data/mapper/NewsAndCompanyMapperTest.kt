@@ -30,7 +30,7 @@ class NewsAndCompanyMapperTest {
           "featured": false,
           "launches": [{"launch_id": "b0d27def", "provider": "Launch Library 2"}]
         }
-        """
+        """,
     )
 
     @Test
@@ -66,7 +66,7 @@ class NewsAndCompanyMapperTest {
               "info_url": "https://www.spacex.com",
               "wiki_url": "https://en.wikipedia.org/wiki/SpaceX"
             }
-            """
+            """,
         ).toCompany()
 
         assertEquals(121, company.id)

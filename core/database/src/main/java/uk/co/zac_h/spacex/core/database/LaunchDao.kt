@@ -56,7 +56,10 @@ interface LaunchDao {
      * removed from the API (it is deleted).
      */
     @Transaction
-    suspend fun replaceUpcoming(launches: List<LaunchEntity>, now: Long) {
+    suspend fun replaceUpcoming(
+        launches: List<LaunchEntity>,
+        now: Long,
+    ) {
         val newIds = launches.map { it.id }.toSet()
         val missing = getUpcoming().filter { it.id !in newIds }
         val (removed, completed) = missing.partition { (it.net ?: Long.MAX_VALUE) > now }

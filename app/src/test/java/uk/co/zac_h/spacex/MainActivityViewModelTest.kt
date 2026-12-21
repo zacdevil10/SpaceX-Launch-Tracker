@@ -84,7 +84,7 @@ class MainActivityViewModelTest {
         assertEquals(AlertsPrompt.VERSION, repository.alertsPromptVersionFlow.first())
         assertEquals(
             AlertPreferences(reminders = true, changes = true),
-            repository.alertPreferencesFlow.first()
+            repository.alertPreferencesFlow.first(),
         )
     }
 
@@ -113,7 +113,7 @@ class MainActivityViewModelTest {
 
         assertEquals(
             SettingsUiState(useDynamicColor = false, darkThemeConfig = DarkThemeConfig.DARK),
-            viewModel().settings.first { it != SettingsUiState() }
+            viewModel().settings.first { it != SettingsUiState() },
         )
     }
 }

@@ -18,7 +18,7 @@ data class CoreItem(
     override val imageUrl: String?,
     val flights: Int?,
     val lastLaunchDate: String?,
-    val firstLaunchDate: String?
+    val firstLaunchDate: String?,
 ) : VehicleItem {
 
     constructor(launcher: Launcher) : this(
@@ -31,7 +31,7 @@ data class CoreItem(
         imageUrl = launcher.imageUrl,
         flights = launcher.flights,
         lastLaunchDate = launcher.lastLaunch?.formatLocal("dd MMM yyyy"),
-        firstLaunchDate = launcher.firstLaunch?.formatLocal("dd MMM yyyy")
+        firstLaunchDate = launcher.firstLaunch?.formatLocal("dd MMM yyyy"),
     )
 
     override val specs: List<SpecsItem>
@@ -39,26 +39,26 @@ data class CoreItem(
             status?.let {
                 SpecsItem(
                     TextResource.string(R.string.core_details_status_label),
-                    TextResource.Companion.string(it.replaceFirstChar(Char::uppercase))
+                    TextResource.Companion.string(it.replaceFirstChar(Char::uppercase)),
                 )
             },
             flights?.let {
                 SpecsItem(
                     TextResource.string(R.string.core_details_flights_label),
-                    TextResource.Companion.string(it.toString())
+                    TextResource.Companion.string(it.toString()),
                 )
             },
             lastLaunchDate?.let {
                 SpecsItem(
                     TextResource.string(R.string.core_details_last_launch_label),
-                    TextResource.Companion.string(it)
+                    TextResource.Companion.string(it),
                 )
             },
             firstLaunchDate?.let {
                 SpecsItem(
                     TextResource.string(R.string.core_details_first_launch_label),
-                    TextResource.Companion.string(it)
+                    TextResource.Companion.string(it),
                 )
-            }
+            },
         )
 }

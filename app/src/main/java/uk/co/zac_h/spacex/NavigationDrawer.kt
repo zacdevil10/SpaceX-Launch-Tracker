@@ -30,26 +30,26 @@ import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem
 fun SpaceXPermanentNavigationDrawerContent(
     modifier: Modifier = Modifier,
     selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     PermanentDrawerSheet(
+        drawerContainerColor = MaterialTheme.colorScheme.inverseOnSurface,
         modifier = modifier,
-        drawerContainerColor = MaterialTheme.colorScheme.inverseOnSurface
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             SpaceXNavDrawerHeader()
 
             Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 SpaceXNavDrawerItems(
                     selectedDestination = selectedDestination,
-                    navigateToTopLevelDestination = navigateToTopLevelDestination
+                    navigateToTopLevelDestination = navigateToTopLevelDestination,
                 )
             }
         }
@@ -62,36 +62,36 @@ fun SpaceXModalNavigationDrawerContent(
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Open),
-    onDrawerClicked: () -> Unit = {}
+    onDrawerClicked: () -> Unit = {},
 ) {
     // Given the drawer's state, the sheet closes on system back (with predictive back) instead
     // of letting back navigate the screen behind it.
     ModalDrawerSheet(
         drawerState = drawerState,
-        modifier = modifier,
         windowInsets = WindowInsets.safeDrawing.only(
-            WindowInsetsSides.Vertical + WindowInsetsSides.Start
-        )
+            WindowInsetsSides.Vertical + WindowInsetsSides.Start,
+        ),
+        modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             SpaceXNavDrawerHeader(
-                onDrawerClicked = onDrawerClicked
+                onDrawerClicked = onDrawerClicked,
             )
 
             Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 SpaceXNavDrawerItems(
                     selectedDestination = selectedDestination,
                     navigateToTopLevelDestination = {
                         navigateToTopLevelDestination(it)
                         onDrawerClicked()
-                    }
+                    },
                 )
             }
         }
@@ -105,31 +105,31 @@ fun SpaceXModalNavigationDrawerContent(
 @Composable
 private fun ColumnScope.SpaceXNavDrawerItems(
     selectedDestination: TopLevelNavigation,
-    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit
+    navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
 ) {
     TopLevelNavigation.primaryDestinations.forEach { destination ->
         SpaceXNavDrawerItem(
             selected = selectedDestination == destination,
             label = stringResource(destination.label),
             icon = destination.icon,
-            navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) }
+            navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) },
         )
     }
     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     Text(
+        text = stringResource(TopLevelNavigation.More.label),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .align(Alignment.Start)
             .padding(horizontal = 16.dp),
-        text = stringResource(TopLevelNavigation.More.label),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     TopLevelNavigation.moreDestinations.forEach { destination ->
         SpaceXNavDrawerItem(
             selected = selectedDestination == destination,
             label = stringResource(destination.label),
             icon = destination.icon,
-            navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) }
+            navigateToTopLevelDestination = { navigateToTopLevelDestination(destination) },
         )
     }
 }

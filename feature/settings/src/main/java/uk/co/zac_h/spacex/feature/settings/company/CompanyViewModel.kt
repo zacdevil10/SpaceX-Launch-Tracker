@@ -13,8 +13,9 @@ import uk.co.zac_h.spacex.core.model.Company
 import javax.inject.Inject
 
 @HiltViewModel
-class CompanyViewModel @Inject constructor(private val repository: CompanyRepository) :
-    ViewModel() {
+class CompanyViewModel @Inject constructor(
+    private val repository: CompanyRepository,
+) : ViewModel() {
 
     private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
 

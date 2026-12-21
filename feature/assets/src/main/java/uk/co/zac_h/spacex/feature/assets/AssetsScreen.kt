@@ -50,7 +50,7 @@ fun AssetsScreen(
     selectedId: String?,
     onVehicleClick: (type: VehicleType, id: String) -> Unit,
     onCloseDetail: () -> Unit,
-    viewModel: AssetsViewModel = hiltViewModel()
+    viewModel: AssetsViewModel = hiltViewModel(),
 ) {
     val pagerState = rememberPagerState(initialPage = viewModel.selectedPage, pageCount = { 5 })
 
@@ -75,7 +75,6 @@ fun AssetsScreen(
     val capsulesListState = rememberTrackedListState(viewModel, VehicleType.CAPSULE)
 
     AssetsList(
-        modifier = Modifier.fillMaxSize(),
         pagerState = pagerState,
         selectedType = selectedType,
         selectedId = selectedId,
@@ -85,13 +84,17 @@ fun AssetsScreen(
         dragonListState = dragonListState,
         coreListState = coreListState,
         capsulesListState = capsulesListState,
-        scrollBehavior = scrollBehavior
+        scrollBehavior = scrollBehavior,
+        modifier = Modifier.fillMaxSize(),
     )
 }
 
 /** A tab's list state, starting from and saving to its position in [viewModel]. */
 @Composable
-private fun rememberTrackedListState(viewModel: AssetsViewModel, type: VehicleType): LazyListState =
+private fun rememberTrackedListState(
+    viewModel: AssetsViewModel,
+    type: VehicleType,
+): LazyListState =
     rememberTrackedLazyListState(viewModel.listPositions[type.page] ?: ListPosition()) {
         viewModel.listPositions[type.page] = it
     }
@@ -109,36 +112,36 @@ fun AssetsList(
     dragonListState: LazyListState,
     coreListState: LazyListState,
     capsulesListState: LazyListState,
-    scrollBehavior: TopAppBarScrollBehavior
+    scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val tabs = listOf(
         Tab(label = stringResource(R.string.assets_tab_astronauts)),
         Tab(label = stringResource(R.string.assets_tab_rockets)),
         Tab(label = stringResource(R.string.assets_tab_second_stage)),
         Tab(label = stringResource(R.string.assets_tab_core)),
-        Tab(label = stringResource(R.string.assets_tab_capsules))
+        Tab(label = stringResource(R.string.assets_tab_capsules)),
     )
 
     Scaffold(
-        modifier = modifier
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SpaceXTabLayout(
                 pagerState = pagerState,
                 tabs = tabs,
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
             )
         },
-        contentWindowInsets = WindowInsets.ime
+        contentWindowInsets = WindowInsets.ime,
+        modifier = modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         HorizontalPager(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
             state = pagerState,
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
-            key = { tabs[it].label }
+            key = { tabs[it].label },
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
         ) { page ->
             val type = VehicleType.forPage(page)
             val selectedIdOnPage = selectedId.takeIf { selectedType == type }
@@ -146,33 +149,33 @@ fun AssetsList(
                 0 -> AstronautsScreen(
                     selectedId = selectedIdOnPage,
                     state = astronautListState,
-                    onItemClick = { onVehicleClick(type, it) }
+                    onItemClick = { onVehicleClick(type, it) },
                 )
 
                 1 -> RocketsScreen(
                     selectedId = selectedIdOnPage,
                     state = rocketsListState,
-                    onItemClick = { onVehicleClick(type, it) }
+                    onItemClick = { onVehicleClick(type, it) },
                 )
 
                 2 -> DragonScreen(
                     selectedId = selectedIdOnPage,
                     state = dragonListState,
-                    onItemClick = { onVehicleClick(type, it) }
+                    onItemClick = { onVehicleClick(type, it) },
                 )
 
                 3 -> PagedVehiclesScreen(
                     vehicles = hiltViewModel<PagedVehiclesViewModel>().launchers,
                     selectedId = selectedIdOnPage,
                     state = coreListState,
-                    onItemClick = { onVehicleClick(type, it) }
+                    onItemClick = { onVehicleClick(type, it) },
                 )
 
                 4 -> PagedVehiclesScreen(
                     vehicles = hiltViewModel<PagedVehiclesViewModel>().spacecraft,
                     selectedId = selectedIdOnPage,
                     state = capsulesListState,
-                    onItemClick = { onVehicleClick(type, it) }
+                    onItemClick = { onVehicleClick(type, it) },
                 )
             }
         }

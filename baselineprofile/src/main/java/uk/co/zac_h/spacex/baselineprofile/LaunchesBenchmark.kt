@@ -39,7 +39,7 @@ class LaunchesBenchmark {
             pressHome()
             startActivityAndWait()
             waitForLaunches()
-        }
+        },
     ) {
         scrollUpcomingLaunches()
         openLaunchDetails()
