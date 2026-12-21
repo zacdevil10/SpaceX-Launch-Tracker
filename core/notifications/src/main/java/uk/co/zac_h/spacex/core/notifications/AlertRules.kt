@@ -9,13 +9,17 @@ object AlertRules {
     const val SEEN_LIMIT = 50
 
     /** A reminder that arrives at or after launch time is no use. Changes are always shown. */
-    fun isStale(alert: LaunchAlert, now: Instant): Boolean =
-        alert.type == AlertType.REMINDER && !now.isBefore(alert.net)
+    fun isStale(
+        alert: LaunchAlert,
+        now: Instant,
+    ): Boolean = alert.type == AlertType.REMINDER && !now.isBefore(alert.net)
 
     /**
      * Adds [key] to the [seen] keys, oldest first, keeping the last [SEEN_LIMIT]. Returns null
      * when [key] was already there, meaning this alert has been shown before.
      */
-    fun remember(seen: List<String>, key: String): List<String>? =
-        if (key in seen) null else (seen + key).takeLast(SEEN_LIMIT)
+    fun remember(
+        seen: List<String>,
+        key: String,
+    ): List<String>? = if (key in seen) null else (seen + key).takeLast(SEEN_LIMIT)
 }

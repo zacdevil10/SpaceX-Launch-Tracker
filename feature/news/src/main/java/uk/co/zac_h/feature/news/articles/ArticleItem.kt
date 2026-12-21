@@ -12,7 +12,7 @@ data class ArticleItem(
     val summary: String,
     /** Milliseconds since the epoch, or null if the date was missing or malformed. */
     val published: Long?,
-    val updated: Long?
+    val updated: Long?,
 ) : ListItem {
 
     constructor(article: Article) : this(
@@ -23,6 +23,6 @@ data class ArticleItem(
         site = article.site,
         summary = article.summary,
         published = article.published?.toEpochMilli(),
-        updated = article.updated?.toEpochMilli()
+        updated = article.updated?.toEpochMilli(),
     )
 }

@@ -21,13 +21,17 @@ object XmlAlertStrings : AlertStrings {
         }
     }
 
-    private fun get(name: String, vararg args: String): String =
-        String.format(Locale.ROOT, strings.getValue(name), *args)
+    private fun get(
+        name: String,
+        vararg args: String,
+    ): String = String.format(Locale.ROOT, strings.getValue(name), *args)
 
     override fun reminderTitle(mission: String) = get("alert_reminder_title", mission)
 
-    override fun reminderBody(rocket: String, time: String) =
-        get("alert_reminder_body", rocket, time)
+    override fun reminderBody(
+        rocket: String,
+        time: String,
+    ) = get("alert_reminder_body", rocket, time)
 
     override fun scrubTitle(mission: String) = get("alert_scrub_title", mission)
 
@@ -35,11 +39,17 @@ object XmlAlertStrings : AlertStrings {
 
     override fun newDateTitle(mission: String) = get("alert_new_date_title", mission)
 
-    override fun newDateBody(now: String, was: String) = get("alert_new_date_body", now, was)
+    override fun newDateBody(
+        now: String,
+        was: String,
+    ) = get("alert_new_date_body", now, was)
 
     override fun today(time: String) = get("alert_when_today", time)
 
     override fun tomorrow(time: String) = get("alert_when_tomorrow", time)
 
-    override fun onDate(date: String, time: String) = get("alert_when_date", date, time)
+    override fun onDate(
+        date: String,
+        time: String,
+    ) = get("alert_when_date", date, time)
 }

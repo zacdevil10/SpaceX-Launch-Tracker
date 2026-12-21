@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.stateIn
 import uk.co.zac_h.spacex.core.wearsync.WearLaunch
 
 /** The upcoming launches the phone sent, for the list and detail screens. */
-class WearLaunchesViewModel(application: Application) : AndroidViewModel(application) {
+class WearLaunchesViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
 
     val uiState: StateFlow<WearLaunchesUiState> = PhoneLaunchSource(application)
         .upcomingLaunches
@@ -30,5 +32,7 @@ sealed interface WearLaunchesUiState {
     /** The phone hasn't sent any launches yet. */
     data object WaitingForPhone : WearLaunchesUiState
 
-    data class Loaded(val launches: List<WearLaunch>) : WearLaunchesUiState
+    data class Loaded(
+        val launches: List<WearLaunch>,
+    ) : WearLaunchesUiState
 }

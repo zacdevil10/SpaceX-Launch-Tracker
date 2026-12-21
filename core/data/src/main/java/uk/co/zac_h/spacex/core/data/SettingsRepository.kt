@@ -16,7 +16,7 @@ import javax.inject.Singleton
 /** The user's appearance and alert settings, kept in the "settings" preferences DataStore. */
 @Singleton
 class SettingsRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
 ) {
 
     val darkThemeConfigFlow: Flow<DarkThemeConfig> = dataStore.data.map { preferences ->
@@ -81,7 +81,10 @@ class SettingsRepository @Inject constructor(
     }
 
     /** Records the prompt's answer and the chosen alerts in one write. */
-    suspend fun answerAlertsPrompt(version: Int, alertPreferences: AlertPreferences) {
+    suspend fun answerAlertsPrompt(
+        version: Int,
+        alertPreferences: AlertPreferences,
+    ) {
         dataStore.edit { preferences ->
             preferences[ALERTS_PROMPT_VERSION] = version
             preferences[ALERT_REMINDERS] = alertPreferences.reminders

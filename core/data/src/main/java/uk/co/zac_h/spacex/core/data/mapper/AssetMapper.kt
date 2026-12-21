@@ -22,7 +22,7 @@ internal fun AstronautEndpointNormalDto.toAstronaut() = Astronaut(
     nationalities = nationality.orEmpty().mapNotNull { it.nationalityName },
     bio = bio,
     imageUrl = image?.imageUrl,
-    firstFlight = firstFlight.toInstantOrNull()
+    firstFlight = firstFlight.toInstantOrNull(),
 )
 
 internal fun LauncherConfigDetailedSerializerNoManufacturerDto.toRocket() = Rocket(
@@ -47,7 +47,7 @@ internal fun LauncherConfigDetailedSerializerNoManufacturerDto.toRocket() = Rock
     consecutiveSuccessfulLaunches = consecutiveSuccessfulLaunches,
     successfulLaunches = successfulLaunches,
     failedLaunches = failedLaunches,
-    pendingLaunches = pendingLaunches
+    pendingLaunches = pendingLaunches,
 )
 
 internal fun LauncherDetailedDto.toLauncher() = Launcher(
@@ -59,7 +59,7 @@ internal fun LauncherDetailedDto.toLauncher() = Launcher(
     imageUrl = image?.imageUrl,
     flights = flights,
     firstLaunch = firstLaunchDate.toInstantOrNull(),
-    lastLaunch = lastLaunchDate.toInstantOrNull()
+    lastLaunch = lastLaunchDate.toInstantOrNull(),
 )
 
 internal fun SpacecraftNormalDto.toSpacecraft() = Spacecraft(
@@ -69,7 +69,7 @@ internal fun SpacecraftNormalDto.toSpacecraft() = Spacecraft(
     status = status?.name,
     description = description,
     configuration = spacecraftConfig?.name,
-    imageUrl = image?.imageUrl
+    imageUrl = image?.imageUrl,
 )
 
 internal fun SpacecraftConfigDetailedDto.toSpacecraftConfiguration() = SpacecraftConfiguration(
@@ -88,7 +88,7 @@ internal fun SpacecraftConfigDetailedDto.toSpacecraftConfiguration() = Spacecraf
     flightLife = flightLife,
     imageUrl = image?.imageUrl,
     wikiUrl = wikiLink,
-    infoUrl = infoLink
+    infoUrl = infoLink,
 )
 
 private fun String?.toRocketFamily(): RocketFamily = when (this) {

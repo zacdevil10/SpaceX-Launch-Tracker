@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
                 ) { darkTheme, settings ->
                     ThemeSettings(
                         darkTheme,
-                        settings
+                        settings,
                     )
                 }
                     .onEach { settings = it.settingsUiState }
@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SpaceXTheme(
                 darkTheme = shouldUseDarkTheme(settings.darkThemeConfig),
-                dynamicColor = settings.useDynamicColor
+                dynamicColor = settings.useDynamicColor,
             ) {
                 Content()
             }
@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
             SpaceXApp(
                 widthSize = windowSize.widthSizeClass,
                 deepLink = deepLink,
-                onDeepLinkOpened = { deepLink = null }
+                onDeepLinkOpened = { deepLink = null },
             )
             if (showAlertsPrompt == true) {
                 AlertsPromptDialog(onAnswer = viewModel::answerAlertsPrompt)
@@ -127,7 +127,10 @@ class MainActivity : ComponentActivity() {
      * Only key presses nothing on screen handled reach here, so a dialog or text field that uses
      * Esc itself still gets it first.
      */
-    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent?,
+    ): Boolean {
         if (keyCode == KeyEvent.KEYCODE_ESCAPE) {
             onBackPressedDispatcher.onBackPressed()
             return true

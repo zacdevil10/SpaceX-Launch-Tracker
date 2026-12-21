@@ -40,7 +40,7 @@ interface NotificationAccess {
 /** [NotificationAccess] read from Android, fresh each time. */
 @Singleton
 class SystemNotificationAccess @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) : NotificationAccess {
 
     private val manager = NotificationManagerCompat.from(context)
@@ -48,7 +48,7 @@ class SystemNotificationAccess @Inject constructor(
     override fun state(): NotificationAccessState = NotificationAccessState(
         appAllowed = canPost(),
         remindersChannelOn = isChannelOn(AlertNotifier.CHANNEL_REMINDERS),
-        changesChannelOn = isChannelOn(AlertNotifier.CHANNEL_CHANGES)
+        changesChannelOn = isChannelOn(AlertNotifier.CHANNEL_CHANGES),
     )
 
     override fun canPost(): Boolean = manager.areNotificationsEnabled() && !needsPermission()
