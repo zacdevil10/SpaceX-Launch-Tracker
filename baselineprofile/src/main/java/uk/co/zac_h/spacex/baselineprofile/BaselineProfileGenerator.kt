@@ -23,7 +23,7 @@ class BaselineProfileGenerator {
     @Test
     fun startup() = rule.collect(
         packageName = TARGET_PACKAGE,
-        includeInStartupProfile = true
+        includeInStartupProfile = true,
     ) {
         pressHome()
         startActivityAndWait()

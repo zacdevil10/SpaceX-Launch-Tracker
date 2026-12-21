@@ -39,10 +39,10 @@ fun DrawerBackHandler(drawerState: DrawerState) {
 
 private class DrawerNavigationEventHandler(
     private val drawerState: DrawerState,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
 ) : NavigationEventHandler<NavigationEventInfo>(
     initialInfo = NavigationEventInfo.None,
-    isBackEnabled = false
+    isBackEnabled = false,
 ) {
     override fun onBackCompleted() {
         scope.launch { drawerState.close() }

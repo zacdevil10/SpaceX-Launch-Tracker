@@ -9,7 +9,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 
 /** A list's first visible item and how far it is scrolled. */
-data class ListPosition(val index: Int = 0, val offset: Int = 0)
+data class ListPosition(
+    val index: Int = 0,
+    val offset: Int = 0,
+)
 
 /**
  * A [LazyListState] that starts at [initial] and reports each new position to [onPositionChange].
@@ -21,7 +24,7 @@ data class ListPosition(val index: Int = 0, val offset: Int = 0)
 @Composable
 fun rememberTrackedLazyListState(
     initial: ListPosition,
-    onPositionChange: (ListPosition) -> Unit
+    onPositionChange: (ListPosition) -> Unit,
 ): LazyListState {
     val state = rememberLazyListState(initial.index, initial.offset)
     val currentOnPositionChange by rememberUpdatedState(onPositionChange)
