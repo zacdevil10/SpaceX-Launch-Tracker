@@ -1,5 +1,8 @@
-• Settings has a new look, laid out like Android's own settings
-• The launch alerts question now appears as a dialog over the app
-• The phone app is listed as "Max-Q (SpaceX)" so it is easier to find
-• The watch complication fills in sooner after install and moves on to the next launch
-• Fixes and improvements under the hood
+• Now called Max-Q, with a new icon. Phones list it as "Max-Q (SpaceX)"
+• Launch alerts, with quiet hours, that open the launch when tapped
+• A Wear OS app with a tile, countdown complication and alerts
+• An Android TV app and a home screen widget for the next launch
+• Launch details show NET precision, the launch window, weather and a timeline
+• A redesigned Settings screen
+• Launches are saved on your device, with faster startup
+• Better layouts on tablets, foldables and Android XR
