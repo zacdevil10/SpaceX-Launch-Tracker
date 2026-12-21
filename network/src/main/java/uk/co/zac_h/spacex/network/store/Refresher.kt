@@ -21,21 +21,29 @@ import uk.co.zac_h.spacex.network.toApiException as httpToApiException
 @Singleton
 class Refresher @Inject constructor(
     private val metadataDao: FetchMetadataDao,
-    private val clock: Clock
+    private val clock: Clock,
 ) {
 
     // One refresh per key at a time, so two screens opening together spend one call.
     private val mutexes = ConcurrentHashMap<String, Mutex>()
 
-    /** When the data under [key] was last fetched, in milliseconds since the epoch, or null if never. */
+    /**
+     * When the data under [key] was last fetched, in milliseconds since the epoch, or null if
+     * never.
+     */
     fun fetchedAt(key: String): Flow<Long?> = metadataDao.observe(key).map { it?.fetchedAt }
 
-    /** Records that the data under [key] is current as of now, e.g. when a wider fetch covered it. */
+    /**
+     * Records that the data under [key] is current as of now, e.g. when a wider fetch covered it.
+     */
     suspend fun markFetched(key: String) {
         metadataDao.upsert(FetchMetadataEntity(key = key, fetchedAt = clock.now()))
     }
 
-    suspend fun isStale(key: String, maxAge: Duration): Boolean {
+    suspend fun isStale(
+        key: String,
+        maxAge: Duration,
+    ): Boolean {
         val fetchedAt = metadataDao.get(key)?.fetchedAt ?: return true
         return clock.now() - fetchedAt >= maxAge.inWholeMilliseconds
     }
@@ -46,11 +54,13 @@ class Refresher @Inject constructor(
      * when the fetch failed, with a 429 as `TooManyRequestsException`; stored data is untouched on
      * failure.
      */
+    // Whatever goes wrong in a fetch, the screen has to get a failure to show rather than a crash.
+    @Suppress("TooGenericExceptionCaught")
     suspend fun refresh(
         key: String,
         maxAge: Duration,
         force: Boolean = false,
-        fetch: suspend () -> Unit
+        fetch: suspend () -> Unit,
     ): Unit = mutexes.getOrPut(key) { Mutex() }.withLock {
         if (!force && !isStale(key, maxAge)) return@withLock
         try {

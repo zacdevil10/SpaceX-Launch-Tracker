@@ -25,14 +25,19 @@ class RateLimitGate @Inject constructor() {
     fun remainingSeconds(): Long? {
         val until = _blockedUntil.value ?: return null
         val remainingMillis = until - clock()
-        if (remainingMillis <= 0) {
+        return if (remainingMillis <= 0) {
             _blockedUntil.compareAndSet(until, null)
-            return null
+            null
+        } else {
+            (remainingMillis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND
         }
-        return (remainingMillis + 999) / 1000
     }
 
     fun block(seconds: Long) {
-        _blockedUntil.value = clock() + seconds * 1000
+        _blockedUntil.value = clock() + seconds * MILLIS_PER_SECOND
+    }
+
+    private companion object {
+        const val MILLIS_PER_SECOND = 1000L
     }
 }

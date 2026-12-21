@@ -14,6 +14,6 @@ interface SpaceflightNewsService {
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
         @Query("search") search: String? = "SpaceX",
-        @Query("launch") launch: String? = null
+        @Query("launch") launch: String? = null,
     ): Response<SpaceflightNewsPaginatedResponse<ArticleResponse>>
 }

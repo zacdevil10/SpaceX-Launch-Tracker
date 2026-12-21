@@ -13,19 +13,20 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 @OptIn(ExperimentalPagingApi::class)
 internal class ListItemsMediator(
-    private val store: ListStore<*>
+    private val store: ListStore<*>,
 ) : RemoteMediator<Int, ListItemEntity>() {
 
-    override suspend fun initialize(): InitializeAction =
-        if (store.isFresh()) {
-            InitializeAction.SKIP_INITIAL_REFRESH
-        } else {
-            InitializeAction.LAUNCH_INITIAL_REFRESH
-        }
+    override suspend fun initialize(): InitializeAction = if (store.isFresh()) {
+        InitializeAction.SKIP_INITIAL_REFRESH
+    } else {
+        InitializeAction.LAUNCH_INITIAL_REFRESH
+    }
 
+    // Paging can only show an error and offer a retry if every failure comes back as a result.
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun load(
         loadType: LoadType,
-        state: PagingState<Int, ListItemEntity>
+        state: PagingState<Int, ListItemEntity>,
     ): MediatorResult = when (loadType) {
         LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
 

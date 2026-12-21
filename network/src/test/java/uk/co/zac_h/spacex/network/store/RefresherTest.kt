@@ -24,7 +24,10 @@ class RefresherTest {
         refresher = Refresher(FakeFetchMetadataDao()) { now }
     }
 
-    private fun refresh(force: Boolean = false, fetch: () -> Unit = {}) = runBlocking {
+    private fun refresh(
+        force: Boolean = false,
+        fetch: () -> Unit = {},
+    ) = runBlocking {
         refresher.refresh("key", 15.minutes, force) {
             calls++
             fetch()
