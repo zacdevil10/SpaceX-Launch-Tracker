@@ -45,7 +45,7 @@ class StartupBenchmark {
                 waitForLaunches()
                 pressHome()
             }
-        }
+        },
     ) {
         startActivityAndWait()
         waitForLaunches()

@@ -64,7 +64,7 @@ import uk.co.zac_h.spacex.feature.settings.company.CompanyScreen
 fun SpaceXApp(
     widthSize: WindowWidthSizeClass,
     deepLink: DeepLink? = null,
-    onDeepLinkOpened: () -> Unit = {}
+    onDeepLinkOpened: () -> Unit = {},
 ) {
     val contentType: ContentType
     val navigationType: NavigationType
@@ -95,7 +95,7 @@ fun SpaceXApp(
         navigationType = navigationType,
         contentType = contentType,
         deepLink = deepLink,
-        onDeepLinkOpened = onDeepLinkOpened
+        onDeepLinkOpened = onDeepLinkOpened,
     )
 }
 
@@ -104,7 +104,7 @@ fun SpaceXNavigationWrapper(
     navigationType: NavigationType,
     contentType: ContentType,
     deepLink: DeepLink? = null,
-    onDeepLinkOpened: () -> Unit = {}
+    onDeepLinkOpened: () -> Unit = {},
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -114,7 +114,7 @@ fun SpaceXNavigationWrapper(
     // The destination showing, or Settings when it's open over one.
     val selectedDestination = TopLevelNavigation.selected(
         route = topLevelBackStack.topLevelRoute,
-        backStack = topLevelBackStack.backStack
+        backStack = topLevelBackStack.backStack,
     )
 
     var showMoreSheet by rememberSaveable { mutableStateOf(false) }
@@ -130,7 +130,8 @@ fun SpaceXNavigationWrapper(
     val navigateToTopLevelDestination: (TopLevelNavigation) -> Unit = { destination ->
         when (destination.placement) {
             TopLevelNavigation.Placement.PRIMARY,
-            TopLevelNavigation.Placement.SECONDARY -> topLevelBackStack.selectTopLevel(destination)
+            TopLevelNavigation.Placement.SECONDARY,
+            -> topLevelBackStack.selectTopLevel(destination)
 
             TopLevelNavigation.Placement.MORE -> showMoreSheet = true
 
@@ -143,7 +144,7 @@ fun SpaceXNavigationWrapper(
         SpaceXMoreSheet(
             selectedDestination = selectedDestination,
             navigateToTopLevelDestination = navigateToTopLevelDestination,
-            onDismiss = { showMoreSheet = false }
+            onDismiss = { showMoreSheet = false },
         )
     }
 
@@ -152,16 +153,16 @@ fun SpaceXNavigationWrapper(
             drawerContent = {
                 SpaceXPermanentNavigationDrawerContent(
                     selectedDestination = selectedDestination,
-                    navigateToTopLevelDestination = navigateToTopLevelDestination
+                    navigateToTopLevelDestination = navigateToTopLevelDestination,
                 )
-            }
+            },
         ) {
             SpaceXAppContent(
                 navigationType = navigationType,
                 contentType = contentType,
                 topLevelBackStack = topLevelBackStack,
                 selectedDestination = selectedDestination,
-                navigateToTopLevelDestination = navigateToTopLevelDestination
+                navigateToTopLevelDestination = navigateToTopLevelDestination,
             )
         }
     } else {
@@ -175,10 +176,10 @@ fun SpaceXNavigationWrapper(
                         scope.launch {
                             drawerState.close()
                         }
-                    }
+                    },
                 )
             },
-            drawerState = drawerState
+            drawerState = drawerState,
         ) {
             SpaceXAppContent(
                 navigationType = navigationType,
@@ -190,7 +191,7 @@ fun SpaceXNavigationWrapper(
                     scope.launch {
                         drawerState.open()
                     }
-                }
+                },
             )
             DrawerBackHandler(drawerState = drawerState)
         }
@@ -205,21 +206,21 @@ fun SpaceXAppContent(
     topLevelBackStack: TopLevelBackStack<TopLevelNavigation, NavKey>,
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
-    onDrawerClicked: () -> Unit = {}
+    onDrawerClicked: () -> Unit = {},
 ) {
     SpaceXAppFrame(
-        modifier = modifier,
         navigationType = navigationType,
         contentType = contentType,
         selectedDestination = selectedDestination,
         bottomBarDestination = topLevelBackStack.topLevelRoute,
         navigateToTopLevelDestination = navigateToTopLevelDestination,
-        onDrawerClicked = onDrawerClicked
+        onDrawerClicked = onDrawerClicked,
+        modifier = modifier,
     ) { contentModifier ->
         SpaceXNavHost(
-            modifier = contentModifier,
             topLevelBackStack = topLevelBackStack,
-            contentType = contentType
+            contentType = contentType,
+            modifier = contentModifier,
         )
     }
 }
@@ -245,7 +246,7 @@ fun SpaceXAppFrame(
     bottomBarDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {},
-    content: @Composable (Modifier) -> Unit
+    content: @Composable (Modifier) -> Unit,
 ) {
     // In Full Space on a headset the rail floats beside the panel in an orbiter, whatever the
     // panel's width, so the panel shows neither its own rail nor the bottom bar.
@@ -256,7 +257,7 @@ fun SpaceXAppFrame(
     if (spatialUi) {
         SpaceXSpatialNavigationRail(
             selectedDestination = selectedDestination,
-            navigateToTopLevelDestination = navigateToTopLevelDestination
+            navigateToTopLevelDestination = navigateToTopLevelDestination,
         )
     }
 
@@ -265,7 +266,7 @@ fun SpaceXAppFrame(
             .fillMaxSize()
             // Lets UI Automator find composables by their test tag, which the baseline profile
             // journeys and benchmarks rely on.
-            .semantics { testTagsAsResourceId = true }
+            .semantics { testTagsAsResourceId = true },
     ) {
         AnimatedVisibility(visible = showNavigationRail) {
             Row {
@@ -275,19 +276,17 @@ fun SpaceXAppFrame(
                     navigateToTopLevelDestination = navigateToTopLevelDestination,
                     onDrawerClicked = onDrawerClicked,
                     contentType = contentType,
-                    showSpaceToggle = isXrDevice()
+                    showSpaceToggle = isXrDevice(),
                 )
                 if (contentType == ContentType.SINGLE_PANE) VerticalDivider()
             }
         }
         Scaffold(
-            modifier = Modifier
-                .fillMaxSize(),
             bottomBar = {
                 AnimatedVisibility(visible = showBottomBar) {
                     SpaceXBottomNavigationBar(
                         selectedDestination = bottomBarDestination,
-                        navigateToTopLevelDestination = navigateToTopLevelDestination
+                        navigateToTopLevelDestination = navigateToTopLevelDestination,
                     )
                 }
             },
@@ -299,13 +298,15 @@ fun SpaceXAppFrame(
                     WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom
                 } else {
                     WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
-                }
-            )
+                },
+            ),
+            modifier = Modifier
+                .fillMaxSize(),
         ) {
             content(
                 Modifier
                     .padding(it)
-                    .consumeWindowInsets(it)
+                    .consumeWindowInsets(it),
             )
         }
     }
@@ -332,7 +333,7 @@ fun rememberTopLevelBackStack(): TopLevelBackStack<TopLevelNavigation, NavKey> {
                 TopLevelNavigation.Launches to launches,
                 TopLevelNavigation.News to news,
                 TopLevelNavigation.Assets to assets,
-                TopLevelNavigation.Company to company
+                TopLevelNavigation.Company to company,
             ),
             currentRoute = currentRoute,
             // Settings opens over a destination rather than having a back stack of its own.
@@ -340,7 +341,7 @@ fun rememberTopLevelBackStack(): TopLevelBackStack<TopLevelNavigation, NavKey> {
                 TopLevelNavigation.entries.any {
                     it.placement == TopLevelNavigation.Placement.OVERLAY && it.key == key
                 }
-            }
+            },
         )
     }
 }
@@ -350,7 +351,7 @@ fun rememberTopLevelBackStack(): TopLevelBackStack<TopLevelNavigation, NavKey> {
 fun SpaceXNavHost(
     modifier: Modifier = Modifier,
     topLevelBackStack: TopLevelBackStack<TopLevelNavigation, NavKey>,
-    contentType: ContentType
+    contentType: ContentType,
 ) {
     // Entries are created once per back stack change, so they read the window's content type
     // through state rather than capturing it.
@@ -368,8 +369,8 @@ fun SpaceXNavHost(
             .copy(horizontalPartitionSpacerSize = 0.dp),
         paneExpansionState = rememberPaneExpansionState(
             anchors = listOf(PaneExpansionAnchor.Proportion(0.5f)),
-            initialAnchoredIndex = 0
-        )
+            initialAnchoredIndex = 0,
+        ),
     )
 
     val provideEntry = entryProvider {
@@ -380,8 +381,8 @@ fun SpaceXNavHost(
                     Pane(isTablet = true) {
                         PanePlaceholder(label = stringResource(R.string.pane_select_launch))
                     }
-                }
-            )
+                },
+            ),
         ) {
             Pane(isTablet = isTablet()) {
                 LaunchesScreen(
@@ -392,18 +393,18 @@ fun SpaceXNavHost(
                         topLevelBackStack.addOrReplaceTop(LaunchDetailKey(launchId)) {
                             it is LaunchDetailKey
                         }
-                    }
+                    },
                 )
             }
         }
         entry<LaunchDetailKey>(
-            metadata = ListDetailSceneStrategy.detailPane(sceneKey = LaunchesKey)
+            metadata = ListDetailSceneStrategy.detailPane(sceneKey = LaunchesKey),
         ) { key ->
             Pane(isTablet = isTablet()) {
                 LaunchDetailScreen(
                     launchId = key.launchId,
                     isFullscreen = !isTablet(),
-                    navigateUp = { topLevelBackStack.removeLast() }
+                    navigateUp = { topLevelBackStack.removeLast() },
                 )
             }
         }
@@ -419,8 +420,8 @@ fun SpaceXNavHost(
                     Pane(isTablet = true) {
                         PanePlaceholder(label = stringResource(R.string.pane_select_asset))
                     }
-                }
-            )
+                },
+            ),
         ) {
             val selected = topLevelBackStack.backStack.lastOrNull() as? VehicleDetailKey
             Pane(isTablet = isTablet()) {
@@ -436,19 +437,19 @@ fun SpaceXNavHost(
                         if (topLevelBackStack.backStack.lastOrNull() is VehicleDetailKey) {
                             topLevelBackStack.removeLast()
                         }
-                    }
+                    },
                 )
             }
         }
         entry<VehicleDetailKey>(
-            metadata = ListDetailSceneStrategy.detailPane(sceneKey = AssetsKey)
+            metadata = ListDetailSceneStrategy.detailPane(sceneKey = AssetsKey),
         ) { key ->
             Pane(isTablet = isTablet()) {
                 AssetDetailScreen(
                     type = key.type,
                     vehicleId = key.vehicleId,
                     isFullscreen = !isTablet(),
-                    navigateUp = { topLevelBackStack.removeLast() }
+                    navigateUp = { topLevelBackStack.removeLast() },
                 )
             }
         }
@@ -465,7 +466,7 @@ fun SpaceXNavHost(
                         { topLevelBackStack.add(DebugToolsKey) }
                     } else {
                         null
-                    }
+                    },
                 )
             }
         }
@@ -487,9 +488,9 @@ fun SpaceXNavHost(
                 backStack = topLevelBackStack.backStackOf(route),
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator()
+                    rememberViewModelStoreNavEntryDecorator(),
                 ),
-                entryProvider = provideEntry
+                entryProvider = provideEntry,
             )
         }
     }
@@ -500,8 +501,8 @@ fun SpaceXNavHost(
 
     NavDisplay(
         entries = entries,
-        modifier = modifier,
         sceneStrategies = listOf(listDetailStrategy),
-        onBack = { topLevelBackStack.removeLast() }
+        onBack = { topLevelBackStack.removeLast() },
+        modifier = modifier,
     )
 }

@@ -59,11 +59,11 @@ class MainActivity : ComponentActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
                     isSystemInDarkTheme(),
-                    viewModel.settings
+                    viewModel.settings,
                 ) { darkTheme, settings ->
                     ThemeSettings(
                         darkTheme,
-                        settings
+                        settings,
                     )
                 }
                     .onEach { settings = it.settingsUiState }
@@ -79,12 +79,12 @@ class MainActivity : ComponentActivity() {
                         enableEdgeToEdge(
                             statusBarStyle = SystemBarStyle.auto(
                                 lightScrim = android.graphics.Color.TRANSPARENT,
-                                darkScrim = android.graphics.Color.TRANSPARENT
+                                darkScrim = android.graphics.Color.TRANSPARENT,
                             ) { darkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
                                 lightScrim = lightScrim,
-                                darkScrim = darkScrim
-                            ) { darkTheme }
+                                darkScrim = darkScrim,
+                            ) { darkTheme },
                         )
                     }
             }
@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SpaceXTheme(
                 darkTheme = shouldUseDarkTheme(settings.darkThemeConfig),
-                dynamicColor = settings.useDynamicColor
+                dynamicColor = settings.useDynamicColor,
             ) {
                 Content()
             }
@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
             SpaceXApp(
                 widthSize = windowSize.widthSizeClass,
                 deepLink = deepLink,
-                onDeepLinkOpened = { deepLink = null }
+                onDeepLinkOpened = { deepLink = null },
             )
             if (showAlertsPrompt == true) {
                 AlertsPromptDialog(onAnswer = viewModel::answerAlertsPrompt)
@@ -127,7 +127,10 @@ class MainActivity : ComponentActivity() {
      * Only key presses nothing on screen handled reach here, so a dialog or text field that uses
      * Esc itself still gets it first.
      */
-    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent?,
+    ): Boolean {
         if (keyCode == KeyEvent.KEYCODE_ESCAPE) {
             onBackPressedDispatcher.onBackPressed()
             return true
@@ -164,7 +167,10 @@ private val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
  */
 private val darkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
-data class ThemeSettings(val darkTheme: Boolean, val settingsUiState: SettingsUiState)
+data class ThemeSettings(
+    val darkTheme: Boolean,
+    val settingsUiState: SettingsUiState,
+)
 
 /**
  * Convenience wrapper for dark mode checking

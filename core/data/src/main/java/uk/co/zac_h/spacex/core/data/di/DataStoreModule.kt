@@ -20,6 +20,6 @@ object DataStoreModule {
     @Provides
     fun providesPreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(
-            produceFile = { context.preferencesDataStoreFile("settings") }
+            produceFile = { context.preferencesDataStoreFile("settings") },
         )
 }

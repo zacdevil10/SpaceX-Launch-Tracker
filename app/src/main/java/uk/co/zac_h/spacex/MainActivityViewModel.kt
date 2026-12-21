@@ -22,26 +22,26 @@ import javax.inject.Inject
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     private val repository: SettingsRepository,
-    notificationAccess: NotificationAccess
+    notificationAccess: NotificationAccess,
 ) : ViewModel() {
 
     val settings: Flow<SettingsUiState> = combine(
         repository.darkThemeConfigFlow,
-        repository.useDynamicColorFlow
+        repository.useDynamicColorFlow,
     ) { darkThemeConfig, useDynamicColor ->
         SettingsUiState(
             useDynamicColor = useDynamicColor,
-            darkThemeConfig = darkThemeConfig
+            darkThemeConfig = darkThemeConfig,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(),
-        initialValue = SettingsUiState()
+        initialValue = SettingsUiState(),
     )
 
     private val _showAlertsPrompt = MutableStateFlow<Boolean?>(null)
 
-    /** Whether to ask "Get launch alerts?" over the app; null until that's known. */
+    /** Whether to show the notifications prompt over the app; null until that's known. */
     val showAlertsPrompt: StateFlow<Boolean?> = _showAlertsPrompt.asStateFlow()
 
     init {
@@ -68,7 +68,7 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             repository.answerAlertsPrompt(
                 version = AlertsPrompt.VERSION,
-                alertPreferences = AlertPreferences(reminders = turnOn, changes = turnOn)
+                alertPreferences = AlertPreferences(reminders = turnOn, changes = turnOn),
             )
         }
     }

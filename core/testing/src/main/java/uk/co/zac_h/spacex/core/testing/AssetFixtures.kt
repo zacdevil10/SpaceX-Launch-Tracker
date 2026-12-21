@@ -16,7 +16,7 @@ fun testRocket(
     name: String = "Falcon 9 Block 5",
     type: RocketType? = RocketType.FALCON_NINE,
     family: RocketFamily = RocketFamily.FALCON,
-    maidenFlight: LocalDate? = LocalDate.parse("2018-05-11")
+    maidenFlight: LocalDate? = LocalDate.parse("2018-05-11"),
 ) = Rocket(
     id = id,
     name = name,
@@ -36,14 +36,14 @@ fun testRocket(
     consecutiveSuccessfulLaunches = null,
     successfulLaunches = null,
     failedLaunches = null,
-    pendingLaunches = null
+    pendingLaunches = null,
 )
 
 /** A spacecraft design with only the fields a test cares about filled in. */
 fun testSpacecraftConfiguration(
     id: Int = 1,
     name: String = "Crew Dragon",
-    maidenFlight: LocalDate? = LocalDate.parse("2019-03-02")
+    maidenFlight: LocalDate? = LocalDate.parse("2019-03-02"),
 ) = SpacecraftConfiguration(
     id = id,
     name = name,
@@ -60,11 +60,14 @@ fun testSpacecraftConfiguration(
     flightLife = null,
     imageUrl = null,
     wikiUrl = null,
-    infoUrl = null
+    infoUrl = null,
 )
 
 /** A booster with only the fields a test cares about filled in. */
-fun testLauncher(id: Int = 1, serial: String = "B1062") = Launcher(
+fun testLauncher(
+    id: Int = 1,
+    serial: String = "B1062",
+) = Launcher(
     id = id,
     serial = serial,
     status = "active",
@@ -73,22 +76,28 @@ fun testLauncher(id: Int = 1, serial: String = "B1062") = Launcher(
     imageUrl = null,
     flights = null,
     firstLaunch = null,
-    lastLaunch = null
+    lastLaunch = null,
 )
 
 /** A spacecraft with only the fields a test cares about filled in. */
-fun testSpacecraft(id: Int = 1, name: String = "Dragon C206 Endeavour") = Spacecraft(
+fun testSpacecraft(
+    id: Int = 1,
+    name: String = "Dragon C206 Endeavour",
+) = Spacecraft(
     id = id,
     name = name,
     serial = null,
     status = "active",
     description = null,
     configuration = "Crew Dragon",
-    imageUrl = null
+    imageUrl = null,
 )
 
 /** An astronaut with only the fields a test cares about filled in. */
-fun testAstronaut(id: Int = 1, name: String = "Bob Behnken") = Astronaut(
+fun testAstronaut(
+    id: Int = 1,
+    name: String = "Bob Behnken",
+) = Astronaut(
     id = id,
     name = name,
     status = CrewStatus.ACTIVE,
@@ -96,5 +105,5 @@ fun testAstronaut(id: Int = 1, name: String = "Bob Behnken") = Astronaut(
     nationalities = emptyList(),
     bio = null,
     imageUrl = null,
-    firstFlight = null
+    firstFlight = null,
 )

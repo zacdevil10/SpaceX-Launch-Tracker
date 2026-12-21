@@ -14,7 +14,7 @@ class AlertTopicsTest {
         assertEquals(setOf("all-changes"), AlertTopics.wanted(AlertPreferences(changes = true), ""))
         assertEquals(
             setOf("all-t1h", "all-changes"),
-            AlertTopics.wanted(AlertPreferences(true, true), "")
+            AlertTopics.wanted(AlertPreferences(true, true), ""),
         )
     }
 

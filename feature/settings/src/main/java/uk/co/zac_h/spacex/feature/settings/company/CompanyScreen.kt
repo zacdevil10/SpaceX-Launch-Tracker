@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import uk.co.zac_h.spacex.core.common.NetworkContent
-import uk.co.zac_h.spacex.core.model.ApiResult
+import uk.co.zac_h.spacex.core.common.UiState
+import uk.co.zac_h.spacex.core.common.UiStateContent
 import uk.co.zac_h.spacex.core.model.Company
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.LabelValue
@@ -36,97 +36,107 @@ import uk.co.zac_h.spacex.feature.settings.R
 import uk.co.zac_h.spacex.core.ui.R as UiR
 
 @Composable
-fun CompanyScreen(viewModel: CompanyViewModel = hiltViewModel()) {
-    val company by viewModel.company.collectAsStateWithLifecycle(ApiResult.Pending)
+fun CompanyScreen(
+    viewModel: CompanyViewModel = hiltViewModel(),
+) {
+    val company by viewModel.company.collectAsStateWithLifecycle(UiState.Loading)
 
     CompanyContent(
-        result = company,
-        retry = viewModel::getCompany
+        state = company,
+        retry = viewModel::getCompany,
     )
 }
 
 @Composable
-fun CompanyContent(modifier: Modifier = Modifier, result: ApiResult<Company>, retry: () -> Unit) {
+fun CompanyContent(
+    modifier: Modifier = Modifier,
+    state: UiState<Company>,
+    retry: () -> Unit,
+) {
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Full width on phones, and a readable column on wider windows.
         CompanyDetails(
+            state = state,
+            retry = retry,
             modifier = Modifier
                 .widthIn(max = 400.dp)
                 .fillMaxWidth(),
-            result = result,
-            retry = retry
         )
     }
 }
 
 @Composable
-fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, retry: () -> Unit) {
+fun CompanyDetails(
+    modifier: Modifier = Modifier,
+    state: UiState<Company>,
+    retry: () -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
-    NetworkContent(
+    UiStateContent(
+        state = state,
+        retry = retry,
         modifier = modifier,
-        result = result,
-        retry = retry
     ) { company ->
         Spacer(modifier = Modifier.height(64.dp))
         Image(
-            modifier = Modifier.fillMaxWidth(),
             painter = painterResource(id = UiR.drawable.ic_spacex_logo),
             contentDescription = "",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(48.dp))
         company.description?.let { Text(text = it) }
         company.websiteUrl?.let {
             Button(
+                onClick = { uriHandler.openUri(it) },
                 modifier = Modifier
                     .padding(top = 16.dp)
                     .fillMaxWidth(),
-                onClick = { uriHandler.openUri(it) }
             ) {
                 Icon(
-                    modifier = Modifier.padding(end = 8.dp),
                     painter = painterResource(id = UiR.drawable.ic_baseline_web_24),
-                    contentDescription = ""
+                    contentDescription = "",
+                    modifier = Modifier.padding(end = 8.dp),
                 )
                 Text(text = stringResource(R.string.website_label))
             }
         }
         company.wikiUrl?.let {
             Button(
+                onClick = { uriHandler.openUri(it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                onClick = { uriHandler.openUri(it) }
             ) {
                 Icon(
-                    modifier = Modifier.padding(end = 8.dp),
                     painter = painterResource(id = UiR.drawable.ic_wikipedia),
-                    contentDescription = ""
+                    contentDescription = "",
+                    modifier = Modifier.padding(end = 8.dp),
                 )
                 Text(text = stringResource(R.string.wikipedia_label))
             }
         }
         company.foundingYear?.let {
             LabelValue(
+                label = stringResource(id = R.string.founded_label),
+                value = it.toString(),
                 modifier = Modifier
                     .padding(top = 16.dp),
-                label = stringResource(id = R.string.founded_label),
-                value = it.toString()
             )
         }
         company.administrator?.let {
             LabelValue(
+                label = stringResource(id = R.string.ceo_label),
+                value = it.removePrefix("CEO: "),
                 modifier = Modifier
                     .padding(top = 16.dp),
-                label = stringResource(id = R.string.ceo_label),
-                value = it.removePrefix("CEO: ")
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -138,8 +148,7 @@ fun CompanyDetails(modifier: Modifier = Modifier, result: ApiResult<Company>, re
 fun CompanyContentPreview() {
     SpaceXTheme {
         CompanyContent(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            result = ApiResult.Success(
+            state = UiState.Success(
                 Company(
                     id = 0,
                     name = "SpaceX",
@@ -148,10 +157,11 @@ fun CompanyContentPreview() {
                     foundingYear = 2002,
                     totalLaunchCount = 800,
                     websiteUrl = "url",
-                    wikiUrl = "wiki_url"
-                )
+                    wikiUrl = "wiki_url",
+                ),
             ),
-            retry = {}
+            retry = {},
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }

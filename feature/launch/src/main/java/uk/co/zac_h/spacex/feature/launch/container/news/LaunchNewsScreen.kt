@@ -11,7 +11,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import uk.co.zac_h.spacex.core.common.NetworkVerticalListContent
+import uk.co.zac_h.spacex.core.common.PagingListContent
 import uk.co.zac_h.spacex.core.common.utils.convertDate
 import uk.co.zac_h.spacex.core.model.Article
 import uk.co.zac_h.spacex.core.ui.Article
@@ -20,27 +20,27 @@ import uk.co.zac_h.spacex.feature.launch.R
 @Composable
 fun LaunchNewsScreen(
     modifier: Modifier = Modifier,
-    articles: LazyPagingItems<Article>
+    articles: LazyPagingItems<Article>,
 ) {
-    NetworkVerticalListContent(
-        modifier = modifier,
+    PagingListContent(
         result = articles,
-        state = rememberLazyListState()
+        state = rememberLazyListState(),
+        modifier = modifier,
     ) {
         if (articles.itemCount == 0) {
             item {
                 Text(
+                    text = stringResource(R.string.launch_news_empty),
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    text = stringResource(R.string.launch_news_empty),
-                    textAlign = TextAlign.Center
                 )
             }
         }
         items(
             count = articles.itemCount,
-            key = articles.itemKey { it.id }
+            key = articles.itemKey { it.id },
         ) { index ->
             val article = articles[index]
 
@@ -50,7 +50,7 @@ fun LaunchNewsScreen(
                     url = article.url,
                     image = article.imageUrl,
                     site = article.site,
-                    published = article.published?.toEpochMilli()?.convertDate()
+                    published = article.published?.toEpochMilli()?.convertDate(),
                 )
             }
         }

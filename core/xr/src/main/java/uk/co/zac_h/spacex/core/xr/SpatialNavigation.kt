@@ -22,7 +22,9 @@ import androidx.xr.compose.unit.DpVolumeOffset
  * [isXrDevice] is true.
  */
 @Composable
-fun SpaceToggle(modifier: Modifier = Modifier) {
+fun SpaceToggle(
+    modifier: Modifier = Modifier,
+) {
     SpaceToggleButton(modifier = modifier)
 }
 
@@ -39,11 +41,11 @@ fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
     val orbiterProperties = DefaultSpatialNavigationRailOrbiterProperties.copy(
         position = OrbiterPosition.CenterStart(
             horizontalEdgeAlignment = OrbiterPosition.EdgeAlignment.Outside,
-            offset = DpVolumeOffset(x = -RailGap, y = 0.dp, z = OrbiterDefaults.Elevation)
-        )
+            offset = DpVolumeOffset(x = -RailGap, y = 0.dp, z = OrbiterDefaults.Elevation),
+        ),
     )
     CompositionLocalProvider(
-        LocalSpatialNavigationRailOrbiterProperties provides orbiterProperties
+        LocalSpatialNavigationRailOrbiterProperties provides orbiterProperties,
     ) {
         FloatingNavigationRailContent(content)
     }
@@ -60,11 +62,11 @@ private fun FloatingNavigationRailContent(content: @Composable ColumnScope.() ->
             // The header sits outside the rail's own surface, so the button brings its own.
             Surface(
                 shape = CircleShape,
-                color = NavigationRailDefaults.ContainerColor
+                color = NavigationRailDefaults.ContainerColor,
             ) {
                 SpaceToggle()
             }
         },
-        content = content
+        content = content,
     )
 }

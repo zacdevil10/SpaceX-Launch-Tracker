@@ -26,11 +26,16 @@ class TopicSubscriptionManagerTest {
     @After
     fun tearDown() = scope.cancel()
 
-    private class FakeMessaging(val failing: Set<String> = emptySet()) : TopicMessaging {
+    private class FakeMessaging(
+        val failing: Set<String> = emptySet(),
+    ) : TopicMessaging {
         val calls = mutableListOf<String>()
         override suspend fun subscribe(topic: String) = record("+$topic", topic)
         override suspend fun unsubscribe(topic: String) = record("-$topic", topic)
-        private fun record(call: String, topic: String) {
+        private fun record(
+            call: String,
+            topic: String,
+        ) {
             calls += call
             if (topic in failing) error("offline")
         }
@@ -38,14 +43,16 @@ class TopicSubscriptionManagerTest {
 
     private fun dataStore(name: String) = PreferenceDataStoreFactory.create(
         scope = scope,
-        produceFile = { File(folder.root, "$name.preferences_pb") }
+        produceFile = { File(folder.root, "$name.preferences_pb") },
     )
 
     private val settings = SettingsRepository(dataStore("settings"))
     private val store = AlertStore(dataStore("launch_alerts"))
 
-    private fun manager(messaging: TopicMessaging, prefix: String = "") =
-        TopicSubscriptionManager(settings, store, messaging, prefix)
+    private fun manager(
+        messaging: TopicMessaging,
+        prefix: String = "",
+    ) = TopicSubscriptionManager(settings, store, messaging, prefix)
 
     @Test
     fun `first run leaves every topic, so nothing from an older build lingers`() = runBlocking {
@@ -85,6 +92,39 @@ class TopicSubscriptionManagerTest {
         val retry = FakeMessaging()
         manager(retry).reconcile(AlertPreferences(true, true))
         assertEquals(listOf("+all-t1h"), retry.calls)
+    }
+
+    @Test
+    fun `resubscribing ignores a record restored from another install`() = runBlocking {
+        store.setSubscribedTopics(setOf("all-t1h", "all-changes"))
+        val messaging = FakeMessaging()
+        manager(messaging).reconcile(AlertPreferences(reminders = true), resubscribe = true)
+        assertEquals(listOf("-all-changes", "+all-t1h"), messaging.calls)
+        assertEquals(setOf("all-t1h"), store.subscribedTopics.first())
+    }
+
+    @Test
+    fun `resubscribing with nothing recorded still subscribes what the settings want`() =
+        runBlocking {
+            val messaging = FakeMessaging()
+            manager(messaging).reconcile(AlertPreferences(true, true), resubscribe = true)
+            assertEquals(setOf("+all-t1h", "+all-changes"), messaging.calls.toSet())
+            assertEquals(setOf("all-t1h", "all-changes"), store.subscribedTopics.first())
+        }
+
+    @Test
+    fun `subscribes again at start, whatever the record says`() = runBlocking {
+        settings.setAlertPreferences(AlertPreferences(reminders = true))
+        store.setSubscribedTopics(setOf("all-t1h"))
+        val messaging = FakeMessaging()
+        val job = manager(messaging).start(scope)
+        var waited = 0
+        while ("+all-t1h" !in messaging.calls.toList() && waited < 2_000) {
+            Thread.sleep(20)
+            waited += 20
+        }
+        assertEquals(listOf("+all-t1h"), messaging.calls.toList())
+        job.cancel()
     }
 
     @Test

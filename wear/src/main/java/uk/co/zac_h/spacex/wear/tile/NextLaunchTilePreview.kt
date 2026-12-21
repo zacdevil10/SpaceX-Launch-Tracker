@@ -13,25 +13,27 @@ import java.time.ZoneId
  * A made-up launch for previews: Android Studio's tile preview, and the screenshot used as the
  * tile's preview image in the watch's tile picker (res/drawable-nodpi/tile_preview.png).
  */
-internal fun sampleLaunch(zone: ZoneId = ZoneId.systemDefault()) = WearLaunch(
+internal fun sampleLaunch(
+    zone: ZoneId = ZoneId.systemDefault(),
+) = WearLaunch(
     id = "preview",
     name = "Starlink Group 10-12",
     netEpochMillis = LocalDateTime.parse("2026-11-29T04:39")
         .atZone(zone).toInstant().toEpochMilli(),
-    rocket = "Falcon 9"
+    rocket = "Falcon 9",
 )
 
 @Preview(device = WearDevices.SMALL_ROUND)
 @Preview(device = WearDevices.LARGE_ROUND)
 internal fun nextLaunchTilePreview(context: Context) = TilePreviewData { request ->
     TilePreviewHelper.singleTimelineEntryTileBuilder(
-        tileLayout(context, request.deviceConfiguration, sampleLaunch())
+        tileLayout(context, request.deviceConfiguration, sampleLaunch()),
     ).build()
 }
 
 @Preview(device = WearDevices.SMALL_ROUND)
 internal fun waitingForPhoneTilePreview(context: Context) = TilePreviewData { request ->
     TilePreviewHelper.singleTimelineEntryTileBuilder(
-        tileLayout(context, request.deviceConfiguration, launch = null)
+        tileLayout(context, request.deviceConfiguration, launch = null),
     ).build()
 }

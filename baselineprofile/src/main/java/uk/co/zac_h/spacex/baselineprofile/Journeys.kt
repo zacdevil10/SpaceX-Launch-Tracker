@@ -39,8 +39,8 @@ private const val PAGE_SWIPE_PERCENT = 0.8f
 /**
  * Waits until the upcoming launches are on screen, which is when the app is ready to use.
  *
- * A fresh install asks "Get launch alerts?" before anything else, so this answers "Not now" if
- * the question shows up.
+ * A fresh install asks whether to turn on notifications before anything else, so this answers
+ * "Not now" if the question shows up.
  */
 internal fun MacrobenchmarkScope.waitForLaunches() {
     val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
@@ -110,7 +110,10 @@ private fun MacrobenchmarkScope.flingDownAndUp(tag: String) {
  * Compose lists never send, which makes every run slow and fills the frame timings with idle
  * frames.
  */
-private fun MacrobenchmarkScope.flingContent(target: UiObject2, direction: Direction) {
+private fun MacrobenchmarkScope.flingContent(
+    target: UiObject2,
+    direction: Direction,
+) {
     val bounds = target.visibleBounds
     val x = bounds.centerX()
     val inset = bounds.height() / FLING_INSET_DIVISOR

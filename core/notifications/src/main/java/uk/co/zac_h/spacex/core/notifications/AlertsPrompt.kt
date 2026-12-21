@@ -1,6 +1,6 @@
 package uk.co.zac_h.spacex.core.notifications
 
-/** Whether to show the first-launch "Get launch alerts?" prompt. */
+/** Whether to show the first-launch notifications prompt. */
 object AlertsPrompt {
 
     /**
@@ -17,7 +17,7 @@ object AlertsPrompt {
         SKIP_AND_RECORD,
 
         /** Already answered. */
-        NONE
+        NONE,
     }
 
     /**
@@ -30,7 +30,7 @@ object AlertsPrompt {
     fun decide(
         answeredVersion: Int?,
         isUpdatedInstall: Boolean,
-        currentVersion: Int = VERSION
+        currentVersion: Int = VERSION,
     ): Decision = when {
         answeredVersion == null && isUpdatedInstall -> Decision.SKIP_AND_RECORD
         answeredVersion == null || answeredVersion < currentVersion -> Decision.ASK
