@@ -2,10 +2,12 @@
 
 Max-Q is an unofficial SpaceX launch tracker for Android (`uk.co.zac_h.spacex`). It used to be
 called SpaceX Launch Tracker. The repository, application id, modules and class names
-(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The app's
-icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`. One codebase ships a phone
-and tablet app, an Android TV screen in the same bundle, and a separate Wear OS app. Everything is
-Kotlin and Jetpack Compose, with Hilt for injection.
+(`SpaceXApp`, `SpaceXTheme`) keep the old name, and only what users see says Max-Q. The phone's
+launcher activity alone is labelled "Max-Q (SpaceX)" (`launcher_name`) so people who installed the
+old name can still find the app. The application label (`app_name`) stays Max-Q, and so do TV and
+Wear, which are new. The app's icon is in `:core:ui` and the TV banner (320x180, opaque) in `:app`.
+One codebase ships a phone and tablet app, an Android TV screen in the same bundle, and a separate
+Wear OS app. Everything is Kotlin and Jetpack Compose, with Hilt for injection.
 
 Keep this file current: when a change makes something here wrong, fix it in the same pull request.
 
@@ -28,7 +30,7 @@ The module list is `settings.gradle.kts`. Shared build setup lives in the conven
 | `:feature:tv` | Android library | The TV screen, built with Compose for TV |
 | `:feature:widget` | Android library | The next launch home screen widget, built with Glance |
 | `:core:ui` | Android library | Phone theme (`SpaceXTheme`), shared composables, preview annotations |
-| `:core:common` | Android library | Shared screen helpers: filters, `NetworkContent`, date and string utilities |
+| `:core:common` | Android library | Shared screen helpers: filters, `UiState` and `UiStateContent`, date and string utilities |
 | `:core:data` | Android library | Repositories, and the mappers from network DTOs to models |
 | `:core:database` | Android library | Room database, entities and DAOs |
 | `:core:testing` | Android library | Unit test helpers: `MainDispatcherRule`, fakes, model fixtures. Test dependency only |
@@ -66,8 +68,13 @@ exists to stay inside that.
 - Room is the source of truth. Screens observe the database through a repository, and the stores in
   `network/.../store` (`LaunchStore`, `AssetStore`, `ListStore`) refresh it only when it is stale.
 - `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs.
-  A 429 surfaces as `TooManyRequestsException` inside an `ApiResult`. Don't add calls, polling or
-  eager refreshes without accounting for the limit.
+  Don't add calls, polling or eager refreshes without accounting for the limit.
+- Repositories expose plain flows and suspend functions, and a failed fetch throws (a 429 as
+  `TooManyRequestsException`). There is no result wrapper in the data layer. A ViewModel turns
+  that into what its screen shows: `UiState` from `:core:common` (Loading, Success, Error) for a
+  screen that waits for content, built with `uiStateOf { }` or the flow `catch` operator, and
+  drawn by `UiStateContent`. Anything that refreshes outside a ViewModel catches the failure
+  itself.
 - Launch Library DTOs are generated at build time from `network/openapi/launch-library-2.3.0.json`
   into `network/build/`. They are not in git, so a fresh checkout has no `...Dto` classes until
   `:network:generateLaunchLibraryModels` (part of any build) has run. The build first relaxes the
@@ -222,14 +229,12 @@ tasks CI would run for a set of files:
   ```
 - detekt is the 2.0 alpha (`dev.detekt`), the only line that supports this Kotlin version. Its
   plugin id, rule names and options differ from the 1.x documentation found in most search
-  results. Use only the plain `detekt` and `detektBaseline` tasks: they read the files under `src`
-  without compiling. The plugin also adds a task per variant and source set (`detektDevDebug`,
-  `detektMain`), which CI does not run and the baselines do not cover.
-- Each module's `detekt-baseline.xml` lists the findings that existed when detekt was added. Only
-  new findings fail the build, so fix a new finding rather than adding it to a baseline. When a
-  cleanup removes old findings, shrink the baseline with `./gradlew :core:data:detektBaseline`.
-- Some modules still have a baseline with old formatting findings in it. Don't reformat a whole file
-  there as part of another change, since a mass reformat conflicts with open pull requests.
+  results. Use only the plain `detekt` task: it reads the files under `src` without compiling. The
+  plugin also adds a task per variant and source set (`detektDevDebug`, `detektMain`), which CI
+  does not run.
+- There are no detekt baselines: every finding fails the build, so fix it in the code. A deliberate
+  exception gets a `@Suppress` on the smallest declaration with a comment saying why, as the
+  catches that turn any failure into an error state do for `TooGenericExceptionCaught`.
 - Android lint fails on errors and reports warnings. A module with a `lint-baseline.xml` had
   errors when lint was first run on it. Regenerate one by deleting it and running that module's
   lint task with `-Dlint.baselines.continue=true`.

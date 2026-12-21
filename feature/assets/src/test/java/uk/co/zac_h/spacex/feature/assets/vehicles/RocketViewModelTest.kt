@@ -6,8 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import uk.co.zac_h.spacex.core.common.UiState
 import uk.co.zac_h.spacex.core.common.filter.toFilter
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.model.Order
 import uk.co.zac_h.spacex.core.model.RocketFamily
 import uk.co.zac_h.spacex.core.model.RocketType
@@ -28,7 +28,7 @@ class RocketViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeVehicleRepository()
-    private val offline = ApiResult.Failure(IllegalStateException("offline"))
+    private val offline = IllegalStateException("offline")
 
     private val falconNine = testRocket(
         id = 1,
@@ -67,8 +67,8 @@ class RocketViewModelTest {
     /** The ids of the rockets the list shows, in order. */
     private suspend fun RocketViewModel.shownIds(): List<Any> {
         val result = vehicles.first()
-        assertTrue("expected rockets but was $result", result is ApiResult.Success)
-        return (result as ApiResult.Success).result.map { it.id }
+        assertTrue("expected rockets but was $result", result is UiState.Success)
+        return (result as UiState.Success).data.map { it.id }
     }
 
     // Refreshing the agency
@@ -90,37 +90,37 @@ class RocketViewModelTest {
     }
 
     @Test
-    fun `nothing stored is pending while the first refresh runs`() = runTest {
+    fun `nothing stored is loading while the first refresh runs`() = runTest {
         repository.holdRefreshes()
 
-        assertEquals(ApiResult.Pending, viewModel().vehicles.first())
+        assertEquals(UiState.Loading, viewModel().vehicles.first())
     }
 
     @Test
     fun `nothing stored after a failed refresh is an error`() = runTest {
-        repository.refreshAgencyResult = offline
+        repository.refreshAgencyFailure = offline
 
-        assertEquals(offline, viewModel().vehicles.first())
+        assertEquals(UiState.Error(offline), viewModel().vehicles.first())
     }
 
     @Test
     fun `stored rockets are shown after a failed refresh`() = runTest {
         storeAll()
-        repository.refreshAgencyResult = offline
+        repository.refreshAgencyFailure = offline
 
         assertEquals(listOf(3, 1, 2, 4, 5), viewModel().shownIds())
     }
 
     @Test
-    fun `retrying after a failure goes back to pending`() = runTest {
-        repository.refreshAgencyResult = offline
+    fun `retrying after a failure goes back to loading`() = runTest {
+        repository.refreshAgencyFailure = offline
         val viewModel = viewModel()
-        assertEquals(offline, viewModel.vehicles.first())
+        assertEquals(UiState.Error(offline), viewModel.vehicles.first())
 
         repository.holdRefreshes()
         viewModel.refresh()
 
-        assertEquals(ApiResult.Pending, viewModel.vehicles.first())
+        assertEquals(UiState.Loading, viewModel.vehicles.first())
     }
 
     // Order
