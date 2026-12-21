@@ -37,7 +37,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.orbit.SatelliteFix
 import uk.co.zac_h.spacex.feature.starlink.globe.SatelliteFrame
 import uk.co.zac_h.spacex.network.CelestrakRateLimitedException
@@ -88,7 +87,7 @@ internal fun StarlinkHeader(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            val error = (uiState.refresh as? ApiResult.Failure)?.exception
+            val error = uiState.refreshError
             when {
                 error is CelestrakRateLimitedException && uiState.satelliteCount > 0 -> Text(
                     text = rateLimitedText(error),
@@ -228,7 +227,7 @@ internal fun SpeedControls(
 @Composable
 internal fun EmptyState(
     modifier: Modifier,
-    refresh: ApiResult<Unit>,
+    refreshError: Throwable?,
     onRetry: () -> Unit,
 ) {
     OverlaySurface(modifier = modifier) {
@@ -237,7 +236,7 @@ internal fun EmptyState(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(16.dp),
         ) {
-            val error = (refresh as? ApiResult.Failure)?.exception
+            val error = refreshError
             if (error is CelestrakRateLimitedException) {
                 // Retrying early can't work and CelesTrak blocks IPs that keep asking, so there
                 // is no button.

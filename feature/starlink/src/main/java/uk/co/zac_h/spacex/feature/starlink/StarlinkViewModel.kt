@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -24,7 +26,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.database.StarlinkSatelliteEntity
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.core.orbit.Constellation
 import uk.co.zac_h.spacex.core.orbit.OrbitShape
 import uk.co.zac_h.spacex.core.orbit.OrbitalElements
@@ -57,7 +58,8 @@ class StarlinkViewModel @Inject constructor(
     /** Kept here so the view survives rotation. */
     val camera = GlobeCamera()
 
-    private val refreshState = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
+    /** Why the last download failed, or null while it runs and once it has worked. */
+    private val refreshError = MutableStateFlow<Throwable?>(null)
     private val simulation = MutableStateFlow(SimulationClock.live(clock.now()))
     private val selectedId = MutableStateFlow<Int?>(null)
 
@@ -232,13 +234,13 @@ class StarlinkViewModel @Inject constructor(
     val uiState: StateFlow<StarlinkUiState> = combine(
         constellation.map { it?.size ?: 0 },
         store.fetchedAt,
-        refreshState,
+        refreshError,
         simulation,
-    ) { count, fetchedAt, refresh, simulation ->
+    ) { count, fetchedAt, refreshError, simulation ->
         StarlinkUiState(
             satelliteCount = count,
             fetchedAt = fetchedAt,
-            refresh = refresh,
+            refreshError = refreshError,
             speed = simulation.speed,
             isLive = simulation.isLive(clock.now()),
         )
@@ -252,12 +254,13 @@ class StarlinkViewModel @Inject constructor(
         force: Boolean = false,
     ) {
         viewModelScope.launch {
-            refreshState.value = ApiResult.Pending
-            val result = store.refresh(force)
-            if (result is ApiResult.Failure) {
-                Log.w(TAG, "Couldn't refresh Starlink orbits", result.exception)
-            }
-            refreshState.value = result
+            refreshError.value = null
+            flow { emit(store.refresh(force)) }
+                .catch { error ->
+                    Log.w(TAG, "Couldn't refresh Starlink orbits", error)
+                    refreshError.value = error
+                }
+                .collect()
         }
     }
 
@@ -367,7 +370,8 @@ data class SatelliteDetails(
 data class StarlinkUiState(
     val satelliteCount: Int = 0,
     val fetchedAt: Long? = null,
-    val refresh: ApiResult<Unit> = ApiResult.Pending,
+    /** Why the last download failed, or null. The stored satellites are still shown. */
+    val refreshError: Throwable? = null,
     val speed: Int = 1,
     val isLive: Boolean = true,
 )

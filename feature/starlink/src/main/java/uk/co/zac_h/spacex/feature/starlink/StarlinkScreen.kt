@@ -79,7 +79,7 @@ fun StarlinkScreen(
 
         if (uiState.satelliteCount == 0) {
             EmptyState(
-                refresh = uiState.refresh,
+                refreshError = uiState.refreshError,
                 onRetry = { viewModel.refresh(force = true) },
                 modifier = Modifier.align(Alignment.Center),
             )

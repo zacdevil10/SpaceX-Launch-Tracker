@@ -11,7 +11,6 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
-import uk.co.zac_h.spacex.core.model.ApiResult
 import uk.co.zac_h.spacex.network.CelestrakRateLimitedException
 import uk.co.zac_h.spacex.network.celestrakRetryAt
 import uk.co.zac_h.spacex.network.dto.celestrak.GpElementDto
@@ -69,7 +68,7 @@ class StarlinkStoreTest {
 
     @Test
     fun `refresh stores the group and is skipped while fresh`() = runBlocking {
-        assertEquals(ApiResult.Success(Unit), store.refresh())
+        store.refresh()
         assertEquals(2, store.satellites.first().size)
         assertEquals(now, store.fetchedAt.first())
 
@@ -87,8 +86,8 @@ class StarlinkStoreTest {
     fun `an empty response keeps the stored satellites`() = runBlocking {
         store.refresh()
         response = emptyList()
-        val result = store.refresh(force = true)
-        assertTrue(result is ApiResult.Failure)
+        val failure = runCatching { store.refresh(force = true) }.exceptionOrNull()
+        assertTrue(failure is IllegalStateException)
         assertEquals(2, store.satellites.first().size)
     }
 
@@ -107,19 +106,19 @@ class StarlinkStoreTest {
                     ).toResponseBody(),
             ),
         )
-        val result = store.refresh()
-        val error = (result as ApiResult.Failure).exception as CelestrakRateLimitedException
+        val error =
+            runCatching { store.refresh() }.exceptionOrNull() as CelestrakRateLimitedException
         assertEquals(lastDownload + 2.hours.inWholeMilliseconds, error.retryAtMillis)
 
         // Retrying, even forced, doesn't reach CelesTrak again until then.
         now += 60.minutes()
-        val forced = store.refresh(force = true) as ApiResult.Failure
-        assertTrue(forced.exception is CelestrakRateLimitedException)
+        val forced = runCatching { store.refresh(force = true) }.exceptionOrNull()
+        assertTrue(forced is CelestrakRateLimitedException)
         assertEquals(1, calls)
 
         now = error.retryAtMillis
         failWith = null
-        assertEquals(ApiResult.Success(Unit), store.refresh())
+        store.refresh()
         assertEquals(2, calls)
     }
 
