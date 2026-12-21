@@ -8,5 +8,5 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "fetch_metadata")
 data class FetchMetadataEntity(
     @PrimaryKey val key: String,
-    @ColumnInfo(name = "fetched_at") val fetchedAt: Long
+    @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
 )

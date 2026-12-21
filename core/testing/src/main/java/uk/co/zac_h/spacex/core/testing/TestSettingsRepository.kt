@@ -12,10 +12,12 @@ import java.io.File
  * same reads and writes as the app. Pass a JUnit `TemporaryFolder`'s root, and the test's main
  * dispatcher so the DataStore's work runs in the test's own time.
  */
-fun testSettingsRepository(folder: File, dispatcher: TestDispatcher): SettingsRepository =
-    SettingsRepository(
-        PreferenceDataStoreFactory.create(
-            scope = CoroutineScope(dispatcher + Job()),
-            produceFile = { File(folder, "settings.preferences_pb") }
-        )
-    )
+fun testSettingsRepository(
+    folder: File,
+    dispatcher: TestDispatcher,
+): SettingsRepository = SettingsRepository(
+    PreferenceDataStoreFactory.create(
+        scope = CoroutineScope(dispatcher + Job()),
+        produceFile = { File(folder, "settings.preferences_pb") },
+    ),
+)

@@ -12,13 +12,13 @@ fun DragonScreen(
     viewModel: DragonViewModel = hiltViewModel(),
     selectedId: String?,
     state: LazyListState,
-    onItemClick: (VehicleItem) -> Unit
+    onItemClick: (VehicleItem) -> Unit,
 ) {
     FilterableVehiclesScreen(
         viewModel = viewModel,
         selectedId = selectedId,
         state = state,
-        onItemClick = onItemClick
+        onItemClick = onItemClick,
     ) { filter ->
         OrderFilterRow(order = filter.order.value, setOrder = viewModel::updateOrder)
     }

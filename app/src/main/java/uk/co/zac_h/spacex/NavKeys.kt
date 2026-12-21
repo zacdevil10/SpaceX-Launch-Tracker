@@ -13,7 +13,9 @@ data object LaunchesKey : NavKey
 
 /** A launch's details, shown beside the launch list on wide screens. */
 @Serializable
-data class LaunchDetailKey(val launchId: String) : NavKey
+data class LaunchDetailKey(
+    val launchId: String,
+) : NavKey
 
 @Serializable
 data object NewsKey : NavKey
@@ -23,7 +25,10 @@ data object AssetsKey : NavKey
 
 /** An asset's details, shown beside the asset lists on wide screens. */
 @Serializable
-data class VehicleDetailKey(val type: VehicleType, val vehicleId: String) : NavKey
+data class VehicleDetailKey(
+    val type: VehicleType,
+    val vehicleId: String,
+) : NavKey
 
 @Serializable
 data object CompanyKey : NavKey

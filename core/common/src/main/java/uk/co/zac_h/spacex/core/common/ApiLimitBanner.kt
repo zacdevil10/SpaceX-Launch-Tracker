@@ -27,7 +27,7 @@ fun ApiLimitBanner(exception: Throwable) {
             } ?: stringResource(R.string.api_throttled_no_time),
             primaryActionLabel = stringResource(id = R.string.primary_upgrade_label),
             primaryActionAsDismiss = true,
-            isVisible = true
+            isVisible = true,
         )
     }
 }

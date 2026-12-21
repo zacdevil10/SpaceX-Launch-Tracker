@@ -19,7 +19,9 @@ import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesItem
 import uk.co.zac_h.spacex.core.wearsync.UpcomingLaunchesPayload
 
 /** The upcoming launches the phone app last sent over the Wear Data Layer. */
-class PhoneLaunchSource(context: Context) {
+class PhoneLaunchSource(
+    context: Context,
+) {
 
     private val dataClient: DataClient = Wearable.getDataClient(context.applicationContext)
 

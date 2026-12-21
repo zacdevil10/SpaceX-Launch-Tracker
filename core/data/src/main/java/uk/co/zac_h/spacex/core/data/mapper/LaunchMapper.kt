@@ -35,7 +35,7 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
         id = status?.id,
         name = status?.name,
         abbreviation = status?.abbrev,
-        description = status?.description
+        description = status?.description,
     ),
     rocket = rocket?.configuration?.name,
     missionPatchUrl = missionPatches?.firstOrNull()?.imageUrl,
@@ -46,7 +46,7 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
             name = it.name,
             description = it.description,
             type = it.type,
-            orbit = it.orbit?.name
+            orbit = it.orbit?.name,
         )
     },
     failReason = failreason,
@@ -59,7 +59,7 @@ internal fun LaunchDetailedDto.toLaunch() = Launch(
     timeline = timeline.orEmpty()
         .mapNotNull { it.toTimelineEvent() }
         .sortedBy { it.relativeTime },
-    lastUpdated = lastUpdated.toInstantOrNull()
+    lastUpdated = lastUpdated.toInstantOrNull(),
 )
 
 // Launch Library sends relative time as a signed ISO 8601 duration, such as "-PT38M".
@@ -81,7 +81,7 @@ private fun VidURLDto.toWebcast(): Webcast? = url?.let {
         description = description,
         imageUrl = featureImage,
         source = source,
-        priority = priority
+        priority = priority,
     )
 }
 
@@ -98,12 +98,12 @@ private fun FirstStageNormalDto.toFirstStage() = FirstStage(
             description = it.description,
             type = it.type?.abbrev,
             location = it.landingLocation?.abbrev,
-            locationName = it.landingLocation?.name
+            locationName = it.landingLocation?.name,
         )
     },
     previousFlight = previousFlight?.name,
     // Launch Library sends turnaround as an ISO 8601 duration, such as "P32DT21H13M9S".
-    turnAroundTime = turnAroundTime?.let { runCatching { Duration.parse(it) }.getOrNull() }
+    turnAroundTime = turnAroundTime?.let { runCatching { Duration.parse(it) }.getOrNull() },
 )
 
 private fun AstronautFlightDto.toCrewMember() = CrewMember(
@@ -117,6 +117,6 @@ private fun AstronautFlightDto.toCrewMember() = CrewMember(
         nationalities = astronaut?.nationality.orEmpty().mapNotNull { it.nationalityName },
         bio = astronaut?.bio,
         imageUrl = astronaut?.image?.imageUrl,
-        firstFlight = astronaut?.firstFlight.toInstantOrNull()
-    )
+        firstFlight = astronaut?.firstFlight.toInstantOrNull(),
+    ),
 )

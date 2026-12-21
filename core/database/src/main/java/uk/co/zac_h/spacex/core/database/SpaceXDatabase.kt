@@ -17,10 +17,10 @@ import androidx.room.RoomDatabase
         ListItemEntity::class,
         DocumentEntity::class,
         FetchMetadataEntity::class,
-        StarlinkSatelliteEntity::class
+        StarlinkSatelliteEntity::class,
     ],
     version = 3,
-    exportSchema = false
+    exportSchema = false,
 )
 abstract class SpaceXDatabase : RoomDatabase() {
 
