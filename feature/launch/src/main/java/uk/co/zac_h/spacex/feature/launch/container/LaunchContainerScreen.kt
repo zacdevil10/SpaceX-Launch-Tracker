@@ -72,9 +72,9 @@ fun LaunchContainerScreen(
             PagerItem(stringResource(R.string.launch_tab_timeline)) {
                 LaunchTimelineScreen(
                     timeline = launch.timeline,
-                    // A finished launch has no current event, and a placeholder date no times.
-                    launchTime = launch.launchDateUnix
-                        .takeIf { launch.upcoming && launch.exactNet },
+                    // A placeholder date gives the events no times to compare with the clock.
+                    launchTime = launch.launchDateUnix.takeIf { launch.exactNet },
+                    finished = !launch.upcoming,
                 )
             }
         } else {
