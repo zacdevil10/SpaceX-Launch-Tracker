@@ -20,23 +20,62 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.TimelineItem
+import uk.co.zac_h.spacex.feature.launch.currentTimelineIndex
 import uk.co.zac_h.spacex.feature.launch.preview.TimelineLaunchPreviewParameterProvider
+import kotlin.time.Duration.Companion.seconds
 
-/** A launch's countdown and flight events in order, such as "T-38:00  GO for Prop Load". */
+/**
+ * A launch's countdown and flight events in order, such as "T-38:00  GO for Prop Load". The event
+ * the launch should have reached, going by [launchTime] in epoch millis, is marked in another
+ * colour. Nothing is marked when [launchTime] is null.
+ */
 @Composable
 fun LaunchTimelineScreen(
     modifier: Modifier = Modifier,
     timeline: List<TimelineItem>,
+    launchTime: Long? = null,
+) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val isPreview = LocalInspectionMode.current
+
+    LaunchedEffect(launchTime) {
+        // Without a launch time nothing changes with the clock. Previews and screenshot tests
+        // draw one frame, and a clock that never stops would keep a test from going idle.
+        while (launchTime != null && !isPreview) {
+            delay(1.seconds)
+            now = System.currentTimeMillis()
+        }
+    }
+
+    LaunchTimeline(
+        timeline = timeline,
+        currentIndex = currentTimelineIndex(timeline, launchTime, now),
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun LaunchTimeline(
+    timeline: List<TimelineItem>,
+    currentIndex: Int?,
+    modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         contentPadding = PaddingValues(vertical = 8.dp),
@@ -62,7 +101,11 @@ fun LaunchTimelineScreen(
                     Box(
                         modifier = Modifier
                             .background(
-                                color = MaterialTheme.colorScheme.primary,
+                                color = if (index == currentIndex) {
+                                    MaterialTheme.colorScheme.tertiary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                                 shape = CircleShape,
                             )
                             .size(16.dp),
@@ -117,6 +160,6 @@ fun LaunchTimelineScreenPreview(
     @PreviewParameter(TimelineLaunchPreviewParameterProvider::class) launch: LaunchItem,
 ) {
     SpaceXTheme {
-        LaunchTimelineScreen(timeline = launch.timeline)
+        LaunchTimeline(timeline = launch.timeline, currentIndex = 1)
     }
 }
