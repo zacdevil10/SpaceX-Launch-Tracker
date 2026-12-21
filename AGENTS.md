@@ -208,14 +208,12 @@ tasks CI would run for a set of files:
   ```
 - detekt is the 2.0 alpha (`dev.detekt`), the only line that supports this Kotlin version. Its
   plugin id, rule names and options differ from the 1.x documentation found in most search
-  results. Use only the plain `detekt` and `detektBaseline` tasks: they read the files under `src`
-  without compiling. The plugin also adds a task per variant and source set (`detektDevDebug`,
-  `detektMain`), which CI does not run and the baselines do not cover.
-- Each module's `detekt-baseline.xml` lists the findings that existed when detekt was added. Only
-  new findings fail the build, so fix a new finding rather than adding it to a baseline. When a
-  cleanup removes old findings, shrink the baseline with `./gradlew :core:data:detektBaseline`.
-- Some modules still have a baseline with old formatting findings in it. Don't reformat a whole file
-  there as part of another change, since a mass reformat conflicts with open pull requests.
+  results. Use only the plain `detekt` task: it reads the files under `src` without compiling. The
+  plugin also adds a task per variant and source set (`detektDevDebug`, `detektMain`), which CI
+  does not run.
+- There are no detekt baselines: every finding fails the build, so fix it in the code. A deliberate
+  exception gets a `@Suppress` on the smallest declaration with a comment saying why, as the
+  catches that turn any failure into an error state do for `TooGenericExceptionCaught`.
 - Android lint fails on errors and reports warnings. A module with a `lint-baseline.xml` had
   errors when lint was first run on it. Regenerate one by deleting it and running that module's
   lint task with `-Dlint.baselines.continue=true`.
