@@ -35,10 +35,14 @@ interface LaunchRepository {
     val nextLaunchFetchedAt: Flow<Long?>
 
     /** Fetches upcoming launches if the stored ones are older than their window, or if [force]. */
-    suspend fun refreshUpcoming(force: Boolean = false): ApiResult<Unit>
+    suspend fun refreshUpcoming(
+        force: Boolean = false,
+    ): ApiResult<Unit>
 
     /** Fetches the next launch if it is more than a minute old, or if [force]. */
-    suspend fun refreshNextLaunch(force: Boolean = false): ApiResult<Unit>
+    suspend fun refreshNextLaunch(
+        force: Boolean = false,
+    ): ApiResult<Unit>
 
     /**
      * The refresh button: fetches the next launch now. Returns null when ignored because another
@@ -69,7 +73,7 @@ interface LaunchRepository {
 /** [LaunchRepository] over the Room cache that [LaunchStore] keeps current. */
 internal class StoreLaunchRepository @Inject constructor(
     private val launchStore: LaunchStore,
-    private val manualRefreshPolicy: ManualRefreshPolicy
+    private val manualRefreshPolicy: ManualRefreshPolicy,
 ) : LaunchRepository {
 
     override val upcomingLaunches: Flow<List<Launch>> =

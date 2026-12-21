@@ -22,7 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LaunchesViewModel @Inject constructor(
-    private val repository: LaunchRepository
+    private val repository: LaunchRepository,
 ) : ViewModel() {
 
     /**
@@ -38,7 +38,7 @@ class LaunchesViewModel @Inject constructor(
 
     /**
      * Upcoming launches from the database. Stored launches are shown even while a refresh is
-     * running or after it failed; an error is shown only when there is nothing stored.
+     * running, or after it failed; an error is shown only when there is nothing stored.
      */
     val upcomingLaunches: Flow<ApiResult<List<LaunchItem>>> =
         combine(repository.upcomingLaunches, upcomingRefresh) { launches, refresh ->
@@ -64,7 +64,7 @@ class LaunchesViewModel @Inject constructor(
                 fetchedAt = fetchedAt,
                 isRefreshing = refresh.isRefreshing,
                 isPullRefreshing = refresh.isRefreshing && refresh.pulled,
-                error = refresh.error
+                error = refresh.error,
             )
         }
 
@@ -102,7 +102,10 @@ class LaunchesViewModel @Inject constructor(
      * repository decides whether it may call: null means it was ignored as too soon after the
      * last one, which leaves the row as it was.
      */
-    private fun manualRefresh(pulled: Boolean, refresh: suspend () -> ApiResult<Unit>?) {
+    private fun manualRefresh(
+        pulled: Boolean,
+        refresh: suspend () -> ApiResult<Unit>?,
+    ) {
         if (nextLaunchRefresh.value.isRefreshing) return
         nextLaunchRefresh.update { it.copy(isRefreshing = true, pulled = pulled) }
         viewModelScope.launch {
@@ -132,12 +135,13 @@ class LaunchesViewModel @Inject constructor(
     private fun onNextLaunchResult(result: ApiResult<Unit>) {
         nextLaunchRefresh.value = NextLaunchRefresh(
             isRefreshing = false,
-            error = (result as? ApiResult.Failure)?.exception
+            error = (result as? ApiResult.Failure)?.exception,
         )
     }
 
-    /** Refreshes upcoming launches if they are out of date, or always when [force]. */
-    fun getUpcoming(force: Boolean = false) {
+    fun getUpcoming(
+        force: Boolean = false,
+    ) {
         upcomingRefresh.value = ApiResult.Pending
         viewModelScope.launch {
             upcomingRefresh.value = repository.refreshUpcoming(force)
@@ -149,7 +153,7 @@ private data class NextLaunchRefresh(
     val isRefreshing: Boolean = false,
     /** True when the running refresh was started by pulling the list down. */
     val pulled: Boolean = false,
-    val error: Throwable? = null
+    val error: Throwable? = null,
 )
 
 /**
@@ -159,11 +163,10 @@ private data class NextLaunchRefresh(
 private const val IGNORED_REFRESH_MILLIS = 400L
 
 data class NextLaunchUpdate(
-    /** When the next launch was last fetched, in milliseconds since the epoch, or null if never. */
     val fetchedAt: Long? = null,
     val isRefreshing: Boolean = false,
     /** True while a refresh started by pulling the list down is running. */
     val isPullRefreshing: Boolean = false,
     /** Why the last refresh failed, or null if it succeeded. */
-    val error: Throwable? = null
+    val error: Throwable? = null,
 )

@@ -21,18 +21,26 @@ object AlertTopics {
     fun all(prefix: String): Set<String> = setOf(prefix + REMINDERS, prefix + CHANGES)
 
     /** The topics [preferences] want, with [prefix]. */
-    fun wanted(preferences: AlertPreferences, prefix: String): Set<String> = buildSet {
+    fun wanted(
+        preferences: AlertPreferences,
+        prefix: String,
+    ): Set<String> = buildSet {
         if (preferences.reminders) add(prefix + REMINDERS)
         if (preferences.changes) add(prefix + CHANGES)
     }
 }
 
 /** The topic changes that take [subscribed] to [wanted]. */
-data class TopicChanges(val subscribe: Set<String>, val unsubscribe: Set<String>) {
+data class TopicChanges(
+    val subscribe: Set<String>,
+    val unsubscribe: Set<String>,
+) {
     val isEmpty: Boolean get() = subscribe.isEmpty() && unsubscribe.isEmpty()
 
     companion object {
-        fun between(subscribed: Set<String>, wanted: Set<String>) =
-            TopicChanges(subscribe = wanted - subscribed, unsubscribe = subscribed - wanted)
+        fun between(
+            subscribed: Set<String>,
+            wanted: Set<String>,
+        ) = TopicChanges(subscribe = wanted - subscribed, unsubscribe = subscribed - wanted)
     }
 }

@@ -4,10 +4,13 @@ import java.time.Instant
 import java.time.format.DateTimeParseException
 
 /** The kinds of alert the Worker sends, by their `type` value in the payload. */
-enum class AlertType(val wire: String) {
+enum class AlertType(
+    val wire: String,
+) {
     REMINDER("reminder"),
     SCRUB("scrub"),
-    NEW_DATE("new_date");
+    NEW_DATE("new_date"),
+    ;
 
     /** True for a scrub or a new date, which change the launch time. */
     val isChange: Boolean get() = this != REMINDER
@@ -57,23 +60,31 @@ data class LaunchAlert(
          * payload version, an unknown type, or a missing or malformed field.
          */
         fun parse(data: Map<String, String>): LaunchAlert? {
-            if (data["v"] != PAYLOAD_VERSION) return null
-            val type = AlertType.fromWire(data["type"]) ?: return null
-            val launchId = data["launch_id"]?.takeIf { it.isNotBlank() } ?: return null
-            val name = data["name"]?.takeIf { it.isNotBlank() } ?: return null
-            val net = data["net"].toInstant() ?: return null
-            val sentAt = data["sent_at"].toInstant() ?: return null
+            val type = AlertType.fromWire(data["type"])
+            val launchId = data["launch_id"]?.takeIf { it.isNotBlank() }
+            val name = data["name"]?.takeIf { it.isNotBlank() }
+            val net = data["net"].toInstant()
+            val sentAt = data["sent_at"].toInstant()
             val oldNet = data["old_net"].toInstant()
-            if (type.isChange && oldNet == null) return null
 
-            return LaunchAlert(
-                type = type,
-                launchId = launchId,
-                name = name,
-                net = net,
-                oldNet = if (type.isChange) oldNet else null,
-                sentAt = sentAt,
-            )
+            return when {
+                data["v"] != PAYLOAD_VERSION -> null
+
+                type == null || launchId == null || name == null -> null
+
+                net == null || sentAt == null -> null
+
+                type.isChange && oldNet == null -> null
+
+                else -> LaunchAlert(
+                    type = type,
+                    launchId = launchId,
+                    name = name,
+                    net = net,
+                    oldNet = if (type.isChange) oldNet else null,
+                    sentAt = sentAt,
+                )
+            }
         }
 
         private fun String?.toInstant(): Instant? = this?.let {

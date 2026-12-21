@@ -2,7 +2,9 @@ package uk.co.zac_h.spacex
 
 /** Which navigation chrome the window shows. */
 enum class NavigationType {
-    BOTTOM_NAVIGATION, NAVIGATION_RAIL, PERMANENT_NAVIGATION_DRAWER
+    BOTTOM_NAVIGATION,
+    NAVIGATION_RAIL,
+    PERMANENT_NAVIGATION_DRAWER,
 }
 
 /**
@@ -10,5 +12,6 @@ enum class NavigationType {
  * navigation host reads this; screens get what they need from it as plain parameters.
  */
 enum class ContentType {
-    SINGLE_PANE, DUAL_PANE
+    SINGLE_PANE,
+    DUAL_PANE,
 }

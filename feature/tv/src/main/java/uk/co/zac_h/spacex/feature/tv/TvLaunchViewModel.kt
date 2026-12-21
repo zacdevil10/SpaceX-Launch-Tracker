@@ -16,7 +16,7 @@ import javax.inject.Inject
 /** The TV's one screen: the next launch, kept current on the phone's next-launch cadence. */
 @HiltViewModel
 class TvLaunchViewModel @Inject constructor(
-    private val repository: LaunchRepository
+    private val repository: LaunchRepository,
 ) : ViewModel() {
 
     private val refresh = MutableStateFlow<ApiResult<Unit>>(ApiResult.Pending)
@@ -31,9 +31,13 @@ class TvLaunchViewModel @Inject constructor(
         combine(repository.upcomingLaunches, refresh) { launches, refresh ->
             val next = launches.firstOrNull()
             when {
-                next != null -> TvLaunchUiState.Loaded(next, isRefreshing = refresh is ApiResult.Pending)
+                next != null ->
+                    TvLaunchUiState.Loaded(next, isRefreshing = refresh is ApiResult.Pending)
+
                 refresh is ApiResult.Failure -> TvLaunchUiState.Error
+
                 refresh is ApiResult.Success -> TvLaunchUiState.NoLaunches
+
                 else -> TvLaunchUiState.Loading
             }
         }
@@ -71,5 +75,8 @@ sealed interface TvLaunchUiState {
     data object Loading : TvLaunchUiState
     data object Error : TvLaunchUiState
     data object NoLaunches : TvLaunchUiState
-    data class Loaded(val launch: Launch, val isRefreshing: Boolean) : TvLaunchUiState
+    data class Loaded(
+        val launch: Launch,
+        val isRefreshing: Boolean,
+    ) : TvLaunchUiState
 }

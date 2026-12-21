@@ -28,8 +28,8 @@ fun LaunchDetailScreen(
     navigateUp: () -> Unit,
     viewModel: LaunchDetailViewModel =
         hiltViewModel<LaunchDetailViewModel, LaunchDetailViewModel.Factory>(
-            creationCallback = { factory -> factory.create(launchId) }
-        )
+            creationCallback = { factory -> factory.create(launchId) },
+        ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val articles = viewModel.articles.collectAsLazyPagingItems()
@@ -38,20 +38,20 @@ fun LaunchDetailScreen(
         LaunchDetailUiState.Loading -> Box(modifier = Modifier.fillMaxSize())
 
         LaunchDetailUiState.NotFound -> Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
         ) {
             Text(text = stringResource(R.string.launch_details_not_found))
         }
 
         is LaunchDetailUiState.Loaded -> LaunchContainerScreen(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag(LaunchTestTags.LAUNCH_DETAILS),
             launch = state.launch,
             articles = articles,
             isFullscreen = isFullscreen,
-            navigateUp = navigateUp
+            navigateUp = navigateUp,
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag(LaunchTestTags.LAUNCH_DETAILS),
         )
     }
 }

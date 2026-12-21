@@ -9,7 +9,7 @@ class LaunchLinksTest {
     fun `a launch link carries the launch id`() {
         assertEquals(
             "https://spacex.zac-h.co.uk/launch/9d576892-dc3c-4b2c-8b1e-4b9d3f0a2c11",
-            LaunchLinks.launch("9d576892-dc3c-4b2c-8b1e-4b9d3f0a2c11")
+            LaunchLinks.launch("9d576892-dc3c-4b2c-8b1e-4b9d3f0a2c11"),
         )
     }
 

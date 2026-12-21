@@ -27,7 +27,11 @@ object AlertsPrompt {
      * @param answeredVersion the version the user answered, or null if never asked.
      * @param isUpdatedInstall true when the app was installed before its last update.
      */
-    fun decide(answeredVersion: Int?, isUpdatedInstall: Boolean, currentVersion: Int = VERSION): Decision = when {
+    fun decide(
+        answeredVersion: Int?,
+        isUpdatedInstall: Boolean,
+        currentVersion: Int = VERSION,
+    ): Decision = when {
         answeredVersion == null && isUpdatedInstall -> Decision.SKIP_AND_RECORD
         answeredVersion == null || answeredVersion < currentVersion -> Decision.ASK
         else -> Decision.NONE

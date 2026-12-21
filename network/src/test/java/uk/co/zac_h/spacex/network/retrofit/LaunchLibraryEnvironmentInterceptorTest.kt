@@ -48,7 +48,7 @@ class LaunchLibraryEnvironmentInterceptorTest {
 
         assertEquals(
             "https://lldev.thespacedevs.com/2.3.0/launches/upcoming/?mode=list&limit=50",
-            get("https://ll.thespacedevs.com/2.3.0/launches/upcoming/?mode=list&limit=50")
+            get("https://ll.thespacedevs.com/2.3.0/launches/upcoming/?mode=list&limit=50"),
         )
     }
 

@@ -18,7 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class ManualRefreshPolicy @Inject constructor(
     private val callBudget: CallBudget,
-    private val clock: Clock
+    private val clock: Clock,
 ) {
 
     private var allowedAt = Long.MIN_VALUE

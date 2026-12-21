@@ -14,7 +14,7 @@ data class ArticleResponse(
     @SerialName("published_at") val publishedAt: String,
     @SerialName("updated_at") val updatedAt: String,
     val featured: Boolean,
-    val launches: List<Launch>
+    val launches: List<Launch>,
 ) {
 
     @Serializable

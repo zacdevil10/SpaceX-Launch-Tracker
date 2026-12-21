@@ -10,7 +10,10 @@ import java.time.Instant
 
 class UpcomingLaunchesPayloadTest {
 
-    private fun launch(id: String, net: Instant? = Instant.parse("2026-11-29T04:39:00Z")) = Launch(
+    private fun launch(
+        id: String,
+        net: Instant? = Instant.parse("2026-11-29T04:39:00Z"),
+    ) = Launch(
         id = id,
         name = "Crew-12",
         net = net,
@@ -19,7 +22,12 @@ class UpcomingLaunchesPayloadTest {
         windowEnd = null,
         weatherProbability = null,
         weatherConcerns = null,
-        status = LaunchStatus(id = 1, name = "Go for Launch", abbreviation = "Go", description = null),
+        status = LaunchStatus(
+            id = 1,
+            name = "Go for Launch",
+            abbreviation = "Go",
+            description = null,
+        ),
         rocket = "Falcon 9",
         missionPatchUrl = null,
         imageUrl = null,
@@ -31,7 +39,7 @@ class UpcomingLaunchesPayloadTest {
         firstStages = emptyList(),
         crew = emptyList(),
         timeline = emptyList(),
-        lastUpdated = null
+        lastUpdated = null,
     )
 
     @Test
@@ -47,9 +55,9 @@ class UpcomingLaunchesPayloadTest {
                 status = "Go",
                 rocket = "Falcon 9",
                 pad = "Space Launch Complex 40",
-                webcastLive = true
+                webcastLive = true,
             ),
-            payload.launches.single()
+            payload.launches.single(),
         )
     }
 
@@ -67,7 +75,7 @@ class UpcomingLaunchesPayloadTest {
     fun `round trips through bytes, including missing times`() {
         val payload = UpcomingLaunchesPayload.from(
             listOf(launch("a"), launch("b", net = null)),
-            sentAtEpochMillis = 1_000
+            sentAtEpochMillis = 1_000,
         )
 
         assertEquals(payload, UpcomingLaunchesPayload.decode(payload.encode()))

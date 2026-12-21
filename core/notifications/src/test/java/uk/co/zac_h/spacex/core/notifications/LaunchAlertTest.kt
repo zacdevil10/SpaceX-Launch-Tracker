@@ -12,7 +12,7 @@ class LaunchAlertTest {
         val json = javaClass.getResource("/payloads/$name.json")!!.readText()
         // The samples are flat objects of strings, so a regex is enough and keeps JSON out of
         // the module's dependencies.
-        return Regex("\"([a-z_]+)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+        return Regex(""""([a-z_]+)"\s*:\s*"((?:[^"\\]|\\.)*)"""")
             .findAll(json)
             .associate { it.groupValues[1] to it.groupValues[2].replace("\\\"", "\"") }
     }
@@ -53,7 +53,7 @@ class LaunchAlertTest {
     fun `ignores fields it doesn't know`() {
         assertEquals(
             LaunchAlert.parse(sample("reminder")),
-            LaunchAlert.parse(sample("reminder") + ("webcast" to "https://example.com"))
+            LaunchAlert.parse(sample("reminder") + ("webcast" to "https://example.com")),
         )
     }
 

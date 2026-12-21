@@ -38,7 +38,9 @@ private val ArticleMinWidth = 360.dp
 private const val PULL_REFRESH_TIMEOUT_MILLIS = 15_000L
 
 @Composable
-fun ArticlesScreen(viewModel: ArticlesViewModel = hiltViewModel()) {
+fun ArticlesScreen(
+    viewModel: ArticlesViewModel = hiltViewModel(),
+) {
     ArticlesContent(articles = viewModel.articles.collectAsLazyPagingItems())
 }
 
@@ -62,24 +64,24 @@ internal fun ArticlesContent(articles: LazyPagingItems<ArticleItem>) {
     }
 
     PullToRefreshBox(
-        modifier = Modifier.fillMaxSize(),
         isRefreshing = pulled,
         onRefresh = {
             pulled = true
             articles.refresh()
-        }
+        },
+        modifier = Modifier.fillMaxSize(),
     ) {
         NetworkContent(
-            result = articles
+            result = articles,
         ) {
             LazyVerticalStaggeredGrid(
                 // One column on phones, more as the window widens.
                 columns = StaggeredGridCells.Adaptive(minSize = ArticleMinWidth),
-                state = articlesLazyListState
+                state = articlesLazyListState,
             ) {
                 items(
                     count = articles.itemCount,
-                    key = articles.itemKey { it.id }
+                    key = articles.itemKey { it.id },
                 ) { index ->
                     val article = articles[index]
 
@@ -89,14 +91,14 @@ internal fun ArticlesContent(articles: LazyPagingItems<ArticleItem>) {
                             url = article.url,
                             image = article.image,
                             site = article.site,
-                            published = article.published?.convertDate()
+                            published = article.published?.convertDate(),
                         )
                     }
                 }
 
                 pagingFooter(
                     loadState = articles.loadState.append,
-                    retry = articles::retry
+                    retry = articles::retry,
                 )
             }
         }
@@ -116,7 +118,7 @@ private fun ArticlesContentPreview() {
             site = if (index % 2 == 0) "SpaceNews" else "Spaceflight Now",
             summary = "",
             published = null,
-            updated = null
+            updated = null,
         )
     }
     // LazyPagingItems shows the first page straight away only when it can read it from a

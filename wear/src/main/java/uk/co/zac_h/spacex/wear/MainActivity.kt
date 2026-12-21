@@ -32,10 +32,11 @@ class MainActivity : ComponentActivity() {
      */
     private fun askToShowPhoneAlerts() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        val granted =
+            ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
         // The answer needs no handling: the watch posts nothing itself, the permission only lets
         // the phone's alerts through.
-        if (!granted) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        if (!granted) requestPermissions(arrayOf(permission), 0)
     }
 }

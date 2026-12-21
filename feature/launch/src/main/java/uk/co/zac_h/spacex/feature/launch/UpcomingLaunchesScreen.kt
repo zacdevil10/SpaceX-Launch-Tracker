@@ -33,34 +33,34 @@ fun UpcomingLaunchesScreen(
     onItemClick: (LaunchItem) -> Unit,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
     onRefreshNextLaunch: () -> Unit = {},
-    onPullRefresh: () -> Unit = {}
+    onPullRefresh: () -> Unit = {},
 ) {
     NetworkContent(
-        modifier = modifier,
         result = upcoming,
-        retry = { retry() }
+        retry = { retry() },
+        modifier = modifier,
     ) {
         PullToRefreshBox(
             isRefreshing = nextLaunchUpdate.isPullRefreshing,
-            onRefresh = onPullRefresh
+            onRefresh = onPullRefresh,
         ) {
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag(LaunchTestTags.UPCOMING_LIST),
-                state = listState
             ) {
                 item(key = "next_launch_update") {
                     NextLaunchUpdateRow(update = nextLaunchUpdate, onRefresh = onRefreshNextLaunch)
                 }
                 itemsIndexed(it) { position, launch ->
                     LaunchContainer(
-                        modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                         patch = launch.missionPatch,
                         missionName = launch.missionName,
                         date = launch.launchDate,
                         vehicle = launch.rocket,
-                        reused = launch.rocket == "Falcon 9" && launch.firstStage?.firstOrNull()?.reused ?: false,
+                        reused = launch.rocket == "Falcon 9" &&
+                            launch.firstStage?.firstOrNull()?.reused ?: false,
                         landingPad = launch.firstStage?.firstOrNull()?.landingLocation?.let {
                             if (launch.rocket != "Falcon 9" && it == "N/A") null else it
                         },
@@ -73,7 +73,8 @@ fun UpcomingLaunchesScreen(
                             detailPaneVisible -> LaunchState.EXPANDED
                             else -> LaunchState.FULL
                         },
-                        isSelected = selectedLaunchId == launch.id
+                        isSelected = selectedLaunchId == launch.id,
+                        modifier = Modifier.testTag(LaunchTestTags.LAUNCH_ITEM),
                     ) {
                         onItemClick(launch)
                     }
@@ -86,18 +87,18 @@ fun UpcomingLaunchesScreen(
 @DevicePreviews
 @Composable
 fun UpcomingLaunchesScreenPreview(
-    @PreviewParameter(LaunchesPreviewParameterProvider::class) launchList: List<LaunchItem>
+    @PreviewParameter(LaunchesPreviewParameterProvider::class) launchList: List<LaunchItem>,
 ) {
     SpaceXTheme {
         UpcomingLaunchesScreen(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background),
             upcoming = ApiResult.Success(launchList),
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,
             retry = {},
-            onItemClick = {}
+            onItemClick = {},
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.background),
         )
     }
 }
@@ -107,15 +108,15 @@ fun UpcomingLaunchesScreenPreview(
 fun UpcomingLaunchesPendingScreenPreview() {
     SpaceXTheme {
         UpcomingLaunchesScreen(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .fillMaxSize(),
             upcoming = ApiResult.Pending,
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,
             retry = {},
-            onItemClick = {}
+            onItemClick = {},
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
+                .fillMaxSize(),
         )
     }
 }
@@ -125,15 +126,15 @@ fun UpcomingLaunchesPendingScreenPreview() {
 fun UpcomingLaunchesFailureScreenPreview() {
     SpaceXTheme {
         UpcomingLaunchesScreen(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .fillMaxSize(),
-            upcoming = ApiResult.Failure(Exception()),
+            upcoming = ApiResult.Failure(Exception("Preview")),
             detailPaneVisible = false,
             listState = rememberLazyListState(),
             selectedLaunchId = null,
             retry = {},
-            onItemClick = {}
+            onItemClick = {},
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
+                .fillMaxSize(),
         )
     }
 }
