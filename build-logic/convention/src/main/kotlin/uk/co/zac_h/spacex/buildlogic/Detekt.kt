@@ -7,7 +7,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 /**
  * Adds detekt to a module. `detekt` checks everything under the module's `src` against detekt's
- * defaults plus `config/detekt/detekt.yml`, and `detektBaseline` rewrites the module's baseline.
+ * defaults plus `config/detekt/detekt.yml`. No module has a baseline, so every finding fails the
+ * build.
  *
  * It runs without type resolution, on source files alone, so it needs no compilation and behaves
  * the same in Android and plain Kotlin modules.
@@ -18,9 +19,6 @@ internal fun Project.configureDetekt() {
     extensions.configure<DetektExtension> {
         buildUponDefaultConfig.set(true)
         config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt.yml"))
-
-        // Findings that predate detekt. Only findings missing from this file fail the build.
-        baseline.set(layout.projectDirectory.file("detekt-baseline.xml"))
 
         // Every source set and flavour in one pass. Generated code lives in build/, outside src.
         source.setFrom(layout.projectDirectory.dir("src"))
