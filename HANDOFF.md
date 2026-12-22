@@ -55,12 +55,12 @@ All are green in CI and mergeable as of this date, and all wait on the developer
 | PR | What | What it still needs |
 | --- | --- | --- |
 | #703 | Lines the timeline dot up with the T- text and boxes the current event (`feature/launch`, one file) | Review. Labelled `ui-change` |
-| #652 | Pull to refresh on the launch lists and news, with `ManualRefreshPolicy` in `:network` | Review. It was written alongside search and share, which were dropped, so confirm it is still wanted |
+| #652 | Pull to refresh on the launch lists and news, with `ManualRefreshPolicy` in `:network` | Review. Still wanted (confirmed 22 December 2026), unlike search and share |
 | #636 | Android XR: a floating navigation rail in Full Space, in a new `:core:xr` module | A check by hand on the XR emulator: click the rail's items and the Home Space button. Scripted input can't reach Full Space |
 | #637 | Android XR: list and detail as separate panels. **Based on #636's branch, not `dev`** | Merge #636 first, then point this at `dev`. Same hand check. CI doesn't start by itself on a stacked PR: run the workflow by hand |
 | #621 | Play Billing tips in Settings, in a new `:core:billing` module | See [Paid features](#paid-features-and-tips). Can't take real money until Play Console is set up |
-| #602 | Starlink prototype: live 3D globe, satellite list, XR view, plus `:core:orbit` (SGP4) | The developer said they are not ready to merge it. Not run on an emulator since its last refactor. 5,000 lines |
-| `spacex-launch-alerts` #8 | Emails the developer when polling is stuck or sends fail, and adds fetch timeouts | Cloudflare Email Routing on a domain, then the `HEALTH_EMAIL_FROM` and `HEALTH_EMAIL_TO` secrets per environment. Merging deploys production |
+| #602 | Starlink prototype: live 3D globe, satellite list, XR view, plus `:core:orbit` (SGP4) | **Parked** by the developer (22 December 2026). Leave it open and don't work on it unless asked. Not run on an emulator since its last refactor. 5,000 lines |
+| `spacex-launch-alerts` #8 | Emails the developer when polling is stuck or sends fail, and adds fetch timeouts | Cloudflare Email Routing is **not set up yet** (22 December 2026). It needs that on a domain, then the `HEALTH_EMAIL_FROM` and `HEALTH_EMAIL_TO` secrets per environment. Merging deploys production |
 
 #636, #621 and #602 each add a module, so each also adds a row to AGENTS.md when it merges.
 
@@ -72,13 +72,15 @@ All are green in CI and mergeable as of this date, and all wait on the developer
   waits for new ones. `wear/src/main/res/drawable-nodpi/tile_preview.png` is a real emulator
   capture that could be redone at 400x400. The developer makes branded art themself and asked to
   be reminded of this list before a production release.
-- **Other form factors on Play.** Android TV has to be added as a form factor in Play Console and
-  pass TV review before TV users can install. TV and Wear screenshots have to be uploaded by hand.
-  Whether these are done is not recorded.
 - **The sibling repositories still say SpaceX Launch Tracker**: the Worker's README, and the
-  website's pages and its host `spacex.zac-h.co.uk`. Moving the host means moving
-  `assetlinks.json` and the app's link filters with it.
+  website's pages and its host `spacex.zac-h.co.uk`. **The developer will move the website to a
+  new host** (decided 22 December 2026, new host not chosen yet). When that happens the new host
+  must serve `.well-known/assetlinks.json`, and the app's link filters in `AndroidManifest.xml`,
+  the parser in `DeepLinks.kt` and the links the Worker's alerts open must change with it. Keep
+  the old host working until app versions that only know it are out of use.
 - **`master` still allows squash merges.** See [Gotchas](#gotchas-and-known-issues).
+- Android TV is enabled as a form factor in Play Console, and the TV and Wear screenshots are
+  uploaded (confirmed 22 December 2026), so nothing is missing there.
 - `core/ui/src/main/res/drawable/ic_placeholder_reddit.png` is unused since the Reddit page was
   removed and can be deleted.
 - `HiltConventionPlugin` adds `kotlin-metadata-jvm` to `ksp` because Hilt 2.61 can't read Kotlin
@@ -180,16 +182,19 @@ reason.
 
 ## Plans written but not started
 
-Each of these is a plan an agent wrote. None is approved to build.
+Each of these is a plan an agent wrote. None is approved to build yet.
 
 - **A read-only mirror of Launch Library in the Worker**, so the app stops depending on the 15
   call limit. Recommended, not decided: the Worker refreshes whole datasets into D1 on a fixed
   schedule (about 34 calls an hour of the key's 45), the app reads the mirror and falls back to
-  direct calls. Open questions for the developer: which Cloudflare plan the account is on, whether
-  to ask The Space Devs first, and whether the mirror lives in the alerts Worker or a second one.
+  direct calls. Answered on 22 December 2026: the Cloudflare account is on the **free plan**, so
+  the design must fit its limits, and there is **no need to ask The Space Devs** first. Still
+  undecided: whether the mirror lives in the alerts Worker or a second one.
 - **Support for every launch provider**, with a provider picker in Settings and per-provider
-  alerts. Four phases: data layer, picker, alerts, rename. The rename has since happened on its own.
-  Open question: whether lists keep loading full launch detail.
+  alerts. Four phases: data layer, picker, alerts, rename. The rename has since happened on its
+  own. The developer confirmed on 22 December 2026 that this **will happen, but not yet**: they
+  want to refine the current SpaceX-only app first. Don't start it, and don't design new work in a
+  way that makes it harder. Open question: whether lists keep loading full launch detail.
 - **A paid "Plus" tier**: see below.
 
 ### Paid features and tips
@@ -201,18 +206,20 @@ depends on it. Installs from outside Play show a Buy Me a Coffee link instead.
 Before tips can take money, Play Console needs the products `tip_small`, `tip_medium` and
 `tip_large`, and a payments profile. **A payments profile publishes an address on the listing, and
 the developer does not want their home address there.** The options raised were a virtual office
-address or a limited company with a registered office service. Which one, if any, is not decided,
-and it blocks #621 from being useful.
+address or a limited company with a registered office service. Which one, if any, is still
+undecided as of 22 December 2026, and it blocks #621 from being useful.
 
 The Plus plan itself (extra alert types and timings, widgets, Starlink pass predictions, sold as a
-subscription or a lifetime unlock) is recommended, not decided.
+subscription or a lifetime unlock) is recommended, not decided. The developer was asked again on
+22 December 2026 and is undecided.
 
 ## Next steps
 
 In order. Steps 1 to 3 are the developer's: an agent can prepare them but not do them.
 
-1. **Review and merge #703**, then decide on #652.
-2. **Cut the next alpha (2.1.2)** so testers get the alert fix in #700. Bump `appVersion` in
+1. **Review and merge #703 and #652.**
+2. **Cut the next alpha (2.1.2)** so testers get the alert fix in #700. The developer approved
+   this on 22 December 2026. Bump `appVersion` in
    `gradle/libs.versions.toml`, update `distribution/whatsnew/whatsnew-en-GB` keeping the
    cumulative list, and open the version bump pull request to `dev`. The `dev` to `master` pull
    request **will conflict**, because v2.1.1 (#698) was squash merged: use the branch with
@@ -224,14 +231,16 @@ In order. Steps 1 to 3 are the developer's: an agent can prepare them but not do
    it needs their own access to change.
 4. **Check #636 and #637 by hand on the XR emulator**, merge #636, retarget #637 at `dev`, and
    then update the Android XR line and the module table in AGENTS.md.
-5. **Set up health emails** for `spacex-launch-alerts` #8, then merge it.
-6. **Before promoting past alpha**: make the feature graphic and the Play TV banner, rewrite the
-   listing for Max-Q, replace the README screenshots, add Android TV as a form factor in Play
-   Console, and upload the TV and Wear screenshots from the Release run's artifact.
-7. **Rename what still says SpaceX Launch Tracker** in the Worker's README and on the website,
-   once the developer has decided what happens to the website's host.
-8. **Decide on #621 and #602**, and answer the open questions on the mirror plan if the rate
-   limit is still a problem in practice.
+5. **Set up health emails** for `spacex-launch-alerts` #8 (Cloudflare Email Routing first), then
+   merge it.
+6. **Promote alpha to beta** once the alpha testers have tested it further. That is the
+   developer's only condition for beta. Before **production**, the art still has to be made: the
+   feature graphic and the Play TV banner, the listing rewritten for Max-Q, and new README
+   screenshots.
+7. **Move the website to its new host** once the developer has chosen it, and rename what still
+   says SpaceX Launch Tracker there and in the Worker's README.
+8. **Refine the current app** before any of the larger plans. #602 stays parked, and #621 waits
+   on the payments address.
 
 ## Gotchas and known issues
 
@@ -313,8 +322,8 @@ In order. Steps 1 to 3 are the developer's: an agent can prepare them but not do
   passing CI: Navigation and Lifecycle pulled in a newer Compose than the app compiled against.
   After a BOM change, bring dependent branches up to date and do a clean install before trusting a
   device test.
-- **Vehicles that haven't flown sort first** in newest-first order. Sorting them last was offered
-  as a follow-up and not answered.
+- **Vehicles that haven't flown sort first** in newest-first order. This is intended: the
+  developer declined sorting them last (22 December 2026).
 - **Nobody has tried the TV description scrolling (#701) on a TV emulator.** A key event test is
   the only check.
 - **CelesTrak** (used only by #602) asks for no more than one request per dataset every 2 hours
@@ -322,15 +331,12 @@ In order. Steps 1 to 3 are the developer's: an agent can prepare them but not do
 
 ## Open questions for the developer
 
-1. Is pull to refresh (#652) still wanted now that search and share are dropped?
-2. Should the next alpha go out now for the alert fix, as 2.1.2?
-3. What does the Starlink prototype (#602) need before it can merge, or should it stay parked?
-4. For tips (#621): which address goes on the payments profile, and is a Plus tier still the plan?
-5. The mirror plan: which Cloudflare plan, ask The Space Devs first, and one Worker or two?
-6. Does the rename to Max-Q mean supporting every launch provider is going ahead?
-7. Does the website keep the host `spacex.zac-h.co.uk`, and who rewrites its pages?
-8. Is Android TV enabled as a form factor in Play Console, and are the TV and Wear screenshots
-   uploaded?
-9. What has to be true before promoting from alpha to beta, and to production?
-10. Is Cloudflare Email Routing set up for the health emails in `spacex-launch-alerts` #8?
-11. Should unflown vehicles sort last?
+Answered on 22 December 2026 and folded in above: pull to refresh, the next alpha, Starlink, the
+Cloudflare plan, launch providers, the website host, the Play form factors, the bar for beta,
+health emails and the vehicle sort order. Still open:
+
+1. For tips (#621): which address goes on the payments profile?
+2. Is a paid Plus tier still the plan, and as a subscription or a lifetime unlock?
+3. Does the Launch Library mirror go in the alerts Worker or in a second one?
+4. What is the website's new host?
+5. What has to be true before promoting from beta to production, beyond the art?

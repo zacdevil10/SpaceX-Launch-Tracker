@@ -31,8 +31,8 @@ decided and why, and what to do next. This file holds what stays true; that one 
   Launch Tracker" back into anything a user sees, and don't use SpaceX's trademarks (Falcon,
   Starship, Dragon, Starlink) as branding. Play can't change an application id, so
   `uk.co.zac_h.spacex` and the code names stay.
-- **The app only covers SpaceX launches today.** Supporting every launch provider is planned but
-  not started: see HANDOFF.md.
+- **The app only covers SpaceX launches today.** Supporting every launch provider is wanted
+  later, after the current app has been refined. Don't start it unasked: see HANDOFF.md.
 
 ## Repositories and services
 
