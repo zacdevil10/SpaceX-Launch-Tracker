@@ -10,6 +10,58 @@ One codebase ships a phone and tablet app, an Android TV screen in the same bund
 Wear OS app. Everything is Kotlin and Jetpack Compose, with Hilt for injection.
 
 Keep this file current: when a change makes something here wrong, fix it in the same pull request.
+[HANDOFF.md](HANDOFF.md) is the dated companion to this file: what is in progress, what was
+decided and why, and what to do next. This file holds what stays true; that one goes stale.
+`CLAUDE.md` only imports this file, so edit this one.
+
+## Goals and constraints
+
+- **What it is for.** A free, open source (GPL-3.0) hobby app by one developer, on Google Play as
+  `uk.co.zac_h.spacex` and as APKs on GitHub releases. It shows upcoming and past launches with a
+  countdown, launch details, news, vehicles and astronauts, and sends launch alerts.
+- **It must cost nothing to run.** Every service is on a free tier: Launch Library's free API in
+  the app, Cloudflare Workers and D1, Firebase Cloud Messaging, GitHub Pages and GitHub Actions.
+  Don't add anything that needs a paid plan or a card on file. Firebase scheduled functions were
+  ruled out for that reason.
+- **No accounts and no user data.** The app has no sign-in, and the alerts Worker stores no user
+  or device. Alerts go to FCM topics the phone subscribes to. Keep it that way.
+- **Launch Library allows 15 calls an hour per IP** without a key, and the app ships no key. This
+  shapes the whole data layer: see [Data flow](#data-flow).
+- **The name is Max-Q** because the developer doesn't own the SpaceX brand. Don't put "SpaceX
+  Launch Tracker" back into anything a user sees, and don't use SpaceX's trademarks (Falcon,
+  Starship, Dragon, Starlink) as branding. Play can't change an application id, so
+  `uk.co.zac_h.spacex` and the code names stay.
+- **The app only covers SpaceX launches today.** Supporting every launch provider is planned but
+  not started: see HANDOFF.md.
+
+## Repositories and services
+
+Three repositories make up the system. All three are public, so nothing secret goes in any of
+them.
+
+| Repository | What it is | Default branch | A merge to it |
+| --- | --- | --- | --- |
+| `zacdevil10/SpaceX-Launch-Tracker` | This app | `master` (work goes to `dev`) | `dev`: test build to Firebase App Distribution. `master`: release to Play's testing tracks |
+| `zacdevil10/spacex-launch-alerts` | Cloudflare Worker (TypeScript, D1) that sends launch alerts | `main` | Deploys to production |
+| `zacdevil10/SpaceX-Launch-Tracker-Web` | Static site at `spacex.zac-h.co.uk`, served by GitHub Pages | `master` | Publishes the live site |
+
+Because a merge to the Worker's `main` or the site's `master` goes live at once, open a pull
+request there and leave the merge to the developer.
+
+| Service | Used for | Where it is called from |
+| --- | --- | --- |
+| Launch Library 2.3.0, `ll.thespacedevs.com` | Launches, vehicles, astronauts, the agency | `:network`, and the Worker with its own key (45 calls an hour) |
+| Launch Library development server, `lldev.thespacedevs.com` | Same API, not rate limited, data can be stale | Debug tools menu, baseline profile builds, the staging Worker |
+| Spaceflight News API | Articles | `:network` |
+| Firebase Cloud Messaging | Launch alerts, sent to topics | The Worker sends, `:core:notifications` receives |
+| Firebase Crashlytics and App Distribution | Crash reports, test builds from `dev` | `:app`, `app-distribution.yml` |
+| Cloudflare Workers and D1 | The alerts Worker and its database | `spacex-launch-alerts` |
+| Google Play Developer API | Uploading releases | `release.yml` |
+| GitHub Pages | The site, and the `assetlinks.json` that verifies app links | `SpaceX-Launch-Tracker-Web` |
+
+There are two Firebase projects, one per `firebaseEnv` flavour. FCM topics belong to one project,
+so the staging Worker holds the dev project's service account and production holds the prod one. A
+message sent with the wrong project's key is accepted and reaches nobody.
 
 ## Modules
 
@@ -60,8 +112,25 @@ exists to stay inside that.
 
 - Room is the source of truth. Screens observe the database through a repository, and the stores in
   `network/.../store` (`LaunchStore`, `AssetStore`, `ListStore`) refresh it only when it is stale.
-- `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs.
-  Don't add calls, polling or eager refreshes without accounting for the limit.
+- `CallBudget` counts calls so automatic refreshes stop before they use calls the user needs:
+  of `LIMIT` 15 an hour, `RESERVED_FOR_SCREENS` 4 are kept for screens the user opens. After a
+  429, `RateLimitInterceptor` answers locally until the wait is over, so a throttled app makes no
+  calls. Don't add calls, polling or eager refreshes without accounting for the limit.
+- How old data may get before it is fetched again is in `Freshness`
+  (`network/.../store/Freshness.kt`): upcoming launches 15 minutes, past launches 1 hour, boosters
+  6 hours, spacecraft, astronauts and the agency 1 day. The next launch is fetched on its own (one
+  call) when the app comes to the foreground and its copy is over a minute old, then every 10
+  minutes while the screen is visible, or every 5 within an hour of launch. Manual refreshes share
+  a 30 second cooldown. Nothing polls while the app is closed, apart from `UpcomingRefreshWorker`
+  described under [Other form factors](#navigation-and-layout).
+- Launches are stored one row per launch in the `launches` table. Whether a launch is upcoming
+  comes from its **status**, not its time (`isUpcoming` in `LaunchStore.kt`): Go, TBD, Hold, In
+  Flight and TBC stay upcoming even after T-0, so a launch never moves to Past while it is still
+  flying. Past launches page by date (`net__lt`) and pick up changes with `last_updated__gte`, so
+  a page is fetched once and kept.
+- Bump `version` in `SpaceXDatabase` whenever an entity changes. The database only caches what
+  the API returns, so it uses a destructive fallback and needs no migrations, but the same version
+  with a different schema crashes at start ("Room cannot verify the data integrity").
 - Repositories expose plain flows and suspend functions, and a failed fetch throws (a 429 as
   `TooManyRequestsException`). There is no result wrapper in the data layer. A ViewModel turns
   that into what its screen shows: `UiState` from `:core:common` (Loading, Success, Error) for a
@@ -124,6 +193,25 @@ hours and posts the notification. Its text comes from the module's string resour
 `AlertStrings`, so `alertText` stays plain Kotlin and its tests read `strings.xml` directly. The payload format is `PAYLOAD.md` in the Worker repository, and
 a change to it needs a matching change in both repositories.
 
+- **Topics** (`AlertTopics`): `all-t1h` for the reminder an hour before a launch with a firm
+  time, and `all-changes` for scrubs and new dates. The payload `type` is `reminder`, `scrub` or
+  `new_date`. The app drops a payload version or type it doesn't know.
+- **Both alert settings are off by default.** A new install is asked once by a dialog over the
+  Launches screen. An install that updated into the first version with alerts is not asked.
+  To ask everyone again, raise `AlertsPrompt.VERSION`.
+- **Subscriptions are reconciled at every app start** (`TopicSubscriptionManager.start`, called
+  from `App`). Android's backup can restore the record of subscribed topics to a new install that
+  FCM has never subscribed, so the stored record is not trusted across starts.
+- **Quiet hours show an alert silently.** They never drop it.
+- **The Worker** polls Launch Library on an adaptive schedule (every 15, 10 or 5 minutes depending
+  on how close the next launch is), stores each alert in D1 before sending it, and retries a failed
+  send for 30 minutes. `GET /status` on either Worker is public and lists the last poll and the 20
+  most recent alerts with `sent_at`, which is the first thing to check when an alert seems missing.
+  `POST /test?type=reminder|scrub|new_date` sends a sample to the `staging-` topics only and needs
+  the `X-Test-Secret` header. The Worker's README covers its secrets and setup.
+- **More alert types, per-rocket topics and T-24h or T-10m reminders are not built.** They were
+  discussed as paid extras. Free alerts should stay useful on their own.
+
 ## Flavours and Firebase config
 
 `:app` has one flavour dimension, `firebaseEnv`:
@@ -151,7 +239,15 @@ so keep the two `DebugTools` objects in step.
 
 ## Build, lint and test
 
-JDK 21. The configuration cache is on.
+JDK 21 (17 can no longer build it) and the Android SDK, found through `ANDROID_HOME` or
+`sdk.dir` in an untracked `local.properties`. A fresh git worktree has no `local.properties`, so
+set `ANDROID_HOME` there. Gradle 9.9.4 comes from the wrapper and downloads every dependency on
+the first build: there is no separate install step. The configuration cache is on and the daemon
+heap is 4 GB (`gradle.properties`), which a full build needs.
+
+Run Gradle on a developer machine, not on a shared cloud runner or sandbox: Maven Central rate
+limits those addresses (HTTP 429) and the build fails while resolving dependencies. GitHub Actions
+on the pull request is the second check.
 
 ```sh
 ./gradlew :app:assembleDevDebug            # phone and TV, dev flavour
@@ -165,6 +261,23 @@ JDK 21. The configuration cache is on.
 ./gradlew :core:data:testDebugUnitTest     # Android libraries
 ./gradlew :core:model:test                 # Kotlin JVM modules
 ```
+
+There is no dev server. To run the app, install a debug build on an emulator and start the
+activity you want. Always name the emulator's serial: the developer's own phone and watch can be
+attached to the same adb, and nothing is installed on a physical device unless they ask.
+
+```sh
+./gradlew :app:installDevDebug             # phone, tablet and TV: one APK
+adb -s emulator-5554 shell am start -n uk.co.zac_h.spacex/.MainActivity      # phone and tablet
+adb -s emulator-5554 shell am start -n uk.co.zac_h.spacex/.tv.TvActivity     # TV screen
+./gradlew :wear:installDebug               # needs a Wear OS emulator
+```
+
+`ANDROID_SERIAL=emulator-5554` makes the Gradle install tasks pick the same device. The TV screen
+is a second activity in the phone APK, so Android Studio's default run configuration opens the
+phone activity even on a TV emulator: open the app from the TV launcher or use the command above.
+A build with the tracked placeholder `google-services.json` starts, then fails as soon as Firebase
+is used ("Please set your Project ID"), so a device test of alerts needs the real dev config.
 
 Release builds of `:app` and `:wear` are shrunk with R8 (`isMinifyEnabled` and `isShrinkResources`),
 which debug builds never run, so code can work in debug and break in release. To run R8 alone:
@@ -186,6 +299,41 @@ tasks CI would run for a set of files:
 .github/scripts/affected_tasks.py app/src/main/java/uk/co/zac_h/spacex/DeepLinks.kt
 .github/scripts/affected_tasks.py --all
 ```
+
+Before pushing, run what CI will: `./gradlew detekt` for the modules you touched, then the
+assemble, lint and test tasks `affected_tasks.py` prints. Run the assemble, lint and R8 groups as
+separate Gradle invocations, as CI's jobs do. In one invocation lint can fail with a
+`FileNotFoundException` under `build/generated/ksp/release` while R8 rewrites it.
+
+### The alerts Worker and the website
+
+The Worker (`spacex-launch-alerts`) needs Node and no keys for its tests. These run fine anywhere,
+cloud sandboxes included.
+
+```sh
+npm ci
+npm test             # Vitest inside the Workers runtime with a local D1 database
+npm run typecheck
+npm run lint         # Biome. npm run lint:fix applies the safe fixes
+npm run dev          # local Worker. Trigger the cron: curl "http://localhost:8787/__scheduled"
+```
+
+The website is plain HTML and CSS with no build step. Its `.nojekyll` file must stay: without it
+GitHub Pages drops the `.well-known` folder and app links stop verifying.
+
+### Deploying
+
+Nothing is deployed from a laptop. Each deploy is a merge:
+
+| What | How |
+| --- | --- |
+| Test build to Firebase App Distribution | Merge to `dev` (`app-distribution.yml`) |
+| Phone, TV and Wear release to Play's `alpha` and `wear:Alpha` tracks, plus a `vX.Y.Z` tag | Bump `appVersion`, merge to `dev`, then merge `dev` to `master` with a **merge commit** (`release.yml`). See [docs/RELEASING.md](docs/RELEASING.md) |
+| Promotion from alpha to beta or production | By hand in Play Console |
+| Play listing text, screenshots and graphics | By hand in Play Console. The workflow only builds the screenshots |
+| Worker to production | Merge to `main` in `spacex-launch-alerts` |
+| Worker to staging | Run the **Deploy** workflow there with `environment=staging` on any branch |
+| Website | Merge to `master` in `SpaceX-Launch-Tracker-Web` |
 
 ### Static analysis
 
@@ -225,7 +373,8 @@ tasks CI would run for a set of files:
   errors when lint was first run on it. Regenerate one by deleting it and running that module's
   lint task with `-Dlint.baselines.continue=true`.
 
-Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
+Every behaviour change comes with tests, and every new screen or component with a `@Preview`,
+which is its screenshot test. Tests are plain JUnit 4 on the JVM, with hand-written fakes and OkHttp's MockWebServer for the
 network. The only tests that need a device are the baseline profile journeys and benchmarks in
 `:baselineprofile`, which nothing runs automatically. Put logic worth testing in plain Kotlin
 (mappers, rules, formatting, back stack handling) rather than in composables, and add tests beside
@@ -300,11 +449,22 @@ regenerating it and running the benchmarks.
 - Branch from `dev` and open pull requests against `dev`. Pull requests are squash merged, and the
   title becomes the commit, so write it as a plain sentence about what changes for the user or the
   developer ("Add quiet hours for launch alerts").
+- Merge `dev` into an open pull request's branch only when the two conflict. A branch that
+  merges cleanly is left alone, however far behind it is. Never rebase or force-push a branch
+  that has a pull request open.
+- Don't merge pull requests. The developer reviews and merges every one, in all three
+  repositories.
 - `master` is the release branch. A `dev` to `master` merge that bumps `appVersion` in
   `gradle/libs.versions.toml` builds, uploads to the Play testing tracks set at the top of
   `.github/workflows/release.yml` (`alpha` and `wear:Alpha`) and tags `vX.Y.Z`. See
   [docs/RELEASING.md](docs/RELEASING.md). Version codes are derived from `appVersion` and each
-  app's minSdk, so never set `versionCode` by hand.
+  app's minSdk, so never set `versionCode` by hand. The `dev` to `master` pull request must be
+  merged with a merge commit. A squash drops `dev`'s history from `master`, and the next release
+  pull request then conflicts in every file changed since:
+  [RELEASING.md](docs/RELEASING.md#to-cut-a-release) has the way out.
+- Release notes are `distribution/whatsnew/whatsnew-en-GB` (the Play listing's default language
+  is en-GB), at most 500 characters. They describe everything since the last **production**
+  release, v1.7.1, not since the previous alpha, so each alpha keeps the whole list and adds to it.
 - Every push to `dev` builds the `devDebug` APK and sends it to testers through Firebase App
   Distribution in the dev Firebase project (`.github/workflows/app-distribution.yml`). Its keys are
   secrets in the `app-distribution` environment, listed in
@@ -327,6 +487,37 @@ regenerating it and running the benchmarks.
   weekly as one grouped pull request.
 - Workflows pin every action to a full commit SHA with the version in a trailing comment
   (`uses: actions/checkout@<sha> # v4.4.0`). Never reference an action by tag or branch.
+
+## Rules and do nots
+
+These were each decided by the developer. HANDOFF.md has the reasons.
+
+- **Don't commit or print secrets**: real `google-services.json`, keystores, service account
+  keys, the Launch Library key, the Worker's `.dev.vars`. Don't copy them off the developer's
+  machine or paste them into a hosted tool either. To set one, give the developer the command
+  (`gh secret set NAME`, `npx wrangler secret put NAME --env production`) so the value never
+  passes through anyone else. Names of secrets are fine to write down, values never.
+- **Don't install on a physical device** unless asked, and always pass an emulator serial to adb.
+- **Don't add a detekt baseline or a new lint baseline.** Fix the finding.
+- **Don't narrow or remove the deliberate `catch (e: Exception)` blocks** that turn any failure
+  into an error state. They carry `@Suppress("TooGenericExceptionCaught")` and a reason. A new
+  broad catch needs the same.
+- **Don't bring back a result wrapper** (`ApiResult`) in the data layer. Repositories throw, and
+  ViewModels build `UiState`.
+- **Don't add an in-memory or HTTP cache for Launch Library data.** Room is the only store.
+- **Don't re-propose launch search or the share button.** Both were built and then dropped.
+- **Don't put the countdown back on the Wear tile.** It shows the launch time, so it only needs
+  to update when the data does. The complication counts down because the system ticks it.
+- **Don't expand cards in place** in the Assets lists. Every list opens a detail pane, so folded
+  and unfolded layouts agree.
+- **Don't add destinations to the bottom bar.** It holds Launches, News, Assets and More, and a
+  navigation bar should stay at three to five items. New top-level screens go in the More sheet
+  (`Placement.SECONDARY`).
+- **Don't upload screenshots or listing text to Play from a workflow.** They are shared with the
+  production listing, so the developer uploads them by hand.
+- **Don't generate branded art** (icons, banners, feature graphics). The developer makes it.
+- **Don't change the application id, the launcher label rule, or the website host** without
+  asking: verified app links and existing installs depend on them.
 
 ## Conventions
 

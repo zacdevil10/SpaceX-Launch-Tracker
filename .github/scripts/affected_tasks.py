@@ -34,6 +34,7 @@ IGNORED = (
     ".idea/",
     "AGENTS.md",
     "CLAUDE.md",
+    "HANDOFF.md",
     "LICENSE",
     "README.md",
     "docs/",

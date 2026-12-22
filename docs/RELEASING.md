@@ -40,8 +40,23 @@ higher `appVersion` than the last.
    `distribution/whatsnew/whatsnew-en-GB` (500 characters at most, shown in Play as "What's new").
    Each file there is named `whatsnew-<language>` and must match a language of the Play listing.
    To release to another track, change `PLAY_TRACK` and `PLAY_WEAR_TRACK` in the workflow.
-2. Open a PR from `dev` to `master` and merge it.
+2. Open a PR from `dev` to `master` and merge it with a **merge commit**, not a squash or a
+   rebase. A squash leaves `master` without `dev`'s history, and the next release PR conflicts in
+   every file changed since.
 3. Check the Release run in the Actions tab, then promote in Play Console.
+
+If the last release was squash merged, a plain `dev` to `master` PR conflicts. Check first with
+`git merge-base origin/master origin/dev`: it should be the previous release's commit on `dev`.
+When it isn't, and `master`'s tree equals `dev`'s tree at that release's version bump, release from
+a branch instead:
+
+```sh
+git checkout -b release/vX.Y.Z origin/dev
+git merge -s ours origin/master   # records master as merged and changes no file
+git diff origin/dev --stat        # must print nothing
+```
+
+Open the PR from that branch to `master`. It ships exactly what is on `dev`.
 
 ## Play Store screenshots
 
