@@ -9,10 +9,22 @@ Wear, which are new. The app's icon is in `:core:ui` and the TV banner (320x180,
 One codebase ships a phone and tablet app, an Android TV screen in the same bundle, and a separate
 Wear OS app. Everything is Kotlin and Jetpack Compose, with Hilt for injection.
 
-Keep this file current: when a change makes something here wrong, fix it in the same pull request.
 [HANDOFF.md](HANDOFF.md) is the dated companion to this file: what is in progress, what was
 decided and why, and what to do next. This file holds what stays true; that one goes stale.
 `CLAUDE.md` only imports this file, so edit this one.
+
+**Every change keeps both files current.** This is the developer's rule, and it applies to every
+pull request in this repository, whoever or whatever writes it:
+
+- When a change makes something in this file wrong or incomplete (a module, a command, a rule, a
+  service, a number), fix it in the same pull request.
+- Update HANDOFF.md in the same pull request too: move what the change finishes out of its open
+  pull requests and next steps, record a new decision with its reason, and add any new gotcha.
+  When the facts it is dated against have moved, update its date line.
+- A change in the Worker or website repository that affects what these files say needs a pull
+  request here as well, since those repositories have no agent docs of their own.
+- A change that touches nothing these files describe leaves them alone. Don't edit them for the
+  sake of it.
 
 ## Goals and constraints
 

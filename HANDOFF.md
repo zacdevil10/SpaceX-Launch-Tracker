@@ -5,8 +5,9 @@
 This file is a snapshot. It says what was in progress, what was decided and why, and what comes
 next, for someone picking the project up with no chat history. [AGENTS.md](AGENTS.md) holds what
 stays true (architecture, rules, commands), so read that first. Everything below goes stale: check
-a pull request's or a branch's real state before relying on it, and update or delete an entry when
-it is done.
+a pull request's or a branch's real state before relying on it. Every pull request updates this
+file where it changes what is written here, as AGENTS.md requires: update or delete an entry when
+it is done, and change the date above when you do.
 
 "The developer" below is the one person who owns the project, reviews every pull request and
 merges it. Where something is marked **recommended, not decided**, an AI agent proposed it and the
