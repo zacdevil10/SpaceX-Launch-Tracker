@@ -4,25 +4,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,18 +29,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.DevicePreviews
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.TimelineItem
 import uk.co.zac_h.spacex.feature.launch.currentTimelineIndex
 import uk.co.zac_h.spacex.feature.launch.preview.TimelineLaunchPreviewParameterProvider
+import java.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -94,64 +97,121 @@ private fun LaunchTimeline(
         modifier = modifier,
     ) {
         itemsIndexed(timeline) { index, event ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min)
-                    .padding(horizontal = 16.dp),
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .width(32.dp)
-                        .fillMaxHeight(),
-                ) {
-                    TimelineLine(
-                        visible = index > 0,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TimelineDot(
-                        stage = when {
-                            currentIndex == null || index > currentIndex -> TimelineStage.FUTURE
-                            index == currentIndex -> TimelineStage.CURRENT
-                            else -> TimelineStage.PAST
-                        },
-                    )
-                    TimelineLine(
-                        visible = index < timeline.lastIndex,
-                        modifier = Modifier.weight(1f),
-                    )
+            TimelineRow(
+                event = event,
+                stage = when {
+                    currentIndex == null || index > currentIndex -> TimelineStage.FUTURE
+                    index == currentIndex -> TimelineStage.CURRENT
+                    else -> TimelineStage.PAST
+                },
+                first = index == 0,
+                last = index == timeline.lastIndex,
+            )
+        }
+    }
+}
+
+/**
+ * One event with its dot, which sits level with the event's time however tall the rest of its
+ * text is. Only the current event shows its description. The line to the rows above and below is
+ * drawn behind the row rather than laid out, so it can stop at the dot or, for the current event,
+ * at the box around it.
+ */
+@Composable
+private fun TimelineRow(
+    event: TimelineItem,
+    stage: TimelineStage,
+    first: Boolean,
+    last: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val current = stage == TimelineStage.CURRENT
+    val timeStyle = MaterialTheme.typography.bodyMedium
+    // The dot is centred in a slot as tall as the line of text holding the time.
+    val slotHeight = with(LocalDensity.current) { timeStyle.lineHeight.toDp() }
+        .coerceAtLeast(DotSize)
+    val boxMargin = if (current) CurrentBoxMargin else 0.dp
+    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    val boxShape = RoundedCornerShape(12.dp)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val x = (RowInset + BoxInset + IndicatorWidth / 2).toPx()
+                val stroke = LineWidth.toPx()
+                // The current event's line ends on its box. Any other ends on its dot.
+                val dotCentre = (TextPadding + slotHeight / 2).toPx()
+                val upperEnd = if (current) boxMargin.toPx() else dotCentre - DotSize.toPx() / 2
+                val lowerStart = if (current) {
+                    size.height - boxMargin.toPx()
+                } else {
+                    dotCentre + DotSize.toPx() / 2
                 }
-                Spacer(
-                    modifier = Modifier
-                        .width(16.dp),
+                if (!first) {
+                    drawLine(lineColor, Offset(x, 0f), Offset(x, upperEnd), stroke)
+                }
+                if (!last) {
+                    drawLine(lineColor, Offset(x, lowerStart), Offset(x, size.height), stroke)
+                }
+            }
+            .padding(horizontal = RowInset, vertical = boxMargin)
+            .then(
+                if (current) {
+                    Modifier.border(LineWidth, lineColor, boxShape)
+                } else {
+                    Modifier
+                },
+            )
+            .padding(horizontal = BoxInset),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .padding(top = TextPadding)
+                .size(width = IndicatorWidth, height = slotHeight),
+        ) {
+            TimelineDot(stage = stage)
+        }
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = TextPadding),
+        ) {
+            Text(
+                text = event.time,
+                style = timeStyle.copy(
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontFamily = FontFamily.Monospace,
+                ),
+            )
+            Text(text = event.name, fontWeight = FontWeight.Bold)
+            // Only the event the launch has reached says more than its name.
+            event.description?.takeIf { current }?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Column {
-                    Column(
-                        modifier = Modifier
-                            .padding(vertical = 12.dp),
-                    ) {
-                        Text(
-                            text = event.time,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = MaterialTheme.colorScheme.secondary,
-                                fontFamily = FontFamily.Monospace,
-                            ),
-                        )
-                        Text(text = event.name, fontWeight = FontWeight.Bold)
-                        event.description?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
             }
         }
     }
 }
+
+private val DotSize = 20.dp
+private val IndicatorWidth = 32.dp
+private val LineWidth = 1.dp
+private val TextPadding = 12.dp
+
+/** The space left of a row's box, and of where the box would be on a row without one. */
+private val RowInset = 8.dp
+
+/** The space between the box's edge and the dot's column. */
+private val BoxInset = 8.dp
+
+/** The gap above and below the current event's box, which the line crosses to reach it. */
+private val CurrentBoxMargin = 4.dp
 
 /** Where an event sits against the launch's progress through its timeline. */
 private enum class TimelineStage { PAST, CURRENT, FUTURE }
@@ -185,20 +245,66 @@ private fun TimelineDot(
     }
 }
 
-@Composable
-private fun TimelineLine(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    if (visible) VerticalDivider(modifier = modifier) else Spacer(modifier = modifier)
-}
-
 @DevicePreviews
 @Composable
 fun LaunchTimelineScreenPreview(
     @PreviewParameter(TimelineLaunchPreviewParameterProvider::class) launch: LaunchItem,
 ) {
     SpaceXTheme {
-        LaunchTimeline(timeline = launch.timeline, currentIndex = 1)
+        Surface {
+            LaunchTimeline(timeline = launch.timeline, currentIndex = 1)
+        }
     }
 }
+
+@ComponentPreviews
+@Composable
+private fun LaunchTimelineFirstCurrentPreview() {
+    SpaceXTheme {
+        Surface {
+            LaunchTimeline(timeline = previewTimeline, currentIndex = 0)
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun LaunchTimelineLongCurrentPreview() {
+    SpaceXTheme {
+        Surface {
+            LaunchTimeline(timeline = previewTimeline, currentIndex = 2)
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun LaunchTimelineLastCurrentPreview() {
+    SpaceXTheme {
+        // The whole list is taller than a preview, which would cut the last event off.
+        val timeline = previewTimeline.takeLast(3)
+        Surface {
+            LaunchTimeline(timeline = timeline, currentIndex = timeline.lastIndex)
+        }
+    }
+}
+
+private val previewTimeline = listOf(
+    TimelineItem("GO for Prop Load", null, "T-38:00", Duration.ofMinutes(-38)),
+    TimelineItem(
+        name = "Startup",
+        description = "The flight computer commands the final checks before launch.",
+        time = "T-1:00",
+        relativeTime = Duration.ofMinutes(-1),
+    ),
+    TimelineItem(
+        name = "Liftoff",
+        description = "The nine first stage engines ignite and the vehicle is held down until " +
+            "they reach full thrust, then released to climb away from the pad and begin its " +
+            "pitch over towards the ocean.",
+        time = "T+0:00",
+        relativeTime = Duration.ZERO,
+    ),
+    TimelineItem("MECO", "Main engine cut off.", "T+2:28", Duration.ofSeconds(148)),
+    TimelineItem("Stage separation", null, "T+2:32", Duration.ofSeconds(152)),
+)
