@@ -34,8 +34,8 @@ internal abstract class RepositoryModule {
     companion object {
 
         /**
-         * The clock ViewModels measure the refresh cooldown with. Monotonic, so changing the
-         * device's time can't shorten or stretch a cooldown, and injected so tests control it.
+         * The clock a ViewModel measures elapsed time with. Monotonic, so changing the device's
+         * time can't shorten or stretch a wait, and injected so tests control it.
          */
         @Provides
         fun providesTimeSource(): TimeSource = TimeSource.Monotonic

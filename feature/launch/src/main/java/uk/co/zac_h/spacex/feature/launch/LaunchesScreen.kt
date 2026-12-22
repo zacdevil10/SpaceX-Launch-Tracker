@@ -56,6 +56,7 @@ fun LaunchesScreen(
     val nextLaunchUpdate by viewModel.nextLaunchUpdate
         .collectAsStateWithLifecycle(NextLaunchUpdate())
     val previous = viewModel.previousLaunches.collectAsLazyPagingItems()
+    val previousRefreshing by viewModel.previousRefreshing.collectAsStateWithLifecycle()
 
     val upcomingLazyListState = rememberTrackedLazyListState(viewModel.upcomingPosition) {
         viewModel.upcomingPosition = it
@@ -102,6 +103,9 @@ fun LaunchesScreen(
         scrollBehavior = scrollBehavior,
         nextLaunchUpdate = nextLaunchUpdate,
         onRefreshNextLaunch = { viewModel.refreshNextLaunch() },
+        onPullRefreshUpcoming = { viewModel.pullToRefreshUpcoming() },
+        previousRefreshing = previousRefreshing,
+        onPullRefreshPrevious = { viewModel.pullToRefreshPrevious() },
         modifier = Modifier.fillMaxSize(),
     )
 }
@@ -122,6 +126,9 @@ fun LaunchListScreen(
     scrollBehavior: TopAppBarScrollBehavior,
     nextLaunchUpdate: NextLaunchUpdate = NextLaunchUpdate(),
     onRefreshNextLaunch: () -> Unit = {},
+    onPullRefreshUpcoming: () -> Unit = {},
+    previousRefreshing: Boolean = false,
+    onPullRefreshPrevious: () -> Unit = {},
 ) {
     val tabs = listOf(
         Tab(
@@ -165,12 +172,15 @@ fun LaunchListScreen(
                     onItemClick = onLaunchClick,
                     nextLaunchUpdate = nextLaunchUpdate,
                     onRefreshNextLaunch = onRefreshNextLaunch,
+                    onPullRefresh = onPullRefreshUpcoming,
                 )
 
                 1 -> PreviousLaunchesScreen(
                     previous = previous,
                     listState = previousLazyListState,
                     selectedLaunchId = selectedLaunchId,
+                    isRefreshing = previousRefreshing,
+                    onRefresh = onPullRefreshPrevious,
                     onItemClick = onLaunchClick,
                 )
             }
