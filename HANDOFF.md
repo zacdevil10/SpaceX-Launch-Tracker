@@ -67,7 +67,6 @@ All are green in CI and mergeable as of this date, and all wait on the developer
 | #621 | Play Billing tips in Settings, in a new `:core:billing` module | See [Paid features](#paid-features-and-tips). Can't take real money until Play Console is set up |
 | #602 | Starlink prototype: live 3D globe, satellite list, XR view, plus `:core:orbit` (SGP4) | **Parked** by the developer (22 December 2026). Leave it open and don't work on it unless asked. Not run on an emulator since its last refactor. 5,000 lines |
 | `spacex-launch-alerts` #8 | Emails the developer when polling is stuck or sends fail, and adds fetch timeouts | Cloudflare Email Routing is **not set up yet** (22 December 2026). It needs that on a domain, then the `HEALTH_EMAIL_FROM` and `HEALTH_EMAIL_TO` secrets per environment. Merging deploys production |
-| `spacex-launch-alerts` #15 | Adds `AGENTS.md`, `CLAUDE.md` and `HANDOFF.md` to the Worker repository. Documentation only | Review. Merging runs the production deploy with unchanged code |
 
 #636, #621 and #602 each add a module, so each also adds a row to AGENTS.md when it merges.
 
