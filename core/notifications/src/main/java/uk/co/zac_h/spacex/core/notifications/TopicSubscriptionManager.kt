@@ -41,9 +41,9 @@ class FirebaseTopicMessaging @Inject constructor() : TopicMessaging {
 }
 
 /**
- * Keeps this install's FCM topics in line with the alert settings: at app start and whenever they
- * change, it works out the topics the settings want and subscribes or unsubscribes the difference
- * from what it last subscribed.
+ * Keeps this install's FCM topics in line with the alert settings. At app start it subscribes to
+ * every topic the settings want, and whenever they change it subscribes or unsubscribes the
+ * difference from what it last subscribed.
  */
 @Singleton
 class TopicSubscriptionManager @Inject constructor(
@@ -54,20 +54,35 @@ class TopicSubscriptionManager @Inject constructor(
 ) {
 
     fun start(scope: CoroutineScope): Job = scope.launch {
+        // The first pass of each process doesn't trust the record: see [reconcile].
+        var resubscribe = true
         settings.alertPreferencesFlow
             .distinctUntilChanged()
-            .collectLatest { reconcile(it) }
+            .collectLatest {
+                reconcile(it, resubscribe)
+                resubscribe = false
+            }
     }
 
     /**
      * Brings the subscriptions in line with [preferences]. A topic that fails stays in its old
      * state and is tried again on the next change or app start.
+     *
+     * The record of what was subscribed can outlive the subscriptions themselves: Android restores
+     * it, with the settings, when the app is reinstalled or moved to a new phone, while FCM gives
+     * the new install a new token with no topics. With [resubscribe] every wanted topic is
+     * subscribed again whatever the record says, which FCM treats as a no-op when it already is.
      */
-    suspend fun reconcile(preferences: AlertPreferences) {
+    suspend fun reconcile(
+        preferences: AlertPreferences,
+        resubscribe: Boolean = false,
+    ) {
         // Before the first reconcile nothing is recorded, so leave every topic not wanted, in case
         // an earlier build subscribed to it.
         var subscribed = store.subscribedTopics.first() ?: AlertTopics.all(prefix)
-        val changes = TopicChanges.between(subscribed, AlertTopics.wanted(preferences, prefix))
+        val wanted = AlertTopics.wanted(preferences, prefix)
+        val changes = TopicChanges.between(subscribed, wanted)
+            .let { if (resubscribe) it.copy(subscribe = wanted) else it }
 
         for (topic in changes.unsubscribe) {
             if (attempt { messaging.unsubscribe(topic) }) subscribed = subscribed - topic

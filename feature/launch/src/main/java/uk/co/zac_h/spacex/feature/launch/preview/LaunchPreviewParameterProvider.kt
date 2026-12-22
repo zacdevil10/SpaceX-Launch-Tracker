@@ -7,6 +7,7 @@ import uk.co.zac_h.spacex.feature.launch.CrewItem
 import uk.co.zac_h.spacex.feature.launch.FirstStageItem
 import uk.co.zac_h.spacex.feature.launch.LaunchItem
 import uk.co.zac_h.spacex.feature.launch.TimelineItem
+import java.time.Duration
 
 /** Where Launch Library hosts the images the preview launches name. */
 internal const val PREVIEW_MEDIA_URL =
@@ -608,9 +609,9 @@ private val sampleLaunches = listOf(
         weatherProbability = 70,
         weatherConcerns = "Cumulus Clouds, Flight Through Precipitation",
         timeline = listOf(
-            TimelineItem("GO for Prop Load", null, "T-38:00"),
-            TimelineItem("Liftoff", null, "T+0:00"),
-            TimelineItem("MECO", null, "T+2:28"),
+            TimelineItem("GO for Prop Load", null, "T-38:00", Duration.ofMinutes(-38)),
+            TimelineItem("Liftoff", null, "T+0:00", Duration.ZERO),
+            TimelineItem("MECO", null, "T+2:28", Duration.ofSeconds(148)),
         ),
     ),
 )

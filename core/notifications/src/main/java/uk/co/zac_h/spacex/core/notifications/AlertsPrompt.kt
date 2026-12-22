@@ -1,6 +1,6 @@
 package uk.co.zac_h.spacex.core.notifications
 
-/** Whether to show the first-launch "Get launch alerts?" prompt. */
+/** Whether to show the first-launch notifications prompt. */
 object AlertsPrompt {
 
     /**

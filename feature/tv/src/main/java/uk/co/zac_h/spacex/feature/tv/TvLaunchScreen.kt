@@ -1,6 +1,9 @@
 package uk.co.zac_h.spacex.feature.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,19 +14,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -43,11 +55,13 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.core.model.LaunchStatus
 import uk.co.zac_h.spacex.core.model.Mission
 import uk.co.zac_h.spacex.core.model.Pad
 import java.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The TV app's one screen. Back leaves the app, as on any single-screen TV app. */
 @Composable
@@ -104,105 +118,143 @@ private fun LaunchDetails(
                 model = url,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.CenterEnd,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(0.6f)
-                    .align(Alignment.CenterEnd),
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize(),
             )
         }
-        // Fades the image into the background behind the text.
+        // Dims the image so the text over it stays readable.
         Box(
             Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.horizontalGradient(
-                        0.35f to background,
-                        0.75f to background.copy(alpha = 0.6f),
-                        1f to Color.Transparent,
-                    ),
-                ),
+                .background(background.copy(alpha = 0.8f)),
         )
 
-        // Inside the TV safe area: 5% of the width and height on each side.
-        Column(
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxHeight()
-                .widthIn(max = 560.dp)
-                .padding(start = 48.dp, top = 27.dp, bottom = 27.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.tv_next_launch_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = launch.name,
-                style = MaterialTheme.typography.displaySmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            listOfNotNull(launch.rocket, launch.pad?.name)
-                .joinToString(" · ")
-                .takeIf { it.isNotEmpty() }
-                ?.let {
-                    Spacer(Modifier.height(4.dp))
+        // Both halves stay inside the TV safe area: 5% of the width and height on each side.
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction = 0.5f)
+                    .padding(start = 48.dp, top = 27.dp, bottom = 27.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.tv_next_launch_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = launch.name,
+                    style = MaterialTheme.typography.displaySmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                listOfNotNull(launch.rocket, launch.pad?.name)
+                    .joinToString(" · ")
+                    .takeIf { it.isNotEmpty() }
+                    ?.let {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                Spacer(Modifier.height(24.dp))
+                val net = launch.net
+                if (net != null && launch.hasExactNet) {
                     Text(
-                        text = it,
-                        style = MaterialTheme.typography.titleMedium,
+                        text = countdown(net, now),
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontWeight = FontWeight.Medium,
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Text(
+                    text = net?.let { launchTime(it, launch.netPrecision) }
+                        ?: stringResource(R.string.tv_date_tbc),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+
+                Spacer(Modifier.height(16.dp))
+                val facts = listOfNotNull(
+                    launch.status.name,
+                    launch.weatherProbability?.let { stringResource(R.string.tv_weather_go, it) },
+                    stringResource(R.string.tv_webcast_live).takeIf { launch.webcastLive },
+                )
+                if (facts.isNotEmpty()) {
+                    Text(
+                        text = facts.joinToString("  ·  "),
+                        style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-            Spacer(Modifier.height(24.dp))
-            val net = launch.net
-            if (net != null && launch.hasExactNet) {
-                Text(
-                    text = countdown(net, now),
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontWeight = FontWeight.Medium,
-                        fontFeatureSettings = "tnum",
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Spacer(Modifier.height(24.dp))
+                RefreshButton(isRefreshing = isRefreshing, onRefresh = onRefresh)
             }
-            Text(
-                text = net?.let { launchTime(it, launch.netPrecision) }
-                    ?: stringResource(R.string.tv_date_tbc),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-
-            Spacer(Modifier.height(16.dp))
-            val facts = listOfNotNull(
-                launch.status.name,
-                launch.weatherProbability?.let { stringResource(R.string.tv_weather_go, it) },
-                stringResource(R.string.tv_webcast_live).takeIf { launch.webcastLive },
-            )
-            if (facts.isNotEmpty()) {
-                Text(
-                    text = facts.joinToString("  ·  "),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(start = 32.dp, end = 32.dp, top = 27.dp, bottom = 27.dp),
+            ) {
+                launch.mission?.description?.let { Description(it) }
             }
-            launch.mission?.description?.let {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            Spacer(Modifier.height(24.dp))
-            RefreshButton(isRefreshing = isRefreshing, onRefresh = onRefresh)
         }
     }
 }
+
+/**
+ * The mission description. One too long to fit takes focus, so up and down on the remote scroll
+ * it. At either end those keys are left alone and move focus as usual, and left always goes back
+ * to the refresh button. One that fits is plain text and never takes focus.
+ */
+@Composable
+private fun Description(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var focused by remember { mutableStateOf(false) }
+    // maxValue is Int.MAX_VALUE until the text has been measured.
+    val scrollable = scrollState.maxValue in 1 until Int.MAX_VALUE
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { event ->
+                val direction = when (event.key) {
+                    Key.DirectionDown if scrollState.canScrollForward -> 1
+                    Key.DirectionUp if scrollState.canScrollBackward -> -1
+                    else -> return@onKeyEvent false
+                }
+                if (event.type == KeyEventType.KeyDown) {
+                    val step = scrollState.viewportSize * DESCRIPTION_SCROLL_FRACTION
+                    scope.launch { scrollState.animateScrollBy(direction * step) }
+                }
+                true
+            }
+            .focusable(enabled = scrollable)
+            .border(
+                width = 2.dp,
+                color = if (focused) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                shape = MaterialTheme.shapes.medium,
+            )
+            .verticalScroll(scrollState)
+            .padding(16.dp),
+    )
+}
+
+/** How much of the visible description one press of up or down scrolls past. */
+private const val DESCRIPTION_SCROLL_FRACTION = 0.5f
 
 @Composable
 private fun Message(
@@ -255,7 +307,7 @@ private fun RefreshButton(
 private fun rememberSecondTicker(): Instant {
     val now by produceState(Instant.now()) {
         while (true) {
-            delay(1000 - System.currentTimeMillis() % 1000)
+            delay((1000 - System.currentTimeMillis() % 1000).milliseconds)
             value = Instant.now()
         }
     }
@@ -267,6 +319,7 @@ private class TvLaunchUiStateProvider : PreviewParameterProvider<TvLaunchUiState
     override val values = sequenceOf(
         TvLaunchUiState.Loaded(previewLaunch, isRefreshing = false),
         TvLaunchUiState.Loaded(previewLaunch, isRefreshing = true),
+        TvLaunchUiState.Loaded(previewLongDescriptionLaunch, isRefreshing = false),
         TvLaunchUiState.Loading,
         TvLaunchUiState.NoLaunches,
         TvLaunchUiState.Error,
@@ -314,4 +367,14 @@ private val previewLaunch = Launch(
     crew = emptyList(),
     timeline = emptyList(),
     lastUpdated = null,
+)
+
+/** A description too long to fit, so the screenshot shows it cut off where it scrolls. */
+private val previewLongDescriptionLaunch = previewLaunch.copy(
+    mission = previewLaunch.mission?.copy(
+        description = List(30) {
+            "A batch of Starlink satellites for the low Earth orbit constellation, launched " +
+                "from Florida and deployed about an hour after liftoff."
+        }.joinToString(" "),
+    ),
 )

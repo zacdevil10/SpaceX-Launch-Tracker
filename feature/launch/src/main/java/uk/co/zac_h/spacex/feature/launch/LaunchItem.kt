@@ -12,6 +12,7 @@ import uk.co.zac_h.spacex.core.model.FirstStage
 import uk.co.zac_h.spacex.core.model.Launch
 import uk.co.zac_h.spacex.core.model.TimelineEvent
 import uk.co.zac_h.spacex.core.model.Webcast
+import java.time.Duration
 import java.util.Locale
 
 data class LaunchItem(
@@ -196,11 +197,30 @@ data class TimelineItem(
     val description: String?,
     /** Such as "T-38:00" or "T+2:28". */
     val time: String,
+    /** Time from T-0: negative before liftoff. */
+    val relativeTime: Duration,
 ) {
 
     constructor(event: TimelineEvent) : this(
         name = event.name,
         description = event.description,
         time = formatRelativeTime(event.relativeTime),
+        relativeTime = event.relativeTime,
     )
+}
+
+/**
+ * The index of the event a launch should have reached at [now]: the last one whose time has come
+ * if the launch lifts off at [launchTime]. Null before the first event, or with no launch time.
+ * Both times are epoch millis, and [timeline] is in time order.
+ */
+internal fun currentTimelineIndex(
+    timeline: List<TimelineItem>,
+    launchTime: Long?,
+    now: Long,
+): Int? {
+    if (launchTime == null) return null
+    return timeline
+        .indexOfLast { launchTime + it.relativeTime.toMillis() <= now }
+        .takeIf { it >= 0 }
 }

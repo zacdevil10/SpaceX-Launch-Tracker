@@ -18,7 +18,7 @@ import uk.co.zac_h.spacex.core.testing.MainDispatcherRule
 import uk.co.zac_h.spacex.core.testing.testSettingsRepository
 import uk.co.zac_h.spacex.feature.settings.SettingsUiState
 
-/** When the first-launch "Get launch alerts?" prompt shows, and what each answer records. */
+/** When the first-launch notifications prompt shows, and what each answer records. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainActivityViewModelTest {
 
