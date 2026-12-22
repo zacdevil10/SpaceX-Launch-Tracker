@@ -1,6 +1,9 @@
 package uk.co.zac_h.spacex.feature.settings
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -49,6 +52,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uk.co.zac_h.spacex.core.billing.Tip
+import uk.co.zac_h.spacex.core.billing.TipEvent
+import uk.co.zac_h.spacex.core.billing.TipJarState
 import uk.co.zac_h.spacex.core.model.AlertPreferences
 import uk.co.zac_h.spacex.core.model.DarkThemeConfig
 import uk.co.zac_h.spacex.core.model.QuietHours
@@ -72,6 +78,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settingsUiState.collectAsStateWithLifecycle()
+    val tipJar by viewModel.tipJarState.collectAsStateWithLifecycle()
+    val tipEvent by viewModel.tipEvent.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // The user may have changed notifications in system settings while away.
@@ -99,6 +107,9 @@ fun SettingsScreen(
         navigateUp = navigateUp,
         onChangeDynamicColorPreference = viewModel::updateDynamicColorPreferences,
         onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
+        tipJar = tipJar,
+        tipEvent = tipEvent,
+        onTip = { tip -> context.findActivity()?.let { viewModel.tip(it, tip) } },
         showAllowNotifications = permissionRefused && !settings.notificationAccess.appAllowed,
         onChangeAlert = { alert, on ->
             if (on && viewModel.needsNotificationPermission &&
@@ -152,6 +163,9 @@ fun SettingsScreen(
     /** Opens the debug tools. Null, and the row hidden, in release builds. */
     onOpenDebugTools: (() -> Unit)? = null,
     supportDynamicColor: Boolean = supportsDynamicTheming(),
+    tipJar: TipJarState = TipJarState.Loading,
+    tipEvent: TipEvent? = null,
+    onTip: (Tip) -> Unit = {},
 ) {
     // Which end of quiet hours the time picker is open for, if any.
     var editingEdge by rememberSaveable { mutableStateOf<QuietHoursEdge?>(null) }
@@ -256,6 +270,10 @@ fun SettingsScreen(
                     )
                 }
             }
+
+            SettingsSectionTitle(text = stringResource(R.string.settings_support_title))
+            SupportGroup(tipJar = tipJar, tipEvent = tipEvent, onTip = onTip)
+
             onOpenDebugTools?.let {
                 SettingsSectionTitle(text = stringResource(R.string.settings_developer_title))
                 SettingsGroup { DebugToolsRow(onClick = it) }
@@ -394,6 +412,12 @@ private fun AllowNotificationsRow(onClick: () -> Unit) {
     }
 }
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 /** Opens the debug tools screen. Debug builds only. */
 @Composable
 private fun DebugToolsRow(onClick: () -> Unit) {
@@ -414,6 +438,7 @@ private fun SettingsScreenPreview() {
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},
             supportDynamicColor = true,
+            tipJar = PreviewTips,
         )
     }
 }

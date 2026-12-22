@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    api(project(":core:billing"))
     api(project(":core:data"))
     api(project(":core:notifications"))
 
