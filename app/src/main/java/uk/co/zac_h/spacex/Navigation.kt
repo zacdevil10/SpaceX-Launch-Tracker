@@ -38,6 +38,7 @@ import uk.co.zac_h.spacex.core.ui.ComponentPreviews
 import uk.co.zac_h.spacex.core.ui.R
 import uk.co.zac_h.spacex.core.ui.SpaceXTheme
 import uk.co.zac_h.spacex.core.ui.component.SpaceXNavDrawerItem
+import uk.co.zac_h.spacex.core.xr.SpaceToggle
 import uk.co.zac_h.spacex.R as AppR
 
 @Composable
@@ -76,6 +77,7 @@ fun SpaceXNavigationRail(
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
     onDrawerClicked: () -> Unit = {},
     contentType: ContentType,
+    showSpaceToggle: Boolean = false,
 ) {
     NavigationRail(
         containerColor = when (contentType) {
@@ -103,6 +105,8 @@ fun SpaceXNavigationRail(
                     )
                 },
             )
+            // On a headset, moves the app into Full Space, where the rail floats beside it.
+            if (showSpaceToggle) SpaceToggle()
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -133,7 +137,7 @@ fun SpaceXNavigationRail(
 }
 
 @Composable
-private fun SpaceXNavigationRailItem(
+internal fun SpaceXNavigationRailItem(
     destination: TopLevelNavigation,
     selectedDestination: TopLevelNavigation,
     navigateToTopLevelDestination: (TopLevelNavigation) -> Unit,
