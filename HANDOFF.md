@@ -1,6 +1,6 @@
 # Max-Q: handoff
 
-**Written 22 December 2026, against `dev` at `8bef885` and `master` at `883ee33` (v2.1.2).**
+**Written 22 December 2026, against `dev` at `281ed31` and `master` at `883ee33` (v2.1.2).**
 
 This file is a snapshot. It says what was in progress, what was decided and why, and what comes
 next, for someone picking the project up with no chat history. [AGENTS.md](AGENTS.md) holds what
@@ -37,7 +37,8 @@ because its Wear upload named a track that doesn't exist (`wear:alpha`: Play spe
 
 ### On `dev` and not in any release yet
 
-Nothing. `dev` is at the 2.1.2 version bump (#705), which `master` contains.
+No app changes. `dev` holds the 2.1.2 version bump (#705), which `master` contains, plus these
+agent docs (#704).
 
 ### Working
 
@@ -66,6 +67,7 @@ All are green in CI and mergeable as of this date, and all wait on the developer
 | #621 | Play Billing tips in Settings, in a new `:core:billing` module | See [Paid features](#paid-features-and-tips). Can't take real money until Play Console is set up |
 | #602 | Starlink prototype: live 3D globe, satellite list, XR view, plus `:core:orbit` (SGP4) | **Parked** by the developer (22 December 2026). Leave it open and don't work on it unless asked. Not run on an emulator since its last refactor. 5,000 lines |
 | `spacex-launch-alerts` #8 | Emails the developer when polling is stuck or sends fail, and adds fetch timeouts | Cloudflare Email Routing is **not set up yet** (22 December 2026). It needs that on a domain, then the `HEALTH_EMAIL_FROM` and `HEALTH_EMAIL_TO` secrets per environment. Merging deploys production |
+| `spacex-launch-alerts` #15 | Adds `AGENTS.md`, `CLAUDE.md` and `HANDOFF.md` to the Worker repository. Documentation only | Review. Merging runs the production deploy with unchanged code |
 
 #636, #621 and #602 each add a module, so each also adds a row to AGENTS.md when it merges.
 
@@ -81,8 +83,9 @@ All are green in CI and mergeable as of this date, and all wait on the developer
   website's pages and its host `spacex.zac-h.co.uk`. **The developer will move the website to a
   new host** (decided 22 December 2026, new host not chosen yet). When that happens the new host
   must serve `.well-known/assetlinks.json`, and the app's link filters in `AndroidManifest.xml`,
-  the parser in `DeepLinks.kt` and the links the Worker's alerts open must change with it. Keep
-  the old host working until app versions that only know it are out of use.
+  the parser in `DeepLinks.kt` and `launchLink` in `AlertNotifier.kt` (the link an alert opens)
+  must change with it. Keep the old host working until app versions that only know it are out of
+  use.
 - **`master` still allows squash merges**, although 2.1.2 (#706) was merged the right way. See
   [Gotchas](#gotchas-and-known-issues).
 - Android TV is enabled as a form factor in Play Console, and the TV and Wear screenshots are
