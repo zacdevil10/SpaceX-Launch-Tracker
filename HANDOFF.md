@@ -1,6 +1,6 @@
 # Max-Q: handoff
 
-**Written 22 December 2026, against `dev` at `bc6913f` and `master` at `0cdf234` (v2.1.1).**
+**Written 22 December 2026, against `dev` at `8bef885` and `master` at `883ee33` (v2.1.2).**
 
 This file is a snapshot. It says what was in progress, what was decided and why, and what comes
 next, for someone picking the project up with no chat history. [AGENTS.md](AGENTS.md) holds what
@@ -20,20 +20,24 @@ developer has not said yes.
 | Version | Where | What |
 | --- | --- | --- |
 | v1.7.1 (April 2023) | Play production | The last stable release, still what most users have. Called SpaceX Launch Tracker |
-| v2.1.1 (21 December 2026) | Play closed testing: `alpha` (phone and TV) and `wear:Alpha` | The current alpha, called Max-Q. GitHub pre-release `v2.1.1` |
+| v2.1.2 (22 December 2026) | Play closed testing: `alpha` (phone and TV) and `wear:Alpha` | The current alpha, called Max-Q. GitHub pre-release `v2.1.2` |
 
-2.0.2 and 2.1.0 were earlier alphas. 2.0.1 reached the phone track only and was never tagged,
+2.0.2, 2.1.0 and 2.1.1 were earlier alphas. 2.0.1 reached the phone track only and was never tagged,
 because its Wear upload named a track that doesn't exist (`wear:alpha`: Play spells it
 `wear:Alpha`).
 
-### On `dev` and not in any release yet
+2.1.2 added these to the alpha:
 
 - #699 rewords the notification settings and the first-launch prompt.
 - #700 subscribes to alert topics again at every app start. **Builds up to 2.1.1 have the bug
   this fixes**: after a reinstall or a move to a new phone, launch alerts silently stop. The
-  workaround for a user is to turn launch alerts off and on in Settings.
+  workaround for a user on one of those builds is to turn launch alerts off and on in Settings.
 - #701 puts the TV description beside the launch and scrolls it with the remote.
 - #702 draws the launch timeline as dots joined by a line.
+
+### On `dev` and not in any release yet
+
+Nothing. `dev` is at the 2.1.2 version bump (#705), which `master` contains.
 
 ### Working
 
@@ -79,7 +83,8 @@ All are green in CI and mergeable as of this date, and all wait on the developer
   must serve `.well-known/assetlinks.json`, and the app's link filters in `AndroidManifest.xml`,
   the parser in `DeepLinks.kt` and the links the Worker's alerts open must change with it. Keep
   the old host working until app versions that only know it are out of use.
-- **`master` still allows squash merges.** See [Gotchas](#gotchas-and-known-issues).
+- **`master` still allows squash merges**, although 2.1.2 (#706) was merged the right way. See
+  [Gotchas](#gotchas-and-known-issues).
 - Android TV is enabled as a form factor in Play Console, and the TV and Wear screenshots are
   uploaded (confirmed 22 December 2026), so nothing is missing there.
 - `core/ui/src/main/res/drawable/ic_placeholder_reddit.png` is unused since the Reddit page was
@@ -216,31 +221,24 @@ subscription or a lifetime unlock) is recommended, not decided. The developer wa
 
 ## Next steps
 
-In order. Steps 1 to 3 are the developer's: an agent can prepare them but not do them.
+In order. Steps 1 and 2 are the developer's: an agent can prepare them but not do them.
 
 1. **Review and merge #703 and #652.**
-2. **Cut the next alpha (2.1.2)** so testers get the alert fix in #700. The developer approved
-   this on 22 December 2026. Bump `appVersion` in
-   `gradle/libs.versions.toml`, update `distribution/whatsnew/whatsnew-en-GB` keeping the
-   cumulative list, and open the version bump pull request to `dev`. The `dev` to `master` pull
-   request **will conflict**, because v2.1.1 (#698) was squash merged: use the branch with
-   `git merge -s ours origin/master` described in
-   [docs/RELEASING.md](docs/RELEASING.md#to-cut-a-release), and merge it with a merge commit.
-3. **Restrict `master` to merge commits.** In the repository's rulesets, open `master-2`, and
+2. **Restrict `master` to merge commits.** In the repository's rulesets, open `master-2`, and
    under "Require a pull request before merging" leave only Merge in "Allowed merge methods". The
    ruleset lets repository admins bypass it. The developer asked for this on 21 December 2026 and
    it needs their own access to change.
-4. **Check #636 and #637 by hand on the XR emulator**, merge #636, retarget #637 at `dev`, and
+3. **Check #636 and #637 by hand on the XR emulator**, merge #636, retarget #637 at `dev`, and
    then update the Android XR line and the module table in AGENTS.md.
-5. **Set up health emails** for `spacex-launch-alerts` #8 (Cloudflare Email Routing first), then
+4. **Set up health emails** for `spacex-launch-alerts` #8 (Cloudflare Email Routing first), then
    merge it.
-6. **Promote alpha to beta** once the alpha testers have tested it further. That is the
+5. **Promote alpha to beta** once the alpha testers have tested it further. That is the
    developer's only condition for beta. Before **production**, the art still has to be made: the
    feature graphic and the Play TV banner, the listing rewritten for Max-Q, and new README
    screenshots.
-7. **Move the website to its new host** once the developer has chosen it, and rename what still
+6. **Move the website to its new host** once the developer has chosen it, and rename what still
    says SpaceX Launch Tracker there and in the Worker's README.
-8. **Refine the current app** before any of the larger plans. #602 stays parked, and #621 waits
+7. **Refine the current app** before any of the larger plans. #602 stays parked, and #621 waits
    on the payments address.
 
 ## Gotchas and known issues
@@ -305,8 +303,10 @@ In order. Steps 1 to 3 are the developer's: an agent can prepare them but not do
 ### Releasing
 
 - **`dev` to `master` conflicts after a squash merge.** #678 (v2.1.0) and #698 (v2.1.1) were both
-  squashed, so `git merge-base origin/master origin/dev` is far behind and the next release needs
-  the workaround in RELEASING.md.
+  squashed, and each time the next release needed the workaround in RELEASING.md. #706 (v2.1.2)
+  was merged with a merge commit, so `master` now contains `dev` and the next release pull
+  request should merge cleanly, as long as it is a merge commit again. Check
+  `git merge-base origin/master origin/dev` before opening it: it should be a recent `dev` commit.
 - **Play's Wear track is `wear:Alpha`**, with a capital A. `wear:alpha` doesn't exist.
 - **A release only happens when `appVersion` has no `vX.Y.Z` tag yet.** A merge to `master`
   without a bump builds nothing.
