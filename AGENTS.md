@@ -21,8 +21,9 @@ pull request in this repository, whoever or whatever writes it:
 - Update HANDOFF.md in the same pull request too: move what the change finishes out of its open
   pull requests and next steps, record a new decision with its reason, and add any new gotcha.
   When the facts it is dated against have moved, update its date line.
-- A change in the Worker or website repository that affects what these files say needs a pull
-  request here as well, since those repositories have no agent docs of their own.
+- The Worker repository has its own `AGENTS.md` and `HANDOFF.md` under the same rule. A change
+  there that affects what these files say (the payload, topics, when alerts are sent) needs a
+  pull request here as well, and so does one in the website repository, which has no agent docs.
 - A change that touches nothing these files describe leaves them alone. Don't edit them for the
   sake of it.
 
@@ -220,7 +221,8 @@ a change to it needs a matching change in both repositories.
   send for 30 minutes. `GET /status` on either Worker is public and lists the last poll and the 20
   most recent alerts with `sent_at`, which is the first thing to check when an alert seems missing.
   `POST /test?type=reminder|scrub|new_date` sends a sample to the `staging-` topics only and needs
-  the `X-Test-Secret` header. The Worker's README covers its secrets and setup.
+  the `X-Test-Secret` header. The Worker's `AGENTS.md` covers how it works, and its README its
+  secrets and setup.
 - **More alert types, per-rocket topics and T-24h or T-10m reminders are not built.** They were
   discussed as paid extras. Free alerts should stay useful on their own.
 
